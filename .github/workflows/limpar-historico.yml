@@ -1,0 +1,47 @@
+# A limpeza do histórico das imagens apagadas (o que ela faz e por quê está em tools/limpar-historico.sh).
+# Roda sozinha depois de cada publicação no main que mexe em media/ ou w/ (o painel apagou um trabalho, tirou uma foto ou
+# trocou as imagens) e também pelo botão "Run workflow", na aba Actions (com "só mostrar", não muda nada).
+# Os arquivos do site não mudam: só o histórico deixa de guardar as imagens que já saíram dele.
+# Segurança: nenhuma ação de terceiros (o git-filter-repo vem do próprio Ubuntu, e o repositório é baixado com o git); a
+# chave temporária que o GitHub dá para esta limpeza só pode escrever no código deste repositório.
+# Este arquivo mora no mesmo commit da conferência diária (27/11/2026): a chave do Actions não pode enviar commits que mudam
+# uma automação, e a limpeza só reescreve o que vem depois do último commit assim. Mudar uma automação depois deixa as
+# imagens de antes da mudança para uma limpeza à mão (ver README, "Limpar o histórico").
+name: Limpar o histórico das imagens apagadas
+on:
+  push:
+    branches: [main]
+    paths: ['media/**', 'w/**']
+  workflow_dispatch:
+    inputs:
+      so_mostrar:
+        description: 'Só mostrar o que sairia (sem mudar nada)'
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency:
+  group: limpar-historico
+  cancel-in-progress: false
+jobs:
+  limpar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Instalar o git-filter-repo (pacote do Ubuntu)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq git-filter-repo
+      - name: Limpar
+        env:
+          TOKEN: ${{ github.token }}
+          LIMPAR_SO_MOSTRAR: ${{ github.event_name == 'workflow_dispatch' && inputs.so_mostrar && '1' || '0' }}
+        run: |
+          git init -q repo && cd repo
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git config http.https://github.com/.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --quiet origin main
+          git show origin/main:tools/limpar-historico.sh > ../limpar-historico.sh
+          bash ../limpar-historico.sh

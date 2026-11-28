@@ -17,7 +17,8 @@
 // e os efeitos, desenhados em lotes (um caminho por cor), em listas de tamanho fixo (nada de lixo para o coletor de memória).
 // Teclado: com a cena em foco, Enter age; no jogo, as setas giram a mira, o espaço atira e U faz o upgrade.
 // Toque: na etapa do jogo, tocar e segurar mira e atira (por cima da cena a página não rola; rola fora dela).
-// Menos movimento: a tela não treme e as obras aparecem sem pulinho; o jogo é o mesmo. Fora da tela, tudo pausa.
+// Menos movimento: a tela não treme, os zumbis não incham nem abrem o anel ao morrer e as obras aparecem sem pulinho; o
+// jogo é o mesmo. Fora da tela, tudo pausa.
 (function () {
   'use strict';
   var root = document.documentElement, box = document.querySelector('.studio');
@@ -794,11 +795,12 @@
   // ---------- O jogo ----------
   var PR = 0.28;                        // o raio do jogador (gente: bem menor que um carro)
   var GUNS = [
-    { en: 'Pistol', pt: 'Pistola', dmg: 1.5, rate: 3.6, spread: 0.035, speed: 27, mag: 12, reload: 0.85, pierce: 0, len: 0.55, kick: 0.07, shake: 0, price: 0, barrel: [0.42, 0.09], flash: 0.55 },
-    { en: 'Rifle', pt: 'Rifle', dmg: 3.4, rate: 4.6, spread: 0.02, speed: 38, mag: 24, reload: 1.1, pierce: 1, len: 1.05, kick: 0.12, shake: 1.2, price: 110, barrel: [0.58, 0.09], flash: 0.75 },
-    { en: 'Machine gun', pt: 'Metralhadora', dmg: 2.1, rate: 11, spread: 0.07, speed: 32, mag: 60, reload: 1.45, pierce: 0, len: 0.82, kick: 0.06, shake: 0.7, price: 320, barrel: [0.54, 0.12], flash: 0.7 },
-    { en: 'Minigun', pt: 'Minigun', dmg: 2.2, rate: 24, spread: 0.1, speed: 35, mag: 240, reload: 2.0, pierce: 0, len: 1.15, kick: 0.035, shake: 0.9, price: 850, barrel: [0.6, 0.17], flash: 0.85, spin: 0.45 }
+    { en: 'Pistol', pt: 'Pistola', dmg: 1.5, rate: 3.6, spread: 0.035, speed: 27, mag: 12, reload: 0.85, pierce: 0, len: 0.55, kick: 0.07, shake: 0, punch: 1.6, shell: 0.036, price: 0, barrel: [0.42, 0.09], flash: 0.55 },
+    { en: 'Rifle', pt: 'Rifle', dmg: 3.4, rate: 4.6, spread: 0.02, speed: 38, mag: 24, reload: 1.1, pierce: 1, len: 1.05, kick: 0.12, shake: 1.2, punch: 2.8, shell: 0.042, price: 110, barrel: [0.58, 0.09], flash: 0.75 },
+    { en: 'Machine gun', pt: 'Metralhadora', dmg: 2.1, rate: 11, spread: 0.07, speed: 32, mag: 60, reload: 1.45, pierce: 0, len: 0.82, kick: 0.06, shake: 0.7, punch: 1.2, shell: 0.038, price: 320, barrel: [0.54, 0.12], flash: 0.7 },
+    { en: 'Minigun', pt: 'Minigun', dmg: 2.2, rate: 24, spread: 0.1, speed: 35, mag: 240, reload: 2.0, pierce: 0, len: 1.15, kick: 0.035, shake: 0.9, punch: 0.7, shell: 0.036, price: 850, barrel: [0.6, 0.17], flash: 0.85, spin: 0.45 }
   ];
+  // punch: o tranco da tela para trás a cada tiro (em pixels), shell: o tamanho da cápsula que sai pelo lado
   // os zumbis: o raio, a vida, a velocidade, a mordida (o estrago e o intervalo até a próxima) e quanto pagam. Depois de
   // morder, o zumbi recua um pouco: um bando em volta tira vida aos poucos, e dá tempo de reagir.
   var ZK = {
@@ -809,15 +811,23 @@
   };
   var KINDS = ['walker', 'runner', 'brute', 'boss'];
   var MAXZ = 140, ZS = [], zAlive = 0;
-  for (var zi = 0; zi < MAXZ; zi++) ZS.push({ on: false, id: zi, kind: 'walker', heavy: 1, x: 0, y: 0, r: 0.27, hp: 1, max: 1, sp: 1, bite: 1, every: 1, cd: 0, pay: 0, hit: 0, kx: 0, ky: 0, seed: 0, b: 0, atk: false });
+  for (var zi = 0; zi < MAXZ; zi++) ZS.push({ on: false, id: zi, kind: 'walker', heavy: 1, x: 0, y: 0, r: 0.27, hp: 1, max: 1, sp: 1, bite: 1, every: 1, cd: 0, pay: 0, hit: 0, kx: 0, ky: 0, seed: 0, b: 0, dr: 0.27, pop: -1e9, atk: false });
   // os tiros, as partículas e as manchas: listas de tamanho fixo
   var MAXB = 640, BX = new Float32Array(MAXB), BY = new Float32Array(MAXB), BVX = new Float32Array(MAXB), BVY = new Float32Array(MAXB), BL = new Float32Array(MAXB), BD = new Float32Array(MAXB), BP = new Int8Array(MAXB), BG = new Int8Array(MAXB), BH = new Int16Array(MAXB), BT = new Float32Array(MAXB), bTop = 0;
   var MAXP = 900, QX = new Float32Array(MAXP), QY = new Float32Array(MAXP), QVX = new Float32Array(MAXP), QVY = new Float32Array(MAXP), QL = new Float32Array(MAXP), QM = new Float32Array(MAXP), QS = new Float32Array(MAXP), QC = new Int8Array(MAXP), qTop = 0, qLive = 0;
-  // as cores das partículas (as de índice >= ADD somam luz, como faísca)
-  var PCOL = [[96, 176, 84], [70, 140, 64], [150, 214, 110], [240, 178, 74], [255, 255, 255], [120, 200, 255], [255, 120, 150], [255, 214, 140], [255, 176, 96]], ADD = 7;
-  var MAXD = 90, DX = new Float32Array(MAXD), DY = new Float32Array(MAXD), DR = new Float32Array(MAXD), DT = new Float32Array(MAXD), dTop = 0;
+  // as cores das partículas: 0-2 o verde dos zumbis, 3-6 os confetes, 7 e 8 as faíscas (do acerto e da parede), 9 a cápsula
+  // que a arma cospe, 10 o verde escuro dos pedaços, 11 a faísca branca do cano, 12 o vermelho e 13 a poeira. As de PADD
+  // somam luz e são desenhadas como risquinhos na direção em que vão; os confetes (3-6) não encolhem nem freiam muito.
+  var PCOL = [[96, 176, 84], [70, 140, 64], [150, 214, 110], [240, 178, 74], [255, 255, 255], [120, 200, 255], [255, 120, 150], [255, 214, 140], [255, 176, 96], [214, 172, 92], [44, 88, 42], [255, 246, 226], [226, 86, 79], [138, 140, 144]];
+  var PADD = [0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0], PLW = [0, 0, 0, 0, 0, 0, 0, 0.05, 0.045, 0, 0, 0.032, 0, 0];
+  // as manchas no chão: a principal (comprida na direção do tiro) e até 5 respingos em volta, guardados na hora
+  var MAXD = 90, DX = new Float32Array(MAXD), DY = new Float32Array(MAXD), DR = new Float32Array(MAXD), DA = new Float32Array(MAXD), DT = new Float32Array(MAXD), dTop = 0;
+  var DSX = new Float32Array(MAXD * 5), DSY = new Float32Array(MAXD * 5), DSR = new Float32Array(MAXD * 5);
+  // quem acabou de morrer: o corpo incha e some, com um anel que abre (o tempo é o dos efeitos, fxT, que para na pausa)
+  var MAXK = 48, KX = new Float32Array(MAXK), KY = new Float32Array(MAXK), KR = new Float32Array(MAXK), KT = new Float32Array(MAXK).fill(-1), KD = new Float32Array(MAXK), KB = new Float32Array(MAXK), KC = new Array(MAXK), kTop = 0, kLive = 0, fxT = 0;
   var floats = [];                      // os textos que sobem ("+$7", "Wave 3 concluída")
-  var gunI = 0, dmgLvl = 0, mag = 12, reloadT = 0, cool = 0, spin = 0, recoil = 0, flash = 0, shake = 0, barrelSpin = 0;
+  var gunI = 0, dmgLvl = 0, mag = 12, reloadT = 0, cool = 0, spin = 0, recoil = 0, flash = 0, flashK = 1, shake = 0, kickX = 0, kickY = 0, stopT = 0, barrelSpin = 0;
+  var camX = 0, camY = 0;               // o tremor deste quadro, em pixels do canvas
   var aim = -Math.PI / 2, firing = false, keyFire = false, keyTurn = 0, aimPt = null;
   var money = 0, hp = 100, wave = 0, kills = 0, queue = [], qi = 0, waveT = 0, phaseT = 0, state = 'idle', gameT = 0, hudN = 0, timeScale = 1;
   var best = (function () { try { return JSON.parse(localStorage.getItem('hr-zumbis') || '{}') || {}; } catch (e) { return {}; } })();
@@ -857,15 +867,16 @@
     var z = ZS[i], K = ZK[kind], SP = K.r > 0.3 ? SPAWNB : SPAWNS, c = SP[(Math.random() * SP.length) | 0], hpMul = kind === 'boss' ? 1 : Math.pow(1.16, wave - 1), spMul = 1 + 0.07 * (wave - 1);
     z.on = true; z.kind = kind; z.r = K.r; z.heavy = K.heavy; z.max = z.hp = K.hp * hpMul; z.sp = K.sp * spMul * (0.9 + 0.2 * Math.random()); z.bite = K.bite * (kind === 'boss' ? 1 : 1 + 0.05 * (wave - 1)); z.every = K.every; z.cd = 0; z.pay = K.pay + (kind === 'boss' ? 0 : wave * (kind === 'brute' ? 2 : 1));
     z.x = gx0 + ((c % GW) + 0.5) * RES + (Math.random() - 0.5) * 0.3; z.y = gy0 + (((c / GW) | 0) + 0.5) * RES + (Math.random() - 0.5) * 0.3;
-    z.hit = 0; z.kx = z.ky = 0; z.seed = Math.random(); z.atk = false;
+    z.hit = 0; z.pop = -1e9; z.kx = z.ky = 0; z.seed = Math.random(); z.atk = false;
     zAlive++;
     return true;
   }
   function newGame() {
-    paused = false;
+    paused = false; clearTimeout(endTimer);
     for (var i = 0; i < MAXZ; i++) ZS[i].on = false;
-    zAlive = 0; bTop = 0; BL.fill(0); dTop = 0; DT.fill(0); floats = [];
+    zAlive = 0; bTop = 0; BL.fill(0); dTop = 0; DT.fill(0); KT.fill(-1); kLive = 0; floats = [];
     gunI = 0; dmgLvl = 0; mag = GUNS[0].mag; reloadT = 0; cool = 0; spin = 0; money = 0; hp = 100; wave = 0; kills = 0; gameT = 0;
+    shake = kickX = kickY = stopT = 0;
     hideBanner();
     nextWave();
   }
@@ -890,17 +901,27 @@
   function record() { if (!best.wave || wave > best.wave) best.wave = wave; saveBest(); }
   function over() {
     state = 'over'; firing = keyFire = false; hp = 0;
+    // o jogador cai: um estouro dourado e vermelho, um anel e um tremor forte que vai parando (em stepFx, que segue rodando)
+    for (var i = 0; i < 44; i++) { var a = Math.random() * TAU, s = 1.6 + Math.random() * 4.4; part(Math.cos(a) * PR * 0.6, Math.sin(a) * PR * 0.6, Math.cos(a) * s, Math.sin(a) * s, 0.5 + Math.random() * 0.6, 0.045 + Math.random() * 0.06, i % 3 === 2 ? 9 : 12); }
+    dying(0, 0, PR, [240, 178, 74], 1, 0.7);
+    if (!reduced) shake = 3;
     var was = best.wave || 0; record();
-    showBanner(tr(['The zombies got you', 'Os zumbis te pegaram']), (pt() ? 'Você chegou à wave ' : 'You reached wave ') + wave + ' · ' + kills + (pt() ? ' zumbis' : ' zombies') + (wave > was ? (pt() ? ' · recorde!' : ' · new record!') : (pt() ? ' · recorde: wave ' : ' · record: wave ') + best.wave), tr(['Try again', 'Tentar de novo']), newGame, 0, 'is-over');
-    say(bannerTitle.textContent + '. ' + bannerText.textContent);
+    var title = tr(['The zombies got you', 'Os zumbis te pegaram']), text = (pt() ? 'Você chegou à wave ' : 'You reached wave ') + wave + ' · ' + kills + (pt() ? ' zumbis' : ' zombies') + (wave > was ? (pt() ? ' · recorde!' : ' · new record!') : (pt() ? ' · recorde: wave ' : ' · record: wave ') + best.wave);
+    theEnd('over', title, text, tr(['Try again', 'Tentar de novo']), 'is-over');
     updateHud();
+  }
+  // o aviso do fim espera um instante: ele fica no meio, bem em cima do jogador, e cobria o estouro da morte (ou a do chefão)
+  var endTimer = 0;
+  function theEnd(st, title, text, btn, cls) {
+    clearTimeout(endTimer);
+    endTimer = setTimeout(function () { if (state === st) showBanner(title, text, btn, newGame, 0, cls); }, 700);
+    say(title + '. ' + text);
   }
   function win() {
     state = 'won'; firing = keyFire = false;
     best.won = (best.won || 0) + 1; record();
-    showBanner(tr(['You survived all 10 waves!', 'Você sobreviveu às 10 waves!']), kills + (pt() ? ' zumbis · ' : ' zombies · ') + Math.round(gameT / 60 * 10) / 10 + ' min', tr(['Play again', 'Jogar de novo']), newGame, 0, 'is-won');
+    theEnd('won', tr(['You survived all 10 waves!', 'Você sobreviveu às 10 waves!']), kills + (pt() ? ' zumbis · ' : ' zombies · ') + Math.round(gameT / 60 * 10) / 10 + ' min', tr(['Play again', 'Jogar de novo']), 'is-won');
     celebrate('');
-    say(bannerTitle.textContent + '. ' + bannerText.textContent);
     updateHud();
   }
   function shoot(G) {
@@ -908,7 +929,22 @@
     for (var tries = 0; tries < MAXB; tries++) { bTop = (bTop + 1) % MAXB; if (BL[bTop] <= 0) break; }
     var i = bTop;
     BX[i] = ca * tip; BY[i] = sa * tip; BVX[i] = ca * G.speed; BVY[i] = sa * G.speed; BL[i] = 1.4; BD[i] = G.dmg * (1 + 0.25 * dmgLvl); BP[i] = G.pierce; BG[i] = gunI; BH[i] = -1; BT[i] = 0;
-    flash = Math.min(1, flash + G.flash); recoil = G.kick; if (!reduced) shake = Math.min(3, shake + G.shake);
+    flash = Math.min(1, flash + G.flash); flashK = 0.8 + Math.random() * 0.45; recoil = G.kick;
+    if (!reduced) {                     // o tremor e o tranco da tela para trás, contra a mira
+      shake = Math.min(3, shake + G.shake);
+      kickX = clamp(kickX - ca * G.punch, -4, 4); kickY = clamp(kickY - sa * G.punch, -4, 4);
+    }
+    // a cápsula sai pelo lado direito da arma e escorrega no chão; faíscas brancas saem do cano
+    var ma = Math.cos(aim), mb = Math.sin(aim), ea = aim + Math.PI / 2 + 0.4 + (Math.random() - 0.5) * 0.6, es = 2.2 + Math.random() * 1.4;
+    part(ma * PR * 1.05 - mb * 0.1, mb * PR * 1.05 + ma * 0.1, Math.cos(ea) * es, Math.sin(ea) * es, 0.6 + Math.random() * 0.35, G.shell, 9);
+    var mt = PR + G.barrel[0] * 0.95;
+    for (var k = G.rate > 15 ? 1 : 2; k > 0; k--) { var sp = a + (Math.random() - 0.5) * 0.7, sv = 7 + Math.random() * 6; part(ma * mt, mb * mt, Math.cos(sp) * sv, Math.sin(sp) * sv, 0.06 + Math.random() * 0.07, 0.03, 11); }
+  }
+  // quem morreu: o corpo (da cor c, na luz b) incha e some em d segundos, com um anel claro que abre
+  function dying(x, y, r, c, b, d) {
+    kTop = (kTop + 1) % MAXK;
+    KX[kTop] = x; KY[kTop] = y; KR[kTop] = r; KC[kTop] = c; KB[kTop] = b; KD[kTop] = d; KT[kTop] = fxT;
+    kLive++; wake();
   }
   function part(x, y, vx, vy, life, s, col) {
     qTop = (qTop + 1) % MAXP;
@@ -922,22 +958,40 @@
     for (var i = 0; i < 60; i++) { var a = Math.random() * TAU, s = 3 + Math.random() * 5; part(Math.cos(a) * 0.4, Math.sin(a) * 0.4, Math.cos(a) * s, Math.sin(a) * s, 1.1 + Math.random() * 0.6, 0.09 + Math.random() * 0.06, 3 + (i % 4)); }
     wake();
   }
+  // o acerto: o zumbi pisca branco e incha um tiquinho, faíscas voltam na direção do tiro e o verde espirra para o outro lado
   function hitZombie(z, dmg, vx, vy, hx, hy) {
-    z.hp -= dmg; z.hit = T + 70;
-    var v = Math.hypot(vx, vy) || 1, kb = (gunI === 1 ? 1.6 : 0.8) / z.heavy;
-    z.kx += vx / v * kb; z.ky += vy / v * kb;
-    for (var i = 0; i < 3; i++) part(hx, hy, -vx / v * (1 + Math.random() * 2) + (Math.random() - 0.5) * 3, -vy / v * (1 + Math.random() * 2) + (Math.random() - 0.5) * 3, 0.16 + Math.random() * 0.12, 0.05, 7);
-    if (z.hp <= 0) kill(z);
+    z.hp -= dmg; z.hit = T + 85; z.pop = T;
+    var v = Math.hypot(vx, vy) || 1, ux = vx / v, uy = vy / v, kb = (gunI === 1 ? 1.6 : 0.8) / z.heavy, i, a, s;
+    z.kx += ux * kb; z.ky += uy * kb;
+    for (i = 0; i < 2; i++) { a = Math.atan2(-uy, -ux) + (Math.random() - 0.5) * 1.6; s = 3 + Math.random() * 4; part(hx, hy, Math.cos(a) * s, Math.sin(a) * s, 0.1 + Math.random() * 0.1, 0.05, 7); }
+    for (i = 0; i < 3; i++) { a = Math.atan2(uy, ux) + (Math.random() - 0.5) * 1.1; s = 2.2 + Math.random() * 3.2; part(hx + ux * z.r * 0.6, hy + uy * z.r * 0.6, Math.cos(a) * s, Math.sin(a) * s, 0.2 + Math.random() * 0.18, 0.035 + Math.random() * 0.03, i === 2 ? 10 : i); }
+    if (z.hp <= 0) kill(z, ux, uy);
   }
-  function kill(z) {
+  // a morte: o corpo estoura num anel, os pedaços voam mais na direção do tiro, a mancha no chão sai comprida para o mesmo
+  // lado, com respingos; os grandões e o chefão seguram o jogo um instante (o tranco do golpe) e tremem mais a tela
+  function kill(z, ux, uy) {
     z.on = false; zAlive--; kills++;
     money += z.pay;
-    floats.push({ text: '+$' + z.pay, x: z.x, y: z.y - z.r - 0.15, t: T, life: 800, gold: true });
-    var n = Math.round(8 + z.heavy * 6);
-    for (var i = 0; i < n; i++) { var a = Math.random() * TAU, s = (1.2 + Math.random() * 2.6) * (0.6 + 0.4 * z.heavy); part(z.x, z.y, Math.cos(a) * s, Math.sin(a) * s, 0.35 + Math.random() * 0.35, 0.04 + Math.random() * 0.05 * z.heavy, i % 3); }
+    floats.push({ text: '+$' + z.pay, x: z.x, y: z.y - z.r - 0.15, t: T, life: 850, gold: true, pop: true });
+    var K = ZK[z.kind], dirA = Math.atan2(uy, ux), big = 0.6 + 0.4 * z.heavy, n = Math.round(12 + z.heavy * 9), i, a, s;
+    for (i = 0; i < n; i++) {
+      var aimed = i % 5 < 3;            // 3 em cada 5 vão para a frente do tiro
+      a = aimed ? dirA + (Math.random() - 0.5) * 1.5 : Math.random() * TAU;
+      s = (aimed ? 2.4 + Math.random() * 4.2 : 1.2 + Math.random() * 2.4) * big;
+      part(z.x, z.y, Math.cos(a) * s, Math.sin(a) * s, 0.35 + Math.random() * 0.4, (0.04 + Math.random() * 0.05) * Math.sqrt(z.heavy) * (i % 7 === 0 ? 1.7 : 1), i % 7 === 0 ? 10 : i % 3);
+    }
+    for (i = 0; i < 4 + z.heavy * 2; i++) { a = Math.random() * TAU; s = 5 + Math.random() * 5; part(z.x, z.y, Math.cos(a) * s, Math.sin(a) * s, 0.09 + Math.random() * 0.08, 0.04, 7); }
+    dying(z.x, z.y, z.r, K.c, (z.b || 8) / 8, z.kind === 'boss' ? 0.75 : z.kind === 'brute' ? 0.34 : 0.24);
     var dr = Math.min(z.r * (1.1 + Math.random() * 0.4), clearance(z.x, z.y) / 1.2);
-    if (dr > 0.06) { dTop = (dTop + 1) % MAXD; DX[dTop] = z.x; DY[dTop] = z.y; DR[dTop] = dr; DT[dTop] = gameT || 0.001; }
-    if (z.kind === 'boss' && !reduced) shake = 3;
+    if (dr > 0.06) {
+      dTop = (dTop + 1) % MAXD; DX[dTop] = z.x; DY[dTop] = z.y; DR[dTop] = dr; DA[dTop] = dirA; DT[dTop] = gameT || 0.001;
+      for (var j = 0; j < 5; j++) {     // os respingos: à frente da mancha, só no chão livre
+        var o = dTop * 5 + j, da = dirA + (Math.random() - 0.5) * 1.3, dd = dr * (1.05 + Math.random() * 1.4), px = z.x + Math.cos(da) * dd, py = z.y + Math.sin(da) * dd;
+        DSR[o] = solidAt(px, py) ? 0 : dr * (0.1 + Math.random() * 0.16); DSX[o] = px; DSY[o] = py;
+      }
+    }
+    if (!reduced) shake = z.kind === 'boss' ? 3 : Math.min(3, shake + (z.kind === 'brute' ? 1.8 : 0.55));
+    if (z.kind === 'boss') stopT = 0.22; else if (z.kind === 'brute') stopT = Math.max(stopT, 0.05);
     updateHud();
   }
   // um passo do jogo (dt em segundos)
@@ -969,7 +1023,6 @@
     } else cool = Math.max(0, cool - dt);
     recoil = Math.max(0, recoil - dt * 0.9);
     flash = Math.max(0, flash - dt * 9);
-    shake = Math.max(0, shake - dt * 14);
     // os zumbis: andam pelo caminho, balançando um pouco, e mordem quando chegam
     var bite = 0;
     for (i = 0; i < MAXZ; i++) {
@@ -1045,6 +1098,7 @@
       if (wallT <= 1) {
         var wx = x0 + sx * wallT, wy = y0 + sy * wallT;
         for (var q2 = 0; q2 < 3; q2++) part(wx, wy, -sx / dt * 0.06 + (Math.random() - 0.5) * 3, -sy / dt * 0.06 + (Math.random() - 0.5) * 3, 0.14 + Math.random() * 0.1, 0.045, 8);
+        part(wx, wy, -sx / dt * 0.02 + (Math.random() - 0.5) * 1.2, -sy / dt * 0.02 + (Math.random() - 0.5) * 1.2, 0.28 + Math.random() * 0.15, 0.04 + Math.random() * 0.03, 13);   // um tiquinho de poeira
         BL[i] = 0; continue;
       }
       BX[i] = x1; BY[i] = y1;
@@ -1062,13 +1116,21 @@
     }
   }
   function stepFx(dt) {                 // as partículas, as manchas e os textos (andam até fora do jogo)
+    // o tremor e o tranco da tela param aqui, e não no passo do jogo: depois da morte (ou da vitória) o jogo não anda mais,
+    // e a tela ficava tremendo para sempre
+    fxT += dt;
+    shake = Math.max(0, shake - dt * 14);
+    var kd = Math.exp(-dt * 18); kickX *= kd; kickY *= kd;
+    if (Math.abs(kickX) + Math.abs(kickY) < 0.04) kickX = kickY = 0;
+    kLive = 0;
+    for (var k = 0; k < MAXK; k++) if (KT[k] >= 0) { if (fxT - KT[k] >= KD[k]) KT[k] = -1; else kLive++; }
     qLive = 0;
     for (var i = 0; i < MAXP; i++) {
       if (QL[i] <= 0) continue;
       QL[i] -= dt;
       if (QL[i] <= 0) continue;
       qLive++;
-      var dk = Math.exp(-dt * (QC[i] >= 3 && QC[i] <= 6 ? 1.6 : 5));
+      var dk = Math.exp(-dt * (QC[i] >= 3 && QC[i] <= 6 ? 1.6 : QC[i] === 9 ? 6.5 : 5));
       QX[i] += QVX[i] * dt; QY[i] += QVY[i] * dt; QVX[i] *= dk; QVY[i] *= dk;
     }
     for (var f = floats.length - 1; f >= 0; f--) if (T - floats[f].t > floats[f].life) floats.splice(f, 1);
@@ -1080,7 +1142,9 @@
   var night = 0, nightGoal = 0, hover = null;
   function render() {
     var w = canvas.width, h = canvas.height, sx = 0, sy = 0;
-    if (shake > 0 && !reduced) { sx = (Math.random() - 0.5) * shake * dpr; sy = (Math.random() - 0.5) * shake * dpr; }
+    // o tremor (aleatório) mais o tranco do tiro, arredondados no pixel do canvas: a imagem da cena não borra ao tremer
+    if ((shake > 0 || kickX || kickY) && !reduced) { sx = Math.round(((Math.random() - 0.5) * shake + kickX) * dpr); sy = Math.round(((Math.random() - 0.5) * shake + kickY) * dpr); }
+    camX = sx; camY = sy;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     if (sx || sy) { ctx.fillStyle = '#0b0b0b'; ctx.fillRect(0, 0, w, h); }
     var full = night >= 1 && nightOk && lampFade >= 1;
@@ -1130,34 +1194,37 @@
         if (DT[i] <= 0) continue;
         var age = gameT - DT[i], a = age < 0 ? 0 : 1 - age / 14;
         if (a <= 0) { DT[i] = 0; continue; }
-        ctx.globalAlpha = 0.34 * a; ctx.fillStyle = '#2f5a2c';
-        ctx.beginPath(); ctx.ellipse(DX[i], DY[i], DR[i] * 1.15, DR[i] * 0.9, (i % 5) * 0.6, 0, TAU); ctx.fill();
+        ctx.globalAlpha = 0.4 * a; ctx.fillStyle = '#2f5a2c';
+        ctx.beginPath(); ctx.ellipse(DX[i], DY[i], DR[i] * 1.25, DR[i] * 0.82, DA[i], 0, TAU);
+        for (var j = i * 5; j < i * 5 + 5; j++) if (DSR[j] > 0) { ctx.moveTo(DSX[j] + DSR[j], DSY[j]); ctx.arc(DSX[j], DSY[j], DSR[j], 0, TAU); }
+        ctx.fill();
       }
       ctx.globalAlpha = 1;
       // as sombras dos zumbis, num caminho só
       ctx.beginPath();
-      for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on) continue; ctx.moveTo(z.x + 0.045 + z.r, z.y + 0.06); ctx.arc(z.x + 0.045, z.y + 0.06, z.r, 0, TAU); }
+      for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on) continue; ctx.moveTo(z.x + 0.045 + z.dr, z.y + 0.06); ctx.arc(z.x + 0.045, z.y + 0.06, z.dr, 0, TAU); }
       ctx.globalAlpha = 0.32; ctx.fillStyle = '#000'; ctx.fill(); ctx.globalAlpha = 1;
       // os zumbis: a cor de cada tipo vezes a luz que chega nele (em 9 tons), um lote por tipo e tom
-      for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (z.on) z.b = Math.round(lightAt(z.x, z.y) * 8); }
+      for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on) continue; z.b = Math.round(lightAt(z.x, z.y) * 8); var pk = reduced ? 0 : 1 - (T - z.pop) / 120; z.dr = z.r * (pk > 0 ? 1 + 0.15 * pk : 1); }
       for (k = 0; k < KINDS.length; k++) {
         var K = ZK[KINDS[k]];
         for (b = 2; b <= 10; b++) {
           var any = false, lb = b / 8;
           ctx.beginPath();
-          for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on || z.kind !== KINDS[k] || z.b !== b) continue; any = true; ctx.moveTo(z.x + z.r, z.y); ctx.arc(z.x, z.y, z.r, 0, TAU); }
+          for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on || z.kind !== KINDS[k] || z.b !== b) continue; any = true; ctx.moveTo(z.x + z.dr, z.y); ctx.arc(z.x, z.y, z.dr, 0, TAU); }
           if (!any) continue;
           ctx.fillStyle = rgb(K.c, lb); ctx.fill();
           ctx.lineWidth = Math.max(PX * 1.2, 0.035); ctx.strokeStyle = rgb(K.c, lb * 0.55); ctx.stroke();
           ctx.beginPath();
-          for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on || z.kind !== KINDS[k] || z.b !== b) continue; var hr = z.r * 0.36; ctx.moveTo(z.x - z.r * 0.3 + hr, z.y - z.r * 0.32); ctx.arc(z.x - z.r * 0.3, z.y - z.r * 0.32, hr, 0, TAU); }
+          for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on || z.kind !== KINDS[k] || z.b !== b) continue; var hr = z.dr * 0.36; ctx.moveTo(z.x - z.dr * 0.3 + hr, z.y - z.dr * 0.32); ctx.arc(z.x - z.dr * 0.3, z.y - z.dr * 0.32, hr, 0, TAU); }
           ctx.fillStyle = rgb(K.c, Math.min(1.3, lb * 1.28)); ctx.fill();
         }
       }
       // o clarão branco de quem levou tiro
       ctx.beginPath(); var anyHit = false;
-      for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on || z.hit < T) continue; anyHit = true; ctx.moveTo(z.x + z.r, z.y); ctx.arc(z.x, z.y, z.r, 0, TAU); }
-      if (anyHit) { ctx.globalAlpha = 0.7; ctx.fillStyle = '#fff'; ctx.fill(); ctx.globalAlpha = 1; }
+      for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on || z.hit < T) continue; anyHit = true; ctx.moveTo(z.x + z.dr, z.y); ctx.arc(z.x, z.y, z.dr, 0, TAU); }
+      if (anyHit) { ctx.globalAlpha = 0.75; ctx.fillStyle = '#fff'; ctx.fill(); ctx.globalAlpha = 1; }
+      if (kLive) drawDying();
       // a vida dos grandões e do chefão
       for (i = 0; i < MAXZ; i++) {
         z = ZS[i]; if (!z.on || (z.kind !== 'brute' && z.kind !== 'boss') || z.hp >= z.max) continue;
@@ -1183,9 +1250,9 @@
     ctx.globalCompositeOperation = 'lighter';
     if (flash > 0.02 && flashR) {
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = Math.min(1, flash) * 0.9;
-      ctx.drawImage(flashC, W * dpr / 2 - flashR, H * dpr / 2 - flashR);
-      ctx.globalAlpha = 1; world(ctx);
-      var tx = ca * (PR + bl * 0.95), ty = sa * (PR + bl * 0.95), fs = 0.14 + 0.13 * G.flash;
+      ctx.drawImage(flashC, W * dpr / 2 - flashR + camX, H * dpr / 2 - flashR + camY);
+      ctx.globalAlpha = 1; world(ctx, camX, camY);
+      var tx = ca * (PR + bl * 0.95), ty = sa * (PR + bl * 0.95), fs = (0.14 + 0.13 * G.flash) * flashK;
       ctx.save(); ctx.translate(tx, ty); ctx.rotate(aim); ctx.globalAlpha = Math.min(1, flash * 1.2);
       ctx.fillStyle = '#ffd590'; ctx.beginPath(); ctx.ellipse(fs * 0.6, 0, fs * 1.1, fs * 0.42, 0, 0, TAU); ctx.fill();
       ctx.fillStyle = '#fff4dc'; ctx.beginPath(); ctx.ellipse(fs * 0.3, 0, fs * 0.5, fs * 0.22, 0, 0, TAU); ctx.fill();
@@ -1211,20 +1278,58 @@
   }
   var TRAIL = [['rgba(255,206,128,0.34)', 'rgba(255,248,226,0.95)'], ['rgba(255,170,84,0.4)', 'rgba(255,240,212,1)'], ['rgba(255,190,110,0.3)', 'rgba(255,236,204,0.92)'], ['rgba(255,132,64,0.32)', 'rgba(255,222,170,0.95)']];
   var PSTR = PCOL.map(function (c) { return rgb(c); });
+  // as partículas, um caminho por cor: primeiro as que cobrem, depois as que somam luz, que viram risquinhos na direção em
+  // que vão (o risco encurta sozinho quando a faísca freia)
   function drawParts() {
     if (!qLive) return;
-    for (var c = 0; c < PCOL.length; c++) {
-      if (c === ADD) ctx.globalCompositeOperation = 'lighter';
-      var any = false;
-      ctx.beginPath();
-      for (var i = 0; i < MAXP; i++) {
-        if (QL[i] <= 0 || QC[i] !== c) continue;
-        var s = QS[i] * (c >= ADD || (c >= 3 && c <= 6) ? 1 : clamp(QL[i] / QM[i] * 1.6, 0, 1));
-        ctx.rect(QX[i] - s, QY[i] - s, s * 2, s * 2); any = true;
+    for (var pass = 0; pass < 2; pass++) {
+      ctx.globalCompositeOperation = pass ? 'lighter' : 'source-over';
+      for (var c = 0; c < PCOL.length; c++) {
+        if (PADD[c] !== pass) continue;
+        var any = false;
+        ctx.beginPath();
+        for (var i = 0; i < MAXP; i++) {
+          if (QL[i] <= 0 || QC[i] !== c) continue;
+          if (pass) {
+            var v = Math.hypot(QVX[i], QVY[i]), L = Math.max(0.03, v * 0.032) / (v || 1);
+            ctx.moveTo(QX[i] - QVX[i] * L, QY[i] - QVY[i] * L); ctx.lineTo(QX[i], QY[i]);
+          } else {
+            var s = QS[i] * (c >= 3 && c <= 6 ? 1 : clamp(QL[i] / QM[i] * 1.6, 0, 1));
+            ctx.rect(QX[i] - s, QY[i] - s, s * 2, s * 2);
+          }
+          any = true;
+        }
+        if (!any) continue;
+        if (pass) { ctx.lineCap = 'round'; ctx.lineWidth = PLW[c]; ctx.strokeStyle = PSTR[c]; ctx.stroke(); }
+        else { ctx.fillStyle = PSTR[c]; ctx.fill(); }
       }
-      if (any) { ctx.fillStyle = PSTR[c]; ctx.fill(); }
     }
     ctx.globalCompositeOperation = 'source-over';
+  }
+  // quem acabou de morrer: o corpo incha e some (branco no começo, como o clarão do acerto) e um anel claro abre em volta
+  function drawDying() {
+    var k, age, e;
+    for (k = 0; k < MAXK; k++) {
+      if (KT[k] < 0) continue;
+      age = (fxT - KT[k]) / KD[k]; if (age >= 1 || age < 0) continue;
+      e = 1 - (1 - age) * (1 - age) * (1 - age);
+      var rr = KR[k] * (reduced ? 1 : 1 + 0.42 * e);
+      ctx.beginPath(); ctx.arc(KX[k], KY[k], rr, 0, TAU);
+      ctx.globalAlpha = (1 - age) * (1 - age); ctx.fillStyle = rgb(KC[k], KB[k]); ctx.fill();
+      if (age < 0.35) { ctx.globalAlpha = (1 - age / 0.35) * 0.9; ctx.fillStyle = '#fff'; ctx.fill(); }
+    }
+    if (!reduced) {
+      ctx.globalCompositeOperation = 'lighter';
+      for (k = 0; k < MAXK; k++) {
+        if (KT[k] < 0) continue;
+        age = (fxT - KT[k]) / KD[k]; if (age >= 1 || age < 0) continue;
+        e = 1 - (1 - age) * (1 - age);
+        ctx.beginPath(); ctx.arc(KX[k], KY[k], KR[k] * (1.05 + 1.7 * e), 0, TAU);
+        ctx.globalAlpha = (1 - age) * 0.75; ctx.lineWidth = Math.max(PX * 1.2, KR[k] * 0.26 * (1 - age)); ctx.strokeStyle = rgb(KC[k], 1.45); ctx.stroke();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    ctx.globalAlpha = 1;
   }
   function drawFloats(sx, sy) {
     if (!floats.length) return;
@@ -1233,7 +1338,8 @@
     for (var i = 0; i < floats.length; i++) {
       var f = floats[i], q = (T - f.t) / f.life, px = (W / 2 + f.x * S) * dpr + sx, py = (H / 2 + (f.y - q * (f.big ? 0.9 : 0.7)) * S) * dpr + sy;
       ctx.globalAlpha = q < 0.7 ? 1 : (1 - q) / 0.3;
-      ctx.font = '700 ' + Math.round((f.big ? 17 : 12) * dpr) + 'px Archivo, system-ui, sans-serif';
+      var pop = f.pop && !reduced && q < 0.22 ? 1 + 0.38 * Math.sin(q / 0.22 * Math.PI) : 1;      // o "+$" pula ao aparecer
+      ctx.font = '700 ' + Math.round((f.big ? 17 : 12) * pop * dpr) + 'px Archivo, system-ui, sans-serif';
       ctx.lineWidth = 3 * dpr; ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.strokeText(f.text, px, py);
       ctx.fillStyle = f.gold ? '#f6c56b' : '#fff'; ctx.fillText(f.text, px, py);
     }
@@ -1256,7 +1362,7 @@
     if (on === paused || (on && !live())) return;
     paused = on;
     firing = keyFire = false; keyTurn = 0;
-    if (on) { pausedAt = now(); shake = 0; pauseBanner(); if (!quiet) say(tr(['Game paused', 'Jogo pausado'])); }
+    if (on) { pausedAt = now(); shake = kickX = kickY = 0; pauseBanner(); if (!quiet) say(tr(['Game paused', 'Jogo pausado'])); }
     else {
       var d = now() - pausedAt;
       floats.forEach(function (f) { f.t += d; });            // os textos que sobem continuam de onde pararam
@@ -1427,10 +1533,10 @@
   }
   nextBtn.addEventListener('click', act);
   resetBtn.addEventListener('click', function () {
-    clearTimeout(codeTimer);
+    clearTimeout(codeTimer); clearTimeout(endTimer);
     built = 0; stepT = []; stepEnd = []; fin = []; lamps = []; hudN = 0; state = 'idle'; paused = false;
     for (var i = 0; i < MAXZ; i++) ZS[i].on = false;
-    zAlive = 0; BL.fill(0); QL.fill(0); qLive = 0; DT.fill(0); floats = [];
+    zAlive = 0; BL.fill(0); QL.fill(0); qLive = 0; DT.fill(0); KT.fill(-1); kLive = 0; floats = []; shake = kickX = kickY = stopT = 0;
     gunI = 0; dmgLvl = 0; mag = GUNS[0].mag; money = 0; hp = 100; wave = 0; kills = 0;
     hideBanner(); codeEl.classList.remove('is-folded'); codeEl.textContent = '';
     if (tool !== 'build') { ensureCity(); if (tool !== 'light') ensureLamps(); if (tool === 'script') { ensureHud(); play(); } }
@@ -1526,12 +1632,16 @@
     if (night !== nightGoal) { night += (nightGoal - night) * (1 - Math.exp(-dt * 3.4)); if (Math.abs(nightGoal - night) < 0.003) night = nightGoal; if (night > 0 && !nightOk) relight(); }
     if (lampFade < 1) lampFade = clamp((T - lampFadeT) / 320, 0, 1);
     var run = tool === 'script' && !paused && live(), frozen = paused && tool === 'script';
-    if (run) { var left = dt * timeScale; while (left > 1e-6) { var h = Math.min(left, 1 / 60); step(h); left -= h; if (state === 'over' || state === 'won') break; } }
+    if (run) {
+      var left = dt * timeScale;
+      if (stopT > 0) { var held = Math.min(stopT, dt); stopT -= held; left = (dt - held) * timeScale; }   // o tranco de matar um grandão
+      while (left > 1e-6) { var h = Math.min(left, 1 / 60); step(h); left -= h; if (state === 'over' || state === 'won') break; }
+    }
     if (!frozen) stepFx(dt);
     render();
     if (run || tool === 'script') updateHud();
     cost = cost * 0.95 + (performance.now() - c0) * 0.05;
-    var busy = run || night !== nightGoal || building() || (!frozen && (qLive > 0 || floats.length || shake > 0)) || lampFade < 1 || (tool === 'light' && hover);
+    var busy = run || night !== nightGoal || building() || (!frozen && (qLive > 0 || kLive > 0 || floats.length || shake > 0 || kickX || kickY)) || lampFade < 1 || (tool === 'light' && hover);
     if (busy) wake(); else lastT = 0;
   }
   function setVisible(v) {

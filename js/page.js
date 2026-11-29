@@ -5,8 +5,8 @@
   var root = document.documentElement;
 
   // ---------- Portfólio: imagens e vídeos de portfolio.json ----------
-  // Os trabalhos ficam agrupados por área: um cartão por área (Environments, 3D...), cada um com o nome na cor dela e até
-  // quatro fotos daquela área à vista. Um trabalho pode ter até quatro imagens: no visualizador, uma tira com as miniaturas leva
+  // Os trabalhos ficam agrupados por área: um cartão por área (Environments, 3D...), cada um com o nome na cor dela e uma
+  // pilha de fotos daquela área. Um trabalho pode ter até quatro imagens: no visualizador, uma tira com as miniaturas leva
   // direto a cada uma, e as setas andam pelos trabalhos da área. Cada trabalho tem um link próprio, que abre a página
   // direto nele.
   var list = document.querySelector('.media'), box = document.querySelector('.lightbox');
@@ -121,7 +121,6 @@
       sharpList.push(item);
       im.addEventListener('load', function () { check(item); });
       if (im.complete && im.naturalWidth) check(item);
-      return item;
     }
     function check(it) {
       var im = it.im;
@@ -301,7 +300,7 @@
 
     // ---------- As áreas ----------
     // Os trabalhos ficam agrupados por área (Environments, 3D, VFX...): um cartão por área, no tom do fundo, com o nome na
-    // cor dela, a contagem e até quatro fotos daquela área à vista (a capa do trabalho mais novo, grande, e as outras menores). A
+    // cor dela e uma pilha de fotos impressas (a capa do trabalho mais novo por cima e até duas por trás, giradas). A
     // área entra na ordem do trabalho mais novo dela (portfolio.json já vem do mais novo para o mais velho). Um trabalho
     // de uma categoria que não está na lista fica numa área "Outros trabalhos".
     // A cor de cada área: a do nome dela, do brilho em volta, do fogo e do pó (o cartão é escuro, como o resto do site).
@@ -338,89 +337,23 @@
     function groupOf(item) { var c = catOf(item) || OTHER; return groups().filter(function (g) { return g.cat.id === c.id; })[0]; }
     // o visualizador anda dentro da área aberta: os trabalhos dela, cada um com as fotos dele
     function setGroup(g) { shownItems = g ? g.works.slice() : []; build(); }
-    // o que o cartão mostra: a capa de cada trabalho da área, do mais novo para o mais velho (as fotos extras de cada
-    // trabalho ficam para o visualizador), menos o trabalho do destaque, que já está grande logo acima (numa área que só
-    // tem ele, ele fica); e quantas fotos a área tem ao todo, para a contagem
-    function coversOf(g) {
-      var top = featured(), ws = g.works.length > 1 ? g.works.filter(function (it) { return it !== top; }) : g.works;
-      return ws.map(function (it) { return { item: it, k: 0 }; });
+    // as fotos de trás da pilha do cartão (ver acard): as capas dos outros trabalhos da área, do mais novo para o mais velho,
+    // e, numa área com poucos trabalhos, as fotos extras do trabalho de cima (a pilha é dele); até duas. Vídeo sem capa
+    // não entra (não há imagem para mostrar)
+    function backsOf(g) {
+      var out = [];
+      g.works.slice(1).forEach(function (it) { if (!(it.type === 'video' && !it.poster)) out.push(cover(it)); });
+      extras(g.works[0]).forEach(function (m) { out.push(m.thumb || m.src); });
+      return out.slice(0, 2);
     }
     function photoCount(g) { return g.works.reduce(function (n, it) { return n + 1 + extras(it).length; }, 0); }
 
-    // ---------- O destaque ----------
-    // Em cima das áreas, um trabalho grande, quase da largura da página: o primeiro de portfolio.json, o que o painel marca
-    // como "Destaque" (um envio novo entra no topo; para destacar outro, é só subir ele para o topo da lista no painel,
-    // arrastando ou pelas setas). É a primeira impressão da seção: a capa inteira, a
-    // área na cor dela, o nome, a descrição e "Ver as fotos". Um toque abre o visualizador nele, e as setas andam pela
-    // área dele. Ele fica nas duas vistas (áreas e área aberta): sumir com ele ao abrir uma área faria a página pular. Trocar
-    // de vista ou de idioma não refaz a imagem (piscaria), só os textos.
-    var feat = null, featSeen = !reduced && window.IntersectionObserver ? new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { featSeen.unobserve(e.target); e.target.classList.remove('is-waiting'); } });
-    }) : null;
-    function featured() { return items && items.length ? items[0] : null; }
-    function drawFeature() {
-      var item = featured();
-      if (!item) { if (feat) feat.hidden = true; return; }
-      var g = groupOf(item), hue = hueOf(g.cat.id), of = extras(item).length + 1, film = item.type === 'video' || item.type === 'youtube';
-      if (!feat || feat.hrItem !== item) {
-        if (feat) feat.remove();
-        feat = document.createElement('button'); feat.type = 'button'; feat.className = 'feature';
-        feat.hrItem = item;
-        var frame = document.createElement('span'), im, cap = document.createElement('span');
-        frame.className = 'feature__media';
-        // a capa, como nos cartões: vídeo sem capa mostra o próprio vídeo parado; YouTube sem capa, a maior do YouTube (a
-        // média, de 480 px, ficaria borrada deste tamanho); foto, a miniatura e a imagem inteira quando a tela pede
-        if (item.type === 'video' && !item.poster) { im = document.createElement('video'); im.src = item.src; im.muted = true; im.playsInline = true; im.preload = 'metadata'; }
-        else {
-          im = document.createElement('img'); im.alt = ''; im.decoding = 'async';
-          if (item.type === 'youtube' && !item.poster) {
-            im.onerror = function () { im.onerror = null; im.src = 'https://i.ytimg.com/vi/' + ytId(item.src) + '/hqdefault.jpg'; };
-            im.src = 'https://i.ytimg.com/vi/' + ytId(item.src) + '/maxresdefault.jpg';
-          } else im.src = cover(item);
-          if (item.type === 'image' && item.thumb) feat.hrSharp = sharp(im, item.src, item.orig);
-        }
-        frame.appendChild(im); feat.appendChild(frame);
-        cap.className = 'feature__cap';
-        cap.innerHTML = '<span class="feature__kicker"><span class="feature__area"></span><span class="feature__tag"></span></span>' +
-          '<span class="feature__title"></span><span class="feature__desc"></span>' +
-          '<span class="feature__foot"><span class="feature__cta"></span><time class="feature__date"></time></span>';
-        feat.appendChild(cap);
-        feat.addEventListener('click', function () {
-          var it = feat.hrItem;
-          setGroup(groupOf(it));
-          for (var s = 0; s < slides.length; s++) if (slides[s].item === it && !slides[s].k) { open(s); return; }
-        });
-        feat.hrNew = true;
-      } else if (feat.hrSharp && !feat.hrSharp.done) sharpList.push(feat.hrSharp);   // render() zera a lista
-      // na página: depois do aviso de trabalho que saiu, antes da barra da área aberta (ou da grade)
-      var ref = bar && bar.parentNode === list.parentNode ? bar : list;
-      if (feat.nextSibling !== ref) list.parentNode.insertBefore(feat, ref);
-      feat.hidden = false;
-      // a chegada: só quando ele começa fora da tela (no pé da primeira tela ele já está à vista, e sumir com ele lá deixava
-      // um buraco preto), e logo no primeiro pixel que aparece
-      if (feat.hrNew) {
-        feat.hrNew = false;
-        if (featSeen && feat.getBoundingClientRect().top > window.innerHeight) { feat.classList.add('is-waiting'); featSeen.observe(feat); }
-      }
-      feat.style.setProperty('--c', hue); feat.style.setProperty('--c-rgb', rgbOf(hue));
-      feat.querySelector('.feature__area').textContent = catName(g.cat);
-      feat.querySelector('.feature__tag').textContent = pt() ? 'Destaque' : 'Featured';
-      feat.querySelector('.feature__title').textContent = title(item);
-      var d = feat.querySelector('.feature__desc'); d.textContent = desc(item); d.hidden = !desc(item);
-      feat.querySelector('.feature__cta').textContent = film ? (pt() ? 'Ver o vídeo' : 'Watch the video')
-        : of > 1 ? (pt() ? 'Ver as ' + of + ' fotos' : 'See all ' + of + ' photos') : (pt() ? 'Ver em tamanho cheio' : 'See it full size');
-      stamp(feat.querySelector('.feature__date'), item);
-      feat.setAttribute('aria-label', (film ? (pt() ? 'Abrir vídeo em destaque' : 'Open the featured video') : (pt() ? 'Abrir o trabalho em destaque' : 'Open the featured work')) + ': ' +
-        title(item) + ' (' + catName(g.cat) + (of > 1 ? (pt() ? ', ' + of + ' fotos' : ', ' + of + ' photos') : '') + ')');
-    }
-
     // ---------- Os cartões: as áreas e os trabalhos de uma área ----------
-    // Duas vistas na mesma grade. Nas áreas, um cartão por área, com as capas dos 4 trabalhos mais novos dela; o cartão
-    // inteiro é um botão que abre a área. Aberta uma área, um cartão por trabalho dela, e em cima a barra com o Voltar e o
+    // Duas vistas na mesma grade. Nas áreas, um cartão por área, com uma pilha de fotos impressas: a capa do trabalho mais
+    // novo por cima e até duas fotos por trás; o cartão inteiro é um botão que abre a área. Aberta uma área, um cartão por trabalho dela, e em cima a barra com o Voltar e o
     // nome da área; um toque no cartão abre o visualizador, e as setas andam pelos trabalhos da área. Abrir uma área ou
     // voltar põe fogo em todos os cartões, na cor da área, e eles viram pó; os novos se formam do pó (js/fx.js e
     // js/ash.js). Quem pediu menos movimento vê só a troca.
-    var SHOW = 4;                     // trabalhos à vista por cartão de área: os 4 mais novos (o maior em cima)
     var view = null;                  // a área aberta (a chave dela), ou null nas áreas
     var bar = null, barBack = null, barName = null, barSaid = null, swapping = false;
     function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
@@ -491,7 +424,7 @@
 
     // uma capa (a "folha"): a foto do trabalho, o nome e a data na grande, a dobra quando ele tem mais fotos; live: é um
     // botão que abre o visualizador (nos cartões de trabalho); nos de área, quem recebe o toque é o cartão inteiro
-    function tile(g, p, main, more, live) {
+    function tile(g, p, main, live) {
       var item = p.item, b = document.createElement(live ? 'button' : 'span'), m;
       var film = !p.k && (item.type === 'video' || item.type === 'youtube');
       b.className = 'acard__tile' + (main ? ' acard__tile--main' : '') + (film ? ' acard__tile--video' : '');
@@ -539,8 +472,6 @@
         day.className = 'acard__date'; stamp(day, item); if (!day.hidden) cap.appendChild(day);
         if (cap.childNodes.length) { page.appendChild(cap); b.classList.add('is-veiled'); } else cap = null;     // is-veiled: ver site.css
       }
-      // na última capa à vista de um cartão de área, quantos trabalhos a mais a área tem
-      if (more) { b.classList.add('is-veiled'); var mo = document.createElement('span'); mo.className = 'acard__more'; mo.setAttribute('aria-hidden', 'true'); mo.textContent = '+' + more; page.appendChild(mo); }
       if (live) {
         var of = more1.length + 1, label = film ? (pt() ? 'Abrir vídeo' : 'Open video') : (pt() ? 'Abrir imagem' : 'Open image');
         b.type = 'button';
@@ -561,14 +492,22 @@
     }
     function acard(g) {
       var li = document.createElement('li'), head = document.createElement('div'), name = document.createElement('h3');
-      var grid = document.createElement('div'), hue = hueOf(g.cat.id), covers = coversOf(g), shown = covers.slice(0, SHOW), go = document.createElement('button');
+      var grid = document.createElement('div'), hue = hueOf(g.cat.id), go = document.createElement('button');
       li.className = 'acard'; li.dataset.area = g.cat.id;
       li.style.setProperty('--c', hue); li.style.setProperty('--c-rgb', rgbOf(hue));
       head.className = 'acard__head';
       name.className = 'acard__name'; name.textContent = catName(g.cat);
       head.appendChild(name); li.appendChild(head);
-      grid.className = 'acard__grid'; grid.dataset.n = String(shown.length);
-      shown.forEach(function (p, j) { grid.appendChild(tile(g, p, j === 0, j === shown.length - 1 ? covers.length - shown.length : 0, false)); });
+      // A pilha: por trás, até duas fotos impressas, giradas, espiando pelos lados (só enfeite: o leitor de tela não as lê);
+      // por cima, a capa do trabalho mais novo, reta, com o nome, a data e a dobra (ver .acard__grid no CSS)
+      grid.className = 'acard__grid';
+      backsOf(g).forEach(function (src, j) {
+        var back = document.createElement('span'), im = document.createElement('img');
+        back.className = 'acard__back acard__back--' + (j + 1); back.setAttribute('aria-hidden', 'true');
+        im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.src = src;
+        back.appendChild(im); grid.appendChild(back);
+      });
+      grid.appendChild(tile(g, { item: g.works[0], k: 0 }, true, false));
       li.appendChild(grid);
       // o cartão inteiro é o botão que abre a área
       go.type = 'button'; go.className = 'acard__go';
@@ -582,7 +521,7 @@
       var li = document.createElement('li'), hue = hueOf(g.cat.id);
       li.className = 'wcard';
       li.style.setProperty('--c', hue); li.style.setProperty('--c-rgb', rgbOf(hue));
-      li.appendChild(tile(g, { item: item, k: 0 }, true, 0, true));
+      li.appendChild(tile(g, { item: item, k: 0 }, true, true));
       return li;
     }
     // a barra da área aberta: o Voltar e o nome da área, na cor dela (e um aviso escondido para quem usa leitor de tela)
@@ -640,8 +579,13 @@
         if (!e.isIntersecting) return;
         arrive.unobserve(e.target);
         e.target.classList.add('is-in');         // e a dobra do canto das capas se abre (ver .acard__tile.has-more no CSS)
-        [].forEach.call(e.target.querySelectorAll('.acard__head, .acard__tile'), function (el, j) {
+        [].forEach.call(e.target.querySelectorAll('.acard__head, .acard__grid'), function (el, j) {
           el.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: j * 70, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' });
+        });
+        // as fotos de trás saem de baixo da capa e se abrem no lugar delas, como cartas sendo dadas (o giro e o
+        // deslocamento delas são rotate e translate no CSS, que a animação leva do zero até eles)
+        [].forEach.call(e.target.querySelectorAll('.acard__back'), function (el, j) {
+          el.animate([{ rotate: '0deg', translate: '0 0' }, {}], { duration: 720, delay: 380 + j * 110, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' });
         });
       });
     }, { threshold: 0.2 }) : null;
@@ -652,11 +596,10 @@
       list.textContent = ''; sharpList = [];
       turners.forEach(function (t) { if (turnSeen) turnSeen.unobserve(t.el); }); turners = [];
       startTurns();                             // o relógio das viradas recomeça com a vista nova
-      if (!items || !items.length) { shownItems = []; build(); drawBar(null); drawFeature(); return; }      // sem itens, fica o estado vazio (.empty)
+      if (!items || !items.length) { shownItems = []; build(); drawBar(null); return; }      // sem itens, fica o estado vazio (.empty)
       var gs = groups(), open = view ? gs.filter(function (g) { return g.cat.id === view; })[0] : null, made = [];
       if (view && !open) view = null;           // a área aberta ficou sem trabalhos (o dono apagou): de volta às áreas
       drawBar(open);
-      drawFeature();
       list.classList.toggle('is-works', !!open);
       if (open) open.works.forEach(function (it) { var li = wcard(open, it); list.appendChild(li); made.push(li); });
       else gs.forEach(function (g) {

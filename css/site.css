@@ -264,7 +264,7 @@ html:not(.js) .headline--next { display: none; }
 .section__lead { margin: 16px auto 0; max-width: 48ch; color: var(--muted); text-wrap: balance; }
 .no-work .work__lead, html:not(.js) .work__lead { display: none; }      /* sem itens: quem fala é o estado vazio */
 /* No computador e no tablet, a abertura deixa o começo dos trabalhos à vista no pé da primeira tela: o título da seção e o
-   topo do destaque aparecem embaixo da janela e chamam para rolar (antes a abertura era a tela inteira, só com texto, e
+   topo dos cartões aparecem embaixo da janela e chamam para rolar (antes a abertura era a tela inteira, só com texto, e
    quem chegava para ver trabalho não via nenhum). A janela nunca fica menor que 640 px: o título, a nota e a seta cabem
    nela até numa tela de 720 de altura. */
 @media (min-width: 761px) and (min-height: 540px) {
@@ -277,8 +277,7 @@ html:not(.js) .headline--next { display: none; }
 /* Trabalhos: um cartão por área (js/page.js), três por fileira (dois no tablet, um no celular); a última fileira fica no
    centro. O cartão é no tom do fundo (um véu claro bem leve por cima do grafite, como os espaços vazios e o estúdio),
    com a borda fina de sempre; a cor da área fica só no nome, com um brilho dela (o JavaScript põe no cartão --c, a cor,
-   e --c-rgb, a mesma em números). Dentro, as capas dos 4 trabalhos mais novos da área num mosaico: a do mais novo,
-   grande, e as outras menores embaixo. */
+   e --c-rgb, a mesma em números). Dentro, uma pilha de fotos impressas da área (ver .acard__grid). */
 .media { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
 .work { position: relative; }
 /* o fogo do cartão (js/fx.js): o canvas fica na frente dos cartões, então as chamas de um cartão passam por cima do
@@ -291,60 +290,6 @@ html:not(.js) .headline--next { display: none; }
 /* o aviso de quem abriu o link de um trabalho que saiu do portfólio */
 .work__gone { width: fit-content; max-width: 100%; margin: -8px auto 32px; padding: 10px 18px; border-radius: 999px; background: rgba(255, 255, 255, 0.045); box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; color: var(--soft); text-align: center; }
 .work__gone[hidden] { display: none; }
-/* O destaque (js/page.js): um trabalho grande em cima das áreas, a primeira impressão da seção. A capa inteira, quase da
-   largura da página, e por cima, no pé, a área na cor dela, o nome, a descrição e o "Ver as fotos". Ele todo é um botão
-   que abre o visualizador. A capa não cresce com o mouse (uma camada à parte por baixo do texto deixaria as letras
-   borradas no Windows, ver "Texto nítido"): quem reage é o botão branco e a borda. */
-.feature {
-  position: relative; z-index: 1; display: block; width: 100%; aspect-ratio: 2 / 1; margin: 0 0 clamp(28px, 3.4vw, 44px); padding: 0; overflow: hidden;
-  border-radius: 16px; background: #1d1d1d; text-align: left; cursor: zoom-in;
-  box-shadow: 0 0 0 1px var(--line), 0 34px 60px -34px rgba(0, 0, 0, 0.95); transition: box-shadow .3s, opacity .8s var(--ease), transform .9s var(--ease);
-}
-.feature[hidden] { display: none; }
-.feature.is-waiting { opacity: 0; transform: translateY(22px); }       /* chega quando aparece na tela (o mesmo observador das áreas) */
-.feature__media { position: absolute; inset: 0; }
-.feature__media img, .feature__media video { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* o véu: um de baixo para cima e outro da esquerda para a direita, onde fica o texto. Juntos, o texto fica com 7:1 ou mais
-   até em cima de uma capa branca (o esboço do mapa), e o lado direito da foto continua claro. Começa transparente bem
-   acima do texto, para não parecer uma faixa */
-.feature__cap {
-  position: absolute; left: -1px; right: -1px; bottom: -1px; display: grid; justify-items: start; gap: 12px; pointer-events: none;
-  padding: clamp(96px, 13vw, 190px) clamp(22px, 4vw, 52px) clamp(22px, 3.2vw, 42px);
-  background:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.42) 35%, rgba(0, 0, 0, 0) 75%),
-    linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.55) 30%, rgba(0, 0, 0, 0.8) 62%, rgba(0, 0, 0, 0.9));
-}
-.feature__kicker { display: flex; align-items: center; gap: 12px; font-size: 12.5px; font-weight: 600; line-height: 1; letter-spacing: 0.09em; text-transform: uppercase; }
-/* a área: o nome em branco (em cima de foto, a cor dela não teria contraste) e a cor dela num ponto aceso ao lado */
-.feature__area { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); }
-.feature__area::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--ink)); box-shadow: 0 0 10px 1px rgb(var(--c-rgb, 255 255 255) / 0.7); }
-.feature__tag { padding-left: 12px; border-left: 1px solid rgba(255, 255, 255, 0.32); color: rgba(255, 255, 255, 0.86); }
-.feature__title { max-width: 20ch; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(32px, 4.4vw, 62px); line-height: 1.02; color: var(--ink); text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45); text-wrap: balance; }
-.feature__desc { max-width: 54ch; margin-top: -2px; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.45; color: rgba(255, 255, 255, 0.84); text-wrap: pretty; }
-.feature__desc[hidden], .feature__date[hidden] { display: none; }
-.feature__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 8px; }
-.feature__cta { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px 0 20px; border-radius: 999px; background: var(--ink); font-size: 14px; font-weight: 700; color: #111; transition: background .2s; }
-.feature__cta::after { content: ""; width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--i-down) center / contain no-repeat; mask: var(--i-down) center / contain no-repeat; transform: rotate(-90deg); transition: translate .25s var(--ease); }
-.feature__date { font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, 0.78); font-variant-numeric: tabular-nums; }
-@media (hover: hover) {
-  .feature:hover { box-shadow: 0 0 0 1px var(--line-strong), 0 34px 60px -34px rgba(0, 0, 0, 0.95); }
-  .feature:hover .feature__cta { background: #fff; }
-  .feature:hover .feature__cta::after { translate: 3px 0; }
-}
-.feature:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-@media (max-width: 960px) { .feature { aspect-ratio: 16 / 11; } }
-@media (max-width: 600px) {
-  .feature { aspect-ratio: 4 / 5; border-radius: 14px; }
-  /* no celular o texto ocupa a largura toda: o véu de baixo para cima faz quase todo o trabalho */
-  .feature__cap {
-    gap: 10px; padding: 120px 18px 18px;
-    background:
-      linear-gradient(90deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0) 80%),
-      linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.68) 26%, rgba(0, 0, 0, 0.86) 56%, rgba(0, 0, 0, 0.92));
-  }
-  .feature__desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-}
-@media (prefers-reduced-motion: reduce) { .feature { transition: box-shadow .3s; } .feature__cta::after { transition: none; } }
 .media > li {
   position: relative; flex: 0 0 calc((100% - 48px) / 3); display: flex; flex-direction: column; gap: 12px; padding: 16px 10px 10px; border-radius: 14px;
   background: rgba(255, 255, 255, 0.025);
@@ -356,13 +301,29 @@ html:not(.js) .headline--next { display: none; }
    "1 trabalho · 4 fotos" chamava atenção para o pouco; ela fica no rótulo do botão do cartão e na barra da área aberta) */
 .acard__head { display: grid; padding: 0 8px; }
 .acard__name { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(26px, 2.2vw, 32px); line-height: 1.08; color: var(--c, var(--ink)); text-shadow: 0 0 16px rgb(var(--c-rgb, 255 255 255) / 0.55); text-wrap: balance; }
-/* o mosaico: seis colunas, para caber uma, duas ou três fotos pequenas por igual embaixo da grande. A altura vem só da
-   proporção (as fotos ficam soltas dentro das casas: uma foto alta não estica o cartão) */
-.acard__grid { display: grid; gap: 6px; min-height: 0; aspect-ratio: 1 / 1.02; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: minmax(0, 1.75fr) minmax(0, 1fr); }
-.acard__grid[data-n="1"] { grid-template-rows: minmax(0, 1fr); }
-.acard__tile { position: relative; display: block; grid-column: span 2; min-width: 0; min-height: 0; overflow: hidden; border-radius: 7px; background: #1d1d1d; cursor: zoom-in; }
-.acard__tile--main, .acard__grid[data-n="2"] > .acard__tile { grid-column: 1 / -1; }
-.acard__grid[data-n="3"] > .acard__tile:not(.acard__tile--main) { grid-column: span 3; }
+/* A pilha de fotos (js/page.js, acard): a capa do trabalho mais novo da área é uma foto impressa, com a borda de papel
+   (o mesmo papel do verso da dobra), reta, por cima; por trás, até duas fotos (as capas dos outros trabalhos da área ou,
+   numa área com poucos, as fotos extras do trabalho de cima), giradas, espiando pelos lados, um pouco mais escuras. Com o
+   mouse, as de trás se abrem mais. A de cima não gira: letra girada sai mole (o nome e a data ficam nela). As de trás
+   giram com rotate e translate (e não transform), para a chegada (js/page.js) poder levar o giro do zero até eles. Antes
+   era um mosaico (a capa grande e três pequenas embaixo): as fotos ficavam apertadas e miúdas dentro do cartão. */
+.acard__grid { --paper: #ebe9e4; position: relative; min-height: 0; aspect-ratio: 1 / 1.04; margin: 8px 34px 24px; }
+.acard__tile { position: relative; display: block; min-width: 0; min-height: 0; overflow: hidden; border-radius: 7px; background: #1d1d1d; cursor: zoom-in; }
+.acard__grid > .acard__tile { position: absolute; inset: 0; z-index: 3; border-radius: 4px; box-shadow: 0 0 0 5px var(--paper), 0 0 0 6px rgba(0, 0, 0, 0.18), 0 22px 34px -14px rgba(0, 0, 0, 0.95); }
+.acard__back { position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: 4px; background: #1d1d1d; box-shadow: 0 0 0 5px #d8d5ce, 0 0 0 6px rgba(0, 0, 0, 0.2), 0 16px 28px -12px rgba(0, 0, 0, 0.9); scale: 0.92; rotate: -7deg; translate: -7% 2%; transition: rotate .6s var(--ease), translate .6s var(--ease); }
+.acard__back--2 { z-index: 2; scale: 0.9; rotate: 8deg; translate: 8% 1%; }
+.acard__back img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.acard__back::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.16); }      /* a de trás, na sombra da de cima */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .acard:hover .acard__back--1 { rotate: -10deg; translate: -10% 3%; }
+  .acard:hover .acard__back--2 { rotate: 11deg; translate: 11% 2%; }
+}
+/* no celular, o cartão é estreito: as de trás giram e saem um pouco menos, para ficarem dentro dele */
+@media (max-width: 600px) {
+  .acard__grid { margin: 6px 30px 22px; }
+  .acard__back { rotate: -5deg; translate: -5% 2%; }
+  .acard__back--2 { rotate: 6deg; translate: 6% 1%; }
+}
 .acard__tile:focus-visible { outline-offset: -3px; }       /* por dentro: a foto corta o que passa da borda */
 .acard__tile img, .acard__tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
 /* a foto cresce um pouco com o mouse: no cartão de trabalho, em cima dela; no de área, em cima do cartão (ele é um botão só) */
@@ -372,7 +333,7 @@ html:not(.js) .headline--next { display: none; }
    ficar no lugar. Numa tela a 125 ou 150%, a foto cobre a última fileira de pixels inteira e a sombra só até a fração dela:
    sobrava um fio claro da foto, quase sem escurecer, no pé da capa (e mais fraco, do lado), que parecia a próxima foto. */
 .acard__cap { position: absolute; left: -1px; right: -1px; bottom: -1px; display: grid; justify-items: start; gap: 5px; padding: 56px 17px 15px; text-align: left; pointer-events: none; background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.6) 50%, rgba(0, 0, 0, 0.88)); }
-/* Ainda o pé da capa com sombra (o nome, ou o "+3": .is-veiled, que js/page.js põe): numa tela a 125 ou 150%, a foto e a
+/* Ainda o pé da capa com sombra (o nome: .is-veiled, que js/page.js põe): numa tela a 125 ou 150%, a foto e a
    sombra são pintadas cada uma do seu jeito, e na fileira de pixels que fica só em parte dentro da capa a foto aparecia
    mais que a sombra. A foto é recortada na borda exata (nessas telas, 0,35 px antes, por baixo da sombra: medido, é o que
    apaga o fio sem escurecer a borda a 100 e a 200%); com o mouse, a foto cresce e iria para uma camada à parte da sombra
@@ -389,8 +350,6 @@ html:not(.js) .headline--next { display: none; }
 }
 .acard__title { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(20px, 1.6vw, 24px); line-height: 1.1; color: var(--ink); text-wrap: balance; }
 .acard__date { font-size: 12.5px; font-weight: 500; color: rgba(255, 255, 255, 0.76); font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55); }
-/* a última capa à vista diz quantos trabalhos a mais a área tem ("+2"); um toque abre o visualizador nela, e as setas seguem */
-.acard__more { position: absolute; inset: -1px; display: grid; place-items: center; background: rgba(0, 0, 0, 0.56); font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 28px; color: var(--ink); pointer-events: none; }
 /* A dobra (js/page.js): num trabalho com mais fotos, o canto de baixo da capa vem dobrado, como uma foto impressa com a
    ponta virada: o verso por cima (.acard__flap) e, no lugar do canto, o canto da próxima foto do trabalho (.acard__under),
    por baixo e no lugar exato dela, como numa pilha de fotos alinhadas: o que aparece pela dobra é o que vai estar ali
@@ -1059,7 +1018,7 @@ html.is-viewing { overflow: hidden; }
    mim, o recado do botão vermelho). No tamanho óptico de vitrine, que o navegador escolheria sozinho pelo tamanho da letra,
    os traços finos da Bodoni ficam com menos de um pixel e somem na tela: o "H" perdia a barra e "Henrique" virava "Ilenrique"
    (medido: a barra do H tem 0,2 px a 72 px no tamanho óptico 72, e 1 px no 16). */
-.area h3, .acard__name, .acard__title, .acard__more, .empty__title, .lightbox__title, .headline em, .about__hello, .window-toast { font-optical-sizing: none; font-variation-settings: var(--serif-text); }
+.area h3, .acard__name, .acard__title, .empty__title, .lightbox__title, .headline em, .about__hello, .window-toast { font-optical-sizing: none; font-variation-settings: var(--serif-text); }
 
 /* ===== Telas menores ===== */
 @media (max-width: 860px) {

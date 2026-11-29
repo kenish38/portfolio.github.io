@@ -7,7 +7,8 @@
 //   Interface   cada clique monta uma peça do HUD do jogo: vida, dinheiro, wave, a arma e o botão de upgrade
 //   Programar   o script roda e os zumbis começam a andar: 10 waves, cada uma com zumbis mais rápidos e mais fortes
 // Pular uma etapa faz as de antes sozinhas (a cena inteira sobe, os postes acendem, o HUD se monta).
-// O jogador é a bolinha dourada no meio do cruzamento; os zumbis são as bolinhas verdes e chegam pelas quatro ruas. Cada
+// O jogador, de jaqueta dourada, fica no meio do cruzamento; os zumbis (gente vista de cima, como ele, em tamanho de gente
+// perto dos carros) chegam pelas quatro ruas com os braços esticados. Cada
 // zumbi segue o caminho mais curto até o meio (um mapa de distâncias feito uma vez por cena), contornando os carros, o
 // ônibus e as barricadas; os tiros param nessas coisas, então é preciso mirar pelas brechas. Mira com o mouse (ou o dedo)
 // e segura para atirar. Cada zumbi morto dá dinheiro; o upgrade troca a arma (pistola, rifle, metralhadora, minigun) e,
@@ -498,7 +499,8 @@
     c.fillStyle = rgb(col, 0.92); c.fillRect(bx, by, 0.7, 0.55);
     c.fillStyle = rgb(col, 1.08); c.fillRect(bx, by, 0.7, 0.05); c.fillRect(bx, by, 0.05, 0.55);
     c.fillStyle = rgb([70, 66, 64]); c.fillRect(bx + 0.24, by + 0.47, 0.22, 0.08);
-    it.glow.push(['dot', bx + 0.35, by + 0.62, 0.32, [255, 206, 140]]);
+    it.glow.push(['dot', bx + 0.35, by + 0.62, 0.32, [bx, by, 0.7, 0.55], [255, 206, 140]]);     // a luz não sobe no teto da casinha
+    it.glow.push(['rect', bx + 0.24, by + 0.47, 0.22, 0.08, [255, 196, 124]]);                    // e a porta aberta, acesa
     for (a = 0; a < it.ac; a++) {   // as máquinas do ar-condicionado, no lado de longe
       var ax = it.cx - R.nx * (w / 2 - 0.6 - 0.55 * a) - 0.18, ay = it.cy - R.ny * (h / 2 - 1.25 - 0.35 * hash(it.seed, a, 5)) - 0.14;
       if ((it.heli || it.tank) && Math.hypot(ax + 0.17 - it.cx, ay + 0.13 - it.cy) < Math.min(w, h) * 0.38) continue;
@@ -861,7 +863,14 @@
         if (q[0] === 'dot') {
           gr = g.createRadialGradient(q[1], q[2], 0, q[1], q[2], q[3]);
           gr.addColorStop(0, glowRGB(col, 0.95)); gr.addColorStop(0.25, glowRGB(col, 0.4)); gr.addColorStop(1, glowRGB(col, 0));
-          g.fillStyle = gr; g.fillRect(q[1] - q[3], q[2] - q[3], q[3] * 2, q[3] * 2);
+          g.fillStyle = gr;
+          if (q.length > 5) {             // a luz da porta da casinha: só no chão do terraço, a parede barra o resto (sem isso,
+            var bk = q[4];                // o brilho redondo subia pela metade de baixo do teto da casinha)
+            g.save(); g.beginPath(); g.rect(q[1] - q[3], q[2] - q[3], q[3] * 2, q[3] * 2); g.rect(bk[0], bk[1], bk[2], bk[3]); g.clip('evenodd');
+            g.fillRect(q[1] - q[3], q[2] - q[3], q[3] * 2, q[3] * 2); g.restore();
+          } else g.fillRect(q[1] - q[3], q[2] - q[3], q[3] * 2, q[3] * 2);
+        } else if (q[0] === 'rect') {
+          g.fillStyle = glowRGB(col, 0.55); g.fillRect(q[1], q[2], q[3], q[4]);
         } else if (q[0] === 'spill') {      // da beira do toldo (ex, ey) para fora (ax, ay), na largura da loja
           g.save(); g.translate(q[1], q[2]); g.rotate(Math.atan2(q[4], q[3]) - Math.PI / 2);
           g.drawImage(spillSprite(), -(q[5] + 0.25), 0, (q[5] + 0.25) * 2, 1.05);
@@ -871,12 +880,39 @@
     }
     g.globalCompositeOperation = 'source-over';
   }
+  // Os telhados (dos prédios e das lojas), onde a luz dos postes não chega: o poste é mais baixo que o telhado e a
+  // luminária joga a luz para baixo. Sem isso, a poça de luz de um poste na esquina subia por cima do prédio ao lado.
+  // 255 no telhado, 0 no chão e o meio-termo no pixel da beira (como a beira desenhada, sem serrilhado na luz). Feita
+  // uma vez para cada cidade e tamanho (pôr ou tirar um poste não muda os telhados); por dentro, linhas inteiras de uma vez.
+  var roofM = null, roofKey = '', roofItems = null;
+  function roofMask(w, h, k, cx, cy) {
+    var key = w + 'x' + h + ':' + k + ':' + fin.join();
+    if (roofM && roofKey === key && roofItems === items) return roofM;
+    var m = roofM && roofM.length === w * h ? roofM.fill(0) : new Uint8Array(w * h), i, it, x, y;
+    function edge(row, x, x0, x1, vy) { var v = Math.round((Math.min(x + 1, x1) - Math.max(x, x0)) * vy * 255); if (v > m[row + x]) m[row + x] = v; }
+    for (i = 0; i < items.length; i++) {
+      it = items[i];
+      if ((it.k !== 'tower' && it.k !== 'shop') || it.hidden || !fin[it.step]) continue;
+      var x0 = cx + (it.cx - it.hw) * k, x1 = cx + (it.cx + it.hw) * k, y0 = cy + (it.cy - it.hh) * k, y1 = cy + (it.cy + it.hh) * k;
+      var xa = Math.max(0, Math.floor(x0)), xb = Math.min(w - 1, Math.ceil(x1) - 1), ya = Math.max(0, Math.floor(y0)), yb = Math.min(h - 1, Math.ceil(y1) - 1);
+      var ia = Math.max(xa, Math.ceil(x0)), ib = Math.min(xb, Math.floor(x1) - 1);     // as colunas inteiras dentro
+      for (y = ya; y <= yb; y++) {
+        var vy = Math.min(y + 1, y1) - Math.max(y, y0), row = y * w;
+        if (vy < 1 || ia > ib) { for (x = xa; x <= xb; x++) edge(row, x, x0, x1, vy); continue; }
+        m.fill(255, row + ia, row + ib + 1);
+        for (x = xa; x < ia; x++) edge(row, x, x0, x1, 1);
+        for (x = ib + 1; x <= xb; x++) edge(row, x, x0, x1, 1);
+      }
+    }
+    roofM = m; roofKey = key; roofItems = items;
+    return m;
+  }
   function relight() {
     var w = dayC.width, h = dayC.height;
     if (!w || !h) return;
     fit(nightC);
     var src = dayX.getImageData(0, 0, w, h).data, img = nightX.createImageData(w, h), out = img.data, n = w * h;
-    var I = new Float32Array(n), G2 = new Float32Array(n), k = S * dpr, cx = w / 2, cy = h / 2, th = noise();
+    var I = new Float32Array(n), G2 = new Float32Array(n), k = S * dpr, cx = w / 2, cy = h / 2, th = noise(), roof = roofMask(w, h, k, cx, cy);
     lamps.forEach(function (L) {
       var lx = cx + L.x * k, ly = cy + L.y * k, R = LAMP_R * k, R2 = R * R, hR = 0.8 * k, hR2 = hR * hR;
       var xa = Math.max(0, Math.floor(lx - R)), xb = Math.min(w - 1, Math.ceil(lx + R)), ya = Math.max(0, Math.floor(ly - R)), yb = Math.min(h - 1, Math.ceil(ly + R));
@@ -886,8 +922,10 @@
         for (var x = xa; x <= xb; x++) {
           var dx = x + 0.5 - lx, d2 = dx * dx + dy2;
           if (d2 >= R2) continue;
-          var f = 1 - d2 / R2; I[row + x] += f * f;
-          if (d2 < hR2) { var g = 1 - Math.sqrt(d2 / hR2); G2[row + x] += g * g * g; }
+          var o = row + x, m = roof[o];
+          if (m === 255) continue;
+          var s = 1 - m / 255, f = 1 - d2 / R2; I[o] += f * f * s;
+          if (d2 < hR2) { var g = 1 - Math.sqrt(d2 / hR2); G2[o] += g * g * g * s; }
         }
       }
     });
@@ -1051,25 +1089,31 @@
   }
 
   // ---------- O jogo ----------
-  var PR = 0.28;                        // o raio do jogador (gente: bem menor que um carro)
+  // A escala da cena: 1 casa = uns 2,2 m (o carro tem 0,94 de largura e 1,9 de comprimento). Gente vista de cima: os ombros
+  // (o raio é a metade da largura deles, uns 0,33 m), a cabeça e os braços. Antes o jogador e os zumbis eram bolinhas com o
+  // dobro disso (a cabeça quase do tamanho de um carro: o Henrique notou); a arma, o clarão, a cápsula e os pedaços acompanham.
+  var PR = 0.15;                        // o raio do jogador (a metade da largura dos ombros)
   var GUNS = [
-    { en: 'Pistol', pt: 'Pistola', dmg: 1.5, rate: 3.6, spread: 0.035, speed: 27, mag: 12, reload: 0.85, pierce: 0, len: 0.55, kick: 0.07, shake: 0, punch: 1.6, shell: 0.036, price: 0, barrel: [0.42, 0.09], flash: 0.55 },
-    { en: 'Rifle', pt: 'Rifle', dmg: 3.4, rate: 4.6, spread: 0.02, speed: 38, mag: 24, reload: 1.1, pierce: 1, len: 1.05, kick: 0.12, shake: 1.2, punch: 2.8, shell: 0.042, price: 110, barrel: [0.58, 0.09], flash: 0.75 },
-    { en: 'Machine gun', pt: 'Metralhadora', dmg: 2.1, rate: 11, spread: 0.07, speed: 32, mag: 60, reload: 1.45, pierce: 0, len: 0.82, kick: 0.06, shake: 0.7, punch: 1.2, shell: 0.038, price: 320, barrel: [0.54, 0.12], flash: 0.7 },
-    { en: 'Minigun', pt: 'Minigun', dmg: 2.2, rate: 24, spread: 0.1, speed: 35, mag: 240, reload: 2.0, pierce: 0, len: 1.15, kick: 0.035, shake: 0.9, punch: 0.7, shell: 0.036, price: 850, barrel: [0.6, 0.17], flash: 0.85, spin: 0.45 }
+    { en: 'Pistol', pt: 'Pistola', dmg: 1.5, rate: 3.6, spread: 0.035, speed: 27, mag: 12, reload: 0.85, pierce: 0, len: 0.55, kick: 0.045, shake: 0, punch: 1.6, shell: 0.022, price: 0, barrel: [0.2, 0.05], flash: 0.55 },
+    { en: 'Rifle', pt: 'Rifle', dmg: 3.4, rate: 4.6, spread: 0.02, speed: 38, mag: 24, reload: 1.1, pierce: 1, len: 1.05, kick: 0.07, shake: 1.2, punch: 2.8, shell: 0.026, price: 110, barrel: [0.4, 0.052], flash: 0.75 },
+    { en: 'Machine gun', pt: 'Metralhadora', dmg: 2.1, rate: 11, spread: 0.07, speed: 32, mag: 60, reload: 1.45, pierce: 0, len: 0.82, kick: 0.04, shake: 0.7, punch: 1.2, shell: 0.024, price: 320, barrel: [0.38, 0.07], flash: 0.7 },
+    { en: 'Minigun', pt: 'Minigun', dmg: 2.2, rate: 24, spread: 0.1, speed: 35, mag: 240, reload: 2.0, pierce: 0, len: 1.15, kick: 0.022, shake: 0.9, punch: 0.7, shell: 0.022, price: 850, barrel: [0.42, 0.1], flash: 0.85, spin: 0.45 }
   ];
   // punch: o tranco da tela para trás a cada tiro (em pixels), shell: o tamanho da cápsula que sai pelo lado
-  // os zumbis: o raio, a vida, a velocidade, a mordida (o estrago e o intervalo até a próxima) e quanto pagam. Depois de
-  // morder, o zumbi recua um pouco: um bando em volta tira vida aos poucos, e dá tempo de reagir.
+  function muzzle(G) { return PR * 0.35 + G.barrel[0]; }       // a boca do cano, à frente do jogador
+  // os zumbis: o raio, a vida, a velocidade, a mordida (o estrago e o intervalo até a próxima) e quanto pagam; c é a pele
+  // (verde) e cl a roupa rasgada. Depois de morder, o zumbi recua um pouco: um bando em volta tira vida aos poucos, e dá
+  // tempo de reagir. O tiro pega num raio um pouco maior que o dos ombros (HITR: os braços esticados para a frente também).
   var ZK = {
-    walker: { r: 0.27, heavy: 1, hp: 2.6, sp: 1.15, bite: 7, every: 0.9, pay: 4, c: [104, 186, 92] },
-    runner: { r: 0.22, heavy: 0.78, hp: 1.7, sp: 2.0, bite: 5, every: 0.7, pay: 6, c: [160, 222, 106] },
-    brute: { r: 0.4, heavy: 1.5, hp: 12, sp: 0.82, bite: 14, every: 1.0, pay: 14, c: [62, 134, 70] },
-    boss: { r: 0.62, heavy: 2.4, hp: 300, sp: 0.64, bite: 16, every: 1.1, pay: 250, c: [86, 160, 78] }
+    walker: { r: 0.15, heavy: 1, hp: 2.6, sp: 1.15, bite: 7, every: 0.9, pay: 4, c: [104, 186, 92], cl: [84, 94, 114] },
+    runner: { r: 0.13, heavy: 0.78, hp: 1.7, sp: 2.0, bite: 5, every: 0.7, pay: 6, c: [160, 222, 106], cl: [128, 92, 74] },
+    brute: { r: 0.22, heavy: 1.5, hp: 12, sp: 0.82, bite: 14, every: 1.0, pay: 14, c: [62, 134, 70], cl: [72, 68, 62] },
+    boss: { r: 0.36, heavy: 2.4, hp: 300, sp: 0.64, bite: 16, every: 1.1, pay: 250, c: [86, 160, 78], cl: [96, 56, 62] }
   };
+  var HITR = 0.1;
   var KINDS = ['walker', 'runner', 'brute', 'boss'];
   var MAXZ = 140, ZS = [], zAlive = 0;
-  for (var zi = 0; zi < MAXZ; zi++) ZS.push({ on: false, id: zi, kind: 'walker', heavy: 1, x: 0, y: 0, r: 0.27, hp: 1, max: 1, sp: 1, bite: 1, every: 1, cd: 0, pay: 0, hit: 0, kx: 0, ky: 0, seed: 0, b: 0, dr: 0.27, pop: -1e9, atk: false });
+  for (var zi = 0; zi < MAXZ; zi++) ZS.push({ on: false, id: zi, kind: 'walker', heavy: 1, x: 0, y: 0, fa: 0, r: 0.15, hp: 1, max: 1, sp: 1, bite: 1, every: 1, cd: 0, pay: 0, hit: 0, kx: 0, ky: 0, seed: 0, b: 0, dr: 0.15, pop: -1e9, atk: false });
   // os tiros, as partículas e as manchas: listas de tamanho fixo
   var MAXB = 640, BX = new Float32Array(MAXB), BY = new Float32Array(MAXB), BVX = new Float32Array(MAXB), BVY = new Float32Array(MAXB), BL = new Float32Array(MAXB), BD = new Float32Array(MAXB), BP = new Int8Array(MAXB), BG = new Int8Array(MAXB), BH = new Int16Array(MAXB), BT = new Float32Array(MAXB), bTop = 0;
   var MAXP = 900, QX = new Float32Array(MAXP), QY = new Float32Array(MAXP), QVX = new Float32Array(MAXP), QVY = new Float32Array(MAXP), QL = new Float32Array(MAXP), QM = new Float32Array(MAXP), QS = new Float32Array(MAXP), QC = new Int8Array(MAXP), qTop = 0, qLive = 0;
@@ -1125,7 +1169,7 @@
     var z = ZS[i], K = ZK[kind], SP = K.r > 0.3 ? SPAWNB : SPAWNS, c = SP[(Math.random() * SP.length) | 0], hpMul = kind === 'boss' ? 1 : Math.pow(1.16, wave - 1), spMul = 1 + 0.07 * (wave - 1);
     z.on = true; z.kind = kind; z.r = K.r; z.heavy = K.heavy; z.max = z.hp = K.hp * hpMul; z.sp = K.sp * spMul * (0.9 + 0.2 * Math.random()); z.bite = K.bite * (kind === 'boss' ? 1 : 1 + 0.05 * (wave - 1)); z.every = K.every; z.cd = 0; z.pay = K.pay + (kind === 'boss' ? 0 : wave * (kind === 'brute' ? 2 : 1));
     z.x = gx0 + ((c % GW) + 0.5) * RES + (Math.random() - 0.5) * 0.3; z.y = gy0 + (((c / GW) | 0) + 0.5) * RES + (Math.random() - 0.5) * 0.3;
-    z.hit = 0; z.pop = -1e9; z.kx = z.ky = 0; z.seed = Math.random(); z.atk = false;
+    z.hit = 0; z.pop = -1e9; z.kx = z.ky = 0; z.seed = Math.random(); z.atk = false; z.fa = Math.atan2(-z.y, -z.x);
     zAlive++;
     return true;
   }
@@ -1183,7 +1227,7 @@
     updateHud();
   }
   function shoot(G) {
-    var a = aim + (Math.random() - 0.5) * 2 * G.spread, ca = Math.cos(a), sa = Math.sin(a), tip = PR + G.barrel[0] * 0.6;
+    var a = aim + (Math.random() - 0.5) * 2 * G.spread, ca = Math.cos(a), sa = Math.sin(a), tip = muzzle(G) - 0.04;
     for (var tries = 0; tries < MAXB; tries++) { bTop = (bTop + 1) % MAXB; if (BL[bTop] <= 0) break; }
     var i = bTop;
     BX[i] = ca * tip; BY[i] = sa * tip; BVX[i] = ca * G.speed; BVY[i] = sa * G.speed; BL[i] = 1.4; BD[i] = G.dmg * (1 + 0.25 * dmgLvl); BP[i] = G.pierce; BG[i] = gunI; BH[i] = -1; BT[i] = 0;
@@ -1194,8 +1238,9 @@
     }
     // a cápsula sai pelo lado direito da arma e escorrega no chão; faíscas brancas saem do cano
     var ma = Math.cos(aim), mb = Math.sin(aim), ea = aim + Math.PI / 2 + 0.4 + (Math.random() - 0.5) * 0.6, es = 2.2 + Math.random() * 1.4;
-    part(ma * PR * 1.05 - mb * 0.1, mb * PR * 1.05 + ma * 0.1, Math.cos(ea) * es, Math.sin(ea) * es, 0.6 + Math.random() * 0.35, G.shell, 9);
-    var mt = PR + G.barrel[0] * 0.95;
+    var ex2 = PR * 0.35 + G.barrel[0] * 0.3, ey2 = G.barrel[1] * 0.5 + 0.02;
+    part(ma * ex2 - mb * ey2, mb * ex2 + ma * ey2, Math.cos(ea) * es * 0.8, Math.sin(ea) * es * 0.8, 0.6 + Math.random() * 0.35, G.shell, 9);
+    var mt = muzzle(G);
     for (var k = G.rate > 15 ? 1 : 2; k > 0; k--) { var sp = a + (Math.random() - 0.5) * 0.7, sv = 7 + Math.random() * 6; part(ma * mt, mb * mt, Math.cos(sp) * sv, Math.sin(sp) * sv, 0.06 + Math.random() * 0.07, 0.03, 11); }
   }
   // quem morreu: o corpo (da cor c, na luz b) incha e some em d segundos, com um anel claro que abre
@@ -1222,7 +1267,7 @@
     var v = Math.hypot(vx, vy) || 1, ux = vx / v, uy = vy / v, kb = (gunI === 1 ? 1.6 : 0.8) / z.heavy, i, a, s;
     z.kx += ux * kb; z.ky += uy * kb;
     for (i = 0; i < 2; i++) { a = Math.atan2(-uy, -ux) + (Math.random() - 0.5) * 1.6; s = 3 + Math.random() * 4; part(hx, hy, Math.cos(a) * s, Math.sin(a) * s, 0.1 + Math.random() * 0.1, 0.05, 7); }
-    for (i = 0; i < 3; i++) { a = Math.atan2(uy, ux) + (Math.random() - 0.5) * 1.1; s = 2.2 + Math.random() * 3.2; part(hx + ux * z.r * 0.6, hy + uy * z.r * 0.6, Math.cos(a) * s, Math.sin(a) * s, 0.2 + Math.random() * 0.18, 0.035 + Math.random() * 0.03, i === 2 ? 10 : i); }
+    for (i = 0; i < 3; i++) { a = Math.atan2(uy, ux) + (Math.random() - 0.5) * 1.1; s = 2.2 + Math.random() * 3.2; part(hx + ux * z.r * 0.6, hy + uy * z.r * 0.6, Math.cos(a) * s, Math.sin(a) * s, 0.2 + Math.random() * 0.18, 0.025 + Math.random() * 0.02, i === 2 ? 10 : i); }
     if (z.hp <= 0) kill(z, ux, uy);
   }
   // a morte: o corpo estoura num anel, os pedaços voam mais na direção do tiro, a mancha no chão sai comprida para o mesmo
@@ -1236,7 +1281,7 @@
       var aimed = i % 5 < 3;            // 3 em cada 5 vão para a frente do tiro
       a = aimed ? dirA + (Math.random() - 0.5) * 1.5 : Math.random() * TAU;
       s = (aimed ? 2.4 + Math.random() * 4.2 : 1.2 + Math.random() * 2.4) * big;
-      part(z.x, z.y, Math.cos(a) * s, Math.sin(a) * s, 0.35 + Math.random() * 0.4, (0.04 + Math.random() * 0.05) * Math.sqrt(z.heavy) * (i % 7 === 0 ? 1.7 : 1), i % 7 === 0 ? 10 : i % 3);
+      part(z.x, z.y, Math.cos(a) * s, Math.sin(a) * s, 0.35 + Math.random() * 0.4, (0.028 + Math.random() * 0.035) * Math.sqrt(z.heavy) * (i % 7 === 0 ? 1.7 : 1), i % 7 === 0 ? 10 : i % 3);
     }
     for (i = 0; i < 4 + z.heavy * 2; i++) { a = Math.random() * TAU; s = 5 + Math.random() * 5; part(z.x, z.y, Math.cos(a) * s, Math.sin(a) * s, 0.09 + Math.random() * 0.08, 0.04, 7); }
     dying(z.x, z.y, z.r, K.c, (z.b || 8) / 8, z.kind === 'boss' ? 0.75 : z.kind === 'brute' ? 0.34 : 0.24);
@@ -1299,6 +1344,9 @@
         var sw = Math.sin(gameT * 2.3 + z.seed * TAU) * 0.24, cs = Math.cos(sw), sn = Math.sin(sw);
         mx = (vx * cs - vy * sn) * z.sp; my = (vx * sn + vy * cs) * z.sp;
       }
+      // para onde o corpo vira: para onde anda (com o balanço do andar) ou, mordendo, para o jogador; aos poucos
+      var fw = z.atk ? Math.atan2(dy, dx) : (mx || my ? Math.atan2(my, mx) : z.fa), df = fw - z.fa;
+      z.fa += Math.atan2(Math.sin(df), Math.cos(df)) * Math.min(1, dt * 9);
       z.x += (mx + z.kx) * dt; z.y += (my + z.ky) * dt;
       var dk = Math.exp(-dt * 9); z.kx *= dk; z.ky *= dk;
       dd = Math.hypot(z.x, z.y) || 1e-6;
@@ -1344,7 +1392,7 @@
         if (!z.on || BH[i] === z.id) continue;
         var t = ((z.x - x0) * sx + (z.y - y0) * sy) / s2l; t = clamp(t, 0, 1);
         var px = x0 + sx * t - z.x, py = y0 + sy * t - z.y;
-        var hr2 = z.r + 0.07; if (px * px + py * py < hr2 * hr2 && t < bestT) { bestT = t; bestZ = z; }
+        var hr2 = z.r + HITR; if (px * px + py * py < hr2 * hr2 && t < bestT) { bestT = t; bestZ = z; }
       }
       if (bestZ && bestT < wallT) {
         var hxp = x0 + sx * bestT, hyp = y0 + sy * bestT;
@@ -1443,6 +1491,24 @@
     ctx.beginPath(); ctx.arc(q[0], q[1], 0.42, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
     if (!off) { ctx.globalAlpha = 0.16; ctx.fillStyle = '#ffd9a0'; ctx.beginPath(); ctx.arc(q[0], q[1], LAMP_R * 0.62, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
   }
+  // Gente vista de cima, virada para a: os ombros (uma elipse larga, um pouco atrás do meio), a cabeça (à frente dos ombros)
+  // e os braços do zumbi, esticados para a frente, balançando ao andar e lançados quando morde. Cada um só soma ao caminho
+  // aberto: um lote inteiro de zumbis vira um caminho só.
+  function torso(c, x, y, a, r) {
+    var ca = Math.cos(a), sa = Math.sin(a), ox = x - ca * r * 0.1, oy = y - sa * r * 0.1;
+    c.moveTo(ox + ca * r * 0.58, oy + sa * r * 0.58); c.ellipse(ox, oy, r * 0.58, r, a, 0, TAU);
+  }
+  function head(c, x, y, a, r) {
+    var hr = r * 0.44, hx = x + Math.cos(a) * r * 0.12, hy = y + Math.sin(a) * r * 0.12;
+    c.moveTo(hx + hr, hy); c.arc(hx, hy, hr, 0, TAU);
+  }
+  function arms(c, z) {
+    var ca = Math.cos(z.fa), sa = Math.sin(z.fa), r = z.dr, ph = gameT * 5.5 * z.sp + z.seed * TAU;
+    for (var i = -1; i <= 1; i += 2) {
+      var reach = z.atk ? 1.55 : 1.2 + 0.14 * Math.sin(ph + (i > 0 ? 0 : Math.PI)), sy = i * r * 0.74, hx = r * reach, hy = i * r * 0.46;
+      c.moveTo(z.x - sa * sy, z.y + ca * sy); c.lineTo(z.x + ca * hx - sa * hy, z.y + sa * hx + ca * hy);
+    }
+  }
   function drawGame() {
     var i, z, k, b;
     var playing = tool === 'script' && state !== 'idle' && state !== 'code';
@@ -1458,51 +1524,63 @@
         ctx.fill();
       }
       ctx.globalAlpha = 1;
-      // as sombras dos zumbis, num caminho só
-      ctx.beginPath();
-      for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on) continue; ctx.moveTo(z.x + 0.045 + z.dr, z.y + 0.06); ctx.arc(z.x + 0.045, z.y + 0.06, z.dr, 0, TAU); }
-      ctx.globalAlpha = 0.32; ctx.fillStyle = '#000'; ctx.fill(); ctx.globalAlpha = 1;
-      // os zumbis: a cor de cada tipo vezes a luz que chega nele (em 9 tons), um lote por tipo e tom
+      // as sombras dos zumbis (os ombros, um pouco deslocados), num caminho só
       for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on) continue; z.b = Math.round(lightAt(z.x, z.y) * 8); var pk = reduced ? 0 : 1 - (T - z.pop) / 120; z.dr = z.r * (pk > 0 ? 1 + 0.15 * pk : 1); }
+      ctx.beginPath();
+      for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on) continue; torso(ctx, z.x + 0.03, z.y + 0.045, z.fa, z.dr); }
+      ctx.globalAlpha = 0.3; ctx.fillStyle = '#000'; ctx.fill(); ctx.globalAlpha = 1;
+      // os zumbis: gente vista de cima, com os braços esticados para a frente. A cor de cada tipo vezes a luz que chega nele
+      // (em 9 tons), um lote por tipo e tom: os braços (com a borda escura), os ombros (a roupa rasgada) e a cabeça
+      ctx.lineCap = 'round';
       for (k = 0; k < KINDS.length; k++) {
         var K = ZK[KINDS[k]];
         for (b = 2; b <= 10; b++) {
           var any = false, lb = b / 8;
           ctx.beginPath();
-          for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on || z.kind !== KINDS[k] || z.b !== b) continue; any = true; ctx.moveTo(z.x + z.dr, z.y); ctx.arc(z.x, z.y, z.dr, 0, TAU); }
+          for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on || z.kind !== KINDS[k] || z.b !== b) continue; any = true; arms(ctx, z); }
           if (!any) continue;
-          ctx.fillStyle = rgb(K.c, lb); ctx.fill();
-          ctx.lineWidth = Math.max(PX * 1.2, 0.035); ctx.strokeStyle = rgb(K.c, lb * 0.55); ctx.stroke();
+          ctx.lineWidth = K.r * 0.44; ctx.strokeStyle = rgb(K.c, lb * 0.42); ctx.stroke();
+          ctx.lineWidth = K.r * 0.28; ctx.strokeStyle = rgb(K.c, lb * 0.9); ctx.stroke();
+          ctx.lineWidth = Math.max(PX, 0.018);
           ctx.beginPath();
-          for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on || z.kind !== KINDS[k] || z.b !== b) continue; var hr = z.dr * 0.36; ctx.moveTo(z.x - z.dr * 0.3 + hr, z.y - z.dr * 0.32); ctx.arc(z.x - z.dr * 0.3, z.y - z.dr * 0.32, hr, 0, TAU); }
-          ctx.fillStyle = rgb(K.c, Math.min(1.3, lb * 1.28)); ctx.fill();
+          for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on || z.kind !== KINDS[k] || z.b !== b) continue; torso(ctx, z.x, z.y, z.fa, z.dr); }
+          ctx.fillStyle = rgb(K.cl, lb); ctx.fill(); ctx.strokeStyle = rgb(K.cl, lb * 0.42); ctx.stroke();
+          ctx.beginPath();
+          for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on || z.kind !== KINDS[k] || z.b !== b) continue; head(ctx, z.x, z.y, z.fa, z.dr); }
+          ctx.fillStyle = rgb(K.c, Math.min(1.3, lb * 1.06)); ctx.fill(); ctx.strokeStyle = rgb(K.c, lb * 0.42); ctx.stroke();
         }
       }
       // o clarão branco de quem levou tiro
       ctx.beginPath(); var anyHit = false;
-      for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on || z.hit < T) continue; anyHit = true; ctx.moveTo(z.x + z.dr, z.y); ctx.arc(z.x, z.y, z.dr, 0, TAU); }
+      for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on || z.hit < T) continue; anyHit = true; torso(ctx, z.x, z.y, z.fa, z.dr); head(ctx, z.x, z.y, z.fa, z.dr); }
       if (anyHit) { ctx.globalAlpha = 0.75; ctx.fillStyle = '#fff'; ctx.fill(); ctx.globalAlpha = 1; }
       if (kLive) drawDying();
       // a vida dos grandões e do chefão
       for (i = 0; i < MAXZ; i++) {
         z = ZS[i]; if (!z.on || (z.kind !== 'brute' && z.kind !== 'boss') || z.hp >= z.max) continue;
-        var bw = z.r * 1.6, by = z.y - z.r - 0.22;
+        var bw = Math.max(0.4, z.r * 1.6), by = z.y - z.r - 0.22;
         ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(z.x - bw / 2 - 0.03, by - 0.03, bw + 0.06, 0.15);
         ctx.fillStyle = '#e2564f'; ctx.fillRect(z.x - bw / 2, by, bw * clamp(z.hp / z.max, 0, 1), 0.09);
       }
     }
-    // o jogador: a bolinha dourada, a arma apontando para a mira
-    var G = GUNS[gunI], ca = Math.cos(aim), sa = Math.sin(aim), back = recoil * 1.2, bl = G.barrel[0], bwid = G.barrel[1];
-    ctx.save(); ctx.translate(0, 0); ctx.rotate(aim);
-    ctx.fillStyle = '#26282c'; ctx.fillRect(PR * 0.2 - back, -bwid / 2, bl + PR * 0.3, bwid);
+    // o jogador: gente vista de cima (a jaqueta dourada, o cabelo), virado para a mira, com a arma nas duas mãos: a direita
+    // no cabo e a esquerda na frente (na pistola, as duas juntas no cabo). O coice puxa a arma e as mãos para trás.
+    var G = GUNS[gunI], ca = Math.cos(aim), sa = Math.sin(aim), back = recoil * 1.2, bl = G.barrel[0], bwid = G.barrel[1], g0 = PR * 0.35 - back;
+    ctx.beginPath(); torso(ctx, 0.03, 0.045, aim, PR); ctx.globalAlpha = 0.32; ctx.fillStyle = '#000'; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.save(); ctx.rotate(aim);
+    ctx.fillStyle = '#26282c'; ctx.fillRect(g0, -bwid / 2, bl, bwid);
     if (G.spin) {                       // os canos da minigun girando
       ctx.fillStyle = '#4a4e56';
-      for (i = 0; i < 3; i++) { var off = Math.sin(barrelSpin + i * 2.1) * bwid * 0.32; ctx.fillRect(PR * 0.5 - back, off - 0.016, bl, 0.032); }
-    } else { ctx.fillStyle = '#4a4e56'; ctx.fillRect(PR * 0.2 - back, -bwid / 2, bl + PR * 0.3, bwid * 0.32); }
+      for (i = 0; i < 3; i++) { var off = Math.sin(barrelSpin + i * 2.1) * bwid * 0.32; ctx.fillRect(g0 + bl * 0.3, off - bwid * 0.09, bl * 0.7, bwid * 0.18); }
+    } else { ctx.fillStyle = '#4a4e56'; ctx.fillRect(g0, -bwid / 2, bl, bwid * 0.32); }
+    var long = bl > 0.3, rhx = g0 + bl * (long ? 0.2 : 0.3), lhx = g0 + bl * (long ? 0.6 : 0.36), rhy = bwid * 0.5, lhy = -bwid * (long ? 0.35 : 0.5);
+    ctx.beginPath(); ctx.moveTo(0, PR * 0.74); ctx.lineTo(rhx, rhy); ctx.moveTo(0, -PR * 0.74); ctx.lineTo(lhx, lhy);
+    ctx.lineCap = 'round'; ctx.lineWidth = PR * 0.44; ctx.strokeStyle = '#8a5d1c'; ctx.stroke(); ctx.lineWidth = PR * 0.3; ctx.strokeStyle = '#e3a645'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(rhx, rhy, PR * 0.16, 0, TAU); ctx.moveTo(lhx + PR * 0.16, lhy); ctx.arc(lhx, lhy, PR * 0.16, 0, TAU); ctx.fillStyle = '#e9bd95'; ctx.fill();
     ctx.restore();
-    ctx.beginPath(); ctx.arc(0.04, 0.05, PR, 0, TAU); ctx.globalAlpha = 0.35; ctx.fillStyle = '#000'; ctx.fill(); ctx.globalAlpha = 1;
-    ctx.beginPath(); ctx.arc(0, 0, PR, 0, TAU); ctx.fillStyle = '#f0b24a'; ctx.fill(); ctx.lineWidth = Math.max(PX * 1.2, 0.035); ctx.strokeStyle = '#9a6a22'; ctx.stroke();
-    ctx.beginPath(); ctx.arc(-PR * 0.3, -PR * 0.32, PR * 0.36, 0, TAU); ctx.fillStyle = '#ffe1a6'; ctx.fill();
+    ctx.lineWidth = Math.max(PX, 0.018);
+    ctx.beginPath(); torso(ctx, 0, 0, aim, PR); ctx.fillStyle = '#f0b24a'; ctx.fill(); ctx.strokeStyle = '#9a6a22'; ctx.stroke();
+    ctx.beginPath(); head(ctx, 0, 0, aim, PR); ctx.fillStyle = '#4c3626'; ctx.fill(); ctx.strokeStyle = '#2a1d14'; ctx.stroke();
     if (!playing) return;
     // a luz e o clarão do tiro, os rastros de luz dos tiros (somam luz)
     ctx.globalCompositeOperation = 'lighter';
@@ -1510,7 +1588,7 @@
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = Math.min(1, flash) * 0.9;
       ctx.drawImage(flashC, W * dpr / 2 - flashR + camX, H * dpr / 2 - flashR + camY);
       ctx.globalAlpha = 1; world(ctx, camX, camY);
-      var tx = ca * (PR + bl * 0.95), ty = sa * (PR + bl * 0.95), fs = (0.14 + 0.13 * G.flash) * flashK;
+      var mz = muzzle(G) - back, tx = ca * mz, ty = sa * mz, fs = (0.08 + 0.08 * G.flash) * flashK;
       ctx.save(); ctx.translate(tx, ty); ctx.rotate(aim); ctx.globalAlpha = Math.min(1, flash * 1.2);
       ctx.fillStyle = '#ffd590'; ctx.beginPath(); ctx.ellipse(fs * 0.6, 0, fs * 1.1, fs * 0.42, 0, 0, TAU); ctx.fill();
       ctx.fillStyle = '#fff4dc'; ctx.beginPath(); ctx.ellipse(fs * 0.3, 0, fs * 0.5, fs * 0.22, 0, 0, TAU); ctx.fill();

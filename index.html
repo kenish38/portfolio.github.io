@@ -42,7 +42,7 @@
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=7cc9348f">
   <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/bodoni-moda-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/site.css?v=005f08a8">
+  <link rel="stylesheet" href="css/site.css?v=175d70cb">
   <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('hr-intro')&&!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro')}catch(e){}</script>
   <!-- Dados estruturados: quem é o dono da página (para buscadores e IAs). O nome dele no site é Henrique Rocha; o nome
        completo (Henrique Rocha dos Santos) e o apelido do Roblox (kenish38) ficam em alternateName, para a busca por
@@ -489,20 +489,19 @@
   <!-- Visualizador de imagem e vídeo em tamanho cheio -->
   <dialog class="lightbox" aria-label="Media" data-pt-aria-label="Mídia">
     <div class="lightbox__stage"></div>
+    <!-- anterior e próximo: nas laterais da foto (no celular, na barra de baixo); o X, no canto de cima -->
+    <button type="button" class="lightbox__prev" aria-label="Previous" data-pt-aria-label="Anterior"></button>
+    <button type="button" class="lightbox__next" aria-label="Next" data-pt-aria-label="Próximo"></button>
+    <button type="button" class="lightbox__close" aria-label="Close" data-pt-aria-label="Fechar" autofocus></button>
     <!-- as fotos do mesmo trabalho (até quatro), para pular direto para uma delas -->
     <div class="lightbox__strip" hidden></div>
     <div class="lightbox__bar">
-      <p class="lightbox__count" aria-hidden="true"></p>
       <div class="lightbox__text" aria-live="polite">
-        <p class="lightbox__title"><span class="lightbox__name"></span><time class="lightbox__date" hidden></time></p>
+        <p class="lightbox__title"><span class="lightbox__name"></span></p>
         <p class="lightbox__desc"></p>
-      </div>
-      <div class="lightbox__nav">
-        <button type="button" class="lightbox__prev" data-pt="Anterior">Previous</button>
-        <button type="button" class="lightbox__next" data-pt="Próximo">Next</button>
-        <!-- o link deste trabalho: no celular abre o compartilhar do sistema; no computador, copia (js/page.js) -->
-        <button type="button" class="lightbox__share" data-done="Link copied" data-pt-done="Link copiado"><span data-pt="Compartilhar">Share</span></button>
-        <button type="button" class="lightbox__close" data-pt="Fechar" autofocus>Close</button>
+        <p class="lightbox__meta"><time class="lightbox__date" hidden></time><span class="lightbox__count" aria-hidden="true"></span>
+          <!-- o link deste trabalho: no celular abre o compartilhar do sistema; no computador, copia (js/page.js) -->
+          <button type="button" class="lightbox__share" data-done="Link copied" data-pt-done="Link copiado"><span data-pt="Compartilhar">Share</span></button></p>
       </div>
     </div>
     <p class="lightbox__said visually-hidden" aria-live="polite"></p>
@@ -519,7 +518,7 @@
   <script src="js/fx.js?v=cec70bc7"></script>
   <script src="js/about.js?v=bc6be228"></script>
   <script src="js/wsx.js?v=dac109cc"></script>
-  <script src="js/page.js?v=19cd77b4"></script>
+  <script src="js/page.js?v=3a1dfcb3"></script>
   <script src="js/zoom.js?v=d31b1cea"></script>
 </body>
 </html>

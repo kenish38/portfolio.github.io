@@ -362,7 +362,6 @@
       return pt() ? plural(g.works.length, 'trabalho', 'trabalhos') + ' · ' + plural(total, 'foto', 'fotos')
         : plural(g.works.length, 'piece', 'pieces') + ' · ' + plural(total, 'photo', 'photos');
     }
-    function tintOf(hex) { var n = parseInt(hex.slice(1), 16); return (n >> 16) + ', ' + ((n >> 8) & 255) + ', ' + (n & 255); }
 
     // ---------- A dobra que vira sozinha ----------
     // A cada 6,5 segundos, todas as capas de trabalho com mais fotos viram juntas, num relógio só: a dobra atravessa a capa
@@ -512,7 +511,7 @@
       // o cartão inteiro é o botão que abre a área
       go.type = 'button'; go.className = 'acard__go';
       go.setAttribute('aria-label', (pt() ? 'Ver os trabalhos de ' : 'See the work in ') + catName(g.cat) + ' (' + countText(g) + ')');
-      go.addEventListener('click', function () { swapTo(g.cat.id, g); });
+      go.addEventListener('click', function (e) { swapTo(g.cat.id, g, pointOf(e, li)); });
       li.appendChild(go);
       return li;
     }
@@ -533,7 +532,7 @@
         barSaid = document.createElement('p'); barSaid.className = 'visually-hidden'; barSaid.setAttribute('aria-live', 'polite');
         bar.appendChild(barBack); bar.appendChild(barName);
         list.parentNode.insertBefore(bar, list); list.parentNode.insertBefore(barSaid, list);
-        barBack.addEventListener('click', function () { var g0 = groups().filter(function (x) { return x.cat.id === view; })[0]; if (g0) swapTo(null, g0); });
+        barBack.addEventListener('click', function (e) { var g0 = groups().filter(function (x) { return x.cat.id === view; })[0]; if (g0) swapTo(null, g0, pointOf(e, bar)); });
       }
       bar.hidden = !g;
       if (!g) return;
@@ -543,12 +542,16 @@
       barName.textContent = ''; nm.className = 'work__area-name'; nm.textContent = catName(g.cat);
       barName.appendChild(nm); barName.appendChild(document.createTextNode(' ' + countText(g)));
     }
-    // Troca de vista: os cartões de agora pegam fogo inteiros, cada um na própria cor, viram pó (cinza na mesma cor), e os
-    // novos se formam do pó, também cada um na sua cor
-    function ownTint(el) { var c = el.style.getPropertyValue('--c'); return c ? tintOf(c.trim()) : '240, 238, 232'; }
-    function swapTo(next, g) {
+    // Troca de vista: os cartões de agora queimam, cada um na própria cor (js/fx.js, HRFire.burnAway): o fogo pega no pé
+    // do cartão tocado, embaixo do toque, sobe e vira o cartão em carvão e cinza, e passa para os vizinhos. Depois os novos
+    // chegam como cartas sendo dadas (render). Do clique pelo teclado (sem ponto na tela), o fogo pega no meio do pé dele.
+    function pointOf(e, el) {
+      if (e.detail) return { x: e.clientX, y: e.clientY };
+      var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }
+    function swapTo(next, g, from) {
       if (swapping) return;
-      var old = Array.prototype.slice.call(list.children), ash = window.HRAsh;
+      var old = Array.prototype.slice.call(list.children);
       var done = function () {
         swapping = false;
         if (barSaid) barSaid.textContent = next ? (pt() ? 'Mostrando os trabalhos de ' : 'Showing the work in ') + catName(g.cat) : (pt() ? 'Mostrando as áreas' : 'Showing the areas');
@@ -559,19 +562,16 @@
         var top = (next ? bar : list).getBoundingClientRect().top;
         if (top < 70 || top > window.innerHeight * 0.7) window.scrollTo({ top: window.scrollY + top - 110, behavior: reduced ? 'auto' : 'smooth' });
       };
-      if (reduced || !ash || ash.reduced || !old.length) { view = next; render(); done(); return; }
+      if (reduced || !window.HRFire || !old.length) { view = next; render(); done(); return; }
       swapping = true;
-      if (window.HRFire) window.HRFire.burn(old, null, 360 + 850 + 120, true);    // até o cartão virar pó inteiro
-      setTimeout(function () {
-        // a barra da área aberta vira pó junto com os cartões (e volta inteira, escondida, para a próxima vez)
-        var gone = bar && !bar.hidden ? old.concat([bar]) : old;
-        ash.run(gone, { duration: 850, dust: 1.5, tint: ownTint }).then(function () {
-          if (bar) bar.style.opacity = '';
-          view = next;
-          render(true);
-          done();
-        });
-      }, 360);
+      // a barra da área aberta some junto (só a transparência; ela volta inteira, escondida, para a próxima vez)
+      var fade = bar && !bar.hidden ? bar.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, delay: 380, easing: 'ease-in', fill: 'forwards' }) : null;
+      window.HRFire.burnAway(old, from).then(function () {
+        if (fade) fade.cancel();
+        view = next;
+        render(true);
+        done();
+      });
     }
     // as fotos de cada cartão de área chegam uma depois da outra quando ele aparece na tela (uma vez; sem prender nada)
     var arrive = !reduced && window.IntersectionObserver && Element.prototype.animate ? new IntersectionObserver(function (es) {
@@ -590,8 +590,8 @@
       });
     }, { threshold: 0.2 }) : null;
     var arrived = {};                 // um cartão que já chegou não chega de novo (trocar de idioma refaz os cartões)
-    // tint: os cartões novos se formam do pó, cada um na sua cor (depois de uma troca de vista)
-    function render(tint) {
+    // dealt: depois de uma troca de vista, os cartões novos chegam como cartas sendo dadas, um depois do outro
+    function render(dealt) {
       root.classList.toggle('no-work', !items || !items.length);
       list.textContent = ''; sharpList = [];
       turners.forEach(function (t) { if (turnSeen) turnSeen.unobserve(t.el); }); turners = [];
@@ -605,20 +605,29 @@
       else gs.forEach(function (g) {
         var li = acard(g);
         list.appendChild(li); made.push(li);
-        if (tint) arrived[g.cat.id] = 1;
+        if (dealt) arrived[g.cat.id] = 1;
         else if (arrive && !arrived[g.cat.id]) { arrived[g.cat.id] = 1; arrive.observe(li); }
       });
       preferFull();                             // os cartões já estão na página: dá para medir antes de as fotos baixarem
-      if (tint && window.HRAsh) {
-        // enquanto se formam do pó, o mouse por cima não põe fogo neles (js/fx.js); formados, o de baixo do mouse acende
-        // (e a barra da área, quando é ela que se abre, se forma junto)
-        var forming = open && bar ? made.concat([bar]) : made;
-        forming.forEach(function (el) { el.style.opacity = '0'; });
-        made.forEach(function (li) { li.classList.add('is-forming'); });
-        window.HRAsh.run(forming, { appear: true, duration: 750, dust: 0.9, tint: ownTint }).then(function () {
-          forming.forEach(function (el) { el.style.opacity = ''; });
-          made.forEach(function (li) { li.classList.remove('is-forming'); li.classList.add('is-in'); if (window.HRFire) window.HRFire.wake(li); });
+      if (dealt && !reduced && Element.prototype.animate) {
+        // Chegam como cartas sendo dadas: cada cartão sobe um pouco e aparece, um depois do outro; nos das áreas, as fotos
+        // de trás da pilha saem de baixo da capa e se abrem (como na primeira vez que o cartão aparece). Só transform e
+        // opacity, que a placa de vídeo faz sozinha (antes os cartões se formavam do pó, com um filtro SVG de ruído
+        // refeito a cada quadro em cada cartão: era o trecho mais pesado da troca). Enquanto chegam, o mouse por cima não
+        // põe fogo neles (js/fx.js); chegando, o de baixo do mouse acende. A barra da área, quando é ela que se abre, chega
+        // primeiro.
+        var dealing = open && bar ? [bar].concat(made) : made, last = null;
+        dealing.forEach(function (el, j) {
+          el.classList.add('is-forming');
+          last = el.animate([{ opacity: 0, transform: 'translateY(26px) scale(0.97)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: j * 100, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' });
+          [].forEach.call(el.querySelectorAll('.acard__back'), function (bk, k) {
+            bk.animate([{ rotate: '0deg', translate: '0 0' }, {}], { duration: 720, delay: 280 + j * 100 + k * 110, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' });
+          });
         });
+        last.finished.then(function () {
+          dealing.forEach(function (el) { el.classList.remove('is-forming'); });
+          made.forEach(function (li) { li.classList.add('is-in'); if (window.HRFire) window.HRFire.wake(li); });
+        }, function () {});
       } else if (open) made.forEach(function (li) { li.classList.add('is-in'); });
     }
     render();

@@ -13,12 +13,14 @@
   var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   // ---------- O reflexo dos cartões ----------
+  // Os cartões são janelas (js/page.js): o reflexo fica no vidro (a abertura, .acard__tile), e as medidas são dele
   var list = document.querySelector('.media');
+  var glassOf = function (li) { return li.querySelector('.acard__tile') || li; };
   if (list && fine && !reduced) {
     list.addEventListener('pointermove', function (e) {
       var li = e.target.closest && e.target.closest('.media > li');
       if (!li) return;
-      var r = li.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      var r = glassOf(li).getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
       li.classList.add('is-tilting');
       li.style.setProperty('--gx', (px * 100).toFixed(1) + '%'); li.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
     });
@@ -38,7 +40,7 @@
     // cartão, a cada quadro da rolagem.
     var LIGHT = 0.35, ticking = false, seen = null;
     var measure = function () {
-      var rs = []; for (var i = 0; i < list.children.length; i++) rs.push(list.children[i].getBoundingClientRect());
+      var rs = []; for (var i = 0; i < list.children.length; i++) rs.push(glassOf(list.children[i]).getBoundingClientRect());
       return { vh: window.innerHeight, rs: rs };
     };
     var shineFrame = function () {
@@ -330,7 +332,9 @@
     // carvão com as rachaduras acesas e a borda em brasa. As contas da linha são as mesmas aqui e no shader (J).
     var SPREAD = 1.05, SLOPE = 0.55;
     var jag = function (b, x) { return 13 * Math.sin(x * 0.019 + b.seed[0]) + 6 * Math.sin(x * 0.052 + b.seed[1]) + 2.5 * Math.sin(x * 0.14 + b.seed[2]); };
-    var drop = function (b, x) { var dx = Math.abs(x - b.ix); return b.slope * dx * dx / (dx + 70); };     // a frente: redonda perto de onde acendeu
+    // a frente: redonda perto de onde acendeu (frontDrop: drop é a função que apaga um fogo e solta o canvas dele; com o
+    // mesmo nome, esta tomava o lugar dela, nenhum fogo se apagava e os canvas iam se acumulando até travar a página)
+    var frontDrop = function (b, x) { var dx = Math.abs(x - b.ix); return b.slope * dx * dx / (dx + 70); };
     var burnState = function (f, now) {
       var b = f.b, u = Math.max(0, (now - b.t0) / 1000 - b.delay) / SPREAD;
       var far = Math.max(b.ix, f.w - b.ix), reach = f.h + b.slope * far * far / (far + 70) + 30;     // quanto a frente sobe para cobrir o cartão todo
@@ -341,7 +345,7 @@
     var clipOf = function (f, st) {
       var b = f.b, w = f.w, h = f.h, pts = ['-80px -240px', (w + 80) + 'px -240px'];
       for (var x = w + 80; x >= -80; x -= 8) {
-        var v = st.R - drop(b, x) + jag(b, x) - st.CH;
+        var v = st.R - frontDrop(b, x) + jag(b, x) - st.CH;
         pts.push(x + 'px ' + Math.min(h + 80, h - v).toFixed(1) + 'px');
       }
       return 'polygon(' + pts.join(',') + ')';
@@ -358,23 +362,31 @@
       }
       for (i = fires.length - 1; i >= 0; i--) {                      // depois, as escritas e o desenho
         f = fires[i];
-        if (f.slot && f.slot.lost) { drop(f); fires.splice(i, 1); continue; }
-        place(f);
-        if (f.b && !f.b.over) {
-          var st = f.st = burnState(f, now);
-          if (st.R - st.CH - 22 >= st.reach - 30 + 10) {             // a borda em brasa passou do alto do cartão: acabou
-            f.b.over = true; f.goal = 0; f.lock = 0;
-            if (!f.gone) { f.li.style.opacity = '0'; f.li.style.clipPath = ''; }
-            if (f.b.done) f.b.done();
-          } else if (!f.gone && st.u > 0) f.li.style.clipPath = clipOf(f, st);
-        }
-        // a mola: acende com um impulso (passa um pouco do tamanho e volta) e apaga encolhendo (queimando, mais devagar)
-        f.v += ((f.goal - f.on) * (f.b ? 40 : 90) - f.v * (f.b ? 11 : 13)) * dt; f.on += f.v * dt;
-        if (f.on < 0) { f.on = 0; f.v = 0; }
-        var alive = f.slot ? (paint(f, now), true) : dots(f, now, dt);
-        if (!f.goal && f.on < 0.004 && Math.abs(f.v) < 0.02 && (f.slot || !alive)) { drop(f); fires.splice(i, 1); }
+        if (f.slot && f.slot.lost) { endBurn(f); drop(f); fires.splice(i, 1); continue; }
+        try { tick(f, now, dt); } catch (err) { endBurn(f); drop(f); fires.splice(fires.indexOf(f), 1); }
       }
       if (fires.length) fireRaf = requestAnimationFrame(burn); else fireLast = 0;
+    };
+    // a queima de um fogo terminou (ou foi interrompida): o cartão some e a promessa dele se cumpre
+    var endBurn = function (f) {
+      if (!f.b || f.b.over) return;
+      f.b.over = true; f.goal = 0; f.lock = 0;
+      if (!f.gone) { f.li.style.opacity = '0'; f.li.style.clipPath = ''; }
+      if (f.b.done) f.b.done();
+    };
+    // um quadro de um fogo: a posição, a queima (o recorte do cartão), a mola e o desenho; e se ele já apagou, solta o canvas
+    var tick = function (f, now, dt) {
+      place(f);
+      if (f.b && !f.b.over) {
+        var st = f.st = burnState(f, now);
+        if (st.R - st.CH - 22 >= st.reach - 30 + 10) endBurn(f);       // a borda em brasa passou do alto do cartão: acabou
+        else if (!f.gone && st.u > 0) f.li.style.clipPath = clipOf(f, st);
+      }
+      // a mola: acende com um impulso (passa um pouco do tamanho e volta) e apaga encolhendo (queimando, mais devagar)
+      f.v += ((f.goal - f.on) * (f.b ? 40 : 90) - f.v * (f.b ? 11 : 13)) * dt; f.on += f.v * dt;
+      if (f.on < 0) { f.on = 0; f.v = 0; }
+      var alive = f.slot ? (paint(f, now), true) : dots(f, now, dt);
+      if (!f.goal && f.on < 0.004 && Math.abs(f.v) < 0.02 && (f.slot || !alive)) { drop(f); fires.splice(fires.indexOf(f), 1); }
     };
     var ignite = function (li, on) {
       var f = on ? fireOf(li) : fires.filter(function (x) { return x.li === li; })[0];
@@ -405,14 +417,18 @@
         rs.forEach(function (r, k) { var dx = Math.max(r.left - fx0, 0, fx0 - r.right), dy = Math.max(r.top - fy0, 0, fy0 - r.bottom), dd = dx * dx + dy * dy; if (dd < best) { best = dd; first = k; } });
         var c0 = rs[first], cx = c0.left + c0.width / 2, cy = c0.top + c0.height / 2;
         if (!fireRaf) fireRaf = requestAnimationFrame(burn);         // pelo teclado, nenhum fogo do mouse ligou o relógio ainda
-        return Promise.all(lis.map(function (li, k) {
+        var mine = [];
+        var all = Promise.all(lis.map(function (li, k) {
           return new Promise(function (ok) {
             var r = rs[k], f = fireOf(li), dist = Math.hypot(r.left + r.width / 2 - cx, r.top + r.height / 2 - cy);
             var ix = k === first ? Math.max(24, Math.min(r.width - 24, fx0 - r.left)) : (r.left + r.width / 2 > cx ? 18 : r.width - 18);
             f.b = { hv: Math.max(0, Math.min(1, f.on)), t0: now, delay: Math.min(0.5, dist / 1400), ix: ix, slope: k === first ? SLOPE : SLOPE * 0.55, seed: [Math.random() * 6.28, Math.random() * 6.28, Math.random() * 6.28], over: false, done: ok };
             f.goal = 1; f.lock = 1e15; f.engulf = true; f.front = null; f.st = null;
+            mine.push(f);
           });
         }));
+        // o prazo: a queima mais demorada leva uns 1,9 s; com 3,5 s, termina de qualquer jeito
+        return Promise.race([all, new Promise(function (ok) { setTimeout(function () { mine.forEach(endBurn); ok(); }, 3500); })]);
       },
       // um cartão que acabou de se formar debaixo do mouse parado acende como se o mouse tivesse acabado de entrar
       wake: function (li) { if (fine && li.isConnected && li.matches(':hover')) ignite(li, true); }

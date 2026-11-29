@@ -39,6 +39,7 @@
   --i-out: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 9.5l7-7M4 2.5h5.5V8' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E");
   --i-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3v17M5.5 13.5L12 20l6.5-6.5' fill='none' stroke='%23000' stroke-width='1.4'/%3E%3C/svg%3E");
   --i-edit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 13.5l.8-3.4 7.6-7.6 2.6 2.6-7.6 7.6zM9.3 4.1l2.6 2.6' fill='none' stroke='%23000' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E");   /* lápis do botão do dono */
+  --i-pics: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Crect x='1.75' y='4.75' width='9.5' height='9.5' rx='1.5'/%3E%3Cpath d='M5 1.75h7.75a1.5 1.5 0 0 1 1.5 1.5V11'/%3E%3C/svg%3E");   /* fotos empilhadas: o contador da capa */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -263,22 +264,14 @@ html:not(.js) .headline--next { display: none; }
 .section__head h2 { width: fit-content; margin-inline: auto; font-weight: 400; font-size: clamp(34px, 4.2vw, 54px); line-height: 1.04; letter-spacing: -0.035em; color: var(--ink); text-wrap: balance; }
 .section__lead { margin: 16px auto 0; max-width: 48ch; color: var(--muted); text-wrap: balance; }
 .no-work .work__lead, html:not(.js) .work__lead { display: none; }      /* sem itens: quem fala é o estado vazio */
-/* No computador e no tablet, a abertura deixa o começo dos trabalhos à vista no pé da primeira tela: o título da seção e o
-   topo dos cartões aparecem embaixo da janela e chamam para rolar (antes a abertura era a tela inteira, só com texto, e
-   quem chegava para ver trabalho não via nenhum). A janela nunca fica menor que 640 px: o título, a nota e a seta cabem
-   nela até numa tela de 720 de altura. */
-@media (min-width: 761px) and (min-height: 540px) {
-  .hero__stage { height: max(640px, 100vh - 300px); height: max(640px, 100svh - 300px); min-height: 0; }
-  .window__copy { padding-bottom: 80px; }
-  .hero + .work { padding-top: clamp(24px, 3vw, 40px); }
-  .work .section__head { margin-bottom: 32px; }
-}
 
 /* Trabalhos: um cartão por área (js/page.js), três por fileira (dois no tablet, um no celular); a última fileira fica no
-   centro. O cartão é no tom do fundo (um véu claro bem leve por cima do grafite, como os espaços vazios e o estúdio),
-   com a borda fina de sempre; a cor da área fica só no nome, com um brilho dela (o JavaScript põe no cartão --c, a cor,
-   e --c-rgb, a mesma em números). Dentro, uma pilha de fotos impressas da área (ver .acard__grid). */
-.media { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
+   centro. Cada cartão é uma janela alta (a ideia do Henrique): a moldura escura, o vidro com um reflexo leve e, do lado
+   de lá, o trabalho; embaixo, o peitoril e o texto. Da janela sai uma luz na cor da foto que está nela, em volta dela e
+   caindo no chão (ver .acard__light). Sem caixa em volta: a parede é a própria página. A cor da área fica só no
+   pontinho do número e na seta com o mouse (o JavaScript põe no cartão --c, a cor, e --c-rgb, a mesma em números; e
+   --lit, a cor da luz). Antes: uma pilha de fotos impressas com borda de papel e o nome da área em neon. */
+.media { display: flex; flex-wrap: wrap; justify-content: center; gap: 72px 44px; }
 .work { position: relative; }
 /* o fogo do cartão (js/fx.js): o canvas fica na frente dos cartões, então as chamas de um cartão passam por cima do
    cartão de cima (o próprio cartão o fogo de passar o mouse não cobre: ele é desenhado só fora dele; na troca de área, o
@@ -290,115 +283,85 @@ html:not(.js) .headline--next { display: none; }
 /* o aviso de quem abriu o link de um trabalho que saiu do portfólio */
 .work__gone { width: fit-content; max-width: 100%; margin: -8px auto 32px; padding: 10px 18px; border-radius: 999px; background: rgba(255, 255, 255, 0.045); box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; color: var(--soft); text-align: center; }
 .work__gone[hidden] { display: none; }
-.media > li {
-  position: relative; flex: 0 0 calc((100% - 48px) / 3); display: flex; flex-direction: column; gap: 12px; padding: 16px 10px 10px; border-radius: 14px;
-  background: rgba(255, 255, 255, 0.025);
-  box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 14px 22px -14px rgba(0, 0, 0, 0.75);
+.media > li { position: relative; flex: 0 0 calc((100% - 88px) / 3); display: flex; flex-direction: column; }
+@media (max-width: 960px) { .media > li { flex-basis: calc((100% - 44px) / 2); } }
+@media (max-width: 600px) { .media { gap: 56px; } .media > li { flex-basis: 100%; } }
+/* A janela: a moldura (a caixa, grafite, de cantos quase retos, com um fio de luz na beira de cima), o caixilho em volta
+   do vidro (um friso escuro e um fio claro) e a travessa no alto, que separa a bandeira, como numa janela alta de verdade
+   (o trabalho continua atrás dela). --tall é a altura da janela pela largura (no celular, um pouco menos alta). */
+.acard__window { --tall: 1.42; --frame: 10px; position: relative; aspect-ratio: 1 / var(--tall); border-radius: 4px; background: linear-gradient(170deg, #2e2e2e, #1d1d1d 30%, #151515); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 30px 44px -30px rgba(0, 0, 0, 0.95); }
+@media (max-width: 600px) { .acard__window { --tall: 1.24; --frame: 9px; } }
+.acard__tile { position: absolute; inset: var(--frame); display: block; overflow: hidden; border-radius: 2px; background: #0d0d0d; box-shadow: 0 0 0 2px #0c0c0c, 0 0 0 3px rgba(255, 255, 255, 0.06); }
+.acard__window::after { content: ""; position: absolute; left: var(--frame); right: var(--frame); top: calc(var(--frame) + (100% - 2 * var(--frame)) * 0.23); height: 6px; pointer-events: none; background: linear-gradient(#333, #1e1e1e 45%, #151515); box-shadow: 0 0 0 1px #0c0c0c, 0 4px 7px -2px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+/* do lado de lá do vidro: a foto, um pouco mais alta que a abertura; rolando a página, ela anda devagar por trás da
+   moldura, como uma paisagem vista por uma janela (só onde o navegador faz isso sozinho, preso à rolagem) */
+.acard__page { position: absolute; inset: -5% 0; transition: transform .9s var(--ease); }
+.acard__tile img, .acard__tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* com o mouse, o que está do lado de lá chega um pouco mais perto. Quem cresce é a caixa da foto (.acard__page), e não a
+   imagem: animada, a própria imagem ia inteira para a placa de vídeo (ver .acard__fresh) */
+@media (hover: hover) { .media > li:hover .acard__page { transform: scale(1.035); } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .acard__page { animation: beyond linear both; animation-timeline: view(); }
+    @keyframes beyond { from { translate: 0 -4%; } to { translate: 0 4%; } }
+  }
 }
-@media (max-width: 960px) { .media > li { flex-basis: calc((100% - 24px) / 2); } }
-@media (max-width: 600px) { .media { gap: 16px; } .media > li { flex-basis: 100%; gap: 10px; padding: 14px 8px 8px; } }
-/* em cima, só o nome da área, na cor dela e com o brilho dela (a contagem de trabalhos e fotos saiu: com poucos trabalhos,
-   "1 trabalho · 4 fotos" chamava atenção para o pouco; ela fica no rótulo do botão do cartão e na barra da área aberta) */
-.acard__head { display: grid; padding: 0 8px; }
-.acard__name { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(26px, 2.2vw, 32px); line-height: 1.08; color: var(--c, var(--ink)); text-shadow: 0 0 16px rgb(var(--c-rgb, 255 255 255) / 0.55); text-wrap: balance; }
-/* A pilha de fotos (js/page.js, acard): a capa do trabalho mais novo da área é uma foto impressa, com a borda de papel
-   (o mesmo papel do verso da dobra), reta, por cima; por trás, até duas fotos (as capas dos outros trabalhos da área ou,
-   numa área com poucos, as fotos extras do trabalho de cima), giradas, espiando pelos lados, um pouco mais escuras. Com o
-   mouse, as de trás se abrem mais. A de cima não gira: letra girada sai mole (o nome e a data ficam nela). As de trás
-   giram com rotate e translate (e não transform), para a chegada (js/page.js) poder levar o giro do zero até eles. Antes
-   era um mosaico (a capa grande e três pequenas embaixo): as fotos ficavam apertadas e miúdas dentro do cartão. */
-.acard__grid { --paper: #ebe9e4; position: relative; min-height: 0; aspect-ratio: 1 / 1.04; margin: 8px 34px 24px; }
-.acard__tile { position: relative; display: block; min-width: 0; min-height: 0; overflow: hidden; border-radius: 7px; background: #1d1d1d; cursor: zoom-in; }
-.acard__grid > .acard__tile { position: absolute; inset: 0; z-index: 3; border-radius: 4px; box-shadow: 0 0 0 5px var(--paper), 0 0 0 6px rgba(0, 0, 0, 0.18), 0 22px 34px -14px rgba(0, 0, 0, 0.95); }
-.acard__back { position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: 4px; background: #1d1d1d; box-shadow: 0 0 0 5px #d8d5ce, 0 0 0 6px rgba(0, 0, 0, 0.2), 0 16px 28px -12px rgba(0, 0, 0, 0.9); scale: 0.92; rotate: -7deg; translate: -7% 2%; transition: rotate .6s var(--ease), translate .6s var(--ease); }
-.acard__back--2 { z-index: 2; scale: 0.9; rotate: 8deg; translate: 8% 1%; }
-.acard__back img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.acard__back::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.16); }      /* a de trás, na sombra da de cima */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .acard:hover .acard__back--1 { rotate: -10deg; translate: -10% 3%; }
-  .acard:hover .acard__back--2 { rotate: 11deg; translate: 11% 2%; }
-}
-/* no celular, o cartão é estreito: as de trás giram e saem um pouco menos, para ficarem dentro dele */
-@media (max-width: 600px) {
-  .acard__grid { margin: 6px 30px 22px; }
-  .acard__back { rotate: -5deg; translate: -5% 2%; }
-  .acard__back--2 { rotate: 6deg; translate: 6% 1%; }
-}
-.acard__tile:focus-visible { outline-offset: -3px; }       /* por dentro: a foto corta o que passa da borda */
-.acard__tile img, .acard__tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
-/* a foto cresce um pouco com o mouse: no cartão de trabalho, em cima dela; no de área, em cima do cartão (ele é um botão só) */
-.acard__tile:hover .acard__page > img, .acard__tile:hover .acard__page > video, .acard:hover .acard__page > img, .acard:hover .acard__page > video { transform: scale(1.04); }
-/* na foto grande: o nome do trabalho em itálico e a data, em cima de um escuro que lê bem em qualquer foto */
-/* A sombra do nome passa 1 px das bordas de baixo e dos lados (a capa corta o que sobra) e o recuo compensa, para o texto
-   ficar no lugar. Numa tela a 125 ou 150%, a foto cobre a última fileira de pixels inteira e a sombra só até a fração dela:
-   sobrava um fio claro da foto, quase sem escurecer, no pé da capa (e mais fraco, do lado), que parecia a próxima foto. */
-.acard__cap { position: absolute; left: -1px; right: -1px; bottom: -1px; display: grid; justify-items: start; gap: 5px; padding: 56px 17px 15px; text-align: left; pointer-events: none; background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.6) 50%, rgba(0, 0, 0, 0.88)); }
-/* Ainda o pé da capa com sombra (o nome: .is-veiled, que js/page.js põe): numa tela a 125 ou 150%, a foto e a
-   sombra são pintadas cada uma do seu jeito, e na fileira de pixels que fica só em parte dentro da capa a foto aparecia
-   mais que a sombra. A foto é recortada na borda exata (nessas telas, 0,35 px antes, por baixo da sombra: medido, é o que
-   apaga o fio sem escurecer a borda a 100 e a 200%); com o mouse, a foto cresce e iria para uma camada à parte da sombra
-   (o fio voltava, mais forte), então a folha inteira vira uma camada só, enquanto o mouse está por cima e até a foto
-   terminar de voltar (.8s): a camada sai 0,9 s depois do mouse (a transição atrasada do transform; sem ela, ao tirar o
-   mouse o fio aparecia enquanto a foto encolhia). O texto do nome já fica numa camada à parte nesse momento (por cima
-   da foto que cresce); fora dele, continua sem camada (borrado no Chrome do Windows, ver "Nada de camada por cima do
-   texto" no README). */
-.acard__tile.is-veiled .acard__page > img { clip-path: inset(0); }
-@media (min-resolution: 1.01dppx) and (max-resolution: 1.99dppx) { .acard__tile.is-veiled .acard__page > img { clip-path: inset(0 0 0.35px 0); } }
+/* o vidro: a sombra da moldura caindo na beira da abertura (mais forte em cima, como a verga) e dois reflexos em
+   diagonal, que deslizam um pouco quando o mouse chega */
+.acard__sheen { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; box-shadow: inset 0 12px 16px -12px rgba(0, 0, 0, 0.85), inset 10px 0 14px -12px rgba(0, 0, 0, 0.55), inset -8px 0 12px -12px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+  background: linear-gradient(112deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.075) 37%, rgba(255, 255, 255, 0.02) 42%, rgba(255, 255, 255, 0) 47%, rgba(255, 255, 255, 0) 58%, rgba(255, 255, 255, 0.05) 62%, rgba(255, 255, 255, 0) 67%) 100% 0 / 240% 100% no-repeat; transition: background-position 1.3s var(--ease); }
+@media (hover: hover) { .media > li:hover .acard__sheen { background-position: 62% 0; } }
+/* o peitoril: uma pedra escura um pouco mais larga que a janela, o tampo mais claro e a frente mais escura, com a luz da
+   janela batendo no tampo, rente à janela */
+.acard__sill { position: relative; height: 14px; margin: 0 -12px; border-radius: 2px 2px 3px 3px; background: linear-gradient(#3a3a3a, #2b2b2b 3px, #1c1c1c 4px, #151515); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 14px 18px -8px rgba(0, 0, 0, 0.9); }
+.acard__sill::before { content: ""; position: absolute; left: 12px; right: 12px; top: 0; height: 3px; border-radius: 2px; background-color: rgb(var(--lit, 255 255 255) / 0.6); opacity: 0; transition: opacity 1.4s ease, background-color .95s ease; }
+/* A luz da janela: a forma (o halo em volta e a luz caindo no chão, na frente do peitoril e do texto) é uma máscara
+   pintada com ruído azul (js/page.js e js/backdrop.js, light; um degradê do navegador sairia em faixas no fundo escuro),
+   e a cor é a da foto que está na janela (--lit), que muda devagar junto com ela. Fica atrás de tudo (z-index -1: a luz
+   de uma janela passa por trás da vizinha, nunca por cima). Acende quando o cartão termina de chegar (.is-in) e a cor da
+   foto já foi lida (.is-lit); com o mouse, fica mais forte. A caixa dela vai de 30% da largura da janela acima até 75%
+   abaixo e para os lados (em % da altura, dividido por --tall). */
+.acard__light { position: absolute; z-index: -1; left: -30%; right: -30%; top: calc(-30% / var(--tall)); bottom: calc(-75% / var(--tall)); pointer-events: none; background-color: rgb(var(--lit, 255 214 170)); -webkit-mask: var(--light-mask, none) 0 0 / 100% 100% no-repeat; mask: var(--light-mask, none) 0 0 / 100% 100% no-repeat; opacity: 0; transition: opacity 1.6s ease, background-color .95s ease; }
+/* a luz das janelas passa um pouco da largura da página (30% de cada lado da janela): o conteúdo é cortado na beira da
+   tela (clip: sem virar uma caixa de rolagem e sem atrapalhar o que é preso na rolagem); sem isso, no celular e em telas
+   até 1366 px, a página rolava para o lado (até 97 px, no celular) */
+main { overflow-x: clip; }
+.media:not(.has-light) .acard__light { visibility: hidden; }      /* sem a máscara pronta, nada (mas com a caixa: é dela que sai a medida da máscara) */
+.is-in.is-lit .acard__light { opacity: 0.88; }
+.is-in.is-lit .acard__sill::before { opacity: 1; }
+@media (hover: hover) { .is-in.is-lit:hover .acard__light { opacity: 1; } }
+/* Embaixo do peitoril, o texto: no cartão da área, o número (com o pontinho na cor dela), o nome em Bodoni branco e o
+   trabalho que está na janela; no do trabalho, o nome, a data e o contador de fotos. Do lado, a seta num círculo, que se
+   acende com o mouse. A contagem de trabalhos da área não aparece (com poucos, "1 trabalho" chamava atenção para o
+   pouco): fica no rótulo do botão do cartão e na barra da área aberta. Os textos claros (--soft, e não --muted): a luz
+   da janela clareia o chão embaixo deles. */
+.acard__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px; padding: 22px 4px 0 6px; }
+.acard__head > :not(.acard__arrow) { grid-column: 1; }
+.acard__index { display: inline-flex; align-items: center; gap: 9px; margin-bottom: 8px; font-size: 11.5px; font-weight: 600; line-height: 1; letter-spacing: 0.18em; color: var(--soft); font-variant-numeric: tabular-nums; }
+.acard__index::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--c, var(--ink)); box-shadow: 0 0 10px rgb(var(--c-rgb, 255 255 255) / 0.7); }
+.acard__name { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(27px, 2.3vw, 32px); line-height: 1.05; color: var(--ink); text-wrap: balance; }
+.acard__latest { min-width: 0; min-height: 1.35em; margin-top: 8px; overflow: hidden; font-size: 13.5px; line-height: 1.35; color: var(--soft); white-space: nowrap; text-overflow: ellipsis; }
+.acard__title { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(23px, 2vw, 27px); line-height: 1.1; color: var(--ink); text-wrap: balance; }
+.acard__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 9px; }
+.acard__date { font-size: 11.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--soft); font-variant-numeric: tabular-nums; }
+.acard__count { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; line-height: 1; color: var(--soft); font-variant-numeric: tabular-nums; }
+.acard__count::before { content: ""; width: 13px; height: 13px; background: currentColor; -webkit-mask: var(--i-pics) center / contain no-repeat; mask: var(--i-pics) center / contain no-repeat; }
+.acard__arrow { grid-column: 2; grid-row: 1 / span 3; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); transition: background .35s, box-shadow .35s; }
+.acard__arrow::before { content: ""; width: 17px; height: 17px; background: var(--ink); -webkit-mask: var(--i-down) center / contain no-repeat; mask: var(--i-down) center / contain no-repeat; rotate: -90deg; transition: translate .35s var(--ease); }
+.acard__arrow--open::before { width: 13px; height: 13px; -webkit-mask-image: var(--i-out); mask-image: var(--i-out); rotate: none; }
 @media (hover: hover) {
-  .acard__tile.is-veiled .acard__page { transition: transform .9s step-end; }
-  .acard__tile.is-veiled:hover .acard__page, .acard:hover .acard__tile.is-veiled .acard__page { transform: translateZ(0); transition: none; }
+  .media > li:hover .acard__arrow { background: rgb(var(--c-rgb, 255 255 255) / 0.16); box-shadow: inset 0 0 0 1px rgb(var(--c-rgb, 255 255 255) / 0.6); }
+  .media > li:hover .acard__arrow::before { translate: 3px 0; }
+  .media > li:hover .acard__arrow--open::before { translate: 2px -2px; }
 }
-.acard__title { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(20px, 1.6vw, 24px); line-height: 1.1; color: var(--ink); text-wrap: balance; }
-.acard__date { font-size: 12.5px; font-weight: 500; color: rgba(255, 255, 255, 0.76); font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55); }
-/* A dobra (js/page.js): num trabalho com mais fotos, o canto de baixo da capa vem dobrado, como uma foto impressa com a
-   ponta virada: o verso por cima (.acard__flap) e, no lugar do canto, o canto da próxima foto do trabalho (.acard__under),
-   por baixo e no lugar exato dela, como numa pilha de fotos alinhadas: o que aparece pela dobra é o que vai estar ali
-   quando a folha virar. Com o mouse (ou o foco do teclado), a dobra abre mais; quando o cartão aparece na tela, ela se abre
-   uma vez. --fold é o lado do triângulo da dobra (registrado para poder deslizar); --fold0, o tamanho de repouso, que
-   também afasta o nome do trabalho do canto. */
-@property --fold { syntax: '<length>'; inherits: true; initial-value: 0px; }
-.acard__page { position: absolute; inset: 0; }
-.acard__tile.has-more { container-type: size; --fold0: clamp(20px, 13cqi, 54px); --fold1: clamp(32px, 19cqi, 72px); }
-/* O --fold fica numa camada por dentro da capa (.acard__sheet: a folha, o verso e a foto de baixo). Calculado na própria
-   capa, que é o contêiner, o 13cqi media a janela, e não a capa: as capas pequenas ganhavam a dobra das grandes (metade da
-   altura delas) e a dobra aberta passava por cima do fim do nome. Um nível para dentro, ele mede a capa. */
-.acard__sheet { position: absolute; inset: 0; --fold: var(--fold0); transition: --fold .55s var(--ease); }
-/* a folha é a capa menos o canto da dobra: o que fica de um lado da linha x + y = c (c = largura + altura - dobra), de
-   um tamanho qualquer de dobra até a capa inteira (quando ela vira sozinha, a dobra atravessa até o outro canto) */
-.acard__tile.has-more .acard__page { clip-path: polygon(0 0, min(100cqw, calc(100cqw + 100cqh - var(--fold))) 0, min(100cqw, calc(100cqw + 100cqh - var(--fold))) clamp(0px, calc(100cqh - var(--fold)), 100cqh), clamp(0px, calc(100cqw - var(--fold)), 100cqw) min(100cqh, calc(100cqw + 100cqh - var(--fold))), 0 min(100cqh, calc(100cqw + 100cqh - var(--fold)))); }
-/* e a moldura da foto de baixo é o outro lado da mesma linha: só o canto da dobra */
-.acard__below { position: absolute; inset: 0; overflow: hidden; clip-path: polygon(min(100cqw, calc(100cqw + 100cqh - var(--fold))) max(0px, calc(100cqh - var(--fold))), 100cqw max(0px, calc(100cqh - var(--fold))), 100cqw 100cqh, max(0px, calc(100cqw - var(--fold))) 100cqh, max(0px, calc(100cqw - var(--fold))) min(100cqh, calc(100cqw + 100cqh - var(--fold)))); }
-.acard__tile.has-more .acard__cap { padding-right: calc(11px + var(--fold1)); }     /* o verso dobrado cobre a folha: o nome não chega nele, nem com a dobra aberta */
-/* O verso da folha dobrada, o lado de trás de uma foto impressa: papel claro e quente, mais escuro na ponta; por trás
-   dele, a foto aparece de leve, espelhada, como contra a luz (.acard__mirror: a mesma capa, refletida na linha da dobra);
-   e, colado na dobra, o arredondado dela (.acard__crease): uma faixa de brilho e, bem na dobra, uma linha mais escura. Do
-   outro lado da dobra, a sombra que ela joga na foto de baixo (::after). As faixas da dobra e a sombra contam em px a
-   partir dela: com a folha virando e a dobra grande, elas crescem pouco, em vez de esticar junto. */
-.acard__flap { position: absolute; right: 0; bottom: 0; width: var(--fold); height: var(--fold); pointer-events: none; filter: drop-shadow(-2px -2px 5px rgba(0, 0, 0, 0.42)); }
-.acard__flap::before, .acard__crease { content: ""; position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 0 100%); }
-.acard__flap::before { background: linear-gradient(to bottom right, #8e8b84, #c8c5be 26%, #e2e0da 44%, #ebe9e4 50%); }
-/* a capa refletida na dobra: o ponto (x, y) da capa vai para (altura - y, largura - x) no verso; recortada no canto que dobrou */
-.acard__flap > .acard__mirror { inset: auto; left: 0; top: 0; width: 100cqw; height: 100cqh; max-width: none; transition: none; transform-origin: 0 0; transform: translate(100cqh, 100cqw) rotate(90deg) scaleX(-1); clip-path: polygon(100% 100%, 100% calc(100% - var(--fold)), calc(100% - var(--fold)) 100%); opacity: 0.2; mix-blend-mode: multiply; }
-.acard__crease { background: linear-gradient(to bottom right, rgba(255, 255, 255, 0) calc(50% - clamp(10px, 10%, 38px)), rgba(255, 255, 255, 0.72) calc(50% - clamp(3px, 3%, 12px)), rgba(255, 255, 255, 0.2) calc(50% - 1.5px), rgba(64, 62, 58, 0.55) 50%); }
-.acard__flap::after { content: ""; position: absolute; inset: 0; clip-path: polygon(100% 0, 100% 100%, 0 100%); background: linear-gradient(to bottom right, rgba(0, 0, 0, 0.48) 50%, rgba(0, 0, 0, 0.18) calc(50% + clamp(4px, 3%, 14px)), rgba(0, 0, 0, 0) calc(50% + clamp(14px, 11%, 52px))); }
-@media (hover: hover) { .acard__tile.has-more:hover > .acard__sheet, .acard:hover .acard__tile.has-more > .acard__sheet { --fold: var(--fold1); } }
-.acard__tile.has-more:focus-visible > .acard__sheet { --fold: var(--fold1); }
-@media (prefers-reduced-motion: no-preference) {
-  .acard.is-in .acard__tile.has-more > .acard__sheet { animation: curl 1.1s .5s cubic-bezier(.2, .7, .2, 1) backwards; }
-}
-@keyframes curl { from { --fold: 0px; } 55% { --fold: var(--fold1); } }
-/* o cartão de área inteiro é um botão (js/page.js): abre a área */
-.acard__go { position: absolute; z-index: 3; inset: 0; border-radius: inherit; cursor: pointer; }
-.acard__go:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-/* Os cartões dos trabalhos de uma área aberta: a capa inteira (em pé, como os de antes), com o nome e a data embaixo e a
-   dobra se o trabalho tem mais fotos; a borda fina e a sombra curta de sempre */
-.media > li.wcard { display: block; padding: 0; aspect-ratio: 4 / 5; overflow: hidden; background: #1d1d1d; }
-.wcard > .acard__tile { position: absolute; inset: 0; border-radius: inherit; }
-.wcard .acard__cap { padding: 72px 21px 23px; }
-.wcard .acard__title { font-size: clamp(22px, 2vw, 28px); }
-@media (max-width: 600px) { .media > li.wcard { aspect-ratio: 1 / 1.1; } }
-/* A barra da área aberta: uma pílula como a das abas lá em cima, com o Voltar e o nome da área, na cor dela e com o brilho
-   dela. O fundo é opaco (o tom da página com o véu claro das abas): com o mouse num cartão, o fogo sobe por trás dela, e
+@media (max-width: 600px) { .acard__head { padding-top: 18px; } .acard__arrow { width: 40px; height: 40px; } }
+/* a próxima foto da janela, por cima e invisível até a virada (js/page.js, turn) */
+.acard__fresh { position: absolute; inset: 0; opacity: 0; }
+/* o cartão inteiro é um botão (js/page.js): abre a área, ou o trabalho no visualizador */
+.acard__go { position: absolute; z-index: 3; inset: 0; border-radius: 4px; cursor: pointer; }
+.acard__go:focus-visible { outline: 2px solid var(--gold); outline-offset: 6px; }
+/* A barra da área aberta: uma pílula como a das abas lá em cima, com o Voltar e o nome da área, em branco, com o pontinho
+   na cor dela (como nos cartões). O fundo é opaco (o tom da página com o véu claro das abas): com o mouse num cartão, o fogo sobe por trás dela, e
    o nome e a contagem continuam legíveis. No celular, a contagem desce para baixo do nome. */
 .work__bar { position: relative; z-index: 24; display: flex; align-items: center; gap: 18px; width: fit-content; max-width: 100%; margin: -16px auto 40px; padding: 5px 24px 5px 5px; border-radius: 999px; background: var(--bg) linear-gradient(rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.045)); box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 22px -10px rgba(0, 0, 0, 0.7); }
 .work__bar[hidden] { display: none; }
@@ -407,7 +370,8 @@ html:not(.js) .headline--next { display: none; }
 .work__back:hover { background: rgba(255, 255, 255, 0.14); }
 .work__back:focus-visible { outline-offset: 2px; }
 .work__area { min-width: 0; font-size: 13.5px; font-weight: 500; line-height: 1.2; color: var(--muted); font-variant-numeric: tabular-nums; }
-.work__area-name { display: inline-block; margin-right: 10px; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(24px, 2.2vw, 30px); line-height: 1; color: var(--c, var(--ink)); text-shadow: 0 0 16px rgb(var(--c-rgb, 255 255 255) / 0.55); }
+.work__area-name { display: inline-block; margin-right: 10px; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(24px, 2.2vw, 30px); line-height: 1; color: var(--ink); }
+.work__area-name::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 11px 0 2px; vertical-align: 0.28em; border-radius: 50%; background: var(--c, var(--ink)); box-shadow: 0 0 10px rgb(var(--c-rgb, 255 255 255) / 0.7); }
 @media (max-width: 600px) {
   .work__bar { gap: 14px; margin: -8px auto 28px; padding-right: 20px; border-radius: 30px; }
   .work__area-name { display: block; margin: 0 0 4px; font-size: 24px; }
@@ -415,7 +379,7 @@ html:not(.js) .headline--next { display: none; }
 /* vídeo: botão redondo de tocar no meio */
 .acard__tile--video::after { content: ""; position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink); background: rgba(0, 0, 0, 0.35); transition: background .2s; }
 .acard__tile--video::before { content: ""; position: absolute; z-index: 1; left: 50%; top: 50%; margin: -8px 0 0 -4px; border-left: 14px solid var(--ink); border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
-.acard__tile--video:hover::after { background: rgba(0, 0, 0, 0.6); }
+.media > li:hover .acard__tile--video::after { background: rgba(0, 0, 0, 0.6); }
 
 /* Sem trabalhos ainda: três espaços vazios que somem para baixo e o convite por cima.
    Aparece enquanto portfolio.json não tem itens (a classe no-work vem de js/page.js). */
@@ -913,16 +877,15 @@ html:not(.js) .wsx__tabs, html:not(.js) .wsx__more-hint { display: none; }
 /* os cartões de trabalho ganham um reflexo de luz que segue o cursor e a borda mais clara. Eles não inclinam mais em 3D:
    inclinado, o cartão vira uma imagem que o navegador gira, e o título e a foto saíam moles e serrilhados (medido: 10
    a 12% menos nitidez com o mouse em cima) */
+/* O reflexo no vidro das janelas: com o mouse, uma luz que segue o cursor; no toque, uma luz parada no alto da tela que
+   desce pelo vidro quando ele sobe (js/fx.js põe --gx, --gy e, no toque, o quanto ele aparece, --shine). Só no vidro
+   (a abertura corta o que passa dela): nunca por cima do texto, que o Chrome do Windows desenharia borrado. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .media > li { transition: box-shadow .3s; }
-  .media > li.is-tilting { box-shadow: inset 0 0 0 1px var(--line-strong), inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 22px -14px rgba(0, 0, 0, 0.75); }
-  .media > li::after { content: ""; position: absolute; z-index: 2; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(380px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 50%); }
-  .media > li.is-tilting::after { opacity: 1; }
+  .acard__sheen::after { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity .3s; background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 50%); }
+  .media > li.is-tilting .acard__sheen::after { opacity: 1; }
 }
-/* no toque não há cursor: o reflexo passa pelo cartão enquanto a página rola, como uma luz parada no alto da tela que
-   desce pelo cartão quando ele sobe (js/fx.js põe --gx, --gy e o quanto ele aparece, --shine) */
 @media (hover: none) and (prefers-reduced-motion: no-preference), (pointer: coarse) and (prefers-reduced-motion: no-preference) {
-  .media > li::after { content: ""; position: absolute; z-index: 2; inset: 0; border-radius: inherit; pointer-events: none; opacity: var(--shine, 0); background: radial-gradient(400px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 50%); }
+  .acard__sheen::after { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: var(--shine, 0); background: radial-gradient(400px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0) 50%); }
 }
 /* os títulos que vão se formar do pó ficam escondidos até aparecer na tela */
 .dust-in { opacity: 0; }
@@ -976,7 +939,12 @@ html:not(.js) .wsx__tabs, html:not(.js) .wsx__more-hint { display: none; }
 /* a página de trás não rola com o visualizador aberto (js/page.js põe a classe ao abrir e tira no "close"). Era um
    html:has(.lightbox[open]): com ele, cada nó inserido ou tirado em qualquer lugar (os números que contam da Workstation X,
    os filtros do pó) fazia o navegador reavaliar a página a partir da raiz */
-html.is-viewing { overflow: hidden; }
+/* o lugar da barra de rolagem fica sempre reservado: sem isso, no Windows (barra de 15 a 17 px), ela sumia ao abrir o
+   visualizador e voltava ao fechar, e a página inteira andava meia barra para o lado e voltava (uma tremida). Com a
+   página travada, esse lugar fica vazio e mostra o fundo da tela, que aqui ganha a cor do fundo do visualizador (sem
+   isso, sobrava uma faixa mais clara na beira direita; o fundo do visualizador não cobre esse lugar) */
+html { scrollbar-gutter: stable; }
+html.is-viewing { overflow: hidden; background-color: #0a0a0a; }
 .lightbox[open] { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto calc(var(--lb-bar) + var(--safe-b)); }
 /* cada parte na linha dela: num trabalho de uma foto só (sem a tira), a barra caía na linha da tira, subia e deixava uma
    faixa vazia no pé da tela, e o pé da imagem (medida para a barra lá embaixo) era cortado */

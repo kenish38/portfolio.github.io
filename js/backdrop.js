@@ -133,6 +133,38 @@
     return out;
   }
 
+  // A luz das janelas (os cartões dos trabalhos, js/page.js): só a forma, em branco com a transparência; a cor entra
+  // pelo CSS (a da foto que está na janela) e muda sem refazer a conta. Em volta da janela, um halo com duas quedas (uma
+  // curta e forte na beira, uma larga e fraca); embaixo, a luz que cai no chão: um trapézio que abre e se apaga para
+  // baixo, com a beira mais macia quanto mais longe. A transparência é arredondada com a máscara de ruído azul com o dobro
+  // da amplitude de sempre: por cima do fundo escuro, cada tom da transparência anda só meio tom na cor, e o ruído
+  // de sempre não chegava a esconder os degraus no resultado. Tudo em pontos (CSS px), k pixels por ponto.
+  function light(job) {
+    var w = job.w, h = job.h, k = job.k, th = noise(), F = fallTable(), out = new Uint8Array(w * h * 4);
+    var x0 = job.win[0], y0 = job.win[1], x1 = job.win[2], y1 = job.win[3], rr = job.r, Hl = job.halo, Sp = job.spill;
+    var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, hx = (x1 - x0) / 2 - rr, hy = (y1 - y0) / 2 - rr, half = (x1 - x0) / 2;
+    var i1 = 1 / Hl.r1, i2 = 1 / Hl.r2, x, y;
+    function fq(u2) { if (u2 >= 1) return 0; var s4 = u2 * 4096, i0 = s4 | 0; return F[i0] + (F[i0 + 1] - F[i0]) * (s4 - i0); }   // a queda, pelo quadrado
+    for (y = 0; y < h; y++) {
+      var Y = (y + 0.5) / k, qy = Math.max(Math.abs(Y - cy) - hy, 0), qy2 = qy * qy;
+      var t = (Y - y1) / Sp.len, below = t > 0 && t < 1, vert = 0, hw = 0, soft = 1;
+      if (below) { vert = Sp.a * Math.pow(1 - t, Sp.pow); hw = half + Sp.spread * t; soft = Sp.soft0 + Sp.soft1 * t; }
+      var my = (y & 63) << 6, o = y * w * 4;
+      for (x = 0; x < w; x++, o += 4) {
+        var X = (x + 0.5) / k, qx = Math.max(Math.abs(X - cx) - hx, 0), d = Math.sqrt(qx * qx + qy2) - rr;
+        if (d < 0) d = 0;
+        var a = Hl.a1 * fq(d * i1 * d * i1) + Hl.a2 * fq(d * i2 * d * i2);
+        if (below) {
+          var e = Math.abs(X - cx) - (hw - soft), lat = e <= 0 ? 1 : fq(e * e / (4 * soft * soft)), sp = vert * lat;
+          a = 1 - (1 - a) * (1 - sp);
+        }
+        var v = Math.floor(a * 255 + (th[my | (x & 63)] - 0.5) * 2 + 0.5);
+        out[o] = 255; out[o + 1] = 255; out[o + 2] = 255; out[o + 3] = v < 0 ? 0 : v > 255 ? 255 : v;
+      }
+    }
+    return out;
+  }
+
   // ----- a imagem: PNG com paleta (sem perda; cada pedaço tem poucas cores), ou BMP onde o navegador não comprime -----
   var CRC = null;
   function crc32(u) {
@@ -187,6 +219,7 @@
     return new Blob([out], { type: 'image/bmp' });
   }
   function make(job) {
+    if (job.kind === 'light') return Promise.resolve({ w: job.w, h: job.h, buf: light(job).buffer });
     var px = paint(job);
     if (job.kind === 'rgba') return Promise.resolve({ w: job.w, h: job.h, buf: px.buffer });
     if (typeof CompressionStream === 'undefined') return Promise.resolve({ blob: bmp(job.w, job.h, px) });
@@ -690,6 +723,13 @@
         function (res) { if (res && res.buf) cb(new ImageData(new Uint8ClampedArray(res.buf), res.w, res.h)); });
     },
     toneAt: function (y) { return toneAt(y); },
+    // a forma da luz de uma janela (ver light, lá em cima): o tamanho em pixels (w, h) e os pixels por ponto (k), a janela
+    // dentro dela (win: x0, y0, x1, y1, em pontos) com o raio dos cantos (r), o halo e a luz no chão. A resposta é um
+    // ImageData branco com a transparência.
+    light: function (o, cb) {
+      post({ kind: 'light', w: o.w, h: o.h, k: o.k, win: o.win, r: o.r, halo: o.halo, spill: o.spill }, 0.2,
+        function (res) { cb(res && res.buf ? new ImageData(new Uint8ClampedArray(res.buf), res.w, res.h) : null); });
+    },
     // a máscara de ruído azul (64 x 64 limiares de 0 a 1), para quem pinta os próprios degradês (as luzes do jogo em js/studio.js)
     noise: function () { return noise(); }
   };

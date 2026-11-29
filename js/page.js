@@ -121,6 +121,7 @@
       sharpList.push(item);
       im.addEventListener('load', function () { check(item); });
       if (im.complete && im.naturalWidth) check(item);
+      return item;
     }
     function check(it) {
       var im = it.im;
@@ -338,9 +339,80 @@
     // o visualizador anda dentro da área aberta: os trabalhos dela, cada um com as fotos dele
     function setGroup(g) { shownItems = g ? g.works.slice() : []; build(); }
     // o que o cartão mostra: a capa de cada trabalho da área, do mais novo para o mais velho (as fotos extras de cada
-    // trabalho ficam para o visualizador); e quantas fotos a área tem ao todo, para a contagem
-    function coversOf(g) { return g.works.map(function (it) { return { item: it, k: 0 }; }); }
+    // trabalho ficam para o visualizador), menos o trabalho do destaque, que já está grande logo acima (numa área que só
+    // tem ele, ele fica); e quantas fotos a área tem ao todo, para a contagem
+    function coversOf(g) {
+      var top = featured(), ws = g.works.length > 1 ? g.works.filter(function (it) { return it !== top; }) : g.works;
+      return ws.map(function (it) { return { item: it, k: 0 }; });
+    }
     function photoCount(g) { return g.works.reduce(function (n, it) { return n + 1 + extras(it).length; }, 0); }
+
+    // ---------- O destaque ----------
+    // Em cima das áreas, um trabalho grande, quase da largura da página: o primeiro de portfolio.json, o que o painel marca
+    // como "Destaque" (um envio novo entra no topo; para destacar outro, é só subir ele para o topo da lista no painel,
+    // arrastando ou pelas setas). É a primeira impressão da seção: a capa inteira, a
+    // área na cor dela, o nome, a descrição e "Ver as fotos". Um toque abre o visualizador nele, e as setas andam pela
+    // área dele. Ele fica nas duas vistas (áreas e área aberta): sumir com ele ao abrir uma área faria a página pular. Trocar
+    // de vista ou de idioma não refaz a imagem (piscaria), só os textos.
+    var feat = null, featSeen = !reduced && window.IntersectionObserver ? new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { featSeen.unobserve(e.target); e.target.classList.remove('is-waiting'); } });
+    }) : null;
+    function featured() { return items && items.length ? items[0] : null; }
+    function drawFeature() {
+      var item = featured();
+      if (!item) { if (feat) feat.hidden = true; return; }
+      var g = groupOf(item), hue = hueOf(g.cat.id), of = extras(item).length + 1, film = item.type === 'video' || item.type === 'youtube';
+      if (!feat || feat.hrItem !== item) {
+        if (feat) feat.remove();
+        feat = document.createElement('button'); feat.type = 'button'; feat.className = 'feature';
+        feat.hrItem = item;
+        var frame = document.createElement('span'), im, cap = document.createElement('span');
+        frame.className = 'feature__media';
+        // a capa, como nos cartões: vídeo sem capa mostra o próprio vídeo parado; YouTube sem capa, a maior do YouTube (a
+        // média, de 480 px, ficaria borrada deste tamanho); foto, a miniatura e a imagem inteira quando a tela pede
+        if (item.type === 'video' && !item.poster) { im = document.createElement('video'); im.src = item.src; im.muted = true; im.playsInline = true; im.preload = 'metadata'; }
+        else {
+          im = document.createElement('img'); im.alt = ''; im.decoding = 'async';
+          if (item.type === 'youtube' && !item.poster) {
+            im.onerror = function () { im.onerror = null; im.src = 'https://i.ytimg.com/vi/' + ytId(item.src) + '/hqdefault.jpg'; };
+            im.src = 'https://i.ytimg.com/vi/' + ytId(item.src) + '/maxresdefault.jpg';
+          } else im.src = cover(item);
+          if (item.type === 'image' && item.thumb) feat.hrSharp = sharp(im, item.src, item.orig);
+        }
+        frame.appendChild(im); feat.appendChild(frame);
+        cap.className = 'feature__cap';
+        cap.innerHTML = '<span class="feature__kicker"><span class="feature__area"></span><span class="feature__tag"></span></span>' +
+          '<span class="feature__title"></span><span class="feature__desc"></span>' +
+          '<span class="feature__foot"><span class="feature__cta"></span><time class="feature__date"></time></span>';
+        feat.appendChild(cap);
+        feat.addEventListener('click', function () {
+          var it = feat.hrItem;
+          setGroup(groupOf(it));
+          for (var s = 0; s < slides.length; s++) if (slides[s].item === it && !slides[s].k) { open(s); return; }
+        });
+        feat.hrNew = true;
+      } else if (feat.hrSharp && !feat.hrSharp.done) sharpList.push(feat.hrSharp);   // render() zera a lista
+      // na página: depois do aviso de trabalho que saiu, antes da barra da área aberta (ou da grade)
+      var ref = bar && bar.parentNode === list.parentNode ? bar : list;
+      if (feat.nextSibling !== ref) list.parentNode.insertBefore(feat, ref);
+      feat.hidden = false;
+      // a chegada: só quando ele começa fora da tela (no pé da primeira tela ele já está à vista, e sumir com ele lá deixava
+      // um buraco preto), e logo no primeiro pixel que aparece
+      if (feat.hrNew) {
+        feat.hrNew = false;
+        if (featSeen && feat.getBoundingClientRect().top > window.innerHeight) { feat.classList.add('is-waiting'); featSeen.observe(feat); }
+      }
+      feat.style.setProperty('--c', hue); feat.style.setProperty('--c-rgb', rgbOf(hue));
+      feat.querySelector('.feature__area').textContent = catName(g.cat);
+      feat.querySelector('.feature__tag').textContent = pt() ? 'Destaque' : 'Featured';
+      feat.querySelector('.feature__title').textContent = title(item);
+      var d = feat.querySelector('.feature__desc'); d.textContent = desc(item); d.hidden = !desc(item);
+      feat.querySelector('.feature__cta').textContent = film ? (pt() ? 'Ver o vídeo' : 'Watch the video')
+        : of > 1 ? (pt() ? 'Ver as ' + of + ' fotos' : 'See all ' + of + ' photos') : (pt() ? 'Ver em tamanho cheio' : 'See it full size');
+      stamp(feat.querySelector('.feature__date'), item);
+      feat.setAttribute('aria-label', (film ? (pt() ? 'Abrir vídeo em destaque' : 'Open the featured video') : (pt() ? 'Abrir o trabalho em destaque' : 'Open the featured work')) + ': ' +
+        title(item) + ' (' + catName(g.cat) + (of > 1 ? (pt() ? ', ' + of + ' fotos' : ', ' + of + ' photos') : '') + ')');
+    }
 
     // ---------- Os cartões: as áreas e os trabalhos de uma área ----------
     // Duas vistas na mesma grade. Nas áreas, um cartão por área, com as capas dos 4 trabalhos mais novos dela; o cartão
@@ -488,14 +560,13 @@
       return b;
     }
     function acard(g) {
-      var li = document.createElement('li'), head = document.createElement('div'), name = document.createElement('h3'), count = document.createElement('p');
+      var li = document.createElement('li'), head = document.createElement('div'), name = document.createElement('h3');
       var grid = document.createElement('div'), hue = hueOf(g.cat.id), covers = coversOf(g), shown = covers.slice(0, SHOW), go = document.createElement('button');
       li.className = 'acard'; li.dataset.area = g.cat.id;
       li.style.setProperty('--c', hue); li.style.setProperty('--c-rgb', rgbOf(hue));
       head.className = 'acard__head';
       name.className = 'acard__name'; name.textContent = catName(g.cat);
-      count.className = 'acard__count'; count.textContent = countText(g);
-      head.appendChild(name); head.appendChild(count); li.appendChild(head);
+      head.appendChild(name); li.appendChild(head);
       grid.className = 'acard__grid'; grid.dataset.n = String(shown.length);
       shown.forEach(function (p, j) { grid.appendChild(tile(g, p, j === 0, j === shown.length - 1 ? covers.length - shown.length : 0, false)); });
       li.appendChild(grid);
@@ -581,10 +652,11 @@
       list.textContent = ''; sharpList = [];
       turners.forEach(function (t) { if (turnSeen) turnSeen.unobserve(t.el); }); turners = [];
       startTurns();                             // o relógio das viradas recomeça com a vista nova
-      if (!items || !items.length) { shownItems = []; build(); drawBar(null); return; }      // sem itens, fica o estado vazio (.empty)
+      if (!items || !items.length) { shownItems = []; build(); drawBar(null); drawFeature(); return; }      // sem itens, fica o estado vazio (.empty)
       var gs = groups(), open = view ? gs.filter(function (g) { return g.cat.id === view; })[0] : null, made = [];
       if (view && !open) view = null;           // a área aberta ficou sem trabalhos (o dono apagou): de volta às áreas
       drawBar(open);
+      drawFeature();
       list.classList.toggle('is-works', !!open);
       if (open) open.works.forEach(function (it) { var li = wcard(open, it); list.appendChild(li); made.push(li); });
       else gs.forEach(function (g) {

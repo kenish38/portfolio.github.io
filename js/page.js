@@ -206,53 +206,124 @@
         b.setAttribute('aria-label', (pt() ? 'Foto ' : 'Photo ') + (k + 1) + (pt() ? ' de ' : ' of ') + sl.of);
         if (k === sl.k) b.setAttribute('aria-current', 'true');
         im.src = src; im.alt = ''; b.appendChild(im);
-        b.addEventListener('click', function () { open(first + k); });
+        b.addEventListener('click', function () { if (k !== sl.k) open(first + k, { dir: k > sl.k ? 1 : -1 }); });
         strip.appendChild(b);
       })(k);
     }
-    // Abre o quadro s no visualizador, com o número, o título e a descrição na barra de baixo
-    function open(s) {
-      var sl = slides[s], item = sl.item, media = sl.media; shown = s;
+    // ---------- Os movimentos do visualizador ----------
+    // A foto sai da capa do cartão tocado e cresce até o lugar dela; ao fechar, volta para a capa do trabalho que estiver
+    // aberto (se ela estiver na tela; senão, encolhe um pouco e some); ao trocar de foto, a nova desliza do lado da seta.
+    // Só transform e opacity (e, no voo, um recorte que acompanha a capa), que a placa de vídeo faz sozinha. Enquanto voa,
+    // a capa de origem fica escondida, para não aparecerem duas. Quem pediu menos movimento vê só a troca.
+    var EASE = 'cubic-bezier(.2, .75, .2, 1)', hidden = null, closing = false;
+    function coverOf(item) {         // a capa do trabalho na grade, se estiver na tela (a foto de cima, no cartão da área)
+      var ts = list.querySelectorAll('.acard__tile'), vh = window.innerHeight;
+      for (var i = 0; i < ts.length; i++) {
+        if (ts[i].hrItem !== item) continue;
+        var im = ts[i].querySelector('.acard__page > img, .acard__page > video'), r = im && im.getBoundingClientRect();
+        if (r && r.width && r.bottom > 0 && r.top < vh) return im;
+      }
+      return null;
+    }
+    // o voo entre a capa (a, na tela) e a foto no lugar dela (b): a foto escalada para cobrir a capa e recortada nela
+    function flight(el, a, b) {
+      var k = Math.max(a.width / b.width, a.height / b.height), tx = a.left + a.width / 2 - (b.left + b.width * k / 2), ty = a.top + a.height / 2 - (b.top + b.height * k / 2);
+      var ix = Math.max(0, (b.width - a.width / k) / 2), iy = Math.max(0, (b.height - a.height / k) / 2), rr = (6 / k).toFixed(1);
+      return [
+        { transform: 'translate(' + tx.toFixed(1) + 'px, ' + ty.toFixed(1) + 'px) scale(' + k.toFixed(4) + ')', clipPath: 'inset(' + iy.toFixed(1) + 'px ' + ix.toFixed(1) + 'px round ' + rr + 'px)' },
+        { transform: 'none', clipPath: 'inset(0px 0px round 6px)' }
+      ];
+    }
+    function hide(im) { if (hidden && hidden !== im) hidden.style.opacity = ''; hidden = im; if (im) im.style.opacity = '0'; }
+    function flyIn(el, from) {
+      if (reduced || !el.animate) return;
+      var b = el.getBoundingClientRect(), a = from && from.getBoundingClientRect();
+      if (a && a.width && b.width) {
+        el.style.transformOrigin = '0 0';
+        el.animate(flight(el, a, b), { duration: 480, easing: EASE });
+        hide(from);
+      } else el.animate([{ opacity: 0, transform: 'scale(0.94)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: EASE });
+    }
+    function slideIn(el, dir) {
+      if (reduced || !el.animate) return;
+      el.animate([{ opacity: 0, transform: 'translateX(' + (dir * 46) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 340, easing: EASE });
+    }
+    // O tamanho final da foto antes de ela carregar: com o registro do original (orig), a conta é a do CSS (a área da foto
+    // e, no computador, um pixel da imagem por pixel da tela). Assim a miniatura, que já está carregada, entra no lugar e no
+    // tamanho certos, o voo sai certo, e a imagem inteira troca com ela sem pular.
+    function sizeTo(el, o) {
+      if (!o || !(o.w > 0) || !(o.h > 0)) return false;
+      var cs = getComputedStyle(boxStage), W = boxStage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      var H = boxStage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      var k = Math.min(W / o.w, H / o.h, coarse ? 1 : 1 / (window.devicePixelRatio || 1));
+      el.style.width = (o.w * k).toFixed(2) + 'px'; el.style.height = (o.h * k).toFixed(2) + 'px';
+      return true;
+    }
+    // Abre o quadro s no visualizador, com o nome, a descrição e a linha da data e da contagem embaixo. how: { from: a capa
+    // de onde a foto sai } ao abrir de um cartão, ou { dir: 1 ou -1 } ao trocar de foto
+    function open(s, how) {
+      how = how || {};
+      var sl = slides[s], item = sl.item, media = sl.media, was = box.open && !closing; shown = s;
+      if (closing) { closing = false; box.classList.remove('is-closing'); }
       boxStage.textContent = '';
       var el = document.createElement(media.type === 'youtube' ? 'iframe' : media.type === 'video' ? 'video' : 'img');
       if (media.type === 'youtube') {      // o player do YouTube só é carregado aqui, quando o visitante abre o vídeo
         el.src = 'https://www.youtube-nocookie.com/embed/' + ytId(media.src) + '?autoplay=1&rel=0&playsinline=1';
         el.title = title(item) || 'YouTube'; el.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; el.allowFullscreen = true;
-      } else {
-        el.src = media.src;
-        if (media.type === 'video') { el.controls = true; el.autoplay = true; el.playsInline = true; }
-        else {
-          el.alt = alt(item) + (sl.of > 1 ? ' (' + (sl.k + 1) + '/' + sl.of + ')' : '');
-          // No computador, a imagem nunca é esticada além do tamanho real dela: cada pixel da imagem num pixel da tela (numa
-          // tela 4K a 150%, uma imagem de 2560 px ocupa 2560 pixels da tela, e não 3840, esticada e mole). Maior que a
-          // tela, ela encolhe para caber, como antes. Para ver maior, o zoom (js/zoom.js). No celular fica como era: os
-          // pixels são miúdos, e uma imagem pequena ficaria minúscula.
-          if (!coarse) (function (im) {
-            function natural() {
-              var d = window.devicePixelRatio || 1;
-              if (im.naturalWidth) { im.style.setProperty('--nat-w', (im.naturalWidth / d) + 'px'); im.style.setProperty('--nat-h', (im.naturalHeight / d) + 'px'); }
-            }
-            im.addEventListener('load', natural); if (im.complete) natural();
-          })(el);
-        }
+      } else if (media.type === 'video') { el.src = media.src; el.controls = true; el.autoplay = true; el.playsInline = true; }
+      else {
+        el.alt = alt(item) + (sl.of > 1 ? ' (' + (sl.k + 1) + '/' + sl.of + ')' : '');
+        el.decoding = 'async';
+        var ex = sl.k ? extras(item)[sl.k - 1] : item, light = ex.thumb && ex.thumb !== media.src ? ex.thumb : null;
+        // No computador, a imagem nunca é esticada além do tamanho real dela: cada pixel da imagem num pixel da tela (numa
+        // tela 4K a 150%, uma imagem de 2560 px ocupa 2560 pixels da tela, e não 3840, esticada e mole). Maior que a
+        // tela, ela encolhe para caber, como antes. Para ver maior, o zoom (js/zoom.js). No celular fica como era: os
+        // pixels são miúdos, e uma imagem pequena ficaria minúscula.
+        var natural = function () {
+          if (coarse || !el.naturalWidth || el.getAttribute('src') !== media.src) return;
+          var d = window.devicePixelRatio || 1;
+          el.style.setProperty('--nat-w', (el.naturalWidth / d) + 'px'); el.style.setProperty('--nat-h', (el.naturalHeight / d) + 'px');
+        };
+        el.addEventListener('load', natural);
+        el.hrSized = false;
+        if (light) {
+          // primeiro a miniatura (já carregada no cartão), no tamanho final; a imagem inteira entra por cima quando estiver
+          // pronta, e aí o tamanho volta para o CSS (que dá o mesmo)
+          el.src = light;
+          var hi = new Image(); hi.decoding = 'async'; hi.src = media.src;
+          (hi.decode ? hi.decode() : new Promise(function (ok, no) { hi.onload = ok; hi.onerror = no; })).then(function () {
+            if (!el.isConnected) return;
+            el.src = media.src;
+            if (el.complete) natural();
+            el.style.width = el.style.height = ''; el.hrSized = false;
+          }, function () { if (el.isConnected) { el.src = media.src; el.style.width = el.style.height = ''; el.hrSized = false; } });
+        } else el.src = media.src;
+        el.hrOrig = ex.orig;
       }
       boxStage.appendChild(el);
-      if (!reduced && box.open) el.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
       boxName.textContent = title(item); stamp(boxDate, item);
       boxDesc.textContent = desc(item);
+      box.classList.toggle('has-desc', !!desc(item));
       // o número do trabalho dentro da área (só quando ela tem mais de um) e o da foto dentro do trabalho
       var where = [];
       if (shownItems.length > 1) where.push(two(sl.n + 1) + ' / ' + two(shownItems.length));
       if (sl.of > 1) where.push((pt() ? 'foto ' : 'photo ') + (sl.k + 1) + '/' + sl.of);
       boxCount.textContent = where.join('  ·  ');
       box.classList.toggle('is-single', slides.length < 2);
+      // o brilho do fundo na cor da área do trabalho
+      var c0 = catOf(item) || OTHER; box.style.setProperty('--lb-rgb', rgbOf(hueOf(c0.id)));
       fillStrip(sl);
       resetShare(); mark(item);
       if (gone) gone.hidden = true;
       if (!box.open && box.showModal) { box.showModal(); root.classList.add('is-viewing'); }     // trava a página de trás (site.css)
+      if (el.tagName === 'IMG' && light) el.hrSized = sizeTo(el, el.hrOrig);
+      if (!was) flyIn(el, how.from);
+      else slideIn(el, how.dir || 1);
     }
+    // a janela mudou de tamanho com a miniatura ainda no lugar (tamanho fixo): refaz a conta
+    window.addEventListener('resize', function () { var el = boxStage.firstChild; if (el && el.hrSized) el.hrSized = sizeTo(el, el.hrOrig); });
     // Anterior e próximo (botões e setas do teclado), dando a volta no fim da lista
-    function step(d) { if (shown >= 0 && slides.length > 1) open((shown + d + slides.length) % slides.length); }
+    function step(d) { if (shown >= 0 && slides.length > 1) open((shown + d + slides.length) % slides.length, { dir: d }); }
     box.querySelector('.lightbox__prev').addEventListener('click', function () { step(-1); });
     box.querySelector('.lightbox__next').addEventListener('click', function () { step(1); });
     // as setas trocam de quadro, menos quando o foco está no vídeo (lá elas avançam e voltam o próprio vídeo)
@@ -262,10 +333,31 @@
       step(e.key === 'ArrowLeft' ? -1 : 1);
       if (!box.contains(document.activeElement) || (document.activeElement.closest && document.activeElement.closest('.lightbox__strip'))) box.querySelector(e.key === 'ArrowLeft' ? '.lightbox__prev' : '.lightbox__next').focus();
     });
-    function close() { boxStage.textContent = ''; if (box.open) box.close(); }
+    // Fechar (o X, o Esc ou um toque fora): a foto volta para a capa do trabalho aberto e o resto some; só então o diálogo
+    // fecha de verdade
+    function close() {
+      if (!box.open || closing) return;
+      var el = boxStage.firstChild, item = shown >= 0 ? slides[shown].item : null;
+      if (reduced || !el || !el.animate) { boxStage.textContent = ''; box.close(); return; }
+      closing = true; box.classList.add('is-closing');
+      var to = item && coverOf(item), b = el.getBoundingClientRect(), a = to && to.getBoundingClientRect(), anim;
+      if (el.tagName === 'IFRAME') el.style.visibility = 'hidden';            // o player do YouTube não voa: some na hora
+      if (a && a.width && b.width && el.tagName !== 'IFRAME') {
+        hide(to);
+        el.style.transformOrigin = '0 0';
+        anim = el.animate(flight(el, a, b).reverse(), { duration: 380, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' });
+      } else anim = el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.94)' }], { duration: 260, easing: 'ease-in', fill: 'forwards' });
+      anim.finished.then(function () {
+        if (!closing) return;            // abriu de novo no meio do caminho
+        closing = false; box.classList.remove('is-closing');
+        boxStage.textContent = ''; box.close();
+      }, function () {});
+    }
     box.querySelector('.lightbox__close').addEventListener('click', close);
-    box.addEventListener('click', function (e) { if (e.target === box) close(); });
-    box.addEventListener('close', function () { root.classList.remove('is-viewing'); boxStage.textContent = ''; strip.textContent = ''; shown = -1; resetShare(); unmark(); });
+    // um toque fora da foto (no fundo da área dela ou fora de tudo) fecha
+    box.addEventListener('click', function (e) { if (e.target === box || e.target === boxStage) close(); });
+    box.addEventListener('cancel', function (e) { e.preventDefault(); close(); });     // o Esc
+    box.addEventListener('close', function () { root.classList.remove('is-viewing'); boxStage.textContent = ''; strip.textContent = ''; shown = -1; closing = false; box.classList.remove('is-closing'); hide(null); resetShare(); unmark(); });
 
     // Compartilhar: no celular (e tablet), a folha de compartilhar do sistema (WhatsApp, Discord...); no computador, copia
     // o link e o botão mostra "Link copiado". O link vai sem o ?lang: quem recebe abre em inglês, como todo mundo, e troca para PT se quiser.
@@ -425,6 +517,7 @@
     // botão que abre o visualizador (nos cartões de trabalho); nos de área, quem recebe o toque é o cartão inteiro
     function tile(g, p, main, live) {
       var item = p.item, b = document.createElement(live ? 'button' : 'span'), m;
+      b.hrItem = item;
       var film = !p.k && (item.type === 'video' || item.type === 'youtube');
       b.className = 'acard__tile' + (main ? ' acard__tile--main' : '') + (film ? ' acard__tile--video' : '');
       if (film && item.type === 'video' && !item.poster) { m = document.createElement('video'); m.src = item.src; m.muted = true; m.playsInline = true; m.preload = 'metadata'; }
@@ -478,7 +571,7 @@
         b.addEventListener('click', function () {               // abre na foto que está na capa agora
           var k = +(b.dataset.k || 0);
           setGroup(g);
-          for (var s = 0; s < slides.length; s++) if (slides[s].item === item && slides[s].k === k) { open(s); return; }
+          for (var s = 0; s < slides.length; s++) if (slides[s].item === item && slides[s].k === k) { open(s, { from: m }); return; }
         });
       }
       if (next && canTurn) {

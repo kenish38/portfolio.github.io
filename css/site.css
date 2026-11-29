@@ -959,9 +959,20 @@ html:not(.js) .wsx__tabs, html:not(.js) .wsx__more-hint { display: none; }
 .foot a:hover { color: var(--ink); }
 
 /* ===== Visualizador de imagem e vídeo =====
-   A mídia em cima; embaixo, uma barra com número, título e os botões (nada fica por cima da mídia).
+   A mídia no meio, grande; nas laterais, as setas de anterior e próximo (no celular, na barra de baixo); no canto de
+   cima, o X; embaixo, centralizados, o nome do trabalho, a descrição e uma linha com a data, a contagem e o Compartilhar.
+   Nada fica por cima da mídia: a área dela tem folga nas laterais para as setas (--lb-side) e em cima para o X no
+   celular (--lb-top). O fundo é opaco (antes era 95%, e os cartões apareciam atrás da foto, como fantasmas), com um brilho
+   leve na cor da área do trabalho (--lb-rgb, que js/page.js põe). Abrir, fechar e trocar de foto são animados em
+   js/page.js (a foto sai da capa do cartão e volta para ela), só com transform e opacity.
    100dvh: a altura visível de verdade no celular (100vh inclui a área atrás da barra do navegador). */
-.lightbox { --lb-bar: 84px; --safe-b: env(safe-area-inset-bottom, 0px); border: 0; padding: 0; background: transparent; max-width: none; max-height: none; width: 100vw; height: 100vh; height: 100dvh; overscroll-behavior: contain; }
+.lightbox {
+  --lb-side: 96px; --lb-top: 28px; --lb-bar: 112px; --lb-strip: 0px; --safe-b: env(safe-area-inset-bottom, 0px);
+  border: 0; padding: 0; background: transparent; color: var(--ink); max-width: none; max-height: none; width: 100vw; height: 100vh; height: 100dvh; overscroll-behavior: contain;
+  --i-share: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 10.5V2.5M5 5.5l3-3 3 3'/%3E%3Cpath d='M5.5 7h-1A1.5 1.5 0 0 0 3 8.5v4A1.5 1.5 0 0 0 4.5 14h7a1.5 1.5 0 0 0 1.5-1.5v-4A1.5 1.5 0 0 0 11.5 7h-1'/%3E%3C/svg%3E");
+  --i-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
+  --i-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+}
 /* a página de trás não rola com o visualizador aberto (js/page.js põe a classe ao abrir e tira no "close"). Era um
    html:has(.lightbox[open]): com ele, cada nó inserido ou tirado em qualquer lugar (os números que contam da Workstation X,
    os filtros do pó) fazia o navegador reavaliar a página a partir da raiz */
@@ -970,49 +981,74 @@ html.is-viewing { overflow: hidden; }
 /* cada parte na linha dela: num trabalho de uma foto só (sem a tira), a barra caía na linha da tira, subia e deixava uma
    faixa vazia no pé da tela, e o pé da imagem (medida para a barra lá embaixo) era cortado */
 .lightbox__stage { grid-row: 1; } .lightbox__strip { grid-row: 2; } .lightbox__bar { grid-row: 3; }
-.lightbox { --lb-strip: 0px; }
-.lightbox.has-strip { --lb-strip: 74px; }
-/* a tira com as fotos do mesmo trabalho: a da vez fica acesa */
-.lightbox__strip { display: flex; justify-content: center; gap: 10px; height: var(--lb-strip); padding: 12px 16px 6px; }
-.lightbox__strip[hidden] { display: none; }
-.lightbox__thumb { width: 56px; height: 56px; flex: none; overflow: hidden; border-radius: 8px; opacity: 0.5; box-shadow: inset 0 0 0 1px var(--line-strong); transition: opacity .2s, box-shadow .2s, transform .2s; }
-.lightbox__thumb img { width: 100%; height: 100%; object-fit: cover; }
-.lightbox__thumb:hover { opacity: 0.85; }
-.lightbox__thumb.is-on { opacity: 1; box-shadow: 0 0 0 2px var(--ink), 0 0 18px -4px rgba(255, 255, 255, 0.5); }
-.lightbox::backdrop { background: rgba(12, 12, 12, 0.95); }
-.lightbox__stage { position: relative; display: grid; place-items: center; min-height: 0; padding-top: 16px; overflow: hidden; }   /* overflow: a imagem aproximada não passa por cima da barra */
-.lightbox__stage img, .lightbox__stage video { max-width: calc(100vw - 32px); max-height: calc(100vh - var(--lb-bar) - var(--lb-strip) - 16px); max-height: calc(100dvh - var(--lb-bar) - var(--lb-strip) - var(--safe-b) - 16px); object-fit: contain; border-radius: 4px; }
-/* player do YouTube: 16:9, o maior que couber acima da barra */
+.lightbox.has-strip { --lb-strip: 80px; }
+.lightbox.has-desc { --lb-bar: 138px; }
+.lightbox::backdrop { background: #0a0a0a; }
+/* o brilho na cor da área, por trás de tudo (fora da grade: é absoluto) */
+.lightbox::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(64% 52% at 50% 40%, rgb(var(--lb-rgb, 255 255 255) / 0.1), rgb(var(--lb-rgb, 255 255 255) / 0.035) 45%, rgb(var(--lb-rgb, 255 255 255) / 0) 72%); }
+/* a área da foto: uma casa só, do tamanho da área inteira (sem isso, a casa tinha a altura da própria foto e o limite de
+   altura em % não valia: a foto passava do pé da área); overflow: a imagem aproximada não passa por cima da barra */
+.lightbox__stage { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; min-height: 0; padding: var(--lb-top) var(--lb-side) 0; overflow: hidden; }
+.lightbox__stage img, .lightbox__stage video { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; box-shadow: 0 34px 80px -34px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.06); }
 /* no computador, a imagem não passa do tamanho real dela em pixels da tela (--nat-w e --nat-h vêm de js/page.js) */
-.lightbox__stage img { max-width: min(calc(100vw - 32px), var(--nat-w, 100vw)); max-height: min(calc(100vh - var(--lb-bar) - var(--lb-strip) - 16px), var(--nat-h, 100vh)); max-height: min(calc(100dvh - var(--lb-bar) - var(--lb-strip) - var(--safe-b) - 16px), var(--nat-h, 100vh)); }
+.lightbox__stage img { max-width: min(100%, var(--nat-w, 100%)); max-height: min(100%, var(--nat-h, 100%)); }
 /* o zoom (js/zoom.js): clique para aproximar; aproximada, arraste para mover */
 .lightbox__stage img { transform-origin: 0 0; cursor: zoom-in; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
 .lightbox.is-zoomed .lightbox__stage img { cursor: grab; }
 .lightbox.is-panning .lightbox__stage img { cursor: grabbing; }
-.lightbox__stage iframe { border: 0; aspect-ratio: 16 / 9; width: min(calc(100vw - 32px), calc((100vh - var(--lb-bar) - var(--lb-strip) - 16px) * 16 / 9)); width: min(calc(100vw - 32px), calc((100dvh - var(--lb-bar) - var(--lb-strip) - var(--safe-b) - 16px) * 16 / 9)); background: #000; }
-.lightbox__bar { display: flex; align-items: center; gap: 16px; padding: 0 max(var(--gutter), env(safe-area-inset-right, 0px)) var(--safe-b) max(var(--gutter), env(safe-area-inset-left, 0px)); }
-.lightbox__count { font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; white-space: pre; }
-.lightbox__text { flex: 1; min-width: 0; }
-.lightbox__title { display: flex; align-items: baseline; gap: 12px; min-width: 0; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 20px; color: var(--ink); }
-.lightbox__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* a data do envio, ao lado do nome (o nome encurta com reticências; a data fica sempre inteira) */
-.lightbox__date { flex: none; font-family: var(--sans); font-style: normal; font-size: 13px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
-.lightbox__date[hidden] { display: none; }
-.lightbox__desc { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 14px; line-height: 1.4; color: var(--muted); }
-.lightbox__desc:empty { display: none; }
-.lightbox__nav { display: flex; gap: 8px; }
-.lightbox__nav button { min-height: 44px; padding: 0 18px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-strong); font-size: 14px; font-weight: 600; color: var(--ink); transition: box-shadow .2s; }
-.lightbox__nav button:hover { box-shadow: inset 0 0 0 1px var(--ink); }
-.lightbox.is-single .lightbox__prev, .lightbox.is-single .lightbox__next, .lightbox.is-single .lightbox__count { display: none; }
-/* compartilhar: o link do trabalho aberto (no computador copia; ao copiar, o ícone vira um visto) */
-.lightbox {
-  --i-share: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 10.5V2.5M5 5.5l3-3 3 3'/%3E%3Cpath d='M5.5 7h-1A1.5 1.5 0 0 0 3 8.5v4A1.5 1.5 0 0 0 4.5 14h7a1.5 1.5 0 0 0 1.5-1.5v-4A1.5 1.5 0 0 0 11.5 7h-1'/%3E%3C/svg%3E");
-  --i-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
+/* player do YouTube: 16:9, o maior que couber na área */
+.lightbox__stage iframe { border: 0; aspect-ratio: 16 / 9; width: min(100%, calc((100dvh - var(--lb-bar) - var(--lb-strip) - var(--safe-b) - var(--lb-top)) * 16 / 9)); border-radius: 6px; background: #000; }
+/* os botões redondos: anterior e próximo nas laterais, no meio da área da foto; o X no canto de cima */
+.lightbox__prev, .lightbox__next, .lightbox__close {
+  position: absolute; z-index: 2; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; color: var(--ink);
+  background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px var(--line-strong); transition: background .2s, box-shadow .2s, scale .2s;
 }
-.lightbox__share { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-.lightbox__share::before { content: ""; flex: none; width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--i-share) center / contain no-repeat; mask: var(--i-share) center / contain no-repeat; }
-.lightbox__nav .lightbox__share.is-done { box-shadow: inset 0 0 0 1px var(--ink); }
+.lightbox__prev::before, .lightbox__next::before, .lightbox__close::before { content: ""; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--i-down) center / contain no-repeat; mask: var(--i-down) center / contain no-repeat; }
+.lightbox__prev::before { rotate: 90deg; }
+.lightbox__next::before { rotate: -90deg; }
+.lightbox__close::before { -webkit-mask-image: var(--i-x); mask-image: var(--i-x); }
+.lightbox__prev, .lightbox__next { top: calc(var(--lb-top) + (100dvh - var(--lb-top) - var(--lb-bar) - var(--lb-strip) - var(--safe-b)) / 2); translate: 0 -50%; }
+.lightbox__prev { left: max(22px, env(safe-area-inset-left, 0px)); }
+.lightbox__next { right: max(22px, env(safe-area-inset-right, 0px)); }
+.lightbox__close { top: 18px; right: max(22px, env(safe-area-inset-right, 0px)); width: 48px; height: 48px; }
+@media (hover: hover) { .lightbox__prev:hover, .lightbox__next:hover, .lightbox__close:hover { background: rgba(255, 255, 255, 0.13); box-shadow: inset 0 0 0 1px var(--ink); } }
+.lightbox__prev:active, .lightbox__next:active, .lightbox__close:active { scale: 0.94; }
+.lightbox.is-single .lightbox__prev, .lightbox.is-single .lightbox__next, .lightbox.is-single .lightbox__count { display: none; }
+/* a tira com as fotos do mesmo trabalho: a da vez fica acesa */
+.lightbox__strip { display: flex; justify-content: center; gap: 10px; height: var(--lb-strip); padding: 14px 16px 6px; }
+.lightbox__strip[hidden] { display: none; }
+.lightbox__thumb { width: 60px; height: 60px; flex: none; overflow: hidden; border-radius: 10px; opacity: 0.5; box-shadow: inset 0 0 0 1px var(--line-strong); transition: opacity .2s, box-shadow .2s, translate .25s var(--ease); }
+.lightbox__thumb img { width: 100%; height: 100%; object-fit: cover; }
+@media (hover: hover) { .lightbox__thumb:hover { opacity: 0.85; translate: 0 -2px; } }
+.lightbox__thumb.is-on { opacity: 1; box-shadow: 0 0 0 2px var(--ink), 0 0 18px -4px rgba(255, 255, 255, 0.5); }
+/* embaixo, no meio: o nome grande, a descrição e a linha da data, da contagem e do Compartilhar */
+.lightbox__bar { display: flex; justify-content: center; padding: 14px max(var(--gutter), env(safe-area-inset-right, 0px)) var(--safe-b) max(var(--gutter), env(safe-area-inset-left, 0px)); text-align: center; }
+.lightbox__text { display: grid; justify-items: center; align-content: start; gap: 6px; width: min(100%, 780px); min-width: 0; }
+.lightbox__title { max-width: 100%; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(22px, 1.9vw, 28px); line-height: 1.15; color: var(--ink); }
+.lightbox__name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 0.1em; }
+.lightbox__desc { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; max-width: 62ch; font-size: 14px; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+.lightbox__desc:empty { display: none; }
+.lightbox__meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 16px; margin-top: 2px; font-size: 13px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lightbox__date[hidden] { display: none; }
+.lightbox__count { white-space: pre; }
+.lightbox__count:empty { display: none; }
+/* compartilhar: o link do trabalho aberto (no computador copia; ao copiar, o ícone vira um visto) */
+.lightbox__share { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 34px; padding: 0 13px 0 11px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--soft); box-shadow: inset 0 0 0 1px var(--line-strong); transition: box-shadow .2s, color .2s; }
+.lightbox__share::before { content: ""; flex: none; width: 15px; height: 15px; background: currentColor; -webkit-mask: var(--i-share) center / contain no-repeat; mask: var(--i-share) center / contain no-repeat; }
+@media (hover: hover) { .lightbox__share:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); } }
+.lightbox__share.is-done { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .lightbox__share.is-done::before { -webkit-mask-image: var(--i-check); mask-image: var(--i-check); }
+/* a chegada e a saída: o fundo e o brilho clareiam (e somem ao fechar); os botões, a tira e o texto sobem um pouco e
+   aparecem logo depois da foto (a foto voa da capa do cartão até o lugar dela: js/page.js) */
+@media (prefers-reduced-motion: no-preference) {
+  .lightbox[open]::backdrop, .lightbox[open]::before { animation: lb-in .34s ease-out; }
+  .lightbox[open] .lightbox__bar, .lightbox[open] .lightbox__strip, .lightbox[open] .lightbox__prev, .lightbox[open] .lightbox__next, .lightbox[open] .lightbox__close { animation: lb-ui .5s .14s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .lightbox.is-closing::backdrop, .lightbox.is-closing::before { animation: lb-out .3s ease-in forwards; }
+  .lightbox.is-closing .lightbox__bar, .lightbox.is-closing .lightbox__strip, .lightbox.is-closing .lightbox__prev, .lightbox.is-closing .lightbox__next, .lightbox.is-closing .lightbox__close { animation: lb-out .18s ease-in forwards; }
+}
+@keyframes lb-in { from { opacity: 0; } }
+@keyframes lb-out { to { opacity: 0; } }
+@keyframes lb-ui { from { opacity: 0; transform: translateY(12px); } }
 
 /* A serifada usa o tamanho óptico de texto (16) em todo lugar, também nos nomes grandes (o fim do título, o "Oi" do Sobre
    mim, o recado do botão vermelho). No tamanho óptico de vitrine, que o navegador escolheria sozinho pelo tamanho da letra,
@@ -1025,12 +1061,10 @@ html.is-viewing { overflow: hidden; }
   .window__copy { padding-left: 28px; padding-right: 28px; }
   .note { align-self: flex-start; margin-right: 0; }
 }
-/* Tablet (761 a 1000 px): a contagem, o nome, a data e os quatro botões do visualizador não cabiam numa linha só, e o nome
-   do trabalho encolhia até "Sketc…"; os botões descem para uma segunda linha, do tamanho de sempre, à direita */
+/* Tablet (761 a 1000 px): as setas do visualizador ficam mais perto da foto, que ganha mais largura */
 @media (min-width: 761px) and (max-width: 1000px) {
-  .lightbox { --lb-bar: 116px; }
-  .lightbox__bar { flex-wrap: wrap; align-content: center; row-gap: 10px; }
-  .lightbox__nav { width: 100%; justify-content: flex-end; }
+  .lightbox { --lb-side: 80px; }
+  .lightbox__prev { left: 14px; } .lightbox__next { right: 14px; }
 }
 /* Celular: as abas descem para o pé da tela, ao alcance do polegar; a barra de cima fica com o nome, o Discord e o idioma */
 @media (max-width: 760px) {
@@ -1047,12 +1081,20 @@ html.is-viewing { overflow: hidden; }
   .window__copy { padding: 40px 22px 76px; }
   .window__address { padding: 2px 10px; font-size: 11.5px; }
   .skip { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
-  .lightbox { --lb-bar: 116px; }
-  .lightbox__bar { flex-wrap: wrap; align-content: center; row-gap: 10px; }
-  .lightbox__nav { width: 100%; }
-  .lightbox__nav button { flex: 1; }
-  .lightbox__nav .lightbox__share { flex: 0 0 48px; padding: 0; }      /* no celular, só o ícone (o nome fica para o leitor de tela) */
+  /* o visualizador no celular: a foto na largura toda (a faixa de cima fica para o X); anterior e próximo na barra de
+     baixo, dos lados do nome */
+  .lightbox { --lb-side: 12px; --lb-top: 74px; --lb-bar: 128px; }
+  .lightbox.has-desc { --lb-bar: 150px; }
+  .lightbox__close { top: 14px; right: 12px; }
+  .lightbox__prev, .lightbox__next { top: auto; bottom: calc(var(--safe-b) + var(--lb-bar) - 66px); translate: none; width: 48px; height: 48px; }
+  .lightbox__prev { left: 12px; } .lightbox__next { right: 12px; }
+  .lightbox__bar { padding-left: 68px; padding-right: 68px; }
+  /* o Compartilhar vira um botão redondo, no canto de cima à esquerda (o nome fica para o leitor de tela) */
+  .lightbox__share { position: absolute; z-index: 2; top: 14px; left: 12px; width: 48px; height: 48px; padding: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.06); }
+  .lightbox__share::before { width: 18px; height: 18px; }
   .lightbox__share span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .lightbox.is-single .lightbox__bar { padding-left: 16px; padding-right: 16px; }
+  .lightbox__title { font-size: 21px; }
   .store__brand { gap: 16px; }
   .contact__ways { flex-direction: column; }
   .contact__ways .btn { width: 100%; max-width: 380px; }
@@ -1089,6 +1131,7 @@ html.is-viewing { overflow: hidden; }
   .foot { align-items: center; }
   .foot a { display: inline-flex; align-items: center; min-height: 44px; }
   .mail__copy { min-height: 44px; }
+  .lightbox__share { min-height: 44px; }
   /* os botões da janela: no dedo, as bolinhas crescem e a área do toque de cada uma vai a 29 x 40 (com 12 px de bolinha e
      6 px de folga, quase não dava para acertar) */
   .window__dots { gap: 14px; }

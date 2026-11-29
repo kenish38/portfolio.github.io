@@ -711,8 +711,9 @@
       var cat = cats.filter(function (c) { return c.id === it.kind; })[0];
       if (cat) bit(cat.pt || cat.en);
       if ((it.more || []).length) bit((it.more.length + 1) + ' fotos');
-      function tag(text) { var b = document.createElement('b'); b.textContent = text; meta.appendChild(b); }
-      if (i === 0) tag('Destaque');
+      function tag(text, hint) { var b = document.createElement('b'); b.textContent = text; if (hint) b.title = hint; meta.appendChild(b); }
+      // o primeiro da lista é o destaque do site: aparece grande, em cima das áreas (js/page.js, "O destaque")
+      if (i === 0) tag('Destaque', 'O primeiro da lista aparece grande no topo dos trabalhos, no site. Para destacar outro, suba ele para o topo.');
       var sent = dateOf(it); if (sent) bit('enviado em ' + sent.split('-').reverse().join('/'));
       if (it._new) { tag('Novo'); it._files.forEach(function (f) { size += f.blob.size; }); if (size) bit(mb(size)); }
       // a conferência das imagens (ver "A conferência das imagens publicadas"): o selo na linha, e cada imagem no trabalho aberto

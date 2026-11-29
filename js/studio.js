@@ -345,6 +345,13 @@
   function ground(c) {                  // o asfalto, as calçadas com a guia, as faixas e o SpawnLocation no meio
     viewRect(c, C.asph, 1);
     var XM = Math.max(view.x1, -view.x0) + 1, YM = Math.max(view.y1, -view.y0) + 1, q, t, arm, s, i, k, p;
+    // o asfalto: um granulado miúdo, em dois tons (sempre nos mesmos lugares)
+    var gx, gy, na = Math.round((view.x1 - view.x0) * (view.y1 - view.y0) * 3);
+    for (k = 0; k < 2; k++) {
+      c.beginPath();
+      for (i = k; i < na; i += 2) { gx = view.x0 + (view.x1 - view.x0) * hash(i, 61, 3); gy = view.y0 + (view.y1 - view.y0) * hash(i, 62, 3); if (onRoad(gx, gy, 0)) c.rect(gx, gy, 0.035, 0.035); }
+      c.fillStyle = rgb(C.asph, k ? 1.1 : 0.9); c.fill();
+    }
     // rachaduras finas no asfalto (sempre nos mesmos lugares, e só onde não ficam por baixo de nada)
     c.beginPath();
     for (i = 0; i < 14; i++) {
@@ -356,15 +363,25 @@
       c.moveTo(pts[0][0], pts[0][1]); for (k = 1; k < pts.length; k++) c.lineTo(pts[k][0], pts[k][1]);
     }
     c.lineWidth = 0.035; c.strokeStyle = rgb(C.asph, 0.74); c.stroke();
-    // as calçadas (um L em cada esquina, com a guia arredondada) e, atrás, os terrenos
+    // as calçadas (um L em cada esquina, com a guia arredondada e a sarjeta escura na beira da rua) e, atrás, os terrenos.
+    // A calçada é de placas quadradas, cada uma num tom um pouco diferente, com as juntas entre elas
     for (q = 0; q < 4; q++) {
       c.save(); c.scale(q & 1 ? 1 : -1, q & 2 ? 1 : -1);
+      c.beginPath(); rr(c, RW - 0.06, RW - 0.06, FAR, FAR, 0.68); c.lineWidth = 0.07; c.strokeStyle = rgb(C.asph, 0.8); c.stroke();
       c.beginPath(); rr(c, RW, RW, FAR, FAR, 0.62); c.fillStyle = rgb(C.walk); c.fill();
+      c.save(); c.clip();
+      var half = (SWK - 0.07) / 2;
+      for (var band = 0; band < 2; band++) for (var lane = 0; lane < 2; lane++) for (t = RW + 0.15, i = 0; t < (band ? YM : XM); t += 0.8, i++) {
+        c.fillStyle = rgb(C.walk, 0.95 + 0.09 * hash(q * 7 + band * 3 + lane, i, 91));
+        if (band) c.fillRect(RW + 0.07 + lane * half, t, half, 0.8); else c.fillRect(t, RW + 0.07 + lane * half, 0.8, half);
+      }
+      c.restore();
       c.lineWidth = 0.1; c.strokeStyle = rgb(C.curb); c.stroke();
       c.fillStyle = rgb(C.lot); c.fillRect(EDGE, EDGE, FAR, FAR);
-      c.beginPath();                    // as juntas das placas da calçada
+      c.beginPath();                    // as juntas das placas da calçada (de lado e ao longo)
       for (t = RW + 0.95; t < XM; t += 0.8) c.rect(t, RW + 0.07, 0.025, SWK - 0.07);
       for (t = RW + 0.95; t < YM; t += 0.8) c.rect(RW + 0.07, t, SWK - 0.07, 0.025);
+      c.rect(RW + 1.2, RW + 0.07 + half - 0.012, XM, 0.024); c.rect(RW + 0.07 + half - 0.012, RW + 1.2, 0.024, YM);
       c.fillStyle = rgb(C.joint); c.fill();
       c.restore();
     }
@@ -441,158 +458,285 @@
     }
   }
   function enter(c, it, a) { c.save(); c.translate(it.cx, it.cy); c.rotate(a === undefined ? it.a : a); }
+  // O telhado de um prédio: a mureta em volta, a manta com as emendas e o cascalho, a casinha da escada (com a porta) e as
+  // máquinas do ar no lado de longe do cruzamento; os prédios da esquina com heliponto ou caixa d'água ficam com eles no
+  // meio. O que acende à noite (a luz da porta da escada) é anotado em it.glow e desenhado em paintGlow.
+  function roofOf(it) {                 // o arranjo do telhado, uma vez por prédio (o lado de longe depende de onde ele está)
+    if (it.roof) return it.roof;
+    var r = { x: it.cx - it.hw, y: it.cy - it.hh, w: it.hw * 2, h: it.hh * 2, nx: it.cx > 0 ? -1 : 1, ny: it.cy > 0 ? -1 : 1 };
+    r.bx = it.cx - r.nx * (r.w / 2 - 0.5) - 0.35; r.by = it.cy - r.ny * (r.h / 2 - 0.45) - 0.27;    // a casinha, no canto de longe
+    return (it.roof = r);
+  }
   function drawTower(c, it) {
-    var x = it.cx - it.hw, y = it.cy - it.hh, w = it.hw * 2, h = it.hh * 2, col = it.c, a;
+    var R = roofOf(it), x = R.x, y = R.y, w = R.w, h = R.h, col = it.c, a, i;
     c.fillStyle = rgb(col, 0.74); c.fillRect(x, y, w, h);         // a mureta em volta do terraço
-    c.fillStyle = rgb(col, 1.08); c.fillRect(x, y, w, 0.045); c.fillRect(x, y, 0.045, h);
+    c.fillStyle = rgb(col, 1.1); c.fillRect(x, y, w, 0.045); c.fillRect(x, y, 0.045, h);
     c.fillStyle = rgb(col); c.fillRect(x + 0.12, y + 0.12, w - 0.24, h - 0.24);
-    c.fillStyle = rgb(col, 0.86); c.fillRect(x + 0.12, y + 0.12, w - 0.24, 0.08); c.fillRect(x + 0.12, y + 0.12, 0.08, h - 0.24);
-    // a casinha da escada
-    var bx = x + w - 1.05, by = y + 0.32;
-    c.fillStyle = rgb(col, 0.66); c.fillRect(bx + 0.1, by + 0.12, 0.7, 0.55);
+    // a manta do telhado: emendas finas e um cascalho bem miúdo (sempre nos mesmos lugares)
+    c.save(); c.beginPath(); c.rect(x + 0.12, y + 0.12, w - 0.24, h - 0.24); c.clip();
+    c.beginPath(); for (a = x + 0.62; a < x + w - 0.12; a += 0.56) c.rect(a, y + 0.12, 0.018, h - 0.24);
+    c.fillStyle = rgb(col, 0.93); c.fill();
+    var n = Math.round(w * h * 9);
+    c.beginPath(); for (i = 0; i < n; i += 2) c.rect(x + 0.12 + (w - 0.24) * hash(it.seed, i, 21), y + 0.12 + (h - 0.24) * hash(it.seed, i, 22), 0.03, 0.03);
+    c.fillStyle = rgb(col, 0.9); c.fill();
+    c.beginPath(); for (i = 1; i < n; i += 2) c.rect(x + 0.12 + (w - 0.24) * hash(it.seed, i, 21), y + 0.12 + (h - 0.24) * hash(it.seed, i, 22), 0.026, 0.026);
+    c.fillStyle = rgb(col, 1.07); c.fill();
+    c.restore();
+    var vol = c.createLinearGradient(x, y, x + w, y + h);
+    vol.addColorStop(0, 'rgba(255,255,255,0.07)'); vol.addColorStop(0.5, 'rgba(255,255,255,0)'); vol.addColorStop(1, 'rgba(0,0,0,0.07)');
+    c.fillStyle = vol; c.fillRect(x + 0.12, y + 0.12, w - 0.24, h - 0.24);
+    c.fillStyle = rgb(col, 0.84); c.fillRect(x + 0.12, y + 0.12, w - 0.24, 0.09); c.fillRect(x + 0.12, y + 0.12, 0.09, h - 0.24);   // a sombra da mureta
+    it.glow = [];
+    // a casinha da escada, com a porta (a luz dela acende à noite)
+    var bx = R.bx, by = R.by;
+    c.fillStyle = rgb(col, 0.62); c.fillRect(bx + 0.1, by + 0.12, 0.7, 0.55);
     c.fillStyle = rgb(col, 0.92); c.fillRect(bx, by, 0.7, 0.55);
-    c.fillStyle = rgb(col, 1.06); c.fillRect(bx, by, 0.7, 0.05);
-    for (a = 0; a < it.ac; a++) {   // as máquinas do ar-condicionado
-      var ax = x + 0.3 + (w - 1.0) * hash(it.seed, a, 3), ay = y + 1.0 + (h - 1.5) * hash(it.seed, a, 5);
-      if ((it.heli || it.tank) && Math.hypot(ax + 0.17 - (x + w / 2), ay + 0.13 - (y + h / 2)) < Math.min(w, h) * 0.38) continue;
-      c.fillStyle = rgb(col, 0.78); c.fillRect(ax + 0.06, ay + 0.08, 0.36, 0.28);
-      c.fillStyle = rgb([214, 216, 218]); c.fillRect(ax, ay, 0.36, 0.28);
-      c.fillStyle = rgb([150, 154, 160]); c.fillRect(ax + 0.06, ay + 0.07, 0.24, 0.05); c.fillRect(ax + 0.06, ay + 0.16, 0.24, 0.05);
+    c.fillStyle = rgb(col, 1.08); c.fillRect(bx, by, 0.7, 0.05); c.fillRect(bx, by, 0.05, 0.55);
+    c.fillStyle = rgb([70, 66, 64]); c.fillRect(bx + 0.24, by + 0.47, 0.22, 0.08);
+    it.glow.push(['dot', bx + 0.35, by + 0.62, 0.32, [255, 206, 140]]);
+    for (a = 0; a < it.ac; a++) {   // as máquinas do ar-condicionado, no lado de longe
+      var ax = it.cx - R.nx * (w / 2 - 0.6 - 0.55 * a) - 0.18, ay = it.cy - R.ny * (h / 2 - 1.25 - 0.35 * hash(it.seed, a, 5)) - 0.14;
+      if ((it.heli || it.tank) && Math.hypot(ax + 0.17 - it.cx, ay + 0.13 - it.cy) < Math.min(w, h) * 0.38) continue;
+      if (Math.abs(ax + 0.18 - (bx + 0.35)) < 0.62 && Math.abs(ay + 0.14 - (by + 0.27)) < 0.5) continue;      // nada em cima da casinha
+      acUnit(c, col, ax, ay);
     }
     var mx = x + w / 2, my = y + h / 2, hr = Math.min(w, h) * 0.28;
-    if (it.heli) {                  // o heliponto
+    if (it.heli) {                  // o heliponto, com as luzinhas em volta (acesas à noite)
+      c.beginPath(); c.arc(mx + 0.05, my + 0.06, hr + 0.04, 0, TAU); c.fillStyle = rgb(col, 0.8); c.fill();
       c.beginPath(); c.arc(mx, my, hr, 0, TAU); c.fillStyle = rgb([72, 74, 80]); c.fill();
       c.lineWidth = 0.07; c.strokeStyle = rgb([236, 206, 90]); c.beginPath(); c.arc(mx, my, hr - 0.09, 0, TAU); c.stroke();
       c.fillStyle = rgb([236, 236, 230]); c.fillRect(mx - hr * 0.42, my - hr * 0.48, hr * 0.16, hr * 0.96); c.fillRect(mx + hr * 0.26, my - hr * 0.48, hr * 0.16, hr * 0.96); c.fillRect(mx - hr * 0.3, my - hr * 0.08, hr * 0.6, hr * 0.16);
     }
-    if (it.tank) {                  // a caixa d'água
-      c.beginPath(); c.arc(mx + 0.12, my + 0.15, hr * 0.8, 0, TAU); c.fillStyle = rgb(col, 0.7); c.fill();
-      c.beginPath(); c.arc(mx, my, hr * 0.8, 0, TAU); c.fillStyle = rgb([156, 162, 170]); c.fill();
-      c.beginPath(); c.arc(mx, my, hr * 0.62, 0, TAU); c.fillStyle = rgb([190, 196, 204]); c.fill();
-      c.beginPath(); c.arc(mx - hr * 0.08, my - hr * 0.08, hr * 0.2, 0, TAU); c.fillStyle = rgb([214, 218, 224]); c.fill();
+    if (it.tank) {                  // a caixa d'água: o tanque redondo de madeira, com as aduelas, em cima da base
+      c.beginPath(); c.arc(mx + 0.14, my + 0.17, hr * 0.82, 0, TAU); c.fillStyle = rgb(col, 0.66); c.fill();
+      c.beginPath(); c.arc(mx, my, hr * 0.8, 0, TAU); c.fillStyle = rgb([128, 98, 70]); c.fill();
+      c.lineWidth = 0.02; c.strokeStyle = rgb([104, 78, 56]); c.beginPath();
+      for (i = 0; i < 10; i++) { var ta = i / 10 * TAU; c.moveTo(mx + Math.cos(ta) * hr * 0.3, my + Math.sin(ta) * hr * 0.3); c.lineTo(mx + Math.cos(ta) * hr * 0.8, my + Math.sin(ta) * hr * 0.8); }
+      c.stroke();
+      c.beginPath(); c.arc(mx, my, hr * 0.3, 0, TAU); c.fillStyle = rgb([150, 118, 86]); c.fill();
+      c.beginPath(); c.arc(mx - hr * 0.08, my - hr * 0.08, hr * 0.12, 0, TAU); c.fillStyle = rgb([176, 142, 104]); c.fill();
+      c.lineWidth = 0.035; c.strokeStyle = rgb([70, 72, 78]); c.beginPath(); c.arc(mx, my, hr * 0.8, 0, TAU); c.stroke();
     }
   }
-  function drawShop(c, it) {            // a loja: o telhado, uma máquina de ar e o toldo listrado por cima da calçada
+  function acUnit(c, col, ax, ay) {     // a máquina do ar: a caixa, a grelha e o ventilador redondo
+    c.fillStyle = rgb(col, 0.74); c.fillRect(ax + 0.06, ay + 0.08, 0.36, 0.28);
+    c.fillStyle = rgb([214, 216, 218]); c.fillRect(ax, ay, 0.36, 0.28);
+    c.fillStyle = rgb([236, 238, 240]); c.fillRect(ax, ay, 0.36, 0.035);
+    c.beginPath(); c.arc(ax + 0.12, ay + 0.14, 0.085, 0, TAU); c.fillStyle = rgb([126, 130, 138]); c.fill();
+    c.beginPath(); c.arc(ax + 0.12, ay + 0.14, 0.03, 0, TAU); c.fillStyle = rgb([196, 198, 202]); c.fill();
+    c.fillStyle = rgb([150, 154, 160]); c.fillRect(ax + 0.24, ay + 0.06, 0.07, 0.03); c.fillRect(ax + 0.24, ay + 0.125, 0.07, 0.03); c.fillRect(ax + 0.24, ay + 0.19, 0.07, 0.03);
+  }
+  function drawShop(c, it) {            // a loja: o telhado, uma máquina de ar, um respiro e o toldo listrado por cima da calçada
     var lw = it.fx ? it.hh : it.hw, lh = it.fx ? it.hw : it.hh, col = it.c, aw = it.aw, i;
     enter(c, it, Math.atan2(it.fx, -it.fy));
     c.fillStyle = rgb(col, 0.7); c.fillRect(-lw, -lh, lw * 2, lh * 2);
     c.fillStyle = rgb(col); c.fillRect(-lw + 0.08, -lh + 0.08, lw * 2 - 0.16, lh * 2 - 0.16);
-    c.fillStyle = rgb(col, 0.88); c.fillRect(-lw + 0.08, -lh + 0.08, lw * 2 - 0.16, 0.06);
+    // a manta: emendas e cascalho, como nos prédios
+    c.beginPath(); for (i = -lw + 0.5; i < lw - 0.08; i += 0.5) c.rect(i, -lh + 0.08, 0.016, lh * 2 - 0.16);
+    c.fillStyle = rgb(col, 0.94); c.fill();
+    c.beginPath(); for (i = 0; i < 40; i++) c.rect(-lw + 0.1 + (lw * 2 - 0.2) * hash(it.seed, i, 41), -lh + 0.1 + (lh * 2 - 0.2) * hash(it.seed, i, 42), 0.026, 0.026);
+    c.fillStyle = rgb(col, i % 2 ? 0.9 : 1.06); c.fill();
+    c.fillStyle = rgb(col, 0.86); c.fillRect(-lw + 0.08, -lh + 0.08, lw * 2 - 0.16, 0.06);
     var ux = -lw + 0.3 + (lw * 2 - 0.95) * hash(it.seed, 1, 7), uy = lh - 0.72;
-    c.fillStyle = rgb(col, 0.76); c.fillRect(ux + 0.06, uy + 0.08, 0.36, 0.28);
-    c.fillStyle = rgb([214, 216, 218]); c.fillRect(ux, uy, 0.36, 0.28);
-    c.fillStyle = rgb([150, 154, 160]); c.fillRect(ux + 0.06, uy + 0.07, 0.24, 0.05); c.fillRect(ux + 0.06, uy + 0.16, 0.24, 0.05);
+    acUnit(c, col, ux, uy);
     var vx = -lw + 0.45 + (lw * 2 - 0.9) * hash(it.seed, 2, 7), vy = lh * 0.15;
-    c.beginPath(); c.arc(vx, vy, 0.12, 0, TAU); c.fillStyle = rgb(col, 0.72); c.fill();
-    c.beginPath(); c.arc(vx - 0.02, vy - 0.02, 0.08, 0, TAU); c.fillStyle = rgb([190, 192, 196]); c.fill();
+    c.beginPath(); c.arc(vx + 0.03, vy + 0.04, 0.13, 0, TAU); c.fillStyle = rgb(col, 0.7); c.fill();
+    c.beginPath(); c.arc(vx, vy, 0.12, 0, TAU); c.fillStyle = rgb([170, 174, 180]); c.fill();
+    c.beginPath(); c.arc(vx, vy, 0.075, 0, TAU); c.fillStyle = rgb([206, 208, 212]); c.fill();
+    c.fillStyle = rgb([120, 124, 132]); c.fillRect(vx - 0.075, vy - 0.012, 0.15, 0.024);
+    // o toldo: as listras, a beira que desce (mais escura) e a barra recortada em ondinhas, na cor das listras
     var y0 = -lh - 0.3, y1 = -lh + 0.34, x0 = -lw + 0.06, ww = lw * 2 - 0.12, n = Math.max(4, Math.round(ww / 0.26)), sw = ww / n;
-    for (i = 0; i < n; i++) { c.fillStyle = rgb(aw[i % 2]); c.fillRect(x0 + i * sw, y0, sw + 0.004, y1 - y0); }
-    c.fillStyle = 'rgba(0,0,0,0.14)'; c.fillRect(x0, y0, ww, 0.2);           // a beira do toldo desce: mais escura
-    c.fillStyle = rgb(aw[0], 0.6); c.fillRect(x0, y0 - 0.035, ww, 0.05);
+    for (i = 0; i < n; i++) {
+      c.fillStyle = rgb(aw[i % 2]); c.fillRect(x0 + i * sw, y0, sw + 0.004, y1 - y0);
+      c.beginPath(); c.arc(x0 + (i + 0.5) * sw, y0, sw / 2, Math.PI, 0); c.fillStyle = rgb(aw[i % 2], 0.86); c.fill();
+    }
+    var g = c.createLinearGradient(0, y0, 0, y1);
+    g.addColorStop(0, 'rgba(0,0,0,0.16)'); g.addColorStop(0.35, 'rgba(0,0,0,0.04)'); g.addColorStop(0.7, 'rgba(255,255,255,0.08)'); g.addColorStop(1, 'rgba(0,0,0,0.1)');
+    c.fillStyle = g; c.fillRect(x0, y0, ww, y1 - y0);
+    c.fillStyle = rgb(aw[0], 0.6); c.fillRect(x0, y1 - 0.04, ww, 0.04);
     c.restore();
+    // à noite, a vitrine acesa joga luz na calçada, na frente do toldo
+    var ax = it.fx, ay = it.fy, ex = it.cx + ax * (it.hw + 0.3), ey = it.cy + ay * (it.hh + 0.3);
+    it.glow = [['spill', ex, ey, ax, ay, (ax ? it.hh : it.hw) - 0.1, [255, 202, 140]]];
   }
+  // o carro visto de cima (a frente em -hh): a lataria com as laterais mais escuras, o capô com o vinco, o para-brisa e o
+  // vidro de trás refletindo o céu, o teto com as janelas dos lados, as portas, as rodas aparecendo e os faróis; o queimado
+  // fica escuro, com fuligem, o vidro trincado e ferrugem
   function drawCar(c, it) {
-    var hw = it.hw, hh = it.hh, col = it.wreck ? [78, 72, 68] : it.c, glass = it.wreck ? [26, 26, 28] : [50, 62, 80];
+    var hw = it.hw, hh = it.hh, col = it.wreck ? [78, 72, 68] : it.c, sd = it.seed || Math.round(it.cx * 17 + it.cy * 5), g, i;
     enter(c, it);
+    c.fillStyle = rgb([24, 24, 26]);                     // as rodas, aparecendo dos lados
+    c.fillRect(-hw - 0.04, -hh + 0.24, 0.1, 0.32); c.fillRect(hw - 0.06, -hh + 0.24, 0.1, 0.32); c.fillRect(-hw - 0.04, hh - 0.58, 0.1, 0.32); c.fillRect(hw - 0.06, hh - 0.58, 0.1, 0.32);
     c.beginPath(); rr(c, -hw, -hh, hw * 2, hh * 2, 0.18); c.fillStyle = rgb(col, 0.6); c.fill();
-    c.beginPath(); rr(c, -hw + 0.045, -hh + 0.045, hw * 2 - 0.09, hh * 2 - 0.09, 0.15); c.fillStyle = rgb(col); c.fill();
-    c.beginPath(); rr(c, -hw + 0.1, -hh + 0.1, hw * 2 - 0.2, 0.34, 0.08); c.fillStyle = rgb(col, 1.12); c.fill();      // o capô
-    c.fillStyle = rgb(glass);
-    c.beginPath(); c.moveTo(-hw + 0.08, -hh + 0.8); c.lineTo(hw - 0.08, -hh + 0.8); c.lineTo(hw - 0.15, -hh + 0.5); c.lineTo(-hw + 0.15, -hh + 0.5); c.closePath(); c.fill();
+    g = c.createLinearGradient(-hw, 0, hw, 0);
+    g.addColorStop(0, rgb(col, 0.84)); g.addColorStop(0.22, rgb(col)); g.addColorStop(0.5, rgb(col, 1.05)); g.addColorStop(0.78, rgb(col)); g.addColorStop(1, rgb(col, 0.8));
+    c.beginPath(); rr(c, -hw + 0.045, -hh + 0.045, hw * 2 - 0.09, hh * 2 - 0.09, 0.15); c.fillStyle = g; c.fill();
+    c.beginPath(); rr(c, -hw + 0.1, -hh + 0.1, hw * 2 - 0.2, 0.36, 0.08); c.fillStyle = rgb(col, 1.1); c.fill();      // o capô
+    c.fillStyle = rgb(col, 0.88); c.fillRect(-0.012, -hh + 0.12, 0.024, 0.32);                                        // o vinco do capô
+    var glass = c.createLinearGradient(0, -hh + 0.5, 0, -hh + 0.82);
+    if (it.wreck) { glass.addColorStop(0, rgb([30, 30, 32])); glass.addColorStop(1, rgb([20, 20, 22])); }
+    else { glass.addColorStop(0, rgb([96, 120, 150])); glass.addColorStop(1, rgb([42, 54, 72])); }
+    c.fillStyle = glass;
+    c.beginPath(); c.moveTo(-hw + 0.08, -hh + 0.82); c.lineTo(hw - 0.08, -hh + 0.82); c.lineTo(hw - 0.15, -hh + 0.5); c.lineTo(-hw + 0.15, -hh + 0.5); c.closePath(); c.fill();
     c.beginPath(); c.moveTo(-hw + 0.1, hh - 0.54); c.lineTo(hw - 0.1, hh - 0.54); c.lineTo(hw - 0.15, hh - 0.32); c.lineTo(-hw + 0.15, hh - 0.32); c.closePath(); c.fill();
-    c.beginPath(); rr(c, -hw + 0.1, -hh + 0.82, hw * 2 - 0.2, hh * 2 - 1.38, 0.08); c.fillStyle = rgb(col, 1.06); c.fill();   // o teto
-    c.fillStyle = rgb(col, 1.2); c.fillRect(-hw + 0.16, -hh + 0.9, hw * 2 - 0.32, 0.05);
+    if (!it.wreck) { c.fillStyle = 'rgba(255,255,255,0.28)'; c.beginPath(); c.moveTo(-hw + 0.22, -hh + 0.52); c.lineTo(-hw + 0.38, -hh + 0.52); c.lineTo(-hw + 0.24, -hh + 0.8); c.lineTo(-hw + 0.1, -hh + 0.8); c.closePath(); c.fill(); }
+    c.fillStyle = rgb(it.wreck ? [26, 26, 28] : [48, 60, 78]);                                                         // as janelas dos lados
+    c.fillRect(-hw + 0.06, -hh + 0.86, 0.06, hh * 2 - 1.44); c.fillRect(hw - 0.12, -hh + 0.86, 0.06, hh * 2 - 1.44);
+    c.beginPath(); rr(c, -hw + 0.13, -hh + 0.84, hw * 2 - 0.26, hh * 2 - 1.4, 0.08); c.fillStyle = rgb(col, 1.06); c.fill();   // o teto
+    g = c.createLinearGradient(-hw, -hh, hw, hh); g.addColorStop(0, 'rgba(255,255,255,0.16)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fill();
+    c.fillStyle = rgb(col, 0.7); c.fillRect(-hw + 0.02, -hh + 0.98, 0.04, 0.02); c.fillRect(hw - 0.06, -hh + 0.98, 0.04, 0.02);   // as portas
+    c.fillRect(-hw + 0.02, 0.1, 0.04, 0.02); c.fillRect(hw - 0.06, 0.1, 0.04, 0.02);
     c.fillStyle = it.wreck ? '#5a5652' : '#f8f0d2'; c.fillRect(-hw + 0.07, -hh + 0.025, 0.15, 0.06); c.fillRect(hw - 0.22, -hh + 0.025, 0.15, 0.06);
     c.fillStyle = it.wreck ? '#4a2c28' : '#cf3a3a'; c.fillRect(-hw + 0.07, hh - 0.085, 0.15, 0.06); c.fillRect(hw - 0.22, hh - 0.085, 0.15, 0.06);
     c.fillStyle = rgb(col, 0.66); c.fillRect(-hw - 0.07, -hh + 0.64, 0.09, 0.11); c.fillRect(hw - 0.02, -hh + 0.64, 0.09, 0.11);
+    if (it.wreck) {                                        // fuligem, ferrugem e o para-brisa trincado
+      for (i = 0; i < 5; i++) { c.beginPath(); c.ellipse(-hw * 0.6 + hw * 1.2 * hash(sd, i, 61), -hh * 0.8 + hh * 1.6 * hash(sd, i, 62), 0.16 + 0.1 * hash(sd, i, 63), 0.12, hash(sd, i, 64) * 3, 0, TAU); c.fillStyle = i % 2 ? 'rgba(20,18,16,0.45)' : 'rgba(120,64,34,0.4)'; c.fill(); }
+      c.lineWidth = 0.014; c.strokeStyle = 'rgba(220,220,220,0.5)'; c.beginPath();
+      for (i = 0; i < 5; i++) { var cr = hash(sd, i, 65) * TAU; c.moveTo(0.02, -hh + 0.66); c.lineTo(0.02 + Math.cos(cr) * 0.22, -hh + 0.66 + Math.sin(cr) * 0.12); }
+      c.stroke();
+    }
     c.restore();
   }
-  function drawBus(c, it) {             // o ônibus visto de cima: o teto branco, a faixa azul, o para-brisa e as máquinas de ar
+  // o ônibus visto de cima: o teto branco, as janelas dos dois lados, a faixa azul, o para-brisa, as máquinas de ar, a
+  // escotilha e a grelha do motor atrás
+  function drawBus(c, it) {
     var hw = it.hw, hh = it.hh, i, g;
     enter(c, it);
     c.beginPath(); rr(c, -hw, -hh, hw * 2, hh * 2, 0.15); c.fillStyle = rgb([56, 64, 78]); c.fill();
-    c.beginPath(); rr(c, -hw + 0.05, -hh + 0.05, hw * 2 - 0.1, hh * 2 - 0.1, 0.12); c.fillStyle = rgb([226, 230, 234]); c.fill();
+    g = c.createLinearGradient(-hw, 0, hw, 0); g.addColorStop(0, rgb([206, 210, 216])); g.addColorStop(0.3, rgb([228, 232, 236])); g.addColorStop(0.7, rgb([228, 232, 236])); g.addColorStop(1, rgb([200, 204, 210]));
+    c.beginPath(); rr(c, -hw + 0.05, -hh + 0.05, hw * 2 - 0.1, hh * 2 - 0.1, 0.12); c.fillStyle = g; c.fill();
     c.fillStyle = rgb([56, 116, 196]); c.fillRect(-hw + 0.05, -hh + 0.34, 0.09, hh * 2 - 0.56); c.fillRect(hw - 0.14, -hh + 0.34, 0.09, hh * 2 - 0.56);
-    c.beginPath(); rr(c, -hw + 0.09, -hh + 0.07, hw * 2 - 0.18, 0.24, 0.07); c.fillStyle = rgb([44, 54, 70]); c.fill();
+    c.fillStyle = rgb([44, 56, 74]);                       // as janelas dos lados, uma fileira de cada lado
+    for (i = 0; i < 6; i++) { var wy = -hh + 0.42 + i * 0.6; c.fillRect(-hw + 0.06, wy, 0.06, 0.46); c.fillRect(hw - 0.12, wy, 0.06, 0.46); }
+    g = c.createLinearGradient(0, -hh + 0.07, 0, -hh + 0.31); g.addColorStop(0, rgb([92, 116, 146])); g.addColorStop(1, rgb([40, 50, 66]));
+    c.beginPath(); rr(c, -hw + 0.09, -hh + 0.07, hw * 2 - 0.18, 0.24, 0.07); c.fillStyle = g; c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.25)'; c.fillRect(-hw + 0.16, -hh + 0.1, 0.12, 0.18);
     for (i = 0; i < 2; i++) {
       var y = -1.05 + i * 1.35;
       c.fillStyle = rgb([196, 200, 206]); c.fillRect(-0.29, y + 0.07, 0.62, 0.58);
       c.fillStyle = rgb([176, 182, 192]); c.fillRect(-0.31, y, 0.62, 0.58);
+      c.fillStyle = rgb([196, 200, 208]); c.fillRect(-0.31, y, 0.62, 0.04);
       c.fillStyle = rgb([148, 154, 164]); for (g = 0; g < 4; g++) c.fillRect(-0.25, y + 0.08 + g * 0.12, 0.5, 0.045);
     }
     c.fillStyle = rgb([204, 208, 214]); c.fillRect(-0.2, 1.36, 0.4, 0.4);
     c.fillStyle = rgb([186, 190, 196]); c.fillRect(-0.2, 1.36, 0.4, 0.05);
+    c.fillStyle = rgb([150, 156, 166]); for (g = 0; g < 4; g++) c.fillRect(-hw + 0.16, hh - 0.26 + g * 0.05, hw * 2 - 0.32, 0.022);   // a grelha do motor
     c.restore();
   }
-  function drawBarrier(c, it) {         // a barreira de concreto (new jersey), com as pontas pintadas
-    var hw = it.hw, hh = it.hh;
+  // a barreira de concreto (new jersey): o pé mais largo, a crista clara no meio, as pontas pintadas, os refletores e as
+  // marcas do concreto
+  function drawBarrier(c, it) {
+    var hw = it.hw, hh = it.hh, sd = Math.round(it.cx * 11 + it.cy * 3), i;
     enter(c, it);
     c.beginPath(); rr(c, -hw, -hh, hw * 2, hh * 2, 0.05); c.fillStyle = rgb([148, 148, 144]); c.fill();
-    c.beginPath(); rr(c, -hw + 0.05, -hh + 0.03, hw * 2 - 0.1, hh * 2 - 0.06, 0.04); c.fillStyle = rgb([204, 204, 198]); c.fill();
-    c.fillStyle = rgb([226, 226, 220]); c.fillRect(-0.035, -hh + 0.05, 0.07, hh * 2 - 0.1);
+    var g = c.createLinearGradient(-hw, 0, hw, 0); g.addColorStop(0, rgb([176, 176, 170])); g.addColorStop(0.5, rgb([214, 214, 208])); g.addColorStop(1, rgb([176, 176, 170]));
+    c.beginPath(); rr(c, -hw + 0.05, -hh + 0.03, hw * 2 - 0.1, hh * 2 - 0.06, 0.04); c.fillStyle = g; c.fill();
+    c.fillStyle = rgb([232, 232, 226]); c.fillRect(-0.035, -hh + 0.05, 0.07, hh * 2 - 0.1);
     c.fillStyle = rgb([214, 70, 56]); c.fillRect(-hw + 0.05, -hh + 0.03, hw * 2 - 0.1, 0.1); c.fillRect(-hw + 0.05, hh - 0.13, hw * 2 - 0.1, 0.1);
+    c.fillStyle = rgb([236, 236, 230]); c.fillRect(-hw + 0.05, -hh + 0.13, hw * 2 - 0.1, 0.025); c.fillRect(-hw + 0.05, hh - 0.155, hw * 2 - 0.1, 0.025);
+    c.fillStyle = rgb([246, 196, 60]); c.fillRect(-0.05, -0.2, 0.1, 0.06); c.fillRect(-0.05, 0.14, 0.1, 0.06);         // os refletores
+    c.beginPath(); for (i = 0; i < 10; i++) c.rect(-hw + 0.07 + (hw * 2 - 0.14) * hash(sd, i, 71), -hh + 0.18 + (hh * 2 - 0.36) * hash(sd, i, 72), 0.025, 0.025);
+    c.fillStyle = 'rgba(90,90,86,0.5)'; c.fill();
     c.restore();
   }
-  function drawSand(c, it) {            // a trincheira de sacos de areia: duas fileiras e, por cima, uma terceira
-    var hw = it.hw, n = Math.max(3, Math.round(hw * 2 / 0.34)), bw = hw * 2 / n, i, row;
+  // a trincheira de sacos de areia: duas fileiras e, por cima, uma terceira; cada saco num tom, com a costura e a dobra
+  function drawSand(c, it) {
+    var hw = it.hw, n = Math.max(3, Math.round(hw * 2 / 0.34)), bw = hw * 2 / n, i, row, sd = Math.round(it.cx * 7 + it.cy * 13);
     enter(c, it);
     for (row = 0; row < 3; row++) {
-      var y = row === 0 ? -0.12 : row === 1 ? 0.12 : 0, off = row === 2 ? bw / 2 : 0, m = row === 2 ? n - 1 : n, k = row === 2 ? 1.08 : 0.92;
+      var y = row === 0 ? -0.12 : row === 1 ? 0.12 : 0, off = row === 2 ? bw / 2 : 0, m = row === 2 ? n - 1 : n, k0 = row === 2 ? 1.08 : 0.92;
       for (i = 0; i < m; i++) {
-        var x = -hw + off + bw * (i + 0.5);
+        var x = -hw + off + bw * (i + 0.5), k = k0 * (0.94 + 0.1 * hash(sd, row * 20 + i, 73));
         c.beginPath(); c.ellipse(x, y, bw * 0.56, 0.145, 0, 0, TAU); c.fillStyle = rgb([132, 114, 80], k); c.fill();
         c.beginPath(); c.ellipse(x - 0.02, y - 0.025, bw * 0.45, 0.1, 0, 0, TAU); c.fillStyle = rgb([186, 166, 122], k); c.fill();
+        c.beginPath(); c.ellipse(x - bw * 0.12, y - 0.05, bw * 0.16, 0.035, -0.2, 0, TAU); c.fillStyle = rgb([210, 192, 150], k); c.fill();
+        c.fillStyle = rgb([118, 100, 70], k); c.fillRect(x + bw * 0.36, y - 0.08, 0.02, 0.16);                          // a costura da boca
       }
     }
     c.restore();
   }
-  function drawCrate(c, it) {           // o caixote de madeira
-    var h = it.hw, i;
+  // o caixote de madeira: as tábuas com os veios, a trava em diagonal, as cantoneiras e os pregos
+  function drawCrate(c, it) {
+    var h = it.hw, i, sd = Math.round(it.cx * 19 + it.cy * 7);
     enter(c, it);
     c.fillStyle = rgb([116, 80, 48]); c.fillRect(-h, -h, h * 2, h * 2);
-    c.fillStyle = rgb([178, 132, 82]); c.fillRect(-h + 0.05, -h + 0.05, h * 2 - 0.1, h * 2 - 0.1);
+    for (i = 0; i < 3; i++) { c.fillStyle = rgb([178, 132, 82], 0.94 + 0.1 * hash(sd, i, 81)); c.fillRect(-h + 0.05, -h + 0.05 + i * (h * 2 - 0.1) / 3, h * 2 - 0.1, (h * 2 - 0.1) / 3); }
     c.fillStyle = rgb([148, 106, 64]); for (i = 1; i < 3; i++) c.fillRect(-h + 0.05, -h + i * h * 2 / 3 - 0.016, h * 2 - 0.1, 0.032);
-    c.beginPath(); c.rect(-h + 0.05, -h + 0.05, h * 2 - 0.1, h * 2 - 0.1); c.clip();
+    c.fillStyle = 'rgba(110,74,42,0.35)'; for (i = 0; i < 6; i++) c.fillRect(-h + 0.1 + (h * 2 - 0.3) * hash(sd, i, 82), -h + 0.12 + (h * 2 - 0.24) * hash(sd, i, 83), 0.16, 0.012);
+    c.save(); c.beginPath(); c.rect(-h + 0.05, -h + 0.05, h * 2 - 0.1, h * 2 - 0.1); c.clip();
     c.strokeStyle = rgb([130, 92, 54]); c.lineWidth = 0.08; c.beginPath(); c.moveTo(-h, -h); c.lineTo(h, h); c.stroke();
+    c.strokeStyle = rgb([196, 150, 98]); c.lineWidth = 0.018; c.beginPath(); c.moveTo(-h + 0.03, -h - 0.03); c.lineTo(h + 0.03, h - 0.03); c.stroke();
+    c.restore();
+    c.fillStyle = rgb([84, 60, 40]); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { c.fillRect(q[0] * h - (q[0] > 0 ? 0.12 : 0), q[1] * h - (q[1] > 0 ? 0.12 : 0), 0.12, 0.12); });
+    c.fillStyle = rgb([200, 196, 186]); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { c.fillRect(q[0] * (h - 0.06) - 0.012, q[1] * (h - 0.06) - 0.012, 0.024, 0.024); });
     c.restore();
   }
-  function drawDumpster(c, it) {        // a caçamba de lixo, com dois sacos do lado
-    var hw = it.hw, hh = it.hh;
+  // a caçamba de lixo: as duas tampas, a dobradiça, os reforços dos cantos e uma mancha de ferrugem
+  function drawDumpster(c, it) {
+    var hw = it.hw, hh = it.hh, sd = Math.round(it.cx * 23 + it.cy * 3);
     enter(c, it);
     c.fillStyle = rgb([38, 80, 56]); c.fillRect(-hw, -hh, hw * 2, hh * 2);
     c.fillStyle = rgb([62, 124, 86]); c.fillRect(-hw + 0.05, -hh + 0.05, hw * 2 - 0.1, hh - 0.08); c.fillRect(-hw + 0.05, 0.03, hw * 2 - 0.1, hh - 0.08);
     c.fillStyle = rgb([86, 152, 108]); c.fillRect(-hw + 0.05, -hh + 0.05, hw * 2 - 0.1, 0.06); c.fillRect(-hw + 0.05, 0.03, hw * 2 - 0.1, 0.06);
+    c.fillStyle = rgb([50, 104, 72]); for (var i = 1; i < 4; i++) { c.fillRect(-hw + 0.05 + i * (hw * 2 - 0.1) / 4 - 0.01, -hh + 0.12, 0.02, hh - 0.16); c.fillRect(-hw + 0.05 + i * (hw * 2 - 0.1) / 4 - 0.01, 0.1, 0.02, hh - 0.16); }
+    c.fillStyle = rgb([28, 56, 40]); c.fillRect(-hw, -0.02, hw * 2, 0.05);                                                // a dobradiça
+    c.fillStyle = rgb([30, 64, 44]); c.fillRect(-hw, -hh, 0.08, 0.08); c.fillRect(hw - 0.08, -hh, 0.08, 0.08); c.fillRect(-hw, hh - 0.08, 0.08, 0.08); c.fillRect(hw - 0.08, hh - 0.08, 0.08, 0.08);
+    c.beginPath(); c.ellipse(-hw * 0.3 + hw * 0.6 * hash(sd, 1, 91), hh * 0.4, 0.12, 0.07, 0.4, 0, TAU); c.fillStyle = 'rgba(132,74,40,0.5)'; c.fill();
     c.restore();
   }
-  function drawBags(c, it) {            // dois sacos de lixo pretos, amarrados
+  // dois sacos de lixo pretos, amarrados: o brilho do plástico e o nó de cada um
+  function drawBags(c, it) {
     var x = it.cx, y = it.cy, g = it.seed % 2 ? 1 : -1;
     c.beginPath(); c.arc(x + 0.08 * g, y - 0.09, 0.16, 0, TAU); c.fillStyle = rgb([34, 36, 40]); c.fill();
     c.beginPath(); c.arc(x - 0.09 * g, y + 0.11, 0.13, 0, TAU); c.fill();
+    c.lineWidth = 0.022; c.strokeStyle = 'rgba(150,156,168,0.55)';
+    c.beginPath(); c.arc(x + 0.08 * g, y - 0.09, 0.11, 3.6, 4.6); c.stroke();
+    c.beginPath(); c.arc(x - 0.09 * g, y + 0.11, 0.08, 3.6, 4.6); c.stroke();
     c.beginPath(); c.arc(x + 0.03 * g, y - 0.14, 0.055, 0, TAU); c.arc(x - 0.13 * g, y + 0.07, 0.045, 0, TAU); c.fillStyle = rgb([86, 90, 98]); c.fill();
+    c.beginPath(); c.arc(x + 0.02 * g, y - 0.15, 0.02, 0, TAU); c.arc(x - 0.14 * g, y + 0.06, 0.017, 0, TAU); c.fillStyle = rgb([130, 134, 142]); c.fill();
   }
+  // o cone: a base quadrada com os cantos, o cone laranja com a faixa refletiva e a boca em cima
   function drawCone(c, it) {
     var x = it.cx, y = it.cy;
     c.beginPath(); rr(c, x - 0.17, y - 0.17, 0.34, 0.34, 0.06); c.fillStyle = rgb([66, 66, 70]); c.fill();
-    c.beginPath(); c.arc(x, y, 0.14, 0, TAU); c.fillStyle = rgb([238, 112, 40]); c.fill();
-    c.beginPath(); c.arc(x, y, 0.09, 0, TAU); c.fillStyle = rgb([246, 242, 234]); c.fill();
-    c.beginPath(); c.arc(x, y, 0.045, 0, TAU); c.fillStyle = rgb([252, 142, 62]); c.fill();
+    c.beginPath(); rr(c, x - 0.15, y - 0.15, 0.3, 0.3, 0.05); c.fillStyle = rgb([84, 84, 88]); c.fill();
+    c.beginPath(); c.arc(x, y, 0.14, 0, TAU); c.fillStyle = rgb([226, 98, 30]); c.fill();
+    c.beginPath(); c.arc(x - 0.01, y - 0.01, 0.125, 0, TAU); c.fillStyle = rgb([242, 118, 44]); c.fill();
+    c.beginPath(); c.arc(x, y, 0.095, 0, TAU); c.fillStyle = rgb([246, 242, 234]); c.fill();
+    c.beginPath(); c.arc(x, y, 0.07, 0, TAU); c.fillStyle = rgb([252, 142, 62]); c.fill();
+    c.beginPath(); c.arc(x, y, 0.03, 0, TAU); c.fillStyle = rgb([96, 40, 12]); c.fill();
+    c.beginPath(); c.arc(x - 0.04, y - 0.045, 0.025, 0, TAU); c.fillStyle = 'rgba(255,255,255,0.5)'; c.fill();
   }
   function drawTree(c, it) {
-    var x = it.cx, y = it.cy, r = it.cr, col = it.c;
-    c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = rgb(col, 0.72); c.fill();
-    c.beginPath(); c.arc(x - r * 0.07, y - r * 0.07, r * 0.86, 0, TAU); c.fillStyle = rgb(col); c.fill();
-    c.beginPath(); c.arc(x - r * 0.3, y - r * 0.32, r * 0.42, 0, TAU); c.fillStyle = rgb(col, 1.2); c.fill();
+    var x = it.cx, y = it.cy, r = it.cr, col = it.c, sd = Math.round(it.cx * 13.7 + it.cy * 7.3), i, a, n = 6, lobes = [];
+    for (i = 0; i < n; i++) { a = (i + hash(sd, i, 51) * 0.6) / n * TAU; lobes.push([x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r * 0.5, r * (0.46 + 0.08 * hash(sd, i, 52))]); }
+    lobes.push([x - r * 0.04, y - r * 0.04, r * 0.52]);
+    c.beginPath(); lobes.forEach(function (l) { c.moveTo(l[0] + l[2], l[1]); c.arc(l[0], l[1], l[2], 0, TAU); }); c.fillStyle = rgb(col, 0.66); c.fill();
+    c.beginPath(); lobes.forEach(function (l) { c.moveTo(l[0] - l[2] * 0.06 + l[2] * 0.86, l[1] - l[2] * 0.08); c.arc(l[0] - l[2] * 0.06, l[1] - l[2] * 0.08, l[2] * 0.86, 0, TAU); }); c.fillStyle = rgb(col); c.fill();
+    c.beginPath(); lobes.forEach(function (l) { c.moveTo(l[0] - l[2] * 0.28 + l[2] * 0.42, l[1] - l[2] * 0.3); c.arc(l[0] - l[2] * 0.28, l[1] - l[2] * 0.3, l[2] * 0.42, 0, TAU); }); c.fillStyle = rgb(col, 1.17); c.fill();
+    c.beginPath(); for (i = 0; i < 9; i++) { a = hash(sd, i, 53) * TAU; var d = r * 0.75 * Math.sqrt(hash(sd, i, 54)); c.rect(x + Math.cos(a) * d - 0.025, y + Math.sin(a) * d - 0.025, 0.05, 0.05); }
+    c.fillStyle = rgb(col, 1.34); c.fill();
   }
+  // o hidrante: as duas saídas dos lados, o corpo com a tampa de cima e os parafusos em volta
   function drawHydrant(c, it) {
-    var x = it.cx, y = it.cy;
+    var x = it.cx, y = it.cy, i;
     c.fillStyle = rgb([146, 34, 30]); c.fillRect(x - 0.21, y - 0.05, 0.42, 0.1);
-    c.beginPath(); c.arc(x, y, 0.15, 0, TAU); c.fill();
+    c.fillStyle = rgb([186, 46, 40]); c.fillRect(x - 0.21, y - 0.05, 0.42, 0.03);
+    c.fillStyle = rgb([226, 214, 196]); c.fillRect(x - 0.23, y - 0.04, 0.04, 0.08); c.fillRect(x + 0.19, y - 0.04, 0.04, 0.08);
+    c.beginPath(); c.arc(x, y, 0.15, 0, TAU); c.fillStyle = rgb([146, 34, 30]); c.fill();
     c.beginPath(); c.arc(x, y, 0.115, 0, TAU); c.fillStyle = rgb([214, 58, 48]); c.fill();
-    c.beginPath(); c.arc(x - 0.025, y - 0.025, 0.05, 0, TAU); c.fillStyle = rgb([242, 126, 106]); c.fill();
+    c.beginPath(); for (i = 0; i < 6; i++) { var a = i / 6 * TAU; c.moveTo(x + Math.cos(a) * 0.13 + 0.018, y + Math.sin(a) * 0.13); c.arc(x + Math.cos(a) * 0.13, y + Math.sin(a) * 0.13, 0.018, 0, TAU); }
+    c.fillStyle = rgb([236, 210, 120]); c.fill();
+    c.beginPath(); c.arc(x, y, 0.06, 0, TAU); c.fillStyle = rgb([176, 40, 34]); c.fill();
+    c.beginPath(); c.arc(x - 0.025, y - 0.025, 0.04, 0, TAU); c.fillStyle = rgb([242, 126, 106]); c.fill();
   }
-  function drawLamp(c, L) {             // o poste visto de cima: a base escura e a luminária (que à noite acende)
+  // o poste visto de cima: a base escura com o aro, a luminária com o vidro e o reflexo (à noite ela acende)
+  function drawLamp(c, L) {
     c.beginPath(); c.arc(L.x, L.y, 0.17, 0, TAU); c.fillStyle = rgb([58, 60, 66]); c.fill();
+    c.beginPath(); c.arc(L.x, L.y, 0.145, 0, TAU); c.fillStyle = rgb([92, 96, 104]); c.fill();
     c.beginPath(); c.arc(L.x, L.y, 0.12, 0, TAU); c.fillStyle = rgb([226, 224, 214]); c.fill();
+    c.beginPath(); c.arc(L.x, L.y, 0.085, 0, TAU); c.fillStyle = rgb([246, 242, 228]); c.fill();
+    c.beginPath(); c.arc(L.x - 0.035, L.y - 0.04, 0.03, 0, TAU); c.fillStyle = 'rgba(255,255,255,0.8)'; c.fill();
   }
   // uma peça que ainda está entrando, desenhada por cima da imagem da cidade: o pulinho (k) a partir do meio dela
   function drawPop(c, it, k) {
@@ -614,6 +758,45 @@
     if (window.HRBackdrop && HRBackdrop.noise) NOISE = HRBackdrop.noise();
     if (!NOISE || NOISE.length !== 4096) { NOISE = new Float32Array(4096); for (var i = 0; i < 4096; i++) NOISE[i] = hash(i, 5, 9); }
     return NOISE;
+  }
+  // O que tem luz própria à noite (it.glow, anotado ao desenhar cada coisa): a vitrine das lojas, que joga luz na calçada
+  // na frente do toldo, e a porta da casinha da escada dos prédios. Pintado numa camada à parte e somado por cima da noite
+  // (não escurece com ela). A luz da vitrine é uma imagem pronta (a mesma para todas, feita uma vez: forte na beira do toldo,
+  // sumindo para fora e nas pontas), só esticada e girada: borrar cada uma na hora (o filtro blur do canvas) custava mais de
+  // um segundo a cada poste posto, numa máquina fraca.
+  var glowC = document.createElement('canvas'), glowX = glowC.getContext('2d'), spillC = null;
+  function glowRGB(col, a) { return 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + a + ')'; }
+  function spillSprite() {
+    if (spillC) return spillC;
+    spillC = document.createElement('canvas'); spillC.width = 64; spillC.height = 64;
+    var x = spillC.getContext('2d'), img = x.createImageData(64, 64), o = img.data, i, j;
+    for (j = 0; j < 64; j++) for (i = 0; i < 64; i++) {
+      var v = (j + 0.5) / 64, u = Math.abs((i + 0.5) / 64 - 0.5) * 2, side = u < 0.78 ? 1 : 1 - (u - 0.78) / 0.22, a = Math.pow(1 - v, 1.8) * side * side * 0.46, k = (j * 64 + i) * 4;
+      o[k] = 255; o[k + 1] = 202; o[k + 2] = 140; o[k + 3] = Math.round(a * 255);
+    }
+    x.putImageData(img, 0, 0);
+    return spillC;
+  }
+  function paintGlow() {
+    fit(glowC); var g = glowX;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, glowC.width, glowC.height); world(g);
+    g.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i]; if (!it.glow || it.hidden || !fin[it.step]) continue;
+      for (var j = 0; j < it.glow.length; j++) {
+        var q = it.glow[j], col = q[q.length - 1], gr;
+        if (q[0] === 'dot') {
+          gr = g.createRadialGradient(q[1], q[2], 0, q[1], q[2], q[3]);
+          gr.addColorStop(0, glowRGB(col, 0.95)); gr.addColorStop(0.25, glowRGB(col, 0.4)); gr.addColorStop(1, glowRGB(col, 0));
+          g.fillStyle = gr; g.fillRect(q[1] - q[3], q[2] - q[3], q[3] * 2, q[3] * 2);
+        } else if (q[0] === 'spill') {      // da beira do toldo (ex, ey) para fora (ax, ay), na largura da loja
+          g.save(); g.translate(q[1], q[2]); g.rotate(Math.atan2(q[4], q[3]) - Math.PI / 2);
+          g.drawImage(spillSprite(), -(q[5] + 0.25), 0, (q[5] + 0.25) * 2, 1.05);
+          g.restore();
+        }
+      }
+    }
+    g.globalCompositeOperation = 'source-over';
   }
   function relight() {
     var w = dayC.width, h = dayC.height;
@@ -644,6 +827,8 @@
       }
     }
     nightX.putImageData(img, 0, 0);
+    // as luzes próprias (a vitrine, a porta da escada) somadas por cima, pela placa de vídeo (sem ler pixel a pixel)
+    paintGlow(); nightX.setTransform(1, 0, 0, 1, 0, 0); nightX.globalCompositeOperation = 'lighter'; nightX.drawImage(glowC, 0, 0); nightX.globalCompositeOperation = 'source-over';
     nightOk = true;
   }
   // a luz que chega num ponto (para os zumbis e o jogador): a da lua, a dos postes e a do clarão do tiro

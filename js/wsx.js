@@ -1,6 +1,6 @@
 // ===== Workstation X: o mapa vivo do sistema =====
 // Num <canvas> atrás dos botões do mapa ficam as ligações entre as partes e os pulsos de luz que percorrem o ciclo:
-//   Planeja   a orquestradora consulta os dois analistas de IA
+//   Planeja   a orquestradora consulta os revisores independentes
 //   Constrói  a orquestradora manda o trabalho para um dos programas
 //   Testa     o resultado volta para a orquestradora
 //   Julga     o júri filtra e o Henrique decide (ele dirige cada trabalho)

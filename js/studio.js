@@ -1104,21 +1104,25 @@
   // dobro disso (a cabeça quase do tamanho de um carro); a arma, o clarão, a cápsula e os pedaços acompanham.
   var PR = 0.15;                        // o raio do jogador (a metade da largura dos ombros)
   var GUNS = [
-    { en: 'Pistol', pt: 'Pistola', dmg: 1.5, rate: 3.6, spread: 0.035, speed: 27, mag: 12, reload: 0.85, pierce: 0, len: 0.55, kick: 0.045, shake: 0, punch: 1.6, shell: 0.022, price: 0, barrel: [0.2, 0.05], flash: 0.55 },
-    { en: 'Rifle', pt: 'Rifle', dmg: 3.4, rate: 4.6, spread: 0.02, speed: 38, mag: 24, reload: 1.1, pierce: 1, len: 1.05, kick: 0.07, shake: 1.2, punch: 2.8, shell: 0.026, price: 110, barrel: [0.4, 0.052], flash: 0.75 },
-    { en: 'Machine gun', pt: 'Metralhadora', dmg: 2.1, rate: 11, spread: 0.07, speed: 32, mag: 60, reload: 1.45, pierce: 0, len: 0.82, kick: 0.04, shake: 0.7, punch: 1.2, shell: 0.024, price: 320, barrel: [0.38, 0.07], flash: 0.7 },
-    { en: 'Minigun', pt: 'Minigun', dmg: 2.2, rate: 24, spread: 0.1, speed: 35, mag: 240, reload: 2.0, pierce: 0, len: 1.15, kick: 0.022, shake: 0.9, punch: 0.7, shell: 0.022, price: 850, barrel: [0.42, 0.1], flash: 0.85, spin: 0.45 }
+    { en: 'Pistol', pt: 'Pistola', dmg: 1.5, rate: 3.6, spread: 0.035, speed: 27, mag: 12, reload: 0.85, pierce: 0, len: 0.55, kick: 0.045, shake: 0, punch: 1.6, shell: 0.022, price: 0, barrel: [0.13, 0.045], flash: 0.55, hold: { g0: 1.25, off: 0.05, turn: 0.08, rh: 0.12, lh: 0.12 } },
+    { en: 'Rifle', pt: 'Rifle', dmg: 3.4, rate: 4.6, spread: 0.02, speed: 38, mag: 24, reload: 1.1, pierce: 1, len: 1.05, kick: 0.07, shake: 1.2, punch: 2.8, shell: 0.026, price: 110, barrel: [0.44, 0.05], flash: 0.75, hold: { g0: -0.3, off: 0.36, turn: 0.55, rh: 0.3, lh: 0.6 } },
+    { en: 'Machine gun', pt: 'Metralhadora', dmg: 2.1, rate: 11, spread: 0.07, speed: 32, mag: 60, reload: 1.45, pierce: 0, len: 0.82, kick: 0.04, shake: 0.7, punch: 1.2, shell: 0.024, price: 320, barrel: [0.4, 0.068], flash: 0.7, hold: { g0: -0.22, off: 0.38, turn: 0.5, rh: 0.28, lh: 0.58 } },
+    { en: 'Minigun', pt: 'Minigun', dmg: 2.2, rate: 24, spread: 0.1, speed: 35, mag: 240, reload: 2.0, pierce: 0, len: 1.15, kick: 0.022, shake: 0.9, punch: 0.7, shell: 0.022, price: 850, barrel: [0.44, 0.1], flash: 0.85, spin: 0.45, hold: { g0: 0.15, off: 0.5, turn: 0.32, rh: 0.06, lh: 0.3 } }
   ];
+  // hold: como cada arma é segurada, em raios do jogador. g0 é onde a arma começa, à frente do centro (a pistola fica na
+  // ponta dos braços esticados; as longas, com a coronha no ombro), off o quanto a linha da arma fica à direita (as longas
+  // apoiam no ombro direito; o tiro sai dali, paralelo à mira), turn o quanto o corpo gira (o ombro esquerdo vai para a
+  // frente) e rh e lh onde ficam as mãos ao longo da arma (0 é a coronha, 1 a boca do cano).
   // punch: o tranco da tela para trás a cada tiro (em pixels), shell: o tamanho da cápsula que sai pelo lado
-  function muzzle(G) { return PR * 0.35 + G.barrel[0]; }       // a boca do cano, à frente do jogador
+  function muzzle(G) { return PR * G.hold.g0 + G.barrel[0]; }  // a boca do cano, à frente do jogador (e PR * hold.off à direita)
   // os zumbis: o raio, a vida, a velocidade, a mordida (o estrago e o intervalo até a próxima) e quanto pagam; c é a pele
-  // (verde) e cl a roupa rasgada. Depois de morder, o zumbi recua um pouco: um bando em volta tira vida aos poucos, e dá
+  // (verde), cl as três cores de roupa (cada zumbi pega uma) e eye a cor do brilho dos olhos. Depois de morder, o zumbi recua um pouco: um bando em volta tira vida aos poucos, e dá
   // tempo de reagir. O tiro pega num raio um pouco maior que o dos ombros (HITR: os braços esticados para a frente também).
   var ZK = {
-    walker: { r: 0.15, heavy: 1, hp: 2.6, sp: 1.15, bite: 7, every: 0.9, pay: 4, c: [104, 186, 92], cl: [84, 94, 114] },
-    runner: { r: 0.13, heavy: 0.78, hp: 1.7, sp: 2.0, bite: 5, every: 0.7, pay: 6, c: [160, 222, 106], cl: [128, 92, 74] },
-    brute: { r: 0.22, heavy: 1.5, hp: 12, sp: 0.82, bite: 14, every: 1.0, pay: 14, c: [62, 134, 70], cl: [72, 68, 62] },
-    boss: { r: 0.36, heavy: 2.4, hp: 300, sp: 0.64, bite: 16, every: 1.1, pay: 250, c: [86, 160, 78], cl: [96, 56, 62] }
+    walker: { r: 0.15, heavy: 1, hp: 2.6, sp: 1.15, bite: 7, every: 0.9, pay: 4, c: [104, 186, 92], cl: [[84, 94, 114], [112, 94, 78], [92, 106, 84]], eye: [255, 222, 120] },
+    runner: { r: 0.13, heavy: 0.78, hp: 1.7, sp: 2.0, bite: 5, every: 0.7, pay: 6, c: [160, 222, 106], cl: [[128, 92, 74], [96, 90, 124], [122, 112, 96]], eye: [255, 196, 110] },
+    brute: { r: 0.22, heavy: 1.5, hp: 12, sp: 0.82, bite: 14, every: 1.0, pay: 14, c: [62, 134, 70], cl: [[72, 68, 62], [58, 68, 84], [88, 70, 56]], eye: [255, 140, 70] },
+    boss: { r: 0.36, heavy: 2.4, hp: 300, sp: 0.64, bite: 16, every: 1.1, pay: 250, c: [86, 160, 78], cl: [[96, 56, 62], [96, 56, 62], [96, 56, 62]], eye: [255, 74, 60] }
   };
   var HITR = 0.1;
   var KINDS = ['walker', 'runner', 'brute', 'boss'];
@@ -1237,21 +1241,22 @@
     updateHud();
   }
   function shoot(G) {
-    var a = aim + (Math.random() - 0.5) * 2 * G.spread, ca = Math.cos(a), sa = Math.sin(a), tip = muzzle(G) - 0.04;
+    var a = aim + (Math.random() - 0.5) * 2 * G.spread, ca = Math.cos(a), sa = Math.sin(a), tip = muzzle(G) - 0.04, off = PR * G.hold.off;
+    var ma = Math.cos(aim), mb = Math.sin(aim);
     for (var tries = 0; tries < MAXB; tries++) { bTop = (bTop + 1) % MAXB; if (BL[bTop] <= 0) break; }
     var i = bTop;
-    BX[i] = ca * tip; BY[i] = sa * tip; BVX[i] = ca * G.speed; BVY[i] = sa * G.speed; BL[i] = 1.4; BD[i] = G.dmg * (1 + 0.25 * dmgLvl); BP[i] = G.pierce; BG[i] = gunI; BH[i] = -1; BT[i] = 0;
+    BX[i] = ma * tip - mb * off; BY[i] = mb * tip + ma * off; BVX[i] = ca * G.speed; BVY[i] = sa * G.speed; BL[i] = 1.4; BD[i] = G.dmg * (1 + 0.25 * dmgLvl); BP[i] = G.pierce; BG[i] = gunI; BH[i] = -1; BT[i] = 0;
     flash = Math.min(1, flash + G.flash); flashK = 0.8 + Math.random() * 0.45; recoil = G.kick;
     if (!reduced) {                     // o tremor e o tranco da tela para trás, contra a mira
       shake = Math.min(3, shake + G.shake);
       kickX = clamp(kickX - ca * G.punch, -4, 4); kickY = clamp(kickY - sa * G.punch, -4, 4);
     }
     // a cápsula sai pelo lado direito da arma e escorrega no chão; faíscas brancas saem do cano
-    var ma = Math.cos(aim), mb = Math.sin(aim), ea = aim + Math.PI / 2 + 0.4 + (Math.random() - 0.5) * 0.6, es = 2.2 + Math.random() * 1.4;
-    var ex2 = PR * 0.35 + G.barrel[0] * 0.3, ey2 = G.barrel[1] * 0.5 + 0.02;
+    var ea = aim + Math.PI / 2 + 0.4 + (Math.random() - 0.5) * 0.6, es = 2.2 + Math.random() * 1.4;
+    var ex2 = PR * G.hold.g0 + G.barrel[0] * 0.3, ey2 = off + G.barrel[1] * 0.5 + 0.02;
     part(ma * ex2 - mb * ey2, mb * ex2 + ma * ey2, Math.cos(ea) * es * 0.8, Math.sin(ea) * es * 0.8, 0.6 + Math.random() * 0.35, G.shell, 9);
     var mt = muzzle(G);
-    for (var k = G.rate > 15 ? 1 : 2; k > 0; k--) { var sp = a + (Math.random() - 0.5) * 0.7, sv = 7 + Math.random() * 6; part(ma * mt, mb * mt, Math.cos(sp) * sv, Math.sin(sp) * sv, 0.06 + Math.random() * 0.07, 0.03, 11); }
+    for (var k = G.rate > 15 ? 1 : 2; k > 0; k--) { var sp = a + (Math.random() - 0.5) * 0.7, sv = 7 + Math.random() * 6; part(ma * mt - mb * off, mb * mt + ma * off, Math.cos(sp) * sv, Math.sin(sp) * sv, 0.06 + Math.random() * 0.07, 0.03, 11); }
   }
   // quem morreu: o corpo (da cor c, na luz b) incha e some em d segundos, com um anel claro que abre
   function dying(x, y, r, c, b, d) {
@@ -1517,22 +1522,111 @@
     ctx.beginPath(); ctx.arc(q[0], q[1], 0.42, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
     if (!off) { ctx.globalAlpha = 0.16; ctx.fillStyle = '#ffd9a0'; ctx.beginPath(); ctx.arc(q[0], q[1], LAMP_R * 0.62, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
   }
-  // Gente vista de cima, virada para a: os ombros (uma elipse larga, um pouco atrás do meio), a cabeça (à frente dos ombros)
-  // e os braços do zumbi, esticados para a frente, balançando ao andar e lançados quando morde. Cada um só soma ao caminho
-  // aberto: um lote inteiro de zumbis vira um caminho só.
-  function torso(c, x, y, a, r) {
-    var ca = Math.cos(a), sa = Math.sin(a), ox = x - ca * r * 0.1, oy = y - sa * r * 0.1;
-    c.moveTo(ox + ca * r * 0.58, oy + sa * r * 0.58); c.ellipse(ox, oy, r * 0.58, r, a, 0, TAU);
+  // Gente vista de cima, virada para a: o tronco, a cabeça (à frente dos ombros), a gola e os braços. Cada um só soma ao
+  // caminho aberto: um lote inteiro de zumbis vira um caminho só.
+  // O tronco visto de cima: o peito na frente, os ombros redondos dos lados e as costas atrás, em curvas (TQ: os pontos de
+  // controle e de chegada do lado direito, em raios, com x para a frente; o esquerdo é o espelho, de volta). k encolhe.
+  var TQ = [0.44, 0.5, 0.24, 0.8, 0.1, 1.0, -0.1, 0.97, -0.38, 0.93, -0.48, 0.6, -0.58, 0.3, -0.56, 0];
+  function torso(c, x, y, a, r, k) {
+    var ca = Math.cos(a) * r * (k || 1), sa = Math.sin(a) * r * (k || 1), i, ex, ey;
+    c.moveTo(x + ca * 0.42, y + sa * 0.42);
+    for (i = 0; i < 16; i += 4) c.quadraticCurveTo(x + ca * TQ[i] - sa * TQ[i + 1], y + sa * TQ[i] + ca * TQ[i + 1], x + ca * TQ[i + 2] - sa * TQ[i + 3], y + sa * TQ[i + 2] + ca * TQ[i + 3]);
+    for (i = 12; i >= 0; i -= 4) {
+      ex = i ? TQ[i - 2] : 0.42; ey = i ? -TQ[i - 1] : 0;
+      c.quadraticCurveTo(x + ca * TQ[i] + sa * TQ[i + 1], y + sa * TQ[i] - ca * TQ[i + 1], x + ca * ex - sa * ey, y + sa * ex + ca * ey);
+    }
+    c.closePath();
   }
+  // a gola: um anel em volta da base da cabeça (a cabeça vem por cima)
+  function collar(c, x, y, a, r) { var cx = x + Math.cos(a) * r * 0.06, cy = y + Math.sin(a) * r * 0.06; c.moveTo(cx + r * 0.54, cy); c.arc(cx, cy, r * 0.54, 0, TAU); }
   function head(c, x, y, a, r) {
     var hr = r * 0.44, hx = x + Math.cos(a) * r * 0.12, hy = y + Math.sin(a) * r * 0.12;
     c.moveTo(hx + hr, hy); c.arc(hx, hy, hr, 0, TAU);
   }
-  function arms(c, z) {
-    var ca = Math.cos(z.fa), sa = Math.sin(z.fa), r = z.dr, ph = gameT * 5.5 * z.sp + z.seed * TAU;
+  // a luz nos ombros: do lado do sol (alto, à esquerda, como as sombras da cena), em qualquer direção que ele olhe
+  function lit(c, x, y, a, r) { torso(c, x - r * 0.15, y - r * 0.19, a, r, 0.6); }
+  // o cabelo ralo: a metade de trás da cabeça, mais escura
+  function scalp(c, x, y, a, r) {
+    var hr = r * 0.44, hx = x + Math.cos(a) * r * 0.06, hy = y + Math.sin(a) * r * 0.06;
+    c.moveTo(hx + Math.cos(a + Math.PI / 2) * hr * 0.92, hy + Math.sin(a + Math.PI / 2) * hr * 0.92);
+    c.arc(hx, hy, hr * 0.92, a + Math.PI / 2, a + Math.PI * 1.5); c.closePath();
+  }
+  // a mancha de sangue num dos ombros (de que lado, e se tem, sai do jeito de cada zumbi: seed)
+  function blood(c, z) {
+    var r = z.dr, side = z.seed > 0.5 ? 1 : -1, ca = Math.cos(z.fa), sa = Math.sin(z.fa), lx = -r * 0.12, ly = side * r * 0.5;
+    var x = z.x + ca * lx - sa * ly, y = z.y + sa * lx + ca * ly;
+    c.moveTo(x + r * 0.2, y); c.arc(x, y, r * 0.2, 0, TAU);
+    var x2 = x + ca * r * 0.16 - sa * side * r * 0.1, y2 = y + sa * r * 0.16 + ca * side * r * 0.1;
+    c.moveTo(x2 + r * 0.1, y2); c.arc(x2, y2, r * 0.1, 0, TAU);
+  }
+  // Os braços do zumbi: o ombro, o cotovelo (aberto para fora) e a mão (fechando para dentro, de garra). Eles balançam com
+  // o andar, um de cada vez, e esticam na mordida. Os que têm sangue no ombro trazem aquele braço caído, do lado do corpo.
+  var AP = new Float64Array(6);
+  function armAt(z, i) {
+    var ca = Math.cos(z.fa), sa = Math.sin(z.fa), r = z.dr, ph = gameT * 5.5 * z.sp + z.seed * TAU, sx = -0.06 * r, sy = i * 0.72 * r, ex, ey, hx, hy;
+    if ((z.seed * 7) % 1 >= 0.45 && (z.seed * 13) % 1 < 0.55 && (z.seed > 0.5 ? 1 : -1) === i) {
+      ex = 0.02 * r; ey = i * 0.98 * r; hx = (0.2 + 0.08 * Math.sin(ph)) * r; hy = i * 1.04 * r;
+    } else {
+      var R = z.atk ? 1.42 : 1.06 + 0.13 * Math.sin(ph + (i > 0 ? 0 : Math.PI));
+      hx = R * r; hy = i * 0.34 * r; ex = 0.44 * R * r; ey = i * 0.9 * r;
+    }
+    AP[0] = z.x + ca * sx - sa * sy; AP[1] = z.y + sa * sx + ca * sy;
+    AP[2] = z.x + ca * ex - sa * ey; AP[3] = z.y + sa * ex + ca * ey;
+    AP[4] = z.x + ca * hx - sa * hy; AP[5] = z.y + sa * hx + ca * hy;
+  }
+  function arms(c, z) { for (var i = -1; i <= 1; i += 2) { armAt(z, i); c.moveTo(AP[0], AP[1]); c.lineTo(AP[2], AP[3]); c.lineTo(AP[4], AP[5]); } }
+  // as mangas: o braço de cima, do ombro ao cotovelo, na cor da roupa
+  function sleeves(c, z) { for (var i = -1; i <= 1; i += 2) { armAt(z, i); c.moveTo(AP[0], AP[1]); c.lineTo(AP[0] + (AP[2] - AP[0]) * 0.86, AP[1] + (AP[3] - AP[1]) * 0.86); } }
+  function hands(c, z) { var hr = z.dr * 0.2; for (var i = -1; i <= 1; i += 2) { armAt(z, i); c.moveTo(AP[4] + hr, AP[5]); c.arc(AP[4], AP[5], hr, 0, TAU); } }
+  // os olhos, na frente da cabeça; g > 1: o halo em volta deles
+  function eyes(c, z, g) {
+    var r = z.dr, hr = r * 0.44, ca = Math.cos(z.fa), sa = Math.sin(z.fa), er = Math.max(hr * 0.17, PX * 0.9) * g;
     for (var i = -1; i <= 1; i += 2) {
-      var reach = z.atk ? 1.55 : 1.2 + 0.14 * Math.sin(ph + (i > 0 ? 0 : Math.PI)), sy = i * r * 0.74, hx = r * reach, hy = i * r * 0.46;
-      c.moveTo(z.x - sa * sy, z.y + ca * sy); c.lineTo(z.x + ca * hx - sa * hy, z.y + sa * hx + ca * hy);
+      var lx = r * 0.12 + hr * 0.56, ly = i * hr * 0.36, x = z.x + ca * lx - sa * ly, y = z.y + sa * lx + ca * ly;
+      c.moveTo(x + er, y); c.arc(x, y, er, 0, TAU);
+    }
+  }
+  // um braço do jogador (no espaço já virado para a mira): do ombro (sx, sy) à mão (hx, hy), com o cotovelo para fora
+  // (side: 1 à direita, -1 à esquerda) quando a distância é menor que o braço
+  function limb(c, sx, sy, hx, hy, side) {
+    var dx = hx - sx, dy = hy - sy, L = Math.hypot(dx, dy) || 1, A = PR * 1.5, h = L < A ? Math.min(PR * 0.42, Math.sqrt(A * A - L * L) / 2) : 0;
+    c.moveTo(sx, sy); c.lineTo(sx + dx / 2 - dy / L * h * side, sy + dy / 2 + dx / L * h * side); c.lineTo(hx, hy);
+  }
+  // A arma, deitada na linha da mira (no espaço já virado para ela): x0 é a coronha, y0 a linha, L o comprimento e w a
+  // largura. A pistola: o corpo e o ferrolho. O rifle: a coronha de madeira, o corpo, a luneta em cima (com o reflexo da
+  // lente) e o cano fino. A metralhadora: o corpo, o tambor de balas do lado, a capa do cano com furos e a ponta. A minigun:
+  // a caixa de trás e os canos girando, presos por um anel.
+  // um retângulo de cantos redondos (a mochila)
+  function bag(c, x, y, w, h, r) {
+    c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+  function gun(c, gi, x0, y0, L, w) {
+    var i;
+    if (gi === 0) {
+      c.fillStyle = '#26282c'; c.fillRect(x0, y0 - w / 2, L, w);
+      c.fillStyle = '#6c717b'; c.fillRect(x0 + L * 0.1, y0 - w / 2, L * 0.9, w * 0.38);
+    } else if (gi === 1) {
+      c.fillStyle = '#6b4a2c'; c.fillRect(x0 - PR * 0.04, y0 - w * 0.6, L * 0.27, w * 1.2);
+      c.fillStyle = '#26282c'; c.fillRect(x0 + L * 0.22, y0 - w / 2, L * 0.5, w); c.fillRect(x0 + L * 0.7, y0 - w * 0.2, L * 0.3, w * 0.4);
+      c.fillStyle = '#5d626c'; c.fillRect(x0 + L * 0.22, y0 - w / 2, L * 0.5, w * 0.26);
+      c.fillStyle = '#3a3e46'; c.fillRect(x0 + L * 0.3, y0 - w * 0.36, L * 0.24, w * 0.72);
+      c.fillStyle = '#9ad6ff'; c.fillRect(x0 + L * 0.53, y0 - w * 0.28, L * 0.025, w * 0.56);
+    } else if (gi === 2) {
+      c.fillStyle = '#26282c'; c.fillRect(x0 - PR * 0.04, y0 - w * 0.56, L * 0.2, w * 1.12); c.fillRect(x0 + L * 0.16, y0 - w / 2, L * 0.48, w);
+      c.beginPath(); c.arc(x0 + L * 0.4, y0 - w * 0.78, w * 0.5, 0, TAU); c.fill();
+      c.fillStyle = '#5d626c'; c.fillRect(x0 + L * 0.16, y0 - w / 2, L * 0.48, w * 0.28);
+      c.beginPath(); c.arc(x0 + L * 0.4, y0 - w * 0.78, w * 0.3, 0, TAU); c.fill();
+      c.fillStyle = '#3a3e46'; c.fillRect(x0 + L * 0.62, y0 - w * 0.36, L * 0.3, w * 0.72);
+      c.fillStyle = '#16171a'; for (i = 0; i < 3; i++) c.fillRect(x0 + L * (0.66 + i * 0.085), y0 - w * 0.14, L * 0.04, w * 0.28);
+      c.fillStyle = '#26282c'; c.fillRect(x0 + L * 0.9, y0 - w * 0.16, L * 0.1, w * 0.32);
+    } else {
+      c.fillStyle = '#26282c'; c.fillRect(x0, y0 - w * 0.55, L * 0.34, w * 1.1);
+      c.fillStyle = '#5d626c'; c.fillRect(x0, y0 - w * 0.55, L * 0.34, w * 0.3);
+      for (i = 0; i < 3; i++) {
+        var o = Math.sin(barrelSpin + i * 2.1) * w * 0.3;
+        c.fillStyle = Math.cos(barrelSpin + i * 2.1) > 0 ? '#5a5f68' : '#33363c'; c.fillRect(x0 + L * 0.32, y0 + o - w * 0.1, L * 0.68, w * 0.2);
+      }
+      c.fillStyle = '#26282c'; c.fillRect(x0 + L * 0.8, y0 - w * 0.46, L * 0.05, w * 0.92);
     }
   }
   function drawGame() {
@@ -1555,27 +1649,65 @@
       ctx.beginPath();
       for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on) continue; torso(ctx, z.x + 0.03, z.y + 0.045, z.fa, z.dr); }
       ctx.globalAlpha = 0.3; ctx.fillStyle = '#000'; ctx.fill(); ctx.globalAlpha = 1;
-      // os zumbis: gente vista de cima, com os braços esticados para a frente. A cor de cada tipo vezes a luz que chega nele
-      // (em 9 tons), um lote por tipo e tom: os braços (com a borda escura), os ombros (a roupa rasgada) e a cabeça
-      ctx.lineCap = 'round';
+      // Os zumbis: gente vista de cima, com os braços para a frente. A cor de cada tipo vezes a luz que chega nele (em 9
+      // tons), um lote por tipo e tom: os braços (com a borda escura) e as mãos; as mangas e os ombros, na cor da roupa de
+      // cada um (três por tipo), com a luz do lado do sol e, em alguns, uma mancha de sangue; a cabeça, com o cabelo ralo.
+      // Depois, os olhos de todos, somando luz (à noite, é o que se vê primeiro).
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       for (k = 0; k < KINDS.length; k++) {
-        var K = ZK[KINDS[k]];
+        var K = ZK[KINDS[k]], kr = K.r;
         for (b = 2; b <= 10; b++) {
-          var any = false, lb = b / 8;
+          var any = false, lb = b / 8, v;
           ctx.beginPath();
           for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on || z.kind !== KINDS[k] || z.b !== b) continue; any = true; arms(ctx, z); }
           if (!any) continue;
-          ctx.lineWidth = K.r * 0.44; ctx.strokeStyle = rgb(K.c, lb * 0.42); ctx.stroke();
-          ctx.lineWidth = K.r * 0.28; ctx.strokeStyle = rgb(K.c, lb * 0.9); ctx.stroke();
-          ctx.lineWidth = Math.max(PX, 0.018);
+          ctx.lineWidth = kr * 0.36; ctx.strokeStyle = rgb(K.c, lb * 0.4); ctx.stroke();
+          ctx.lineWidth = kr * 0.23; ctx.strokeStyle = rgb(K.c, lb * 0.86); ctx.stroke();
           ctx.beginPath();
-          for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on || z.kind !== KINDS[k] || z.b !== b) continue; torso(ctx, z.x, z.y, z.fa, z.dr); }
-          ctx.fillStyle = rgb(K.cl, lb); ctx.fill(); ctx.strokeStyle = rgb(K.cl, lb * 0.42); ctx.stroke();
+          for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on || z.kind !== KINDS[k] || z.b !== b) continue; hands(ctx, z); }
+          ctx.fillStyle = rgb(K.c, lb * 0.74); ctx.fill();
+          for (v = 0; v < 3; v++) {
+            var anyV = false;
+            ctx.beginPath();
+            for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on || z.kind !== KINDS[k] || z.b !== b || ((z.seed * 3) | 0) !== v) continue; anyV = true; sleeves(ctx, z); }
+            if (!anyV) continue;
+            ctx.lineWidth = kr * 0.44; ctx.strokeStyle = rgb(K.cl[v], lb * 0.4); ctx.stroke();
+            ctx.lineWidth = kr * 0.3; ctx.strokeStyle = rgb(K.cl[v], lb * 0.9); ctx.stroke();
+            ctx.beginPath();
+            for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on || z.kind !== KINDS[k] || z.b !== b || ((z.seed * 3) | 0) !== v) continue; torso(ctx, z.x, z.y, z.fa, z.dr); }
+            ctx.lineWidth = Math.max(PX, 0.018);
+            ctx.fillStyle = rgb(K.cl[v], lb); ctx.fill(); ctx.strokeStyle = rgb(K.cl[v], lb * 0.4); ctx.stroke();
+            ctx.beginPath();
+            for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on || z.kind !== KINDS[k] || z.b !== b || ((z.seed * 3) | 0) !== v) continue; lit(ctx, z.x, z.y, z.fa, z.dr); }
+            ctx.fillStyle = rgb(K.cl[v], Math.min(1.4, lb * 1.26)); ctx.fill();
+            ctx.beginPath();
+            for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on || z.kind !== KINDS[k] || z.b !== b || ((z.seed * 3) | 0) !== v) continue; collar(ctx, z.x, z.y, z.fa, z.dr); }
+            ctx.fillStyle = rgb(K.cl[v], lb * 0.6); ctx.fill();
+          }
+          ctx.beginPath();
+          for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on || z.kind !== KINDS[k] || z.b !== b || (z.seed * 7) % 1 < 0.45) continue; blood(ctx, z); }
+          ctx.fillStyle = rgb([118, 30, 28], lb); ctx.fill();
           ctx.beginPath();
           for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on || z.kind !== KINDS[k] || z.b !== b) continue; head(ctx, z.x, z.y, z.fa, z.dr); }
-          ctx.fillStyle = rgb(K.c, Math.min(1.3, lb * 1.06)); ctx.fill(); ctx.strokeStyle = rgb(K.c, lb * 0.42); ctx.stroke();
+          ctx.lineWidth = Math.max(PX, 0.018);
+          ctx.fillStyle = rgb(K.c, Math.min(1.3, lb * 1.04)); ctx.fill(); ctx.strokeStyle = rgb(K.c, lb * 0.4); ctx.stroke();
+          ctx.beginPath();
+          for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on || z.kind !== KINDS[k] || z.b !== b) continue; scalp(ctx, z.x, z.y, z.fa, z.dr); }
+          ctx.fillStyle = rgb(K.c, lb * 0.58); ctx.fill();
         }
       }
+      ctx.globalCompositeOperation = 'lighter';
+      for (k = 0; k < KINDS.length; k++) {
+        var KE = ZK[KINDS[k]], anyE = false;
+        ctx.beginPath();
+        for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on || z.kind !== KINDS[k]) continue; anyE = true; eyes(ctx, z, 2.2); }
+        if (!anyE) continue;
+        ctx.globalAlpha = 0.12 + 0.1 * night; ctx.fillStyle = rgb(KE.eye); ctx.fill();
+        ctx.beginPath();
+        for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on || z.kind !== KINDS[k]) continue; eyes(ctx, z, 1); }
+        ctx.globalAlpha = 0.75 + 0.25 * night; ctx.fill();
+      }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.lineJoin = 'miter';
       // o clarão branco de quem levou tiro
       ctx.beginPath(); var anyHit = false;
       for (i = 0; i < MAXZ; i++) { z = ZS[i]; if (!z.on || z.hit < T) continue; anyHit = true; torso(ctx, z.x, z.y, z.fa, z.dr); head(ctx, z.x, z.y, z.fa, z.dr); }
@@ -1589,24 +1721,40 @@
         ctx.fillStyle = '#e2564f'; ctx.fillRect(z.x - bw / 2, by, bw * clamp(z.hp / z.max, 0, 1), 0.09);
       }
     }
-    // o jogador: gente vista de cima (a jaqueta dourada, o cabelo), virado para a mira, com a arma nas duas mãos: a direita
-    // no cabo e a esquerda na frente (na pistola, as duas juntas no cabo). O coice puxa a arma e as mãos para trás.
-    var G = GUNS[gunI], ca = Math.cos(aim), sa = Math.sin(aim), back = recoil * 1.2, bl = G.barrel[0], bwid = G.barrel[1], g0 = PR * 0.35 - back;
-    ctx.beginPath(); torso(ctx, 0.03, 0.045, aim, PR); ctx.globalAlpha = 0.32; ctx.fillStyle = '#000'; ctx.fill(); ctx.globalAlpha = 1;
+    // O jogador: gente vista de cima (a jaqueta dourada, o cabelo), a cabeça virada para a mira e o corpo como a arma pede
+    // (hold): a pistola nas duas mãos, com os braços esticados em triângulo; as longas com a coronha no ombro direito, o
+    // corpo de lado, a mão direita no cabo e a esquerda lá na frente; a minigun na cintura. Os braços dobram no cotovelo
+    // (para fora) quando a mão fica perto do ombro. O coice puxa a arma e as mãos para trás.
+    var G = GUNS[gunI], HD = G.hold, ca = Math.cos(aim), sa = Math.sin(aim), back = recoil * 1.2, bl = G.barrel[0], bwid = G.barrel[1];
+    var g0 = PR * HD.g0 - back, gy = PR * HD.off, tw = HD.turn, ct = Math.cos(tw), st = Math.sin(tw), shx = -0.1 * PR, shy = 0.72 * PR;
+    ctx.beginPath(); torso(ctx, 0.03, 0.045, aim + tw, PR); ctx.globalAlpha = 0.32; ctx.fillStyle = '#000'; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.lineWidth = Math.max(PX, 0.018);
+    ctx.beginPath(); torso(ctx, 0, 0, aim + tw, PR); ctx.fillStyle = '#f0b24a'; ctx.fill(); ctx.strokeStyle = '#9a6a22'; ctx.stroke();
+    ctx.beginPath(); lit(ctx, 0, 0, aim + tw, PR); ctx.fillStyle = '#f8c868'; ctx.fill();
+    ctx.save(); ctx.rotate(aim + tw);
+    ctx.lineCap = 'round'; ctx.lineWidth = PR * 0.13; ctx.strokeStyle = '#3c4630';
+    ctx.beginPath(); ctx.moveTo(-PR * 0.3, PR * 0.36); ctx.lineTo(PR * 0.34, PR * 0.44); ctx.moveTo(-PR * 0.3, -PR * 0.36); ctx.lineTo(PR * 0.34, -PR * 0.44); ctx.stroke();
+    ctx.lineWidth = Math.max(PX, 0.014);
+    ctx.beginPath(); bag(ctx, -PR * 0.74, -PR * 0.44, PR * 0.5, PR * 0.88, PR * 0.14); ctx.fillStyle = '#5b6b47'; ctx.fill(); ctx.strokeStyle = '#323a27'; ctx.stroke();
+    ctx.beginPath(); bag(ctx, -PR * 0.5, -PR * 0.36, PR * 0.22, PR * 0.72, PR * 0.08); ctx.fillStyle = '#6e8056'; ctx.fill();
+    ctx.restore();
+    ctx.beginPath(); collar(ctx, -sa * gy * 0.3, ca * gy * 0.3, aim, PR); ctx.fillStyle = '#b07a26'; ctx.fill();
     ctx.save(); ctx.rotate(aim);
-    ctx.fillStyle = '#26282c'; ctx.fillRect(g0, -bwid / 2, bl, bwid);
-    if (G.spin) {                       // os canos da minigun girando
-      ctx.fillStyle = '#4a4e56';
-      for (i = 0; i < 3; i++) { var off = Math.sin(barrelSpin + i * 2.1) * bwid * 0.32; ctx.fillRect(g0 + bl * 0.3, off - bwid * 0.09, bl * 0.7, bwid * 0.18); }
-    } else { ctx.fillStyle = '#4a4e56'; ctx.fillRect(g0, -bwid / 2, bl, bwid * 0.32); }
-    var long = bl > 0.3, rhx = g0 + bl * (long ? 0.2 : 0.3), lhx = g0 + bl * (long ? 0.6 : 0.36), rhy = bwid * 0.5, lhy = -bwid * (long ? 0.35 : 0.5);
-    ctx.beginPath(); ctx.moveTo(0, PR * 0.74); ctx.lineTo(rhx, rhy); ctx.moveTo(0, -PR * 0.74); ctx.lineTo(lhx, lhy);
-    ctx.lineCap = 'round'; ctx.lineWidth = PR * 0.44; ctx.strokeStyle = '#8a5d1c'; ctx.stroke(); ctx.lineWidth = PR * 0.3; ctx.strokeStyle = '#e3a645'; ctx.stroke();
-    ctx.beginPath(); ctx.arc(rhx, rhy, PR * 0.16, 0, TAU); ctx.moveTo(lhx + PR * 0.16, lhy); ctx.arc(lhx, lhy, PR * 0.16, 0, TAU); ctx.fillStyle = '#e9bd95'; ctx.fill();
+    var rx = g0 + bl * HD.rh, ry = gy + bwid * (HD.rh === HD.lh ? 0.3 : 0.4), lx = g0 + bl * HD.lh, ly = gy - bwid * (HD.rh === HD.lh ? 0.3 : 0.4);
+    ctx.beginPath();
+    limb(ctx, shx * ct - shy * st, shx * st + shy * ct, rx, ry, 1);
+    limb(ctx, shx * ct + shy * st, shx * st - shy * ct, lx, ly, -1);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.lineWidth = PR * 0.42; ctx.strokeStyle = '#8a5d1c'; ctx.stroke(); ctx.lineWidth = PR * 0.28; ctx.strokeStyle = '#e3a645'; ctx.stroke();
+    ctx.lineJoin = 'miter';
+    gun(ctx, gunI, g0, gy, bl, bwid);
+    ctx.lineWidth = Math.max(PX, 0.012);
+    ctx.beginPath(); ctx.arc(rx, ry, PR * 0.17, 0, TAU); ctx.moveTo(lx + PR * 0.17, ly); ctx.arc(lx, ly, PR * 0.17, 0, TAU);
+    ctx.fillStyle = '#e9bd95'; ctx.fill(); ctx.strokeStyle = '#a8774f'; ctx.stroke();
     ctx.restore();
     ctx.lineWidth = Math.max(PX, 0.018);
-    ctx.beginPath(); torso(ctx, 0, 0, aim, PR); ctx.fillStyle = '#f0b24a'; ctx.fill(); ctx.strokeStyle = '#9a6a22'; ctx.stroke();
-    ctx.beginPath(); head(ctx, 0, 0, aim, PR); ctx.fillStyle = '#4c3626'; ctx.fill(); ctx.strokeStyle = '#2a1d14'; ctx.stroke();
+    var hx0 = -sa * gy * 0.3, hy0 = ca * gy * 0.3;
+    ctx.beginPath(); head(ctx, hx0, hy0, aim, PR); ctx.fillStyle = '#4c3626'; ctx.fill(); ctx.strokeStyle = '#2a1d14'; ctx.stroke();
     if (!playing) return;
     // a luz e o clarão do tiro, os rastros de luz dos tiros (somam luz)
     ctx.globalCompositeOperation = 'lighter';
@@ -1614,7 +1762,7 @@
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = Math.min(1, flash) * 0.9;
       ctx.drawImage(flashC, W * dpr / 2 - flashR + camX, H * dpr / 2 - flashR + camY);
       ctx.globalAlpha = 1; world(ctx, camX, camY);
-      var mz = muzzle(G) - back, tx = ca * mz, ty = sa * mz, fs = (0.08 + 0.08 * G.flash) * flashK;
+      var mz = muzzle(G) - back, tx = ca * mz - sa * gy, ty = sa * mz + ca * gy, fs = (0.08 + 0.08 * G.flash) * flashK;
       ctx.save(); ctx.translate(tx, ty); ctx.rotate(aim); ctx.globalAlpha = Math.min(1, flash * 1.2);
       ctx.fillStyle = '#ffd590'; ctx.beginPath(); ctx.ellipse(fs * 0.6, 0, fs * 1.1, fs * 0.42, 0, 0, TAU); ctx.fill();
       ctx.fillStyle = '#fff4dc'; ctx.beginPath(); ctx.ellipse(fs * 0.3, 0, fs * 0.5, fs * 0.22, 0, 0, TAU); ctx.fill();
@@ -1765,8 +1913,6 @@
     if (hudN >= PIECES.length) return;
     hudN++;
     updateHud(); updateNext();
-    var r = hud[PIECES[hudN - 1]].getBoundingClientRect(), b = canvas.getBoundingClientRect();
-    burst(((r.left + r.width / 2 - b.left) - W / 2) / S, ((r.top + r.height / 2 - b.top) - H / 2) / S, 14, 3 + (hudN % 3), 2.2, 0.5);
     if (hudN === PIECES.length) celebrate(tr(['HUD ready!', 'HUD pronto!']));
     wake();
   }

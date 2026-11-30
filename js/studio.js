@@ -1091,7 +1091,7 @@
   // ---------- O jogo ----------
   // A escala da cena: 1 casa = uns 2,2 m (o carro tem 0,94 de largura e 1,9 de comprimento). Gente vista de cima: os ombros
   // (o raio é a metade da largura deles, uns 0,33 m), a cabeça e os braços. Antes o jogador e os zumbis eram bolinhas com o
-  // dobro disso (a cabeça quase do tamanho de um carro: o Henrique notou); a arma, o clarão, a cápsula e os pedaços acompanham.
+  // dobro disso (a cabeça quase do tamanho de um carro); a arma, o clarão, a cápsula e os pedaços acompanham.
   var PR = 0.15;                        // o raio do jogador (a metade da largura dos ombros)
   var GUNS = [
     { en: 'Pistol', pt: 'Pistola', dmg: 1.5, rate: 3.6, spread: 0.035, speed: 27, mag: 12, reload: 0.85, pierce: 0, len: 0.55, kick: 0.045, shake: 0, punch: 1.6, shell: 0.022, price: 0, barrel: [0.2, 0.05], flash: 0.55 },

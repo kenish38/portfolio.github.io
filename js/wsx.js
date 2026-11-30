@@ -3,7 +3,7 @@
 //   Planeja   a orquestradora consulta os dois analistas de IA
 //   Constrói  a orquestradora manda o trabalho para um dos programas
 //   Testa     o resultado volta para a orquestradora
-//   Julga     o júri filtra e o Henrique aprova (ele é sempre o juiz final)
+//   Julga     o júri filtra e o Henrique decide (ele dirige cada trabalho)
 //   Aprende   a nota vira lição na memória, que volta para o trabalho
 // Os dez jurados giram em volta do júri e as lições formam uma nuvem em volta da memória. Passar o mouse numa parte (ou
 // tocar nela, ou chegar nela pelo teclado) acende as ligações dela e mostra embaixo o que ela faz. As posições vêm do

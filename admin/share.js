@@ -25,7 +25,7 @@
   function page(it) {
     var id = idOf(it), url = SITE + '/w/' + id, go = '/#' + linkOf(it), tube = it.type === 'youtube';
     var title = it.title || it.title_pt || 'Henrique Rocha';
-    var desc = it.desc || it.desc_pt || 'A piece by Henrique Rocha, full-stack Roblox developer and AI engineer.';
+    var desc = it.desc || it.desc_pt || 'A piece by Henrique Rocha, full-stack Roblox developer.';
     var img = tube ? 'https://i.ytimg.com/vi/' + ytId(it.src) + '/hqdefault.jpg' : SITE + '/w/' + id + '.jpg';
     var L = [
       '<!doctype html>',
@@ -75,8 +75,6 @@
   // O texto sobre o Henrique fica aqui embaixo (ABOUT): mudou o site, mude aqui também. tools/textos.js refaz os três
   // arquivos fora do painel, com a mesma conta.
   var ROBLOX = 'https://www.roblox.com/users/3749374809/profile', DISCORD = 'https://discord.com/users/992401997309415424';
-  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  function dateText(d) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? MONTHS[+m[2] - 1] + ' ' + (+m[3]) + ', ' + m[1] : ''; }
   function catOf(data, it) {
     var c = (data.categories || []).filter(function (x) { return x.id === it.kind; })[0];
     return c ? { en: c.en || c.pt || '', pt: c.pt || c.en || '' } : null;
@@ -105,7 +103,7 @@
     var L = ['<noscript>', '  <ul class="work__text">'];
     items.forEach(function (it) {
       var c = catOf(data, it), title = it.title || it.title_pt || 'Untitled', pt = it.title_pt && it.title_pt !== title ? it.title_pt : '';
-      var meta = [c && c.en, dateText(it.date)].filter(Boolean).join(' · ');
+      var meta = c ? c.en : '';           // sem a data: é a do envio, e não a da criação (ver js/page.js)
       var cover = it.type === 'youtube' ? '' : fromRoot(it.thumb || it.poster || it.src), open = fromRoot(it.src);   // a miniatura leva ao arquivo cheio
       L.push('    <li>');
       if (cover) L.push('      <a href="' + esc(open) + '"><img src="' + esc(cover) + '" alt="' + esc(it.alt || title) + '" loading="lazy"></a>');
@@ -133,9 +131,9 @@
   var ABOUT = [
     '# Henrique Rocha',
     '',
-    '> Henrique Rocha (full name Henrique Rocha dos Santos, known as kenish38 on Roblox) is a full-stack Roblox developer and AI engineer from Minas Gerais, Brazil. He builds Roblox games end to end (maps, 3D models, lighting, VFX, Luau systems and interfaces) and the AI tools that speed the work up. He co-founded Notorious Workshop, a Roblox asset store, and takes commissions on Discord.',
+    '> Henrique Rocha (full name Henrique Rocha dos Santos, known as kenish38 on Roblox) is a full-stack Roblox developer and AI engineer from Minas Gerais, Brazil. He builds Roblox games end to end (maps, 3D models, lighting, VFX, Luau systems and interfaces). He co-founded Notorious Workshop, a Roblox asset store, and takes commissions on Discord.',
     '',
-    'Em português: Henrique Rocha (nome completo Henrique Rocha dos Santos, conhecido como kenish38 no Roblox) é desenvolvedor Roblox full-stack e engenheiro de IA, de Minas Gerais. Faz jogos no Roblox de ponta a ponta (mapas, modelos 3D, iluminação, VFX, sistemas em Luau e interfaces) e as ferramentas de IA que aceleram o trabalho. É cofundador da Notorious Workshop, uma loja de assets para Roblox, e aceita encomendas pelo Discord.',
+    'Em português: Henrique Rocha (nome completo Henrique Rocha dos Santos, conhecido como kenish38 no Roblox) é desenvolvedor Roblox full-stack e engenheiro de IA, de Minas Gerais. Faz jogos no Roblox de ponta a ponta (mapas, modelos 3D, iluminação, VFX, sistemas em Luau e interfaces). É cofundador da Notorious Workshop, uma loja de assets para Roblox, e aceita encomendas pelo Discord.',
     '',
     '## Links',
     '',
@@ -151,11 +149,11 @@
     '- VFX & Lighting: light, atmosphere and effects that give every scene its mood and weight.',
     '- Systems: Luau scripting built to grow (weapons, combat, progression, economy and saved data), in organized code that holds up update after update.',
     '- UI/UX: HUDs, menus and shops that read at a glance on phone and desktop.',
-    '- AI Engineering: systems architecture, and the tools and automations he builds with AI, trains and builds into his workflow.',
+    '- AI Engineering: systems architecture and his own AI tools, trained on his quality bar, such as Workstation X.',
     '',
     '## Workstation X',
     '',
-    'His most ambitious project: the AI studio he built for himself. It plans, builds, tests and judges maps, 3D models, materials and effects for Roblox, working directly inside Blender, Substance 3D Painter, Substance 3D Designer, Photoshop and Roblox Studio. A jury of 10 specialized AI jurors filters the results, a memory of over a thousand lessons learns from his scores and corrections, two AI analysts from different models give a second opinion before important decisions, and Henrique always gives the final approval. Every piece in his portfolio was made with it.',
+    'His most ambitious project: the AI production studio he designed and directs. It plans, builds, tests and judges maps, 3D models, materials and effects for Roblox, working directly inside Blender, Substance 3D Painter, Substance 3D Designer, Photoshop and Roblox Studio. A jury of 10 specialized AI jurors filters the results, a memory of over a thousand lessons learns from his scores and corrections, and two AI analysts from different models give a second opinion before important decisions. Henrique directs every piece: the brief, the style, the corrections and the final approval are always his. Every piece in his portfolio came out of it, under his direction.',
     '',
     '## Notorious Workshop',
     '',
@@ -172,7 +170,6 @@
     items.forEach(function (it) {
       var c = catOf(data, it), title = it.title || it.title_pt || 'Untitled', bits = [];
       if (c) bits.push(c.en + (c.pt && c.pt !== c.en ? ' (' + c.pt + ')' : ''));
-      if (dateText(it.date)) bits.push(dateText(it.date));
       if (it.title_pt && it.title_pt !== title) bits.push('in Portuguese: ' + it.title_pt);
       var line = '- [' + title + '](' + SITE + '/w/' + idOf(it) + ')' + (bits.length ? ': ' + bits.join(', ') + '.' : '');
       if (it.desc) line += ' ' + it.desc;

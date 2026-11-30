@@ -1761,19 +1761,22 @@
   function say(text) { said.textContent = ''; setTimeout(function () { said.textContent = text; }, 30); }
 
   // ---------- Programar: o script dos zumbis ----------
+  // O script que a etapa digita: curto, mas no jeito de quem faz isso de verdade (modo estrito, tipos, módulos para as
+  // waves e para a horda, que cuida do pool e do pathfinding, a iteração do Luau e o sinal de fim de wave). Antes era um
+  // laço simples que clonava zumbis e mandava cada um andar uma vez só até o jogador (eles não perseguiam ninguém).
+  // ['k', ...] é palavra-chave, ['n', ...] número, ['c', ...] comentário.
   var CODE = [
-    [['k', 'local'], ['', ' zumbis = workspace.Zumbis']],
-    [['k', 'local'], ['', ' alvo = workspace.Jogador.PrimaryPart']],
+    [['c', '--!strict']],
+    [['k', 'local'], ['', ' Waves = require(script.Waves)']],
+    [['k', 'local'], ['', ' Horde = require(script.Horde)']],
     [],
-    [['k', 'for'], ['', ' wave = '], ['n', '1'], ['', ', '], ['n', '10'], ['k', ' do']],
-    [['  '], ['k', 'for'], ['', ' i = '], ['n', '1'], ['', ', '], ['n', '6'], ['', ' + wave * '], ['n', '2.6'], ['k', ' do']],
-    [['    '], ['k', 'local'], ['', ' z = zumbis.Modelo:Clone()']],
-    [['    '], ['', 'z.Humanoid.WalkSpeed = '], ['n', '8'], ['', ' + wave']],
-    [['    '], ['', 'z.Humanoid.MaxHealth = '], ['n', '20'], ['', ' * '], ['n', '1.16'], ['', ' ^ wave']],
-    [['    '], ['', 'z.Parent = workspace']],
-    [['    '], ['', 'z.Humanoid:MoveTo(alvo.Position)']],
-    [['    '], ['', 'task.wait('], ['n', '1'], ['', ')']],
+    [['k', 'for'], ['', ' wave, cfg '], ['k', 'in'], ['', ' Waves'], ['k', ' do']],
+    [['  '], ['k', 'for'], ['', ' _ = '], ['n', '1'], ['', ', cfg.count'], ['k', ' do']],
+    [['    '], ['k', 'local'], ['', ' zombie: Model = Horde:spawn(cfg)']],
+    [['    '], ['', 'Horde:chase(zombie, wave)']],
+    [['    '], ['', 'task.wait(cfg.interval)']],
     [['  '], ['k', 'end']],
+    [['  '], ['', 'Horde.cleared:Wait()']],
     [['k', 'end']]
   ];
   var CODE_LEN = CODE.reduce(function (n, l) { return n + l.reduce(function (m, tk) { return m + (tk[1] !== undefined ? tk[1] : tk[0]).length; }, 0) + 1; }, 0);

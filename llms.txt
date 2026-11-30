@@ -1,8 +1,8 @@
 # Henrique Rocha
 
-> Henrique Rocha (full name Henrique Rocha dos Santos, known as kenish38 on Roblox) is a full-stack Roblox developer and AI engineer from Minas Gerais, Brazil. He builds Roblox games end to end (maps, 3D models, lighting, VFX, Luau systems and interfaces) and the AI tools that speed the work up. He co-founded Notorious Workshop, a Roblox asset store, and takes commissions on Discord.
+> Henrique Rocha (full name Henrique Rocha dos Santos, known as kenish38 on Roblox) is a full-stack Roblox developer and AI engineer from Minas Gerais, Brazil. He builds Roblox games end to end (maps, 3D models, lighting, VFX, Luau systems and interfaces). He co-founded Notorious Workshop, a Roblox asset store, and takes commissions on Discord.
 
-Em português: Henrique Rocha (nome completo Henrique Rocha dos Santos, conhecido como kenish38 no Roblox) é desenvolvedor Roblox full-stack e engenheiro de IA, de Minas Gerais. Faz jogos no Roblox de ponta a ponta (mapas, modelos 3D, iluminação, VFX, sistemas em Luau e interfaces) e as ferramentas de IA que aceleram o trabalho. É cofundador da Notorious Workshop, uma loja de assets para Roblox, e aceita encomendas pelo Discord.
+Em português: Henrique Rocha (nome completo Henrique Rocha dos Santos, conhecido como kenish38 no Roblox) é desenvolvedor Roblox full-stack e engenheiro de IA, de Minas Gerais. Faz jogos no Roblox de ponta a ponta (mapas, modelos 3D, iluminação, VFX, sistemas em Luau e interfaces). É cofundador da Notorious Workshop, uma loja de assets para Roblox, e aceita encomendas pelo Discord.
 
 ## Links
 
@@ -18,11 +18,11 @@ Everything a Roblox game needs except sound, from the first block on the basepla
 - VFX & Lighting: light, atmosphere and effects that give every scene its mood and weight.
 - Systems: Luau scripting built to grow (weapons, combat, progression, economy and saved data), in organized code that holds up update after update.
 - UI/UX: HUDs, menus and shops that read at a glance on phone and desktop.
-- AI Engineering: systems architecture, and the tools and automations he builds with AI, trains and builds into his workflow.
+- AI Engineering: systems architecture and his own AI tools, trained on his quality bar, such as Workstation X.
 
 ## Workstation X
 
-His most ambitious project: the AI studio he built for himself. It plans, builds, tests and judges maps, 3D models, materials and effects for Roblox, working directly inside Blender, Substance 3D Painter, Substance 3D Designer, Photoshop and Roblox Studio. A jury of 10 specialized AI jurors filters the results, a memory of over a thousand lessons learns from his scores and corrections, two AI analysts from different models give a second opinion before important decisions, and Henrique always gives the final approval. Every piece in his portfolio was made with it.
+His most ambitious project: the AI production studio he designed and directs. It plans, builds, tests and judges maps, 3D models, materials and effects for Roblox, working directly inside Blender, Substance 3D Painter, Substance 3D Designer, Photoshop and Roblox Studio. A jury of 10 specialized AI jurors filters the results, a memory of over a thousand lessons learns from his scores and corrections, and two AI analysts from different models give a second opinion before important decisions. Henrique directs every piece: the brief, the style, the corrections and the final approval are always his. Every piece in his portfolio came out of it, under his direction.
 
 ## Notorious Workshop
 
@@ -34,9 +34,9 @@ Roblox Studio, Blender, ZBrush, Substance 3D Painter, Substance 3D Designer, Sub
 
 ## Work
 
-- [Cartoon city made in studs](https://henriquerocha.dev.br/w/mx0sdn2r0): Environments, November 28, 2026, in Portuguese: Cidade cartoon feita em studs. Images: https://henriquerocha.dev.br/media/1-rotatoria-centro-mx0sdn2r0.webp https://henriquerocha.dev.br/media/2-cidade-mx0siq3h0.webp https://henriquerocha.dev.br/media/3-viaduto-aeroporto-mx0sitop1.webp https://henriquerocha.dev.br/media/4-bairro-residencial-mx0six9y2.webp
-- [Henrique Rocha Logo](https://henriquerocha.dev.br/w/mx0ia7n00): Design, November 28, 2026, in Portuguese: Logo Henrique Rocha. Images: https://henriquerocha.dev.br/media/logo-com-fundo-degrade-mx0ia7n00.webp
-- [NTS Logo & Banner](https://henriquerocha.dev.br/w/mwzv1vqr0): Design, November 28, 2026, in Portuguese: Logo e Banner NTS. Images: https://henriquerocha.dev.br/media/nts-icone-discord-branco-mwzvbezu5.webp https://henriquerocha.dev.br/media/nts-icone-discord-preto-mwzvbiwz6.webp https://henriquerocha.dev.br/media/nts-bot-icone-2048-mwzvbwca7.webp
-- [City Map Concept Sketch (Work in Progress)](https://henriquerocha.dev.br/w/mwyg917y0): Design, November 27, 2026, in Portuguese: Sketch de um mapa de cidade (em desenvolvimento). This map will be released soon! Images: https://henriquerocha.dev.br/media/carmesin-citymap-underground-2k-mwygdnew3.webp https://henriquerocha.dev.br/media/carmesin-citymap-surface-2k-mwygdrwz4.webp
-- [Stylized wooden boat](https://henriquerocha.dev.br/w/mwwi7hyp0): 3D, November 25, 2026, in Portuguese: Barco de madeira estilizado. Images: https://henriquerocha.dev.br/media/1-barco-proa-mwyf3d3z2.webp https://henriquerocha.dev.br/media/2-barco-lado-mwyf3g7e3.webp https://henriquerocha.dev.br/media/3-barco-popa-mwyf3jqt4.webp https://henriquerocha.dev.br/media/4-barco-conves-mwyf3ncs5.webp
-- [Tavern made in studs](https://henriquerocha.dev.br/w/mwwf0k8c0): Environments, November 25, 2026, in Portuguese: Taverna feita em studs. Images: https://henriquerocha.dev.br/media/1-taverna-capa-mwyf3x7x6.webp https://henriquerocha.dev.br/media/2-taverna-mezanino-mwyf40cq7.webp https://henriquerocha.dev.br/media/3-taverna-lareira-mwyf43q08.webp
+- [Cartoon city made in studs](https://henriquerocha.dev.br/w/mx0sdn2r0): Environments, in Portuguese: Cidade cartoon feita em studs. Images: https://henriquerocha.dev.br/media/1-rotatoria-centro-mx0sdn2r0.webp https://henriquerocha.dev.br/media/2-cidade-mx0siq3h0.webp https://henriquerocha.dev.br/media/3-viaduto-aeroporto-mx0sitop1.webp https://henriquerocha.dev.br/media/4-bairro-residencial-mx0six9y2.webp
+- [Henrique Rocha Logo](https://henriquerocha.dev.br/w/mx0ia7n00): Design, in Portuguese: Logo Henrique Rocha. Images: https://henriquerocha.dev.br/media/logo-com-fundo-degrade-mx0ia7n00.webp
+- [NTS Logo & Banner](https://henriquerocha.dev.br/w/mwzv1vqr0): Design, in Portuguese: Logo e Banner NTS. Images: https://henriquerocha.dev.br/media/nts-icone-discord-branco-mwzvbezu5.webp https://henriquerocha.dev.br/media/nts-icone-discord-preto-mwzvbiwz6.webp https://henriquerocha.dev.br/media/nts-bot-icone-2048-mwzvbwca7.webp
+- [City Map Concept Sketch (Work in Progress)](https://henriquerocha.dev.br/w/mwyg917y0): Design, in Portuguese: Sketch de um mapa de cidade (em desenvolvimento). This map will be released soon! Images: https://henriquerocha.dev.br/media/carmesin-citymap-underground-2k-mwygdnew3.webp https://henriquerocha.dev.br/media/carmesin-citymap-surface-2k-mwygdrwz4.webp
+- [Stylized wooden boat](https://henriquerocha.dev.br/w/mwwi7hyp0): 3D, in Portuguese: Barco de madeira estilizado. Images: https://henriquerocha.dev.br/media/1-barco-proa-mwyf3d3z2.webp https://henriquerocha.dev.br/media/2-barco-lado-mwyf3g7e3.webp https://henriquerocha.dev.br/media/3-barco-popa-mwyf3jqt4.webp https://henriquerocha.dev.br/media/4-barco-conves-mwyf3ncs5.webp
+- [Tavern made in studs](https://henriquerocha.dev.br/w/mwwf0k8c0): Environments, in Portuguese: Taverna feita em studs. Images: https://henriquerocha.dev.br/media/1-taverna-capa-mwyf3x7x6.webp https://henriquerocha.dev.br/media/2-taverna-mezanino-mwyf40cq7.webp https://henriquerocha.dev.br/media/3-taverna-lareira-mwyf43q08.webp

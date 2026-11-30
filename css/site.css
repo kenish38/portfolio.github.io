@@ -331,7 +331,7 @@ main { overflow-x: clip; }
 .is-in.is-lit .acard__sill::before { opacity: 1; }
 @media (hover: hover) { .is-in.is-lit:hover .acard__light { opacity: 1; } }
 /* Embaixo do peitoril, o texto: no cartão da área, o número (com o pontinho na cor dela), o nome em Bodoni branco e o
-   trabalho que está na janela; no do trabalho, o nome, a data e o contador de fotos. Do lado, a seta num círculo, que se
+   trabalho que está na janela; no do trabalho, o nome e o contador de fotos (a data do envio não aparece: ver js/page.js). Do lado, a seta num círculo, que se
    acende com o mouse. A contagem de trabalhos da área não aparece (com poucos, "1 trabalho" chamava atenção para o
    pouco): fica no rótulo do botão do cartão e na barra da área aberta. Os textos claros (--soft, e não --muted): a luz
    da janela clareia o chão embaixo deles. */
@@ -343,7 +343,6 @@ main { overflow-x: clip; }
 .acard__latest { min-width: 0; min-height: 1.35em; margin-top: 8px; overflow: hidden; font-size: 13.5px; line-height: 1.35; color: var(--soft); white-space: nowrap; text-overflow: ellipsis; }
 .acard__title { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(23px, 2vw, 27px); line-height: 1.1; color: var(--ink); text-wrap: balance; }
 .acard__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 9px; }
-.acard__date { font-size: 11.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--soft); font-variant-numeric: tabular-nums; }
 .acard__count { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; line-height: 1; color: var(--soft); font-variant-numeric: tabular-nums; }
 .acard__count::before { content: ""; width: 13px; height: 13px; background: currentColor; -webkit-mask: var(--i-pics) center / contain no-repeat; mask: var(--i-pics) center / contain no-repeat; }
 .acard__arrow { grid-column: 2; grid-row: 1 / span 3; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); transition: background .35s, box-shadow .35s; }
@@ -494,6 +493,7 @@ main { overflow-x: clip; }
 .studio__code .k { font-weight: 700; color: var(--ink); }
 .studio__code .s { color: #d6b47a; }
 .studio__code .n { color: #e6e3dc; }
+.studio__code .c { color: #8a8883; font-style: italic; }
 /* os avisos do jogo (a wave, o fim): no meio do palco, centralizados com margem automática (meio pixel de deslocamento
    borraria as letras) */
 .studio__banner {
@@ -997,7 +997,6 @@ html.is-viewing { overflow: hidden; background-color: #0a0a0a; }
 .lightbox__desc { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; max-width: 62ch; font-size: 14px; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
 .lightbox__desc:empty { display: none; }
 .lightbox__meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 16px; margin-top: 2px; font-size: 13px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
-.lightbox__date[hidden] { display: none; }
 .lightbox__count { white-space: pre; }
 .lightbox__count:empty { display: none; }
 /* compartilhar: o link do trabalho aberto (no computador copia; ao copiar, o ícone vira um visto) */

@@ -13,7 +13,7 @@
   if (list && box) portfolio();
   function portfolio() {
     var boxStage = box.querySelector('.lightbox__stage'), boxDesc = box.querySelector('.lightbox__desc'), strip = box.querySelector('.lightbox__strip');
-    var boxName = box.querySelector('.lightbox__name'), boxDate = box.querySelector('.lightbox__date'), boxCount = box.querySelector('.lightbox__count'), shown = -1;
+    var boxName = box.querySelector('.lightbox__name'), boxCount = box.querySelector('.lightbox__count'), shown = -1;
     var gone = document.querySelector('.work__gone');
     var share = box.querySelector('.lightbox__share'), shareText = share && share.querySelector('span'), boxSaid = box.querySelector('.lightbox__said');
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -83,29 +83,8 @@
       for (i = 0; i < items.length; i++) { a = slugOf(items[i].title_pt); b = slugOf(items[i].title); if ((a && h.indexOf(a + '-') === 0) || (b && h.indexOf(b + '-') === 0)) return items[i]; }
       return null;
     }
-    // ---------- A data de cada trabalho ----------
-    // "date" (AAAA-MM-DD), que o painel grava no envio. Nos trabalhos de antes disso, a data sai do código do arquivo da
-    // capa: ele é a hora do envio escrita em base 36 (os 8 primeiros caracteres; ver prepare() em admin/admin.js).
-    var MONTHS_PT = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-    var MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    function dateOf(item) {
-      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(item.date || '');
-      if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
-      if (item.type === 'youtube') return null;
-      var k = keyOf(item), t = k.length >= 9 ? parseInt(k.slice(0, 8), 36) : NaN;
-      return t > Date.UTC(2024, 0, 1) && t < Date.now() + 864e5 ? new Date(t) : null;
-    }
-    function iso(d) { return d.getFullYear() + '-' + (d.getMonth() < 9 ? '0' : '') + (d.getMonth() + 1) + '-' + (d.getDate() < 10 ? '0' : '') + d.getDate(); }
-    function when(item) {
-      var d = dateOf(item);
-      if (!d) return '';
-      return pt() ? d.getDate() + ' ' + MONTHS_PT[d.getMonth()] + ' ' + d.getFullYear() : MONTHS_EN[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
-    }
-    function stamp(el, item) {        // a data num <time>: o texto do idioma da vez e a data certa para o navegador e o Google
-      var d = dateOf(item);
-      el.textContent = d ? when(item) : ''; el.hidden = !d;
-      if (d) el.dateTime = iso(d); else el.removeAttribute('datetime');
-    }
+    // A data de cada trabalho não aparece no site: o painel grava o dia do envio, e não o da criação, e com tudo enviado na
+    // mesma semana o portfólio parecia feito naquela semana (o campo "date" continua no portfolio.json).
 
     // ---------- Imagem nítida no cartão ----------
     // A grade usa a miniatura (leve), mas o cartão é em pé e recorta a imagem: numa foto larga, a miniatura tem pouca
@@ -304,7 +283,7 @@
         el.hrOrig = ex.orig;
       }
       boxStage.appendChild(el);
-      boxName.textContent = title(item); stamp(boxDate, item);
+      boxName.textContent = title(item);
       boxDesc.textContent = desc(item);
       box.classList.toggle('has-desc', !!desc(item));
       // o número do trabalho dentro da área (só quando ela tem mais de um) e o da foto dentro do trabalho
@@ -454,7 +433,7 @@
     // e da janela sai uma luz na cor da foto que está nela (ver "A luz das janelas"). Nas áreas, um cartão por área: pela
     // janela passam os trabalhos dela, e embaixo vão o número, o nome da área, o trabalho da vez e a seta; o cartão inteiro
     // é um botão que abre a área. Aberta uma área, um cartão por trabalho dela (pela janela passam as fotos dele, e embaixo
-    // vão o nome, a data e o contador), e em cima a barra com o Voltar e o nome da área; um toque no cartão abre o
+    // vão o nome e o contador de fotos), e em cima a barra com o Voltar e o nome da área; um toque no cartão abre o
     // visualizador, e as setas andam pelos trabalhos da área. Abrir uma área ou
     // voltar põe fogo em todos os cartões, na cor da área, e eles viram pó; os novos se formam do pó (js/fx.js e
     // js/ash.js). Quem pediu menos movimento vê só a troca.
@@ -688,8 +667,8 @@
       li.appendChild(go);
       return li;
     }
-    // o cartão de um trabalho, na área aberta: a janela (pela qual passam as fotos dele) e, embaixo, o nome, a data e o
-    // contador de fotos; o cartão inteiro é o botão que abre o visualizador na foto que está na janela agora
+    // o cartão de um trabalho, na área aberta: a janela (pela qual passam as fotos dele) e, embaixo, o nome e o contador
+    // de fotos; o cartão inteiro é o botão que abre o visualizador na foto que está na janela agora
     function wcard(g, item) {
       var li = document.createElement('li'), hue = hueOf(g.cat.id), head = document.createElement('div'), go = document.createElement('button');
       var pics = picsOf(item), film = item.type === 'video' || item.type === 'youtube', count = null;
@@ -697,9 +676,9 @@
       li.style.setProperty('--c', hue); li.style.setProperty('--c-rgb', rgbOf(hue));
       var w = windowOf(li, item, film ? pics.slice(0, 1) : pics);
       head.className = 'acard__head';
-      var t = title(item), day = document.createElement('time'), meta = document.createElement('p'), arrow = document.createElement('span');
+      var t = title(item), meta = document.createElement('p'), arrow = document.createElement('span');
       if (t) { var tt = document.createElement('h3'); tt.className = 'acard__title'; tt.textContent = t; head.appendChild(tt); }
-      meta.className = 'acard__meta'; day.className = 'acard__date'; stamp(day, item); if (!day.hidden) meta.appendChild(day);
+      meta.className = 'acard__meta';
       if (pics.length > 1) { count = document.createElement('span'); count.className = 'acard__count'; count.textContent = '1/' + pics.length; meta.appendChild(count); }
       if (meta.childNodes.length) head.appendChild(meta);
       arrow.className = 'acard__arrow acard__arrow--open'; arrow.setAttribute('aria-hidden', 'true'); head.appendChild(arrow);

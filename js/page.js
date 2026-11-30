@@ -83,8 +83,8 @@
       for (i = 0; i < items.length; i++) { a = slugOf(items[i].title_pt); b = slugOf(items[i].title); if ((a && h.indexOf(a + '-') === 0) || (b && h.indexOf(b + '-') === 0)) return items[i]; }
       return null;
     }
-    // A data de cada trabalho não aparece no site: o painel grava o dia do envio, e não o da criação, e com tudo enviado na
-    // mesma semana o portfólio parecia feito naquela semana (o campo "date" continua no portfolio.json).
+    // A data de cada trabalho não aparece no site: o painel grava o dia do envio, e não o da criação (o campo "date"
+    // continua no portfolio.json).
 
     // ---------- Imagem nítida no cartão ----------
     // A grade usa a miniatura (leve), mas o cartão é em pé e recorta a imagem: numa foto larga, a miniatura tem pouca
@@ -429,7 +429,7 @@
     function photoCount(g) { return g.works.reduce(function (n, it) { return n + 1 + extras(it).length; }, 0); }
 
     // ---------- Os cartões: as áreas e os trabalhos de uma área ----------
-    // Duas vistas na mesma grade. Cada cartão é uma janela alta (a ideia do Henrique): o trabalho fica do lado de lá do vidro
+    // Duas vistas na mesma grade. Cada cartão é uma janela alta: o trabalho fica do lado de lá do vidro
     // e da janela sai uma luz na cor da foto que está nela (ver "A luz das janelas"). Nas áreas, um cartão por área: pela
     // janela passam os trabalhos dela, e embaixo vão o número, o nome da área, o trabalho da vez e a seta; o cartão inteiro
     // é um botão que abre a área. Aberta uma área, um cartão por trabalho dela (pela janela passam as fotos dele, e embaixo

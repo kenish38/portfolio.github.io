@@ -266,7 +266,7 @@ html:not(.js) .headline--next { display: none; }
 .no-work .work__lead, html:not(.js) .work__lead { display: none; }      /* sem itens: quem fala é o estado vazio */
 
 /* Trabalhos: um cartão por área (js/page.js), três por fileira (dois no tablet, um no celular); a última fileira fica no
-   centro. Cada cartão é uma janela alta (a ideia do Henrique): a moldura escura, o vidro com um reflexo leve e, do lado
+   centro. Cada cartão é uma janela alta: a moldura escura, o vidro com um reflexo leve e, do lado
    de lá, o trabalho; embaixo, o peitoril e o texto. Da janela sai uma luz na cor da foto que está nela, em volta dela e
    caindo no chão (ver .acard__light). Sem caixa em volta: a parede é a própria página. A cor da área fica só no
    pontinho do número e na seta com o mouse (o JavaScript põe no cartão --c, a cor, e --c-rgb, a mesma em números; e
@@ -872,7 +872,7 @@ html:not(.js) .wsx__tabs, html:not(.js) .wsx__more-hint { display: none; }
 .app--ai { --bg-app: #330000; --fg-app: #ff9a00; }
 .app--ae { --bg-app: #00005b; --fg-app: #9999ff; }
 .app--tb { --bg-app: #1c1c1c; --fg-app: #f2f2f2; }       /* Marmoset Toolbag: a marca branca (a cabeça do sagui) */
-.app--uv { --bg-app: #242527; --fg-app: #ef4000; }       /* RizomUV: as ilhas de UV em laranja (ícone enviado pelo Henrique) */
+.app--uv { --bg-app: #242527; --fg-app: #ef4000; }       /* RizomUV: as ilhas de UV em laranja */
 
 /* ===== Toques de interação (js/fx.js) ===== */
 /* os cartões de trabalho ganham um reflexo de luz que segue o cursor e a borda mais clara. Eles não inclinam mais em 3D:

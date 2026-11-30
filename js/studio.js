@@ -216,7 +216,7 @@
   function building() { for (var s = 0; s < built; s++) if (!fin[s]) return true; return false; }
 
   // ---------- Os postes ----------
-  var LAMP_R = 4.2, MAXLAMPS = 4;       // só 4 postes: a luz alcança um pouco mais longe
+  var LAMP_R = 4.2, MAXLAMPS = 4, AWN_OUT = 0.44;      // AWN_OUT: até onde o toldo passa da fachada da loja (com as ondinhas)       // só 4 postes: a luz alcança um pouco mais longe
   function inView(x, y, m) { return x > view.x0 + m && x < view.x1 - m && y > view.y0 + m && y < view.y1 - m; }
   // As vagas dos postes: pontos fixos na beira das calçadas (as quatro esquinas e, de 0,25 em 0,25 casa, ao longo das guias),
   // só os que não encostam em nada (árvore, hidrante, caçamba, sacos de lixo). O clique e a prévia vão para a vaga livre mais
@@ -353,17 +353,6 @@
       for (i = k; i < na; i += 2) { gx = view.x0 + (view.x1 - view.x0) * hash(i, 61, 3); gy = view.y0 + (view.y1 - view.y0) * hash(i, 62, 3); if (onRoad(gx, gy, 0)) c.rect(gx, gy, 0.035, 0.035); }
       c.fillStyle = rgb(C.asph, k ? 1.1 : 0.9); c.fill();
     }
-    // rachaduras finas no asfalto (sempre nos mesmos lugares, e só onde não ficam por baixo de nada)
-    c.beginPath();
-    for (i = 0; i < 14; i++) {
-      arm = i % 4; p = onArm(arm, 2.4 + 12 * hash(i, 8, 11), -1.6 + 3.2 * hash(i, 9, 11));
-      var pts = [[p[0], p[1]]], ang = hash(i, 10, 11) * TAU, ok = true;
-      for (var k = 0; k < 4; k++) { ang += (hash(i, k, 12) - 0.5) * 1.6; pts.push([pts[k][0] + Math.cos(ang) * 0.32, pts[k][1] + Math.sin(ang) * 0.32]); }
-      for (k = 0; k < pts.length && ok; k++) ok = onRoad(pts[k][0], pts[k][1], 0.1) && clearance(pts[k][0], pts[k][1], true) > 0.12;
-      if (!ok) continue;
-      c.moveTo(pts[0][0], pts[0][1]); for (k = 1; k < pts.length; k++) c.lineTo(pts[k][0], pts[k][1]);
-    }
-    c.lineWidth = 0.035; c.strokeStyle = rgb(C.asph, 0.74); c.stroke();
     // as calçadas (um L em cada esquina, com a guia arredondada e a sarjeta escura na beira da rua) e, atrás, os terrenos.
     // A calçada é de placas quadradas, cada uma num tom um pouco diferente, com as juntas entre elas
     for (q = 0; q < 4; q++) {
@@ -573,8 +562,9 @@
     c.fillStyle = g; c.fillRect(x0, y0, ww, y1 - y0);
     c.fillStyle = rgb(aw[0], 0.6); c.fillRect(x0, y1 - 0.04, ww, 0.04);
     c.restore();
-    // à noite, a vitrine acesa joga luz na calçada, na frente do toldo
-    var ax = it.fx, ay = it.fy, ex = it.cx + ax * (it.hw + 0.3), ey = it.cy + ay * (it.hh + 0.3);
+    // à noite, a vitrine acesa joga luz na calçada, na frente do toldo: a partir da ponta das ondinhas (começando na beira
+    // da lona, a parte mais forte da luz caía em cima da barra do toldo)
+    var ax = it.fx, ay = it.fy, ex = it.cx + ax * (it.hw + AWN_OUT), ey = it.cy + ay * (it.hh + AWN_OUT);
     it.glow = [['spill', ex, ey, ax, ay, (ax ? it.hh : it.hw) - 0.1, [255, 202, 140]]];
   }
   // o carro visto de cima (a frente em -hh): a lataria com as laterais mais escuras, o capô com o vinco, o para-brisa e o
@@ -814,10 +804,14 @@
     c.beginPath(); c.arc(L.x - 0.035, L.y - 0.04, 0.03, 0, TAU); c.fillStyle = 'rgba(255,255,255,0.8)'; c.fill();
   }
   // uma peça que ainda está entrando, desenhada por cima da imagem da cidade: o pulinho (k) a partir do meio dela
-  function drawPop(c, it, k) {
-    if (it.hidden) return;
+  // uma peça entrando, no tamanho k do pulinho: a sombra (desenhada antes de todas as peças: ver o desenho da obra) e a peça
+  function popShadow(c, it, k) {
     c.save(); c.translate(it.cx, it.cy); c.scale(k, k); c.translate(-it.cx, -it.cy);
-    c.globalAlpha = 0.3 * clamp(k, 0, 1); c.fillStyle = '#000'; c.strokeStyle = '#000'; shadow(c, it); c.globalAlpha = 1;
+    c.globalAlpha = 0.3 * clamp(k, 0, 1); c.fillStyle = '#000'; c.strokeStyle = '#000'; shadow(c, it);
+    c.restore();
+  }
+  function drawPop(c, it, k) {
+    c.save(); c.translate(it.cx, it.cy); c.scale(k, k); c.translate(-it.cx, -it.cy);
     drawItem(c, it);
     c.restore();
   }
@@ -888,12 +882,27 @@
   function roofMask(w, h, k, cx, cy) {
     var key = w + 'x' + h + ':' + k + ':' + fin.join();
     if (roofM && roofKey === key && roofItems === items) return roofM;
-    var m = roofM && roofM.length === w * h ? roofM.fill(0) : new Uint8Array(w * h), i, it, x, y;
+    var m = roofM && roofM.length === w * h ? roofM.fill(0) : new Uint8Array(w * h), i, j, it, x, y, R = [];
     function edge(row, x, x0, x1, vy) { var v = Math.round((Math.min(x + 1, x1) - Math.max(x, x0)) * vy * 255); if (v > m[row + x]) m[row + x] = v; }
+    // os retângulos, em casas: o prédio ou a loja e, na loja, o toldo inteiro, que passa 0,43 casa da fachada (a lona e as
+    // ondinhas da barra). Só com a planta da loja, a parte de fora do toldo acendia e a de dentro não: uma faixa de luz
+    // cortada reta no meio da lona.
     for (i = 0; i < items.length; i++) {
       it = items[i];
       if ((it.k !== 'tower' && it.k !== 'shop') || it.hidden || !fin[it.step]) continue;
-      var x0 = cx + (it.cx - it.hw) * k, x1 = cx + (it.cx + it.hw) * k, y0 = cy + (it.cy - it.hh) * k, y1 = cy + (it.cy + it.hh) * k;
+      var r = [it.cx - it.hw, it.cy - it.hh, it.cx + it.hw, it.cy + it.hh];
+      if (it.k === 'shop') { if (it.fx > 0) r[2] += AWN_OUT; if (it.fx < 0) r[0] -= AWN_OUT; if (it.fy > 0) r[3] += AWN_OUT; if (it.fy < 0) r[1] -= AWN_OUT; }
+      R.push(r);
+    }
+    // as frestas entre vizinhos (de 0,12 a 0,2 casa): a luz entrava nelas e virava um risco claro entre duas lojas, como se
+    // passasse por cima das tendas. Entre paredes desse tamanho, a luz do poste não chega ao chão.
+    for (i = 0, j = R.length; i < j; i++) for (var q = 0; q < j; q++) {
+      var A = R[i], B = R[q], gx = B[0] - A[2], gy = B[1] - A[3];
+      if (gx > 0 && gx <= 0.3 && A[1] < B[3] && B[1] < A[3]) R.push([A[2], Math.max(A[1], B[1]), B[0], Math.min(A[3], B[3])]);
+      if (gy > 0 && gy <= 0.3 && A[0] < B[2] && B[0] < A[2]) R.push([Math.max(A[0], B[0]), A[3], Math.min(A[2], B[2]), B[1]]);
+    }
+    for (i = 0; i < R.length; i++) {
+      var x0 = cx + R[i][0] * k, x1 = cx + R[i][2] * k, y0 = cy + R[i][1] * k, y1 = cy + R[i][3] * k;
       var xa = Math.max(0, Math.floor(x0)), xb = Math.min(w - 1, Math.ceil(x1) - 1), ya = Math.max(0, Math.floor(y0)), yb = Math.min(h - 1, Math.ceil(y1) - 1);
       var ia = Math.max(xa, Math.ceil(x0)), ib = Math.min(xb, Math.floor(x1) - 1);     // as colunas inteiras dentro
       for (y = ya; y <= yb; y++) {
@@ -914,7 +923,7 @@
     var src = dayX.getImageData(0, 0, w, h).data, img = nightX.createImageData(w, h), out = img.data, n = w * h;
     var I = new Float32Array(n), G2 = new Float32Array(n), k = S * dpr, cx = w / 2, cy = h / 2, th = noise(), roof = roofMask(w, h, k, cx, cy);
     lamps.forEach(function (L) {
-      var lx = cx + L.x * k, ly = cy + L.y * k, R = LAMP_R * k, R2 = R * R, hR = 0.8 * k, hR2 = hR * hR;
+      var lx = cx + L.x * k, ly = cy + L.y * k, R = LAMP_R * k, R2 = R * R, hR = 0.8 * k, hR2 = hR * hR, own2 = 0.34 * k * 0.34 * k;
       var xa = Math.max(0, Math.floor(lx - R)), xb = Math.min(w - 1, Math.ceil(lx + R)), ya = Math.max(0, Math.floor(ly - R)), yb = Math.min(h - 1, Math.ceil(ly + R));
       for (var y = ya; y <= yb; y++) {
         var dy = y + 0.5 - ly, dy2 = dy * dy, row = y * w;
@@ -922,7 +931,8 @@
         for (var x = xa; x <= xb; x++) {
           var dx = x + 0.5 - lx, d2 = dx * dx + dy2;
           if (d2 >= R2) continue;
-          var o = row + x, m = roof[o];
+          var o = row + x, m = d2 < own2 ? roof[o] * d2 / own2 : roof[o];      // a luminária acende sempre (ela fica rente ao toldo), e o
+          // toldo volta aos poucos à sombra em volta dela, sem borda
           if (m === 255) continue;
           var s = 1 - m / 255, f = 1 - d2 / R2; I[o] += f * f * s;
           if (d2 < hR2) { var g = 1 - Math.sqrt(d2 / hR2); G2[o] += g * g * g * s; }
@@ -1469,12 +1479,28 @@
         ctx.save(); ctx.beginPath(); ctx.arc(0, 0, Math.max(0.01, rr0), 0, TAU); ctx.clip();
         ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(rippleC, sx, sy); ctx.restore(); world(ctx, sx, sy);
       } else {
-        for (var i = 0; i < items.length; i++) {
-          var it = items[i]; if (it.step !== s || it.hidden) continue;
-          var t0 = stepT[s] + it.d * DELAY, k = (T - t0) / POP;
-          if (k <= 0) continue;
-          drawPop(ctx, it, k >= 1 ? 1 : easeBack(k));
+        // Primeiro as sombras de todas as peças que estão entrando, depois as peças, como na imagem pronta (as sombras ficam
+        // embaixo de tudo); e nenhuma sombra em cima de um prédio ou de uma loja que já está de pé ou entrando. Antes, cada
+        // peça vinha com a própria sombra: a de um prédio que entrava depois caía em cima do vizinho que já tinha entrado,
+        // e só saía de lá quando a etapa terminava.
+        var pops = [], roofs = [], i, it, k;
+        for (i = 0; i < items.length; i++) {
+          it = items[i]; if (it.hidden) continue;
+          if (it.step === s) { var t0 = stepT[s] + it.d * DELAY; k = (T - t0) / POP; if (k <= 0) continue; k = k >= 1 ? 1 : easeBack(k); pops.push([it, k]); }
+          else if (fin[it.step]) k = 1; else continue;
+          if (it.k === 'tower' || it.k === 'shop') roofs.push([it, k]);
         }
+        ctx.save(); ctx.beginPath(); ctx.rect(view.x0 - 9, view.y0 - 9, view.x1 - view.x0 + 18, view.y1 - view.y0 + 18);
+        for (i = 0; i < roofs.length; i++) {          // o lugar de cada prédio e loja (com o toldo), no tamanho em que está
+          it = roofs[i][0]; k = roofs[i][1];
+          var r0 = it.cx - it.hw * k, r1 = it.cy - it.hh * k, r2 = it.cx + it.hw * k, r3 = it.cy + it.hh * k;
+          if (it.k === 'shop') { var o = AWN_OUT * k; if (it.fx > 0) r2 += o; if (it.fx < 0) r0 -= o; if (it.fy > 0) r3 += o; if (it.fy < 0) r1 -= o; }
+          ctx.rect(r0, r1, r2 - r0, r3 - r1);
+        }
+        ctx.clip('evenodd');
+        for (i = 0; i < pops.length; i++) popShadow(ctx, pops[i][0], pops[i][1]);
+        ctx.restore();
+        for (i = 0; i < pops.length; i++) drawPop(ctx, pops[i][0], pops[i][1]);
       }
     }
     if (tool === 'light' && hover) lampPreview();

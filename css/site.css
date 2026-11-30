@@ -744,6 +744,7 @@ html:not(.js) .wsx__tabs, html:not(.js) .wsx__more-hint { display: none; }
 .js .wsx__panel { padding-top: 40px; }
 .js .wsx__panel .wsx__sub, .js .wsx__panel .wsx__split { margin-top: 0; }
 .js .wsx__sub--same { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* repete o nome da aba */
+.js .wsx__panel .wsx__case + .wsx__case { margin-top: clamp(52px, 6vw, 72px); }      /* os dois casos reais, um embaixo do outro */
 .wsx__panels.is-moving { overflow: hidden; }
 /* no celular, as quatro abas numa grade de 2 por 2: nenhuma fica escondida para o lado */
 @media (max-width: 600px) {
@@ -755,7 +756,7 @@ html:not(.js) .wsx__tabs, html:not(.js) .wsx__more-hint { display: none; }
   .wsx__timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 30px; }
   .wsx__timeline::before { display: none; }
 }
-/* celular: o quadro fica em pé, o Henrique no alto, o júri e os analistas dos lados, os programas numa fileira */
+/* celular: o quadro fica em pé, o Henrique no alto, o júri e os revisores dos lados, os programas numa fileira */
 @media (max-width: 760px) {
   .wsx__board { aspect-ratio: 3 / 4.5; }          /* um pouco mais alto: a legenda da memória, embaixo, era cortada pela borda */
   .wsx__node--owner { --x: 50%; --y: 10%; }

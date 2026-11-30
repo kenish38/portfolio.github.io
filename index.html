@@ -42,12 +42,13 @@
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=7cc9348f">
   <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/bodoni-moda-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/site.css?v=41e76bea">
+  <link rel="stylesheet" href="css/site.css?v=e638adc5">
   <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('hr-intro')&&!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro')}catch(e){}</script>
   <!-- Dados estruturados: quem é o dono da página (para buscadores e IAs). O nome dele no site é Henrique Rocha; o nome
        completo (Henrique Rocha dos Santos) e o apelido do Roblox (kenish38) ficam em alternateName, para a busca por
        qualquer um dos três chegar aqui. A foto é a do Sobre mim. O WebSite dá ao Google o nome do site para mostrar nos
-       resultados. -->
+       resultados. A Workstation X entra como um software criado por ele (SoftwareApplication, com o creator), para a
+       busca ligar o nome dele a ela. -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -71,7 +72,7 @@
           "name": "Henrique Rocha",
           "alternateName": ["Henrique Rocha dos Santos", "kenish38"],
           "jobTitle": "Full-stack Roblox Developer and AI Engineer",
-          "description": "Full-stack Roblox developer and AI engineer: maps and 3D models, lighting and VFX, scripting, interfaces and complete games. He designed and directs Workstation X, his own multi-agent production studio for Roblox, and co-founded Notorious Workshop, a Roblox asset store.",
+          "description": "Full-stack Roblox developer and AI engineer: maps and 3D models, lighting and VFX, scripting, interfaces and complete games. He designed and built Workstation X from scratch, a 3D studio of AI agents for Roblox, and directs every piece it makes; he also co-founded Notorious Workshop, a Roblox asset store.",
           "url": "https://henriquerocha.dev.br/",
           "image": "https://henriquerocha.dev.br/img/henrique-1200.webp",
           "homeLocation": { "@type": "Place", "name": "Minas Gerais, Brazil" },
@@ -80,6 +81,15 @@
           "memberOf": { "@type": "Organization", "name": "Notorious Workshop", "description": "Roblox asset store", "founder": { "@id": "https://henriquerocha.dev.br/#person" } },
           "sameAs": ["https://www.roblox.com/users/3749374809/profile", "https://discord.com/users/992401997309415424"]
         }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://henriquerocha.dev.br/#workstation-x",
+        "name": "Workstation X",
+        "url": "https://henriquerocha.dev.br/#wsx",
+        "applicationCategory": "DesignApplication",
+        "description": "A 3D studio of AI agents that works inside professional software (Blender, Substance 3D Painter, Substance 3D Designer, Photoshop and Roblox Studio, through MCP), judges its own work and learns from its creator's scores.",
+        "creator": { "@id": "https://henriquerocha.dev.br/#person" }
       }
     ]
   }
@@ -293,22 +303,22 @@
          (as ligações e os pulsos num <canvas> atrás dos botões); sem JavaScript, ficam os botões e os textos. -->
     <section class="section wsx" id="wsx" aria-labelledby="wsx-title">
       <header class="section__head wsx__head">
-        <p class="wsx__eyebrow" data-pt="O meu projeto mais ambicioso">My most ambitious project</p>
+        <p class="wsx__eyebrow" data-pt="Engenharia própria, do zero">My own engineering, built from scratch</p>
         <h2 id="wsx-title">Workstation X</h2>
-        <p class="section__lead wsx__lead" data-pt="O estúdio de IA que eu construí para mim: um sistema que planeja, constrói, testa e julga mapas, modelos 3D, materiais e efeitos para Roblox, dentro dos mesmos programas que um artista profissional usa.">The AI studio I built for myself: a system that plans, builds, tests and judges maps, 3D models, materials and effects for Roblox, inside the same software a professional artist uses.</p>
-        <p class="wsx__learn" data-pt="Ela aprende com cada nota e cada correção minha. Com o tempo, fica mais parecida com o meu olho.">It learns from every score and every correction I give it. Over time, it sees more and more the way I do.</p>
+        <p class="section__lead wsx__lead" data-pt="Projetei e programei do zero um estúdio 3D de agentes de IA: ele opera programas profissionais, julga o próprio trabalho antes de me mostrar e aprende com as minhas notas. Faz mapas, modelos 3D, materiais e efeitos para Roblox.">I designed and built from scratch a 3D studio of AI agents: it works inside professional software, judges its own work before showing it to me and learns from my scores. It makes maps, 3D models, materials and effects for Roblox.</p>
+        <p class="wsx__learn" data-pt="Cada crítica minha vira memória: a mesma crítica nunca precisa ser feita duas vezes.">Every critique I give becomes memory: the same critique never has to be made twice.</p>
       </header>
       <p class="wsx__all" data-pt="Todos os trabalhos deste portfólio saíram dela, sob a minha direção.">Every piece in this portfolio came out of it, under my direction.</p>
 
-      <!-- o mapa: a orquestradora no meio, os programas de um lado, o júri, os analistas, a memória e o Henrique, que projetou o sistema e dirige cada trabalho -->
+      <!-- o mapa: a orquestradora no meio, os programas de um lado, o júri, os revisores, a memória e o Henrique, que projetou o sistema e dirige cada trabalho -->
       <div class="wsx__map" role="group" aria-label="How Workstation X works" data-pt-aria-label="Como a Workstation X funciona">
         <div class="wsx__board">
         <canvas class="wsx__links" aria-hidden="true"></canvas>
-        <button type="button" class="wsx__node wsx__node--owner" data-key="owner"><span class="wsx__avatar" aria-hidden="true">HR</span><span class="wsx__name">Henrique</span><span class="wsx__role" data-pt="o diretor">the director</span><span class="wsx__info visually-hidden" data-pt="Eu projetei o sistema e dirijo cada trabalho: o pedido, o estilo, as correções e a aprovação final são sempre meus. O júri filtra; quem decide sou eu.">I designed the system and I direct every piece: the brief, the style, the corrections and the final approval are always mine. The jury filters; I decide.</span></button>
-        <button type="button" class="wsx__node wsx__node--analysts" data-key="analysts"><span class="wsx__glyph wsx__glyph--analysts" aria-hidden="true"></span><span class="wsx__name" data-pt="2 analistas de IA">2 AI analysts</span><span class="wsx__role" data-pt="segunda opinião">a second opinion</span><span class="wsx__info visually-hidden" data-pt="Duas IAs analistas, de modelos diferentes, dão um segundo ponto de vista antes de cada decisão importante.">Two AI analysts, from different models, give a second point of view before every important decision.</span></button>
-        <button type="button" class="wsx__node wsx__node--core" data-key="core"><span class="wsx__core" aria-hidden="true">X</span><span class="wsx__name" data-pt="Orquestradora">Orchestrator</span><span class="wsx__role" data-pt="coordena tudo">runs the whole show</span><span class="wsx__info visually-hidden" data-pt="Uma sessão orquestradora acompanha as sessões de trabalho, cuida da máquina e, quando chega ao limite, passa o bastão para a próxima.">An orchestrator session oversees the working sessions, looks after the machine and, when it reaches its limit, hands off to the next one.</span></button>
-        <button type="button" class="wsx__node wsx__node--jury" data-key="jury"><span class="wsx__glyph wsx__glyph--jury" aria-hidden="true"></span><span class="wsx__name" data-pt="Júri de IA">AI jury</span><span class="wsx__role" data-pt="10 jurados">10 jurors</span><span class="wsx__info visually-hidden" data-pt="10 jurados especializados. Um cego vê só a imagem, sem saber o pedido; um cético confere se algo já aprovado piorou; um advogado tenta prever a minha reação.">10 specialized jurors. A blind one sees only the image, without knowing the brief; a skeptic checks that nothing already approved got worse; an advocate tries to predict my reaction.</span></button>
-        <button type="button" class="wsx__node wsx__node--memory" data-key="memory"><span class="wsx__glyph wsx__glyph--memory" aria-hidden="true"></span><span class="wsx__name" data-pt="Memória">Memory</span><span class="wsx__role" data-pt="mais de mil lições">over a thousand lessons</span><span class="wsx__info visually-hidden" data-pt="Cada nota e cada fala minha vira lição. Ela prevê a nota que eu vou dar, com margem de erro, e as notas antigas pesam menos, porque o meu padrão sobe.">Every score and comment of mine becomes a lesson. It predicts the score I will give, with a margin of error, and older scores weigh less, because my bar keeps rising.</span></button>
+        <button type="button" class="wsx__node wsx__node--owner" data-key="owner"><span class="wsx__avatar" aria-hidden="true">HR</span><span class="wsx__name">Henrique</span><span class="wsx__role" data-pt="o diretor">the director</span><span class="wsx__info visually-hidden" data-pt="Eu projetei e programei o sistema do zero. No dia a dia, dou a direção e as notas e aprovo as entregas: nada é apagado, salvo ou publicado sem mim, e a palavra final é sempre minha.">I designed and built the system from scratch. Day to day, I give the direction and the scores and approve the deliveries: nothing is deleted, saved or published without me, and the final word is always mine.</span></button>
+        <button type="button" class="wsx__node wsx__node--analysts" data-key="analysts"><span class="wsx__glyph wsx__glyph--analysts" aria-hidden="true"></span><span class="wsx__name" data-pt="Revisores">Reviewers</span><span class="wsx__role" data-pt="independentes">independent</span><span class="wsx__info visually-hidden" data-pt="Revisores independentes conferem cada decisão importante antes de ela valer.">Independent reviewers check every important decision before it takes effect.</span></button>
+        <button type="button" class="wsx__node wsx__node--core" data-key="core"><span class="wsx__core" aria-hidden="true">X</span><span class="wsx__name" data-pt="Orquestradora">Orchestrator</span><span class="wsx__role" data-pt="coordena tudo">runs the whole show</span><span class="wsx__info visually-hidden" data-pt="Uma única orquestradora acompanha todas as sessões e fala comigo: nunca há duas no comando. Quando chega ao limite, passa o bastão para a próxima, e a passagem é conferida antes de valer.">A single orchestrator oversees every session and talks to me: there are never two in charge. When it reaches its limit, it hands off to the next one, and the handoff is checked before it counts.</span></button>
+        <button type="button" class="wsx__node wsx__node--jury" data-key="jury"><span class="wsx__glyph wsx__glyph--jury" aria-hidden="true"></span><span class="wsx__name" data-pt="Júri de IA">AI jury</span><span class="wsx__role" data-pt="10 jurados">10 jurors</span><span class="wsx__info visually-hidden" data-pt="10 jurados especializados, entre eles um cego, um cético e um advogado. Cada entrega passa por eles antes de chegar a mim.">10 specialized jurors, including a blind one, a skeptic and an advocate. Every delivery goes through them before it reaches me.</span></button>
+        <button type="button" class="wsx__node wsx__node--memory" data-key="memory"><span class="wsx__glyph wsx__glyph--memory" aria-hidden="true"></span><span class="wsx__name" data-pt="Memória">Memory</span><span class="wsx__role" data-pt="mais de mil lições">over a thousand lessons</span><span class="wsx__info visually-hidden" data-pt="Guarda o que eu aprovei e o que critiquei: a mesma crítica nunca precisa ser feita duas vezes. 48 regras do sistema nasceram das minhas palavras.">It keeps what I approved and what I criticized: the same critique never has to be made twice. 48 of the system's rules came from my own words.</span></button>
         <div class="wsx__apps">
           <button type="button" class="wsx__node wsx__node--app wsx__node--bl" data-key="bl"><span class="wsx__icon app--bl" aria-hidden="true"><svg class="app__svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bl-wsx-bg" x1="0" y1="0" x2="0" y2="41.6" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4E4944"/><stop offset="1" stop-color="#18120C"/></linearGradient><filter id="bl-wsx-sh" filterUnits="userSpaceOnUse" x="0" y="0" width="64" height="64" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.5"/></filter></defs><rect width="64" height="64" rx="14.4" fill="url(#bl-wsx-bg)"/><path d="M20.768 36.981C20.78 37.667 20.998 38.999 21.326 40.04C22.015 42.244 23.184 44.282 24.81 46.078C26.478 47.924 28.533 49.407 30.907 50.46C33.401 51.566 36.104 52.13 38.912 52.125C41.715 52.121 44.418 51.547 46.912 50.432C49.286 49.369 51.339 47.88 53.005 46.033C54.63 44.229 55.797 42.187 56.487 39.984C56.835 38.871 57.054 37.741 57.142 36.607C57.228 35.49 57.192 34.372 57.034 33.254C56.724 31.076 55.972 29.032 54.812 27.169C53.752 25.457 52.385 23.958 50.76 22.697L50.764 22.694L34.363 10.089C34.349 10.078 34.336 10.066 34.321 10.056C33.245 9.229 31.435 9.232 30.252 10.061C29.056 10.898 28.918 12.284 29.983 13.158L29.979 13.163L36.819 18.731L15.97 18.753L15.942 18.753C14.219 18.755 12.563 19.886 12.235 21.317C11.898 22.774 13.068 23.982 14.86 23.989L14.857 23.995L25.425 23.975L6.568 38.463C6.544 38.48 6.518 38.499 6.495 38.517C4.717 39.88 4.142 42.147 5.262 43.582C6.399 45.041 8.817 45.044 10.614 43.59L20.906 35.159C20.906 35.159 20.756 36.298 20.768 36.981ZM47.213 40.792C45.093 42.954 42.124 44.181 38.912 44.187C35.695 44.193 32.726 42.978 30.606 40.819C29.569 39.767 28.808 38.556 28.339 37.267C27.879 36 27.7 34.655 27.818 33.298C27.93 31.972 28.325 30.707 28.955 29.562C29.573 28.437 30.425 27.42 31.477 26.56C33.538 24.879 36.163 23.968 38.907 23.965C41.655 23.961 44.277 24.863 46.34 26.539C47.39 27.395 48.241 28.408 48.86 29.531C49.492 30.675 49.884 31.936 50.001 33.266C50.117 34.621 49.939 35.964 49.478 37.232C49.008 38.525 48.25 39.735 47.213 40.792Z" fill="#1C0700" fill-opacity="0.9" transform="translate(0 0.7)" filter="url(#bl-wsx-sh)"/><path d="M25.329 33.133C25.52 29.717 27.191 26.707 29.712 24.574C32.185 22.478 35.513 21.198 39.144 21.198C42.771 21.198 46.099 22.478 48.573 24.574C51.093 26.707 52.764 29.717 52.957 33.129C53.148 36.639 51.739 39.899 49.266 42.316C46.745 44.775 43.159 46.317 39.144 46.317C35.128 46.317 31.535 44.775 29.016 42.316C26.542 39.899 25.136 36.639 25.329 33.133Z" fill="#FFFFFF"/><path d="M20.768 36.981C20.78 37.667 20.998 38.999 21.326 40.04C22.015 42.244 23.184 44.282 24.81 46.078C26.478 47.924 28.533 49.407 30.907 50.46C33.401 51.566 36.104 52.13 38.912 52.125C41.715 52.121 44.418 51.547 46.912 50.432C49.286 49.369 51.339 47.88 53.005 46.033C54.63 44.229 55.797 42.187 56.487 39.984C56.835 38.871 57.054 37.741 57.142 36.607C57.228 35.49 57.192 34.372 57.034 33.254C56.724 31.076 55.972 29.032 54.812 27.169C53.752 25.457 52.385 23.958 50.76 22.697L50.764 22.694L34.363 10.089C34.349 10.078 34.336 10.066 34.321 10.056C33.245 9.229 31.435 9.232 30.252 10.061C29.056 10.898 28.918 12.284 29.983 13.158L29.979 13.163L36.819 18.731L15.97 18.753L15.942 18.753C14.219 18.755 12.563 19.886 12.235 21.317C11.898 22.774 13.068 23.982 14.86 23.989L14.857 23.995L25.425 23.975L6.568 38.463C6.544 38.48 6.518 38.499 6.495 38.517C4.717 39.88 4.142 42.147 5.262 43.582C6.399 45.041 8.817 45.044 10.614 43.59L20.906 35.159C20.906 35.159 20.756 36.298 20.768 36.981ZM47.213 40.792C45.093 42.954 42.124 44.181 38.912 44.187C35.695 44.193 32.726 42.978 30.606 40.819C29.569 39.767 28.808 38.556 28.339 37.267C27.879 36 27.7 34.655 27.818 33.298C27.93 31.972 28.325 30.707 28.955 29.562C29.573 28.437 30.425 27.42 31.477 26.56C33.538 24.879 36.163 23.968 38.907 23.965C41.655 23.961 44.277 24.863 46.34 26.539C47.39 27.395 48.241 28.408 48.86 29.531C49.492 30.675 49.884 31.936 50.001 33.266C50.117 34.621 49.939 35.964 49.478 37.232C49.008 38.525 48.25 39.735 47.213 40.792Z" fill="#E87D0D"/><path d="M32.056 33.439C32.154 31.686 33.011 30.142 34.305 29.048C35.574 27.972 37.281 27.315 39.144 27.315C41.006 27.315 42.713 27.972 43.983 29.048C45.275 30.142 46.133 31.686 46.232 33.437C46.33 35.238 45.607 36.911 44.338 38.151C43.045 39.413 41.205 40.204 39.144 40.204C37.084 40.204 35.24 39.413 33.948 38.151C32.678 36.911 31.957 35.238 32.056 33.439Z" fill="#265787"/></svg></span><span class="wsx__name">Blender</span><span class="wsx__info visually-hidden" data-pt="Modela e monta cenas em 3D, direto no Blender.">Models and assembles 3D scenes, right inside Blender.</span></button>
           <button type="button" class="wsx__node wsx__node--app wsx__node--pt" data-key="pt"><span class="wsx__icon app--pt" aria-hidden="true"><svg class="app__svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M52.5223 0H11.4777C5.13875 0 0 5.13875 0 11.4777V52.5223C0 58.8613 5.13875 64 11.4777 64H52.5223C58.8613 64 64 58.8613 64 52.5223V11.4777C64 5.13875 58.8613 0 52.5223 0Z" fill="#1E3101"/><path d="M13.843 44.559V17.124c0 -0.2 0.086 -0.301 0.258 -0.301c0.458 0 1.001 -0.007 1.631 -0.022c0.629 -0.014 1.309 -0.028 2.039 -0.043c0.73 -0.014 1.503 -0.029 2.318 -0.043c0.816 -0.014 1.624 -0.021 2.426 -0.022c2.175 0 4.007 0.272 5.495 0.816c1.343 0.454 2.567 1.202 3.585 2.19c0.862 0.856 1.529 1.889 1.954 3.027c0.402 1.108 0.605 2.278 0.601 3.456c0 2.29 -0.53 4.179 -1.589 5.667c-1.066 1.494 -2.565 2.625 -4.293 3.242c-1.927 0.694 -3.963 1.036 -6.011 1.009c-0.63 0 -1.073 -0.007 -1.331 -0.022c-0.258 -0.014 -0.644 -0.021 -1.159 -0.022v8.458c0.027 0.187 -0.103 0.36 -0.29 0.386c-0.032 0.005 -0.065 0.005 -0.097 0H14.143C13.943 44.902 13.843 44.788 13.843 44.559ZM19.768 21.976v8.887c0.372 0.029 0.715 0.043 1.03 0.043h1.417c1.039 0.015 2.074 -0.13 3.07 -0.429c0.851 -0.253 1.611 -0.745 2.19 -1.417c0.558 -0.658 0.837 -1.574 0.837 -2.748c0.023 -0.83 -0.193 -1.65 -0.622 -2.361c-0.451 -0.688 -1.103 -1.22 -1.867 -1.524c-0.998 -0.388 -2.064 -0.57 -3.134 -0.537c-0.687 0 -1.295 0.007 -1.825 0.021C20.333 21.926 19.968 21.948 19.768 21.976L19.768 21.976Z" fill="#99E83F"/><path d="M50.078 40.652v3.521c0 0.315 -0.114 0.501 -0.343 0.558c-0.563 0.177 -1.137 0.32 -1.717 0.429c-0.68 0.121 -1.37 0.179 -2.061 0.172c-1.861 0 -3.321 -0.487 -4.379 -1.46c-1.059 -0.973 -1.589 -2.533 -1.589 -4.68v-10.647h-2.533c-0.229 0 -0.343 -0.129 -0.343 -0.386V23.908c0 -0.229 0.129 -0.343 0.386 -0.343h2.533c0.028 -0.486 0.064 -1.052 0.107 -1.696c0.043 -0.644 0.1 -1.288 0.172 -1.932c0.071 -0.644 0.135 -1.166 0.193 -1.567c0.028 -0.086 0.072 -0.166 0.129 -0.236c0.055 -0.07 0.13 -0.122 0.215 -0.15l5.109 -0.644c0.112 -0.018 0.185 -0.018 0.236 0.012c0.057 0.029 0.065 0.103 0.065 0.246c-0.058 0.659 -0.101 1.553 -0.129 2.683c-0.029 1.131 -0.058 2.226 -0.086 3.284h3.993c0.172 0 0.258 0.114 0.258 0.343v4.336c0.022 0.142 -0.073 0.275 -0.215 0.301h-4.079v9.188c0 0.973 0.165 1.667 0.494 2.082c0.329 0.415 0.937 0.623 1.825 0.623c0.258 0 0.5 -0.007 0.73 -0.022c0.229 -0.014 0.458 -0.035 0.687 -0.064c0.078 -0.029 0.165 -0.021 0.236 0.021C50.042 40.416 50.078 40.509 50.078 40.652Z" fill="#99E83F"/></svg></span><span class="wsx__name">Substance 3D Painter</span><span class="wsx__info visually-hidden" data-pt="Pinta as texturas no Substance 3D Painter.">Paints the textures in Substance 3D Painter.</span></button>
@@ -325,10 +335,10 @@
       <ul class="wsx__stats">
         <li><b data-count="5">5</b><span data-pt="programas profissionais operados direto">professional programs it works in directly</span></li>
         <li><b data-count="10">10</b><span data-pt="jurados de IA especializados">specialized AI jurors</span></li>
-        <li><b data-count="20" data-pre="~">~20</b><span data-pt="especialidades próprias">specialties of its own</span></li>
+        <li><b data-count="22">22</b><span data-pt="especialidades próprias">specialties of its own</span></li>
         <li><b data-count="1000" data-post="+">1,000+</b><span data-pt="lições aprendidas comigo">lessons learned from me</span></li>
-        <li><b data-count="50" data-post="+">50+</b><span data-pt="sessões orquestradoras">orchestrator sessions</span></li>
-        <li><b data-count="0">0</b><span data-pt="aprovações finais sem a minha palavra">final approvals without my word</span></li>
+        <li><b data-count="80">80</b><span data-pt="sessões orquestradoras">orchestrator sessions</span></li>
+        <li><b data-count="48">48</b><span data-pt="regras do sistema tiradas das minhas falas">system rules drawn from my own words</span></li>
       </ul>
 
       <!-- Por dentro: os detalhes ficam em abas, fechadas (a seção termina leve). Quem quer ver abre uma por vez; a mesma
@@ -338,7 +348,7 @@
         <p class="wsx__more-hint" data-pt="Escolha um tema para abrir os detalhes.">Pick a topic to open the details.</p>
         <div class="wsx__tabs" role="group" aria-label="Workstation X details" data-pt-aria-label="Detalhes da Workstation X">
           <button type="button" class="wsx__tab" aria-expanded="false" aria-controls="wsx-how" data-pt="Como funciona">How it works</button>
-          <button type="button" class="wsx__tab" aria-expanded="false" aria-controls="wsx-case" data-pt="Caso real">Real case</button>
+          <button type="button" class="wsx__tab" aria-expanded="false" aria-controls="wsx-case" data-pt="Casos reais">Real cases</button>
           <button type="button" class="wsx__tab" aria-expanded="false" aria-controls="wsx-tech" data-pt="Engenharia">Engineering</button>
           <button type="button" class="wsx__tab" aria-expanded="false" aria-controls="wsx-who" data-pt="Quem faz o quê">Who does what</button>
         </div>
@@ -347,48 +357,58 @@
             <!-- como ela funciona -->
             <h3 class="wsx__sub wsx__sub--same" data-pt="Como ela funciona">How it works</h3>
             <ul class="wsx__cards">
-              <li class="wsx__card wsx__card--hands"><h4 data-pt="Mãos nos programas de verdade">Hands on the real software</h4><p data-pt="Eu a liguei direto ao Blender, ao Substance Painter, ao Substance Designer, ao Photoshop e ao Roblox Studio: ela modela, texturiza, ilumina e monta cenas nos programas de verdade, em vez de só gerar imagens.">I wired it straight into Blender, Substance Painter, Substance Designer, Photoshop and Roblox Studio: it models, textures, lights and assembles scenes in the real software instead of just generating images.</p></li>
-              <li class="wsx__card wsx__card--skills"><h4 data-pt="Cerca de 20 especialidades">About 20 specialties</h4><p data-pt="Cada uma com um método próprio, calibrado pelo meu gosto, da modelagem e dos materiais à iluminação, aos efeitos e às imagens finais em alta resolução.">Each with its own method, tuned to my taste, from modeling and materials to lighting, effects and high-resolution final images.</p></li>
-              <li class="wsx__card wsx__card--jury"><h4 data-pt="Um júri de IA">An AI jury</h4><p data-pt="10 jurados especializados. Um cego, que vê só a imagem; um cético, que confere se algo aprovado piorou; um advogado, que tenta prever a minha reação. O júri filtra; quem aprova sou eu.">10 specialized jurors. A blind one that sees only the image, a skeptic that checks nothing approved got worse, an advocate that tries to predict my reaction. The jury filters; I approve.</p></li>
-              <li class="wsx__card wsx__card--memory"><h4 data-pt="Uma memória que aprende">A memory that learns</h4><p data-pt="Cada nota e cada fala minha vira lição, e elas já passam de mil. Ela prevê a nota que eu vou dar, com margem de erro, calibrada pelo meu histórico em cada tipo de trabalho.">Every score and comment of mine becomes a lesson, and there are over a thousand. It predicts the score I will give, with a margin of error, calibrated on my history for each kind of work.</p></li>
-              <li class="wsx__card wsx__card--orchestra"><h4 data-pt="Orquestração">Orchestration</h4><p data-pt="Uma orquestradora acompanha as sessões de trabalho, cuida da máquina (memória e disco) e leva cada problema a dois analistas de IA independentes antes de decidir.">An orchestrator oversees the working sessions, looks after the machine (memory and disk) and takes every problem to two independent AI analysts before deciding.</p></li>
-              <li class="wsx__card wsx__card--handoff"><h4 data-pt="Passagem de bastão">Handoff</h4><p data-pt="Quando uma orquestradora chega ao limite, ela escreve a passagem para a próxima. Um leitor cego testa se o texto basta sozinho antes de valer.">When an orchestrator reaches its limit, it writes the handoff for the next one. A blind reader checks that the text stands on its own before it counts.</p></li>
+              <li class="wsx__card wsx__card--hands"><h4 data-pt="Arquivos de verdade">Real work files</h4><p data-pt="Eu a liguei por MCP ao Blender, ao Substance 3D Painter, ao Substance 3D Designer, ao Photoshop e ao Roblox Studio: ela entrega malhas, materiais e cenas editáveis nos programas profissionais, e não imagens soltas.">I connected it through MCP to Blender, Substance 3D Painter, Substance 3D Designer, Photoshop and Roblox Studio: it delivers meshes, materials and scenes you can edit in professional software, not loose images.</p></li>
+              <li class="wsx__card wsx__card--skills"><h4 data-pt="22 especialidades">22 specialties</h4><p data-pt="Cada uma com um método próprio, calibrado pelo meu gosto, da modelagem e dos materiais à iluminação, aos efeitos e às imagens finais em alta resolução.">Each with its own method, tuned to my taste, from modeling and materials to lighting, effects and high-resolution final images.</p></li>
+              <li class="wsx__card wsx__card--jury"><h4 data-pt="Um júri antes de mim">A jury before me</h4><p data-pt="10 jurados especializados, entre eles um cego, um cético e um advogado, avaliam cada entrega antes de ela chegar a mim: eu só vejo o que passou por olhos independentes, e recebo menos retrabalho. O júri me entrega a nota honesta dele e a previsão da minha; quem decide sou eu.">10 specialized jurors, including a blind one, a skeptic and an advocate, review every delivery before it reaches me: I only see what has passed independent eyes, and I get less rework. The jury gives me its honest score and a forecast of mine; I decide.</p></li>
+              <li class="wsx__card wsx__card--memory"><h4 data-pt="Uma memória que aprende">A memory that learns</h4><p data-pt="Guarda o que eu aprovei e o que critiquei, em mais de mil lições: a mesma crítica nunca precisa ser feita duas vezes. 48 regras do sistema nasceram das minhas falas.">It keeps what I approved and what I criticized, in over a thousand lessons: the same critique never has to be made twice. 48 of the system's rules came from my own words.</p></li>
+              <li class="wsx__card wsx__card--orchestra"><h4 data-pt="Uma só no comando">One in charge</h4><p data-pt="Uma única orquestradora acompanha todas as sessões e fala comigo: nunca há duas no comando ao mesmo tempo. As decisões importantes passam por revisores independentes antes de valer.">A single orchestrator oversees every session and talks to me: there are never two in charge at once. Important decisions go through independent reviewers before they take effect.</p></li>
+              <li class="wsx__card wsx__card--handoff"><h4 data-pt="Continuidade">Continuity</h4><p data-pt="Trabalha por horas e troca de sessão sem perder o fio: cada passagem de bastão é conferida antes de valer. Nas 3 passagens auditadas, nenhuma divergência em 1.319 itens conferidos.">It works for hours and switches sessions without losing the thread: every handoff is checked before it counts. In the 3 audited handoffs, zero divergences across 1,319 checked items.</p></li>
             </ul>
           </div>
           <div class="wsx__panel" id="wsx-case">
-            <!-- um caso real -->
-            <div class="wsx__case">
-              <h3 class="wsx__sub" data-pt="Um caso real: o sistema que se corrige sozinho">A real case: the system that fixes itself</h3>
-              <ol class="wsx__timeline">
-                <li><p data-pt="Uma sessão de trabalho percebeu sozinha que sabia uma regra minha e não a tinha aplicado: a minha nota sobe com o tempo, então uma aprovação antiga não protege um item.">A working session noticed on its own that it knew one of my rules and had not applied it: my scores rise over time, so an old approval does not protect an item.</p></li>
-                <li><p data-pt="Ela levou o problema à orquestradora.">It took the problem to the orchestrator.</p></li>
-                <li><p data-pt="Dois analistas de IA acharam a causa por baixo: a regra faltava justo no passo que decide reabrir um item.">Two AI analysts found the root cause: the rule was missing from the exact step that decides whether to reopen an item.</p></li>
-                <li><p data-pt="No mesmo dia, a correção entrou na memória de todas as sessões novas.">That same day, the fix went into the memory of every new session.</p></li>
-              </ol>
-            </div>
+          <!-- dois casos reais (sem nomes nem datas): a autocorreção e a robustez -->
+          <div class="wsx__case">
+            <h3 class="wsx__sub" data-pt="Autocorreção: o erro pego antes de valer">Self-correction: the mistake caught before it counted</h3>
+            <ol class="wsx__timeline">
+              <li><p data-pt="Ao preparar uma regra nova, a orquestradora partiu de um resumo errado de uma regra antiga.">While preparing a new rule, the orchestrator started from a wrong summary of an older rule.</p></li>
+              <li><p data-pt="Os revisores independentes apontaram o erro.">The independent reviewers flagged the mistake.</p></li>
+              <li><p data-pt="Ela conferiu na fonte e corrigiu.">It checked the source and fixed it.</p></li>
+              <li><p data-pt="Tudo ficou registrado antes de ter qualquer efeito.">Everything was recorded before it had any effect.</p></li>
+            </ol>
           </div>
-          <div class="wsx__panel" id="wsx-tech">
+          <div class="wsx__case">
+            <h3 class="wsx__sub" data-pt="Robustez: a troca de comando sem parar o trabalho">Robustness: a change of command without stopping the work</h3>
+            <ol class="wsx__timeline">
+              <li><p data-pt="A orquestradora foi trocada no meio de um dia de trabalho.">The orchestrator was replaced in the middle of a working day.</p></li>
+              <li><p data-pt="Antes de assumir, a nova conferiu 458 itens.">Before taking over, the new one checked 458 items.</p></li>
+              <li><p data-pt="Nenhuma divergência.">Zero divergences.</p></li>
+              <li><p data-pt="As frentes especialistas seguiram trabalhando sem parar.">The specialist agents kept working without a pause.</p></li>
+            </ol>
+          </div>
+        </div>
+        <div class="wsx__panel" id="wsx-tech">
             <!-- a engenharia por trás -->
             <div class="wsx__tech">
               <h3 class="wsx__sub wsx__sub--same" data-pt="A engenharia por trás">The engineering behind it</h3>
               <ul>
-                <li data-pt="Integração por protocolo (MCP): a IA trabalha dentro de cada programa">Protocol integration (MCP): the AI works inside each program</li>
+                <li data-pt="Integração por protocolo (MCP): a IA trabalha dentro de cada programa profissional">Protocol integration (MCP): the AI works inside each professional program</li>
+                <li data-pt="Uma só no comando: uma única orquestradora coordena todas as sessões">One in charge: a single orchestrator coordinates every session</li>
                 <li data-pt="Júri em painel com papéis opostos, para nada ser aprovado por inércia">A panel jury with opposing roles, so nothing gets approved on autopilot</li>
-                <li data-pt="Previsão de nota com margem e deriva: notas antigas pesam menos, porque o meu padrão sobe">Score prediction with margin and drift: older scores weigh less because my bar keeps rising</li>
-                <li data-pt="Trabalho não destrutivo: a versão aprovada fica guardada e a nova vai ao lado">Non-destructive work: the approved version is kept and the new one goes beside it</li>
-                <li data-pt="Duas IAs analistas de modelos diferentes antes de cada decisão importante">Two AI analysts from different models before every important decision</li>
-                <li data-pt="Continuidade entre sessões: o estado é gravado a cada passo, para retomar sem perder nada">Continuity across sessions: the state is saved at every step, so nothing is lost</li>
-                <li data-pt="Trava de segurança: as tarefas pesadas param sozinhas quando a memória ou o disco chegam ao limite">A safety lock: heavy jobs pause on their own when memory or disk reach the limit</li>
+                <li data-pt="Revisão independente antes de cada decisão importante">Independent review before every important decision</li>
+                <li data-pt="Aprendizado contínuo: cada crítica vira memória, e as regras do sistema nascem das minhas falas">Continuous learning: every critique becomes memory, and the system's rules come from my own words</li>
+                <li data-pt="Continuidade entre sessões: cada passagem de bastão é conferida, para retomar exatamente de onde parou">Continuity across sessions: every handoff is checked, so work resumes exactly where it stopped</li>
+                <li data-pt="Trabalho não destrutivo: nada do que é meu é apagado, salvo ou publicado sem mim">Non-destructive work: nothing of mine is deleted, saved or published without me</li>
+                <li data-pt="Travas de segurança de recursos: o trabalho para antes do limite, com tudo salvo">Resource safety locks: work stops before the limit, with everything saved</li>
               </ul>
             </div>
           </div>
           <div class="wsx__panel" id="wsx-who">
             <!-- o que ela faz sozinha e o que é sempre do Henrique -->
             <div class="wsx__split">
-              <div class="wsx__side wsx__side--auto"><h3 data-pt="Sozinha, ela">On its own, it</h3><p data-pt="planeja · constrói · testa · julga · se corrige · cuida da própria máquina">plans · builds · tests · judges · corrects itself · looks after its own machine</p></div>
-              <div class="wsx__side wsx__side--mine"><h3 data-pt="Sempre comigo">Always mine</h3><p data-pt="a direção: o pedido, o estilo e as correções · a aprovação · a publicação">the direction: brief, style and corrections · approval · publishing</p></div>
+              <div class="wsx__side wsx__side--auto"><h3 data-pt="Sozinha, ela">On its own, it</h3><p data-pt="planeja · produz · testa · julga · se corrige · troca de sessão sem perder o fio">plans · produces · tests · judges · corrects itself · switches sessions without losing the thread</p></div>
+              <div class="wsx__side wsx__side--mine"><h3 data-pt="Sempre comigo">Always mine</h3><p data-pt="a direção e as notas · a aprovação de cada entrega · tudo o que é apagado, salvo ou publicado">the direction and the scores · approving every delivery · anything deleted, saved or published</p></div>
             </div>
-            <p class="wsx__goal" data-pt="O princípio é a autoevolução: o sistema acha e conserta os próprios erros. A meta da edição final é um sistema que se sustenta sozinho, sob a minha direção.">The principle is self-evolution: the system finds and fixes its own mistakes. The goal for the final edition is a system that sustains itself, under my direction.</p>
+            <p class="wsx__goal" data-pt="O princípio é a autoevolução: o sistema acha e conserta os próprios erros. A 2.0 aprendeu a diagnosticar antes de refazer; a 3.0 ganhou pesquisa visual de referência e um júri com papéis separados; a X, a edição final e autossustentável, está em construção, sob a minha direção.">The principle is self-evolution: the system finds and fixes its own mistakes. Version 2.0 learned to diagnose before redoing; 3.0 added visual reference research and a jury with separate roles; X, the final, self-sustaining edition, is under construction, under my direction.</p>
           </div>
         </div>
       </div>
@@ -517,7 +537,7 @@
   <script src="js/studio.js?v=85a20b27"></script>
   <script src="js/fx.js?v=be8b635d"></script>
   <script src="js/about.js?v=bc6be228"></script>
-  <script src="js/wsx.js?v=25efcfad"></script>
+  <script src="js/wsx.js?v=72b1eac4"></script>
   <script src="js/page.js?v=8412b106"></script>
   <script src="js/zoom.js?v=d31b1cea"></script>
 </body>

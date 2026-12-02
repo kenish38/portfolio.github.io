@@ -54,6 +54,102 @@
   "items": [
     {
       "type": "image",
+      "src": "media/1-salao-de-refeicoes-mx5em01n4.webp",
+      "thumb": "media/1-salao-de-refeicoes-mx5em01n4-mini.webp",
+      "title": "Cartoon restaurant in the forest [Part 2]",
+      "title_pt": "Restaurante cartoon na floresta [Parte 2]",
+      "kind": "map",
+      "date": "2026-12-01",
+      "id": "mx5em01n4",
+      "orig": {
+        "w": 2560,
+        "h": 1292,
+        "px": "2eb7fca364a28e7211ca45bf2651c5819ef1cab3347ec3209582ca2e229c5e90",
+        "file": "79c0da6bc835ccd39f59a87bb5f675c58123336addfcac300401754e25378bf1"
+      },
+      "more": [
+        {
+          "src": "media/2-patio-da-arvore-mx5em3ri5.webp",
+          "thumb": "media/2-patio-da-arvore-mx5em3ri5-mini.webp",
+          "orig": {
+            "w": 2560,
+            "h": 1292,
+            "px": "efd6a420925f3bc7e1bf4760d2be6ac42e4a3e3017b87f777ab0861271cf3294",
+            "file": "ad0a9b889de1409b4664ac29f4c03907c7def2521bf228ec75c76d0a180f0716"
+          }
+        },
+        {
+          "src": "media/3-cozinha-mx5em6n36.webp",
+          "thumb": "media/3-cozinha-mx5em6n36-mini.webp",
+          "orig": {
+            "w": 2560,
+            "h": 1292,
+            "px": "701d9608decdce7bb8088c1ddac6e98eb54f93e5741375d83d5f36fbcc6fbba6",
+            "file": "137c2b8e43ad9508536ee14afc4bb2d1b9f7202558f30869b4b6be986cb1eece"
+          }
+        },
+        {
+          "src": "media/4-jardim-do-terraco-mx5em9fr7.webp",
+          "thumb": "media/4-jardim-do-terraco-mx5em9fr7-mini.webp",
+          "orig": {
+            "w": 2560,
+            "h": 1292,
+            "px": "a2cda81964a4bde243dce99942b789401d60f71ea366237cf9f65ba131db0c3a",
+            "file": "c05b770b28760d2a0f0bdee8013bde631cb25178a9c938f12bd416858c284874"
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "media/1-capa-casa-sobre-o-canion-mx5eks0a0.webp",
+      "thumb": "media/1-capa-casa-sobre-o-canion-mx5eks0a0-mini.webp",
+      "title": "Cartoon restaurant in the forest [Part 1]",
+      "title_pt": "Restaurante cartoon na floresta [Parte 1]",
+      "kind": "map",
+      "date": "2026-12-01",
+      "id": "mx5eks0a0",
+      "orig": {
+        "w": 2560,
+        "h": 1292,
+        "px": "78f0b2f443cdcafa84efaf6493d000e4e063843192926372b6f945b639be48a8",
+        "file": "9b9fa6507b78948e52941b826946f8bd9e51fb8766197471957818b98a930d57"
+      },
+      "more": [
+        {
+          "src": "media/2-trilha-ate-o-cafe-mx5el6ra1.webp",
+          "thumb": "media/2-trilha-ate-o-cafe-mx5el6ra1-mini.webp",
+          "orig": {
+            "w": 2560,
+            "h": 1292,
+            "px": "5af4a187ed16570f87f08d4f9162c323ff0b28a94770780b253c6df43e684041",
+            "file": "6dac4548c498fc43c35a3dde61db797d8bd7e83db4485db368846080c885be02"
+          }
+        },
+        {
+          "src": "media/3-ponte-dos-arcos-mx5el9h22.webp",
+          "thumb": "media/3-ponte-dos-arcos-mx5el9h22-mini.webp",
+          "orig": {
+            "w": 2560,
+            "h": 1292,
+            "px": "29e68790e84a339432801dadf12cb8253d9fe8b101c497d689d4b4520abe131d",
+            "file": "b35f5f47a3f8604651ee990d680b3c5338938515429e82fa63847cdc756cbb39"
+          }
+        },
+        {
+          "src": "media/4-interior-do-cafe-mx5elc8o3.webp",
+          "thumb": "media/4-interior-do-cafe-mx5elc8o3-mini.webp",
+          "orig": {
+            "w": 2560,
+            "h": 1292,
+            "px": "47fe89339b1708c2d7fe09fa0f69fec270fa3213ccf79c3733f10b19d9cb384e",
+            "file": "d441c3b7c1189ecc2695c2837762d977bcaba319aac813305bbd015f9b5e8901"
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
       "src": "media/tijolinho-b2-colormap-2048-mx3serc30.webp",
       "thumb": "media/tijolinho-b2-colormap-2048-mx3serc30-mini.webp",
       "title": "Hand-painted brick texture created in Substance Designer",

@@ -54,8 +54,8 @@
   "items": [
     {
       "type": "image",
-      "src": "media/1-lobby-mx5kel2m0.webp",
-      "thumb": "media/1-lobby-mx5kel2m0-mini.webp",
+      "src": "media/2-candy-mx5ktayn0.webp",
+      "thumb": "media/2-candy-mx5ktayn0-mini.webp",
       "title": "Cartoon Hide-and-Seek Maps",
       "title_pt": "Mapas cartoons de hide and seek",
       "kind": "map",
@@ -64,23 +64,13 @@
       "orig": {
         "w": 2560,
         "h": 1292,
-        "px": "465fd459a595e99ddabf49837721ffb7f4038edc75b5f306cd594cdde8e2d37f",
-        "file": "f29b44f05a443b1f53def99cc3198af9ed5c561f831f32c1382b3cac966d03ee"
+        "px": "c76c12a212717ed4a1d2d752cd1e704ece8fe7d26078de1604682c8b9834b919",
+        "file": "29827522b28292980873f10ba7e1d0306fbe07510ca5bae6db4c88f8f6ad0fad"
       },
       "more": [
         {
-          "src": "media/2-candy-mx5keyfm1.webp",
-          "thumb": "media/2-candy-mx5keyfm1-mini.webp",
-          "orig": {
-            "w": 2560,
-            "h": 1292,
-            "px": "c76c12a212717ed4a1d2d752cd1e704ece8fe7d26078de1604682c8b9834b919",
-            "file": "29827522b28292980873f10ba7e1d0306fbe07510ca5bae6db4c88f8f6ad0fad"
-          }
-        },
-        {
-          "src": "media/3-chocofactory-mx5kf1pw2.webp",
-          "thumb": "media/3-chocofactory-mx5kf1pw2-mini.webp",
+          "src": "media/3-chocofactory-mx5ktfem1.webp",
+          "thumb": "media/3-chocofactory-mx5ktfem1-mini.webp",
           "orig": {
             "w": 2560,
             "h": 1292,
@@ -89,8 +79,8 @@
           }
         },
         {
-          "src": "media/4-cafe-mx5kf4u13.webp",
-          "thumb": "media/4-cafe-mx5kf4u13-mini.webp",
+          "src": "media/4-cafe-mx5ktk8h2.webp",
+          "thumb": "media/4-cafe-mx5ktk8h2-mini.webp",
           "orig": {
             "w": 2560,
             "h": 1292,

@@ -569,10 +569,14 @@
         m.src = cover(item);
       }
       page.className = 'acard__page'; page.appendChild(m);
-      // a foto que ainda vai baixar aparece devagar quando chegar (.is-wait); a que já está pronta, na hora
+      // a foto que ainda vai baixar aparece devagar quando chegar (.is-wait, e .is-coming só durante o esmaecer); a que já
+      // está pronta, na hora
       if (m.tagName === 'IMG' && !m.complete) {
         m.classList.add('is-wait');
-        var arrived = function () { m.classList.remove('is-wait'); };
+        var arrived = function () {
+          m.classList.add('is-coming'); m.classList.remove('is-wait');
+          setTimeout(function () { m.classList.remove('is-coming'); }, 600);
+        };
         m.addEventListener('load', arrived, { once: true }); m.addEventListener('error', arrived, { once: true });
       }
       if (pics.length > 1 && !film) {

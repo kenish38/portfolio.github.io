@@ -569,6 +569,12 @@
         m.src = cover(item);
       }
       page.className = 'acard__page'; page.appendChild(m);
+      // a foto que ainda vai baixar aparece devagar quando chegar (.is-wait); a que já está pronta, na hora
+      if (m.tagName === 'IMG' && !m.complete) {
+        m.classList.add('is-wait');
+        var arrived = function () { m.classList.remove('is-wait'); };
+        m.addEventListener('load', arrived, { once: true }); m.addEventListener('error', arrived, { once: true });
+      }
       if (pics.length > 1 && !film) {
         // a próxima foto vai numa caixa (.acard__fresh), e é a caixa que aparece na virada: animando a própria imagem, o
         // navegador mandava a foto inteira (até 3 MB) para a placa de vídeo de uma vez, travando a página uns 25 ms
@@ -656,7 +662,7 @@
     // um cartão da parede (só para o mouse e o dedo: o teclado e o leitor de tela usam os nomes embaixo)
     function wallCard(g, pic) {
       var b = document.createElement('div'), txt = document.createElement('span'), nm = document.createElement('span'), ct = document.createElement('span'), hue = hueOf(g.cat.id);
-      b.className = 'awcard'; b.dataset.area = g.cat.id;
+      b.className = 'awcard'; b.dataset.area = g.cat.id; b.hrGroup = g; b.hrPic = pic;
       b.style.setProperty('--c', hue); b.style.setProperty('--c-rgb', rgbOf(hue));
       if (pic) {
         var im = document.createElement('img');
@@ -675,11 +681,27 @@
     // o nome de uma área, logo abaixo da parede: abre a área direto
     function pickOf(g) {
       var b = document.createElement('button'), hue = hueOf(g.cat.id);
-      b.type = 'button'; b.className = 'awpick'; b.dataset.area = g.cat.id; b.textContent = catName(g.cat);
+      b.type = 'button'; b.className = 'awpick'; b.dataset.area = g.cat.id; b.hrGroup = g;
       b.style.setProperty('--c', hue); b.style.setProperty('--c-rgb', rgbOf(hue));
-      b.setAttribute('aria-label', (pt() ? 'Ver os trabalhos de ' : 'See the work in ') + catName(g.cat) + ' (' + countText(g) + ')');
+      pickText(b);
       b.addEventListener('click', function (e) { openArea(g, pointOf(e, b), null); });
       return b;
+    }
+    function pickText(b) {
+      var g = b.hrGroup;
+      b.textContent = catName(g.cat);
+      b.setAttribute('aria-label', (pt() ? 'Ver os trabalhos de ' : 'See the work in ') + catName(g.cat) + ' (' + countText(g) + ')');
+    }
+    // Trocar o idioma com a parede na tela muda só os textos dela (o nome da área e o do trabalho em cada cartão, os nomes
+    // embaixo). Antes a parede era refeita: as fotos sumiam e voltavam esmaecendo, e as faixas pulavam para o começo.
+    function retextWall() {
+      [].forEach.call(wall.querySelectorAll('.awcard'), function (b) {
+        var nm = b.querySelector('.awcard__name'), wk = b.querySelector('.awcard__work span');
+        nm.textContent = catName(b.hrGroup.cat);
+        if (wk && b.hrPic) wk.textContent = title(b.hrPic.item);
+      });
+      [].forEach.call(pick.querySelectorAll('.awpick'), pickText);
+      pick.setAttribute('aria-label', pt() ? 'Ver uma área' : 'See an area');
     }
     // dealt: depois do Voltar, as faixas chegam deslizando (sem ele, chegam na primeira vez que a parede aparece: .is-waiting)
     function buildWall(gs, dealt) {
@@ -1005,7 +1027,9 @@
     }).catch(function () {});
     // um link de trabalho colado na barra com a página já aberta também abre o trabalho
     window.addEventListener('hashchange', function () { fromLink(); });
-    document.addEventListener('langchange', function () { render(); });
+    // a troca de idioma: na parede, só os textos (retextWall); numa área aberta, os cartões são refeitos (as fotos já estão
+    // prontas e voltam na hora)
+    document.addEventListener('langchange', function () { if (!view && !wall.hidden && wall.firstChild) retextWall(); else render(); });
   }
 
   // ---------- Botão do dono ----------

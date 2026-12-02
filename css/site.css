@@ -318,6 +318,9 @@ main { overflow-x: clip; }
 .acard__tile { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: inherit; background: #101010; }
 .acard__page { position: absolute; inset: -5% 0; transition: transform .9s var(--ease); }
 .acard__tile img, .acard__tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* a foto que ainda está baixando fica escondida e aparece devagar quando chega (js/page.js, windowOf) */
+.acard__page > img { transition: opacity .5s ease; }
+.acard__page > img.is-wait { opacity: 0; }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .acard__page { animation: beyond linear both; animation-timeline: view(); }
@@ -626,20 +629,25 @@ main { overflow-x: clip; }
 .has-studio .studio__info:not(.is-on) { visibility: hidden; }
 .studio__info h3 { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(28px, 2.6vw, 38px); line-height: 1.05; color: var(--ink); font-optical-sizing: none; font-variation-settings: var(--serif-text); }
 .studio__info p { max-width: 62ch; margin-top: 10px; color: var(--soft); text-wrap: pretty; }
-.studio__info p.studio__how { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 14px; font-weight: 500; color: var(--ink); }
-.studio__how::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px var(--gold); }
-/* O texto entra com "backwards", não "both": uma animação terminada que segura o valor final mantém o texto numa camada
-   à parte para sempre (e borrado). A bolinha pisca escurecendo por dentro (sombra interna) em vez de mexer na
-   opacidade: opacidade animada também cria camada, e o texto ao lado ficava borrado.
+.studio__info p.studio__how { position: relative; display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 14px; font-weight: 500; color: var(--ink); }
+/* A bolinha são duas, uma em cima da outra: embaixo (::before, no lugar dela na linha) a apagada, escura por dentro e com
+   pouco brilho; por cima (::after) a acesa, dourada e com o brilho largo. Piscar é a de cima sumir e voltar.
+   O texto entra com "backwards", não "both": uma animação terminada que segura o valor final mantém o texto numa camada
+   à parte para sempre (e borrado). Só a bolinha de cima anima, e com opacidade, que a placa de vídeo faz sozinha: antes
+   a bolinha escurecia por dentro com uma sombra animada, que refazia o estilo e a pintura da página a cada quadro
+   enquanto o estúdio estava na tela. Ela vem depois do texto (position: absolute, pintada por último): assim a camada
+   dela não puxa o texto para uma camada à parte (com opacidade animada na bolinha de antes, que vinha antes do texto,
+   ele ficava borrado).
    Só pisca a bolinha do texto da vez (os outros três ficam escondidos no mesmo lugar) e só com o estúdio na tela
-   (js/studio.js põe .is-away fora dela): uma sombra animada sem fim refaz o estilo e a pintura a cada quadro, e as
-   quatro piscando deixavam a página inteira sem descanso, até no contato. */
+   (js/studio.js põe .is-away fora dela). */
+.studio__how::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: rgb(97, 75, 39); box-shadow: 0 0 2px var(--gold); }
+.studio__how::after { content: ""; position: absolute; left: 0; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px var(--gold); pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
   .has-studio .studio__info.is-on { animation: show .45s var(--ease) backwards; }
-  .studio__info.is-on .studio__how::before { animation: pulse 1.6s ease-in-out infinite; }
-  .studio.is-away .studio__how::before { animation-play-state: paused; }
+  .studio__info.is-on .studio__how::after { animation: pulse 1.6s ease-in-out infinite; }
+  .studio.is-away .studio__how::after { animation-play-state: paused; }
 }
-@keyframes pulse { 50% { box-shadow: 0 0 2px var(--gold), inset 0 0 0 4px rgba(20, 20, 20, 0.65); } }
+@keyframes pulse { 50% { opacity: 0; } }
 /* sem JavaScript não há cidade nem jogo: ficam os quatro textos, um embaixo do outro */
 html:not(.has-studio) .studio__tools, html:not(.has-studio) .studio__stage, html:not(.has-studio) .studio__how { display: none; }
 html:not(.has-studio) .studio__body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "info"; }
@@ -700,7 +708,6 @@ html:not(.has-studio) .studio__info + .studio__info { margin-top: 24px; }
 .wsx__lead { max-width: 62ch; margin-inline: auto; }
 @media (max-width: 400px) { .section__lead, .wsx__quote p { text-wrap: pretty; } }    /* mais de 6 linhas: o balance não vale, o pretty sim */
 .wsx__learn { margin-top: 14px; font-size: clamp(17px, 1.4vw, 20px); color: var(--ink); text-wrap: balance; }
-.wsx__all { width: fit-content; max-width: 100%; margin: 30px auto 0; padding: 11px 22px; border-radius: 999px; background: rgba(240, 178, 74, 0.08); box-shadow: inset 0 0 0 1px rgba(240, 178, 74, 0.38), 0 0 20px -6px rgba(240, 178, 74, 0.5); font-weight: 600; color: var(--ink); text-align: center; text-wrap: balance; }
 /* o mapa: um quadro escuro com grade fina, as ligações no canvas e as partes por cima */
 .wsx__map { margin-top: clamp(40px, 6vw, 72px); }
 .wsx__board {

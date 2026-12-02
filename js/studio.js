@@ -22,6 +22,47 @@
 // jogo é o mesmo. Fora da tela, tudo pausa.
 (function () {
   'use strict';
+  // ---------- A luz da noite, pixel a pixel (na página ou no Worker) ----------
+  // Cada pixel da cidade de dia (src) vezes a luz que chega nele: um azul fraco de lua em tudo (amb) e, perto de cada poste,
+  // uma poça quente (warm) que cai em curva até R casas; em volta da luminária, um brilho somado (halo). Os telhados (roof)
+  // não recebem a luz dos postes. A conta é feita em precisão total e arredondada uma vez só, com a máscara de ruído azul
+  // (th), sem faixas nos degradês. Devolve os pixels da noite.
+  function nightPixels(o) {
+    var w = o.w, h = o.h, src = o.src, n = w * h, out = new Uint8ClampedArray(n * 4), AMB = o.amb, WARM = o.warm, HALO = o.halo;
+    var I = new Float32Array(n), G2 = new Float32Array(n), k = o.k, cx = o.cx, cy = o.cy, th = o.th, roof = o.roof;
+    o.lamps.forEach(function (L) {
+      var lx = cx + L[0] * k, ly = cy + L[1] * k, R = o.R * k, R2 = R * R, hR = 0.8 * k, hR2 = hR * hR, own2 = 0.34 * k * 0.34 * k;
+      var xa = Math.max(0, Math.floor(lx - R)), xb = Math.min(w - 1, Math.ceil(lx + R)), ya = Math.max(0, Math.floor(ly - R)), yb = Math.min(h - 1, Math.ceil(ly + R));
+      for (var y = ya; y <= yb; y++) {
+        var dy = y + 0.5 - ly, dy2 = dy * dy, row = y * w;
+        if (dy2 >= R2) continue;
+        for (var x = xa; x <= xb; x++) {
+          var dx = x + 0.5 - lx, d2 = dx * dx + dy2;
+          if (d2 >= R2) continue;
+          var o2 = row + x, m = d2 < own2 ? roof[o2] * d2 / own2 : roof[o2];      // a luminária acende sempre (ela fica rente ao toldo), e o
+          // toldo volta aos poucos à sombra em volta dela, sem borda
+          if (m === 255) continue;
+          var s = 1 - m / 255, f = 1 - d2 / R2; I[o2] += f * f * s;
+          if (d2 < hR2) { var g = 1 - Math.sqrt(d2 / hR2); G2[o2] += g * g * g * s; }
+        }
+      }
+    });
+    for (var y = 0, i = 0; y < h; y++) {
+      var my = (y & 63) << 6;
+      for (var x = 0; x < w; x++, i++) {
+        var t = th[my | (x & 63)], li = I[i], gl = G2[i] * 0.9, j = i << 2;
+        var r = src[j] * (AMB[0] + WARM[0] * li) + HALO[0] * gl + t, g2 = src[j + 1] * (AMB[1] + WARM[1] * li) + HALO[1] * gl + t, b = src[j + 2] * (AMB[2] + WARM[2] * li) + HALO[2] * gl + t;
+        out[j] = r > 255 ? 255 : r; out[j + 1] = g2 > 255 ? 255 : g2; out[j + 2] = b > 255 ? 255 : b; out[j + 3] = 255;
+      }
+    }
+    return out;
+  }
+  // No Worker (a noite do estúdio é calculada fora da página): só a conta
+  if (typeof document === 'undefined') {
+    self.onmessage = function (e) { var o = e.data, out = nightPixels(o); self.postMessage({ id: o.id, w: o.w, h: o.h, buf: out.buffer }, [out.buffer]); };
+    return;
+  }
+  var me = document.currentScript && document.currentScript.src;
   var root = document.documentElement, box = document.querySelector('.studio');
   if (!box) return;
   var canvas = box.querySelector('.studio__canvas'), ctx = canvas.getContext && canvas.getContext('2d');
@@ -288,15 +329,19 @@
   var oldC = document.createElement('canvas'), oldX = oldC.getContext('2d');           // a noite de antes de mudar um poste (a luz acende devagar)
   var shadeC = document.createElement('canvas'), shadeX = shadeC.getContext('2d');
   var rippleC = document.createElement('canvas'), rippleX = rippleC.getContext('2d');
-  var nightOk = false, lampFade = 1, lampFadeT = 0;
+  // nightOk: a noite (nightC) é a da cidade de agora; nightHas: há uma noite nela (talvez a de antes de mudar), que pode
+  // ficar na tela enquanto a nova é calculada (no Worker)
+  var nightOk = false, nightHas = false, lampFade = 1, lampFadeT = 0, fadeOnReady = false, dayVer = 0;
   function rr(c, x, y, w, h, r) {
     r = Math.min(r, w / 2, h / 2);
     c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
   }
   function fit(c) { if (c.width !== canvas.width || c.height !== canvas.height) { c.width = canvas.width; c.height = canvas.height; } }
   function paintDay(lampChange) {
-    if (lampChange && nightOk) { fit(oldC); oldX.setTransform(1, 0, 0, 1, 0, 0); oldX.clearRect(0, 0, oldC.width, oldC.height); oldX.drawImage(nightC, 0, 0); lampFade = 0; lampFadeT = now(); }
+    // com um poste novo, a noite de agora vai para oldC; a nova entra por cima dela devagar quando chegar (finishNight)
+    if (lampChange && nightOk) { fit(oldC); oldX.setTransform(1, 0, 0, 1, 0, 0); oldX.clearRect(0, 0, oldC.width, oldC.height); oldX.drawImage(nightC, 0, 0); fadeOnReady = true; }
     paintTo(dayX, dayC);
+    dayVer++;
     nightOk = false;
     if (nightGoal > 0 || night > 0) relight();
   }
@@ -916,41 +961,58 @@
     roofM = m; roofKey = key; roofItems = items;
     return m;
   }
+  // A noite da cidade de agora. No Worker quando dá: a página lê a cidade de dia, manda e segue (antes a conta, de uns 35 ms
+  // a mais de 100 ms, travava a página a cada troca de ferramenta e a cada poste posto ou tirado). Aqui, na hora, sem Worker
+  // ou quando não há noite nenhuma para mostrar com a noite já caindo (sem isso, a cidade piscaria de dia).
+  var nightWorker = null, nightAsk = 0, nightFor = -1, nightQueued = false;
+  function showable() { return (nightOk || nightHas) && nightC.width === dayC.width && nightC.height === dayC.height; }
+  function nightJob() {
+    var w = dayC.width, h = dayC.height, k = S * dpr, cx = w / 2, cy = h / 2;
+    return { w: w, h: h, src: dayX.getImageData(0, 0, w, h).data, roof: roofMask(w, h, k, cx, cy), lamps: lamps.map(function (L) { return [L.x, L.y]; }),
+      k: k, cx: cx, cy: cy, R: LAMP_R, th: noise(), amb: AMB, warm: WARM, halo: HALO };
+  }
   function relight() {
     var w = dayC.width, h = dayC.height;
-    if (!w || !h) return;
-    fit(nightC);
-    var src = dayX.getImageData(0, 0, w, h).data, img = nightX.createImageData(w, h), out = img.data, n = w * h;
-    var I = new Float32Array(n), G2 = new Float32Array(n), k = S * dpr, cx = w / 2, cy = h / 2, th = noise(), roof = roofMask(w, h, k, cx, cy);
-    lamps.forEach(function (L) {
-      var lx = cx + L.x * k, ly = cy + L.y * k, R = LAMP_R * k, R2 = R * R, hR = 0.8 * k, hR2 = hR * hR, own2 = 0.34 * k * 0.34 * k;
-      var xa = Math.max(0, Math.floor(lx - R)), xb = Math.min(w - 1, Math.ceil(lx + R)), ya = Math.max(0, Math.floor(ly - R)), yb = Math.min(h - 1, Math.ceil(ly + R));
-      for (var y = ya; y <= yb; y++) {
-        var dy = y + 0.5 - ly, dy2 = dy * dy, row = y * w;
-        if (dy2 >= R2) continue;
-        for (var x = xa; x <= xb; x++) {
-          var dx = x + 0.5 - lx, d2 = dx * dx + dy2;
-          if (d2 >= R2) continue;
-          var o = row + x, m = d2 < own2 ? roof[o] * d2 / own2 : roof[o];      // a luminária acende sempre (ela fica rente ao toldo), e o
-          // toldo volta aos poucos à sombra em volta dela, sem borda
-          if (m === 255) continue;
-          var s = 1 - m / 255, f = 1 - d2 / R2; I[o] += f * f * s;
-          if (d2 < hR2) { var g = 1 - Math.sqrt(d2 / hR2); G2[o] += g * g * g * s; }
-        }
-      }
-    });
-    for (var y = 0, i = 0; y < h; y++) {
-      var my = (y & 63) << 6;
-      for (var x = 0; x < w; x++, i++) {
-        var t = th[my | (x & 63)], li = I[i], gl = G2[i] * 0.9, j = i << 2;
-        var r = src[j] * (AMB[0] + WARM[0] * li) + HALO[0] * gl + t, g2 = src[j + 1] * (AMB[1] + WARM[1] * li) + HALO[1] * gl + t, b = src[j + 2] * (AMB[2] + WARM[2] * li) + HALO[2] * gl + t;
-        out[j] = r > 255 ? 255 : r; out[j + 1] = g2 > 255 ? 255 : g2; out[j + 2] = b > 255 ? 255 : b; out[j + 3] = 255;
-      }
+    if (!w || !h || nightOk) return;
+    if (nightWorker === null && me && window.Worker) {
+      try {
+        nightWorker = new Worker(me);
+        nightWorker.onmessage = function (e) {
+          var m = e.data;
+          if (m.id !== nightAsk) return;                   // já pediram outra (a cidade ou os postes mudaram de novo)
+          nightFor = -1;
+          if (m.w !== dayC.width || m.h !== dayC.height) { relight(); return; }
+          finishNight(new Uint8ClampedArray(m.buf));
+          wake();
+        };
+        nightWorker.onerror = function (e) { if (e && e.preventDefault) e.preventDefault(); nightWorker = false; nightFor = -1; relight(); wake(); };
+      } catch (err) { nightWorker = false; }
     }
-    nightX.putImageData(img, 0, 0);
+    if (nightWorker && (showable() || night < 0.02 || nightFor === dayVer)) {
+      // o pedido sai depois do que estiver rodando agora: um clique que refaz a cidade e os postes pede uma noite só
+      if (nightFor !== dayVer && !nightQueued) {
+        nightQueued = true;
+        Promise.resolve().then(function () {
+          nightQueued = false;
+          if (nightOk || !nightWorker || nightFor === dayVer || !dayC.width) return;
+          var job = nightJob();
+          job.id = ++nightAsk; nightFor = dayVer;
+          nightWorker.postMessage(job, [job.src.buffer]);
+        });
+      }
+      return;
+    }
+    nightAsk++; nightFor = -1;                             // o que estava no Worker não serve mais
+    finishNight(nightPixels(nightJob()));
+  }
+  function finishNight(px) {
+    var w = dayC.width, h = dayC.height;
+    fit(nightC);
+    nightX.putImageData(new ImageData(px, w, h), 0, 0);
     // as luzes próprias (a vitrine, a porta da escada) somadas por cima, pela placa de vídeo (sem ler pixel a pixel)
     paintGlow(); nightX.setTransform(1, 0, 0, 1, 0, 0); nightX.globalCompositeOperation = 'lighter'; nightX.drawImage(glowC, 0, 0); nightX.globalCompositeOperation = 'source-over';
-    nightOk = true;
+    nightOk = true; nightHas = true;
+    if (fadeOnReady) { fadeOnReady = false; lampFade = 0; lampFadeT = now(); }
   }
   // a luz que chega num ponto (para os zumbis e o jogador): a da lua, a dos postes e a do clarão do tiro
   function lightAt(x, y) {
@@ -1468,9 +1530,9 @@
     camX = sx; camY = sy;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     if (sx || sy) { ctx.fillStyle = '#0b0b0b'; ctx.fillRect(0, 0, w, h); }
-    var full = night >= 1 && nightOk && lampFade >= 1;
+    var nightIn = (nightOk || nightHas) && nightC.width === w && nightC.height === h, full = night >= 1 && nightIn && lampFade >= 1;
     if (!full) ctx.drawImage(dayC, sx, sy);
-    if (night > 0 && nightOk) {
+    if (night > 0 && nightIn) {
       if (lampFade < 1) { ctx.globalAlpha = night; ctx.drawImage(oldC, sx, sy); ctx.globalAlpha = night * lampFade; }
       else ctx.globalAlpha = night;
       ctx.drawImage(nightC, sx, sy);
@@ -2140,7 +2202,12 @@
     if (lastT) fps = fps * 0.95 + (1 / Math.max(0.001, (t - lastT) / 1000)) * 0.05;
     lastT = t; T = now();
     checkSteps();
-    if (night !== nightGoal) { night += (nightGoal - night) * (1 - Math.exp(-dt * 3.4)); if (Math.abs(nightGoal - night) < 0.003) night = nightGoal; if (night > 0 && !nightOk) relight(); }
+    if (night !== nightGoal) {
+      // a primeira noite ainda está no Worker: ela só começa a cair quando chegar (uns quadros depois)
+      var hold = nightGoal > night && !showable() && (nightFor === dayVer || nightQueued);
+      if (!hold) { night += (nightGoal - night) * (1 - Math.exp(-dt * 3.4)); if (Math.abs(nightGoal - night) < 0.003) night = nightGoal; }
+      if (night > 0 && !nightOk) relight();
+    }
     if (lampFade < 1) lampFade = clamp((T - lampFadeT) / 320, 0, 1);
     var run = tool === 'script' && !paused && live(), frozen = paused && tool === 'script';
     if (run) {

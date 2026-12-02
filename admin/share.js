@@ -52,6 +52,7 @@
       '<meta property="og:locale" content="en_US">',
       '<meta property="og:locale:alternate" content="pt_BR">',
       '<meta name="twitter:card" content="summary_large_image">',
+      '<meta name="twitter:creator" content="@Kenish38">',
       '<meta name="theme-color" content="#f0b24a">',
       '<meta name="hr-go" content="' + esc(go) + '">',
       '<script src="/js/go.js"></script>',
@@ -74,7 +75,7 @@
   //   - sitemap.xml: a página, a data da última mudança e as imagens dos trabalhos (para a busca de imagens).
   // O texto sobre o Henrique fica aqui embaixo (ABOUT): mudou o site, mude aqui também. tools/textos.js refaz os três
   // arquivos fora do painel, com a mesma conta.
-  var ROBLOX = 'https://www.roblox.com/users/3749374809/profile', DISCORD = 'https://discord.com/users/992401997309415424';
+  var ROBLOX = 'https://www.roblox.com/users/3749374809/profile', DISCORD = 'https://discord.com/users/992401997309415424', XCOM = 'https://x.com/Kenish38';
   // a data do trabalho em inglês ("Dec 2, 2026"; vazia se não houver) e as tags dele (as mesmas regras de js/page.js)
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function dayOf(it) {
@@ -151,6 +152,7 @@
     '- [Portfolio](' + SITE + '/): work, services, Workstation X and contact, in English and Portuguese',
     '- [Roblox profile](' + ROBLOX + '): kenish38',
     '- [Discord](' + DISCORD + '): commissions and questions (the main way to reach him)',
+    '- [X](' + XCOM + '): @Kenish38',
     '',
     '## What he does',
     '',

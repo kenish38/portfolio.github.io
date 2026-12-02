@@ -54,6 +54,22 @@
   "items": [
     {
       "type": "image",
+      "src": "media/1-arena-do-chaos-mx5gxhcw0.webp",
+      "thumb": "media/1-arena-do-chaos-mx5gxhcw0-mini.webp",
+      "title": "Cartoon-style snow map for a platformer game",
+      "title_pt": "Mapa de neve no estilo cartoon para jogo de plataforma",
+      "kind": "map",
+      "date": "2026-12-01",
+      "id": "mx5gxhcw0",
+      "orig": {
+        "w": 2560,
+        "h": 1292,
+        "px": "4bb627194e7d8e553e188c0a94d2cb6e4ebd678707b3dea04d8b1d34f90c5f8e",
+        "file": "4ac664d00f346980063fc12d86815dac9862dff36af2a8b44d1d7189882de54c"
+      }
+    },
+    {
+      "type": "image",
       "src": "media/1-capa-casa-sobre-o-canion-mx5eks0a0.webp",
       "thumb": "media/1-capa-casa-sobre-o-canion-mx5eks0a0-mini.webp",
       "title": "Cartoon restaurant in the forest",

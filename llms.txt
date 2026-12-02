@@ -34,6 +34,7 @@ Roblox Studio, Blender, ZBrush, Substance 3D Painter, Substance 3D Designer, Sub
 
 ## Work
 
+- [Cartoon-style snow map for a platformer game](https://henriquerocha.dev.br/w/mx5gxhcw0): Environments, in Portuguese: Mapa de neve no estilo cartoon para jogo de plataforma. Images: https://henriquerocha.dev.br/media/1-arena-do-chaos-mx5gxhcw0.webp
 - [Cartoon restaurant in the forest](https://henriquerocha.dev.br/w/mx5eks0a0): Environments, in Portuguese: Restaurante cartoon na floresta. Images: https://henriquerocha.dev.br/media/1-capa-casa-sobre-o-canion-mx5eks0a0.webp https://henriquerocha.dev.br/media/2-trilha-ate-o-cafe-mx5el6ra1.webp https://henriquerocha.dev.br/media/3-ponte-dos-arcos-mx5el9h22.webp https://henriquerocha.dev.br/media/4-interior-do-cafe-mx5elc8o3.webp
 - [Hand-painted brick texture created in Substance Designer](https://henriquerocha.dev.br/w/mx3serc30): Textures, in Portuguese: Textura de tijolos pintada à mão, criada no Substance Designer. Images: https://henriquerocha.dev.br/media/tijolinho-b2-colormap-2048-mx3serc30.webp https://henriquerocha.dev.br/media/grafo-tijolinho-b2-2k-mx3sf16p1.webp
 - [Cartoon city made in studs](https://henriquerocha.dev.br/w/mx0sdn2r0): Environments, in Portuguese: Cidade cartoon feita em studs. Images: https://henriquerocha.dev.br/media/1-rotatoria-centro-mx0sdn2r0.webp https://henriquerocha.dev.br/media/2-cidade-mx0siq3h0.webp https://henriquerocha.dev.br/media/3-viaduto-aeroporto-mx0sitop1.webp https://henriquerocha.dev.br/media/4-bairro-residencial-mx0six9y2.webp

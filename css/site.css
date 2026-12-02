@@ -318,9 +318,11 @@ main { overflow-x: clip; }
 .acard__tile { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: inherit; background: #101010; }
 .acard__page { position: absolute; inset: -5% 0; transition: transform .9s var(--ease); }
 .acard__tile img, .acard__tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-/* a foto que ainda está baixando fica escondida e aparece devagar quando chega (js/page.js, windowOf) */
-.acard__page > img { transition: opacity .5s ease; }
+/* a foto que ainda está baixando fica escondida e aparece devagar quando chega (js/page.js, windowOf). O esmaecer só vale
+   na chegada (.is-coming): o voo do visualizador esconde e mostra a foto do cartão, e isso tem de ser na hora (com o
+   esmaecer valendo sempre, ela sumia e voltava devagar, e o cartão piscava ao abrir e ao fechar uma foto) */
 .acard__page > img.is-wait { opacity: 0; }
+.acard__page > img.is-coming { transition: opacity .5s ease; }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .acard__page { animation: beyond linear both; animation-timeline: view(); }

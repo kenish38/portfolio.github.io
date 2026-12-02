@@ -54,6 +54,54 @@
   "items": [
     {
       "type": "image",
+      "src": "media/1-apresentacao-da-ilha-mx5hcf5q0.webp",
+      "thumb": "media/1-apresentacao-da-ilha-mx5hcf5q0-mini.webp",
+      "title": "Basic Blocky-Style Island",
+      "title_pt": "Ilha básica no estilo blocky",
+      "kind": "map",
+      "date": "2026-12-01",
+      "id": "mx5hcf5q0",
+      "orig": {
+        "w": 2560,
+        "h": 1292,
+        "px": "0b6058a9ee4717806a8c86aabe7354184e23febb475cb150c44406b8c7497ecb",
+        "file": "8ff5e0134885efaf32f80eae15245b67aef8958216913baab567797f1c7b721d"
+      },
+      "more": [
+        {
+          "src": "media/2-plato-das-arvores-mx5hckro1.webp",
+          "thumb": "media/2-plato-das-arvores-mx5hckro1-mini.webp",
+          "orig": {
+            "w": 2560,
+            "h": 1292,
+            "px": "865639ae9a28dfcf3c108a7cebc359fb62dba4c9f4cda360262dd7c477c64d94",
+            "file": "dd59304bc57bd9bcabc1b0e12876d16ede56c938e4b5c3882cb6733ee3304ccd"
+          }
+        },
+        {
+          "src": "media/3-pinheiro-e-lampiao-mx5hcohf2.webp",
+          "thumb": "media/3-pinheiro-e-lampiao-mx5hcohf2-mini.webp",
+          "orig": {
+            "w": 2560,
+            "h": 1292,
+            "px": "062dbfefe38114a4d166d1e4d1751eedc35f46742b575a84966437ddb7ec295b",
+            "file": "29c3b4b891b47dd32e6cb7d8e56aabd78a0367f685cc27640343555990e2f22d"
+          }
+        },
+        {
+          "src": "media/4-caminho-com-cerca-mx5hcsr43.webp",
+          "thumb": "media/4-caminho-com-cerca-mx5hcsr43-mini.webp",
+          "orig": {
+            "w": 2560,
+            "h": 1292,
+            "px": "7a7b6b8b7abef752d3315362abfdf4288e82bdec00278379a78fbe48f749fed5",
+            "file": "128b23f558c382e9fd28ad3b02cf2ba07aeaadd3f3f61958525652971b4b94ad"
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
       "src": "media/1-arena-do-chaos-mx5gxhcw0.webp",
       "thumb": "media/1-arena-do-chaos-mx5gxhcw0-mini.webp",
       "title": "Cartoon-style snow map for a platformer game",
@@ -67,54 +115,6 @@
         "px": "4bb627194e7d8e553e188c0a94d2cb6e4ebd678707b3dea04d8b1d34f90c5f8e",
         "file": "4ac664d00f346980063fc12d86815dac9862dff36af2a8b44d1d7189882de54c"
       }
-    },
-    {
-      "type": "image",
-      "src": "media/1-capa-casa-sobre-o-canion-mx5eks0a0.webp",
-      "thumb": "media/1-capa-casa-sobre-o-canion-mx5eks0a0-mini.webp",
-      "title": "Cartoon restaurant in the forest",
-      "title_pt": "Restaurante cartoon na floresta",
-      "kind": "map",
-      "date": "2026-12-01",
-      "id": "mx5eks0a0",
-      "orig": {
-        "w": 2560,
-        "h": 1292,
-        "px": "78f0b2f443cdcafa84efaf6493d000e4e063843192926372b6f945b639be48a8",
-        "file": "9b9fa6507b78948e52941b826946f8bd9e51fb8766197471957818b98a930d57"
-      },
-      "more": [
-        {
-          "src": "media/2-trilha-ate-o-cafe-mx5el6ra1.webp",
-          "thumb": "media/2-trilha-ate-o-cafe-mx5el6ra1-mini.webp",
-          "orig": {
-            "w": 2560,
-            "h": 1292,
-            "px": "5af4a187ed16570f87f08d4f9162c323ff0b28a94770780b253c6df43e684041",
-            "file": "6dac4548c498fc43c35a3dde61db797d8bd7e83db4485db368846080c885be02"
-          }
-        },
-        {
-          "src": "media/3-ponte-dos-arcos-mx5el9h22.webp",
-          "thumb": "media/3-ponte-dos-arcos-mx5el9h22-mini.webp",
-          "orig": {
-            "w": 2560,
-            "h": 1292,
-            "px": "29e68790e84a339432801dadf12cb8253d9fe8b101c497d689d4b4520abe131d",
-            "file": "b35f5f47a3f8604651ee990d680b3c5338938515429e82fa63847cdc756cbb39"
-          }
-        },
-        {
-          "src": "media/4-interior-do-cafe-mx5elc8o3.webp",
-          "thumb": "media/4-interior-do-cafe-mx5elc8o3-mini.webp",
-          "orig": {
-            "w": 2560,
-            "h": 1292,
-            "px": "47fe89339b1708c2d7fe09fa0f69fec270fa3213ccf79c3733f10b19d9cb384e",
-            "file": "d441c3b7c1189ecc2695c2837762d977bcaba319aac813305bbd015f9b5e8901"
-          }
-        }
-      ]
     },
     {
       "type": "image",

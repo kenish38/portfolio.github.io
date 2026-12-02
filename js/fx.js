@@ -64,7 +64,7 @@
     queue();
   }
 
-  // ---------- O fogo do cartão da área, com o mouse por cima ----------
+  // ---------- O fogo do cartão (as janelas dos trabalhos de uma área), com o mouse por cima ----------
   // Um fogo estilizado, de jogo, na cor da área: chamas com contorno nítido em três tons (a borda mais escura, o meio na
   // cor e o miolo claro), línguas que sobem se torcendo, faíscas subindo e um brilho leve em volta. Ao passar o mouse, as
   // chamas crescem da borda do cartão com um impulso; ao sair, encolhem de volta para dentro dela. Saem da borda de cima
@@ -77,7 +77,10 @@
   // O mesmo fogo também queima os cartões, como papel, quando uma área é aberta ou se volta para as áreas (HRFire.burnAway,
   // chamado por js/page.js), no computador e no toque; com o mouse por cima, só no computador.
   if (list && section && !reduced) {
-    var SIDE = 34, ABOVE = 150, BELOW = 16, RADIUS = 14;      // a folga do canvas em volta do cartão e o canto dele
+    // a folga do canvas em volta do cartão e o canto dele: o da moldura das janelas (4 px; com 14, o fogo de passar o mouse
+    // cobria a ponta da moldura e aquele canto ficava redondo, enquanto o da janela vizinha, sem fogo, ficava quase reto).
+    // Os cartões da parede das áreas têm o deles (burnAway, radius)
+    var SIDE = 34, ABOVE = 150, BELOW = 16, RADIUS = 4;
     var fires = [], fireRaf = 0, fireLast = 0, t0 = performance.now();
     var rgbOf = function (hex) { var n = parseInt(String(hex || '').trim().slice(1), 16); return isNaN(n) ? [243, 242, 239] : [n >> 16, (n >> 8) & 255, n & 255]; };
 
@@ -254,7 +257,7 @@
       c.globalAlpha = 1; c.globalCompositeOperation = 'destination-out';
       if (!f.engulf) {                 // o fogo de passar o mouse fica só fora do cartão
         c.beginPath();
-        if (c.roundRect) c.roundRect(SIDE, ABOVE, f.w, f.h, RADIUS); else c.rect(SIDE, ABOVE, f.w, f.h);
+        if (c.roundRect) c.roundRect(SIDE, ABOVE, f.w, f.h, f.rad != null ? f.rad : RADIUS); else c.rect(SIDE, ABOVE, f.w, f.h);
         c.fill();
       }
       if (f.front != null) c.fillRect(0, 0, Math.max(0, f.front - f.left), f.h + ABOVE + BELOW);   // atrás da borda do pó, nada
@@ -290,18 +293,38 @@
     var gauge = function (f, sr) {
       if (f.gone) return;                    // o cartão saiu da página (virou pó): o fogo fica onde ele estava e apaga
       var r = f.li.getBoundingClientRect();
+      if (f.tilt) {
+        // cartão inclinado (a parede das áreas): o tamanho dele sem a inclinação e o centro (que girar não muda); o canvas
+        // gira em volta desse centro (place), e o fogo fica alinhado com o cartão
+        var w = f.li.offsetWidth, h = f.li.offsetHeight, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        // a faixa da parede (clip): o fogo fica dentro dela, como os cartões (com a parede já escondida, fica a última medida)
+        if (f.clip) { var B = f.clip.getBoundingClientRect(); if (B.width && B.height) f.box = [B.left - sr.left, B.top - sr.top, B.right - sr.left, B.bottom - sr.top]; }
+        f.m = { x: cx - w / 2 - sr.left - SIDE, y: cy - h / 2 - sr.top - ABOVE, w: w, h: h, left: cx - w / 2 - SIDE, row: 0, tilt: f.tilt, box: f.clip ? f.box : null };
+        return;
+      }
       f.m = { x: r.left - sr.left - SIDE, y: r.top - sr.top - ABOVE, w: r.width, h: r.height, left: r.left - SIDE, row: Math.max(0, Math.round(f.li.offsetTop / Math.max(1, f.li.offsetHeight + 12))) };
+    };
+    // o recorte do canvas de um cartão inclinado na faixa B (em px da seção): os cantos dela no sistema do canvas, sem a
+    // inclinação (o canvas gira em volta do centro do cartão)
+    var bandClip = function (m, B) {
+      var ox = SIDE + m.w / 2, oy = ABOVE + m.h / 2, cx = m.x + ox, cy = m.y + oy, t = -m.tilt * Math.PI / 180, cs = Math.cos(t), sn = Math.sin(t);
+      var at = function (X, Y) { var dx = X - cx, dy = Y - cy; return (ox + dx * cs - dy * sn).toFixed(1) + 'px ' + (oy + dx * sn + dy * cs).toFixed(1) + 'px'; };
+      return 'polygon(' + at(B[0], B[1]) + ', ' + at(B[2], B[1]) + ', ' + at(B[2], B[3]) + ', ' + at(B[0], B[3]) + ')';
     };
     var place = function (f) {
       var m = f.m; if (!m || f.gone) return;
       // queimando, o fogo cobre o cartão inteiro: 1,5 pixel por pixel da tela basta (as bordas da chama continuam firmes)
       // e é bem menos conta para a placa de vídeo do que 2
       var w = m.w + 2 * SIDE, h = m.h + ABOVE + BELOW, dpr = Math.min(window.devicePixelRatio || 1, f.slot && !f.b ? 2 : 1.5);
-      var key = m.x.toFixed(1) + ' ' + m.y.toFixed(1) + ' ' + w + ' ' + h + ' ' + m.row;
+      var B = m.tilt && m.box, key = m.x.toFixed(1) + ' ' + m.y.toFixed(1) + ' ' + w + ' ' + h + ' ' + m.row + ' ' + (m.tilt || 0) + (B ? ' ' + B.map(Math.round).join(' ') : '');
       if (key !== f.key) {
         f.key = key;
         f.cv.style.left = m.x.toFixed(1) + 'px'; f.cv.style.top = m.y.toFixed(1) + 'px';
         f.cv.style.width = w + 'px'; f.cv.style.height = h + 'px';
+        // o canvas de um cartão inclinado gira com ele, em volta do centro do cartão (um canvas reaproveitado volta reto)
+        f.cv.style.transformOrigin = m.tilt ? (SIDE + m.w / 2).toFixed(1) + 'px ' + (ABOVE + m.h / 2).toFixed(1) + 'px' : '';
+        f.cv.style.transform = m.tilt ? 'rotate(' + m.tilt + 'deg)' : '';
+        f.cv.style.clipPath = B ? bandClip(m, B) : '';
         // O fogo fica na frente dos cartões: as chamas de um cartão passam por cima do cartão de cima (antes ficavam atrás
         // dele). O próprio cartão não é coberto: o fogo de passar o mouse só é desenhado fora dele. E o fogo de uma fileira
         // mais de baixo fica na frente do da fileira de cima (no celular, cada cartão é uma fileira).
@@ -317,7 +340,7 @@
       g.uniform4f(u.C, SIDE, BELOW, SIDE + f.w, BELOW + f.h);      // o cartão, com o y para cima
       g.uniform1f(u.T, ((now - t0) / 1000) % 600);
       g.uniform1f(u.ON, Math.max(0, f.on)); g.uniform1f(u.D, f.dpr);
-      g.uniform1f(u.HV, f.b ? Math.max(0, f.b.hv * (1 - (now - f.b.t0) / 450)) : 0); g.uniform1f(u.RAD, RADIUS);
+      g.uniform1f(u.HV, f.b ? Math.max(0, f.b.hv * (1 - (now - f.b.t0) / 450)) : 0); g.uniform1f(u.RAD, f.rad != null ? f.rad : RADIUS);
       g.uniform1f(u.E, f.b ? 1 : 0); g.uniform1f(u.X, f.front == null ? -1e5 : f.front - f.left);
       var st = f.st || { R: -1e4, CH: 0 }, bb = f.b || { ix: 0, slope: 0, seed: [0, 0, 0] };
       g.uniform4f(u.B, st.R, st.CH, bb.ix, bb.slope); g.uniform3f(u.S, bb.seed[0], bb.seed[1], bb.seed[2]);
@@ -409,8 +432,18 @@
     // canto mais perto de quem já está queimando. Devolve uma promessa que se cumpre quando o último virou cinza; o
     // cartão termina com opacity 0 (e sem o recorte), como no pó.
     window.HRFire = {
-      burnAway: function (lis, from) {
-        var now = performance.now(), rs = lis.map(function (li) { return li.getBoundingClientRect(); });
+      // opts (a parede das áreas): tilt, a inclinação dos cartões em graus, radius, o canto deles, e clip, a faixa onde o
+      // fogo fica (a parede)
+      burnAway: function (lis, from, opts) {
+        opts = opts || {};
+        var tilt = opts.tilt || 0, now = performance.now(), rs = lis.map(function (li) { return li.getBoundingClientRect(); });
+        // a largura de cada cartão e onde o toque caiu nele, em x a partir da beira esquerda, sem a inclinação
+        var wide = function (li, r) { return tilt ? li.offsetWidth : r.width; };
+        var localX = function (li, r, x, y) {
+          if (!tilt) return x - r.left;
+          var t = tilt * Math.PI / 180, dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2);
+          return dx * Math.cos(t) + dy * Math.sin(t) + li.offsetWidth / 2;
+        };
         var fx0 = from ? from.x : rs[0].left + rs[0].width / 2, fy0 = from ? from.y : rs[0].top + rs[0].height / 2;
         // quem acende primeiro: o cartão do toque (ou o mais perto dele); os outros, pela distância até ele
         var first = 0, best = 1e9;
@@ -420,8 +453,9 @@
         var mine = [];
         var all = Promise.all(lis.map(function (li, k) {
           return new Promise(function (ok) {
-            var r = rs[k], f = fireOf(li), dist = Math.hypot(r.left + r.width / 2 - cx, r.top + r.height / 2 - cy);
-            var ix = k === first ? Math.max(24, Math.min(r.width - 24, fx0 - r.left)) : (r.left + r.width / 2 > cx ? 18 : r.width - 18);
+            var r = rs[k], f = fireOf(li), dist = Math.hypot(r.left + r.width / 2 - cx, r.top + r.height / 2 - cy), rw = wide(li, r);
+            f.tilt = tilt; f.clip = opts.clip || null; f.box = null; if (opts.radius != null) f.rad = opts.radius;
+            var ix = k === first ? Math.max(24, Math.min(rw - 24, localX(li, r, fx0, fy0))) : (r.left + r.width / 2 > cx ? 18 : rw - 18);
             f.b = { hv: Math.max(0, Math.min(1, f.on)), t0: now, delay: Math.min(0.5, dist / 1400), ix: ix, slope: k === first ? SLOPE : SLOPE * 0.55, seed: [Math.random() * 6.28, Math.random() * 6.28, Math.random() * 6.28], over: false, done: ok };
             f.goal = 1; f.lock = 1e15; f.engulf = true; f.front = null; f.st = null;
             mine.push(f);

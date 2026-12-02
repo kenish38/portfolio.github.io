@@ -701,29 +701,243 @@
       turners.push(t);
       if (turnSeen) turnSeen.observe(w.tile);
     }
-    function acard(g, n) {
-      var li = document.createElement('li'), head = document.createElement('div'), name = document.createElement('h3'), hue = hueOf(g.cat.id);
-      var idx = document.createElement('span'), latest = document.createElement('p'), arrow = document.createElement('span'), go = document.createElement('button');
-      var pics = areaPics(g);
-      li.className = 'acard'; li.dataset.area = g.cat.id;
-      li.style.setProperty('--c', hue); li.style.setProperty('--c-rgb', rgbOf(hue));
-      var w = windowOf(li, g.works[0], pics.length ? pics : picsOf(g.works[0]).slice(0, 1));
-      // embaixo: o número da área (com o pontinho na cor dela), o nome, o trabalho da vez na janela e a seta
-      head.className = 'acard__head';
-      idx.className = 'acard__index'; idx.textContent = (n < 9 ? '0' : '') + (n + 1); idx.setAttribute('aria-hidden', 'true');
-      name.className = 'acard__name'; name.textContent = catName(g.cat);
-      latest.className = 'acard__latest'; latest.textContent = title(g.works[0]) || '';
-      arrow.className = 'acard__arrow'; arrow.setAttribute('aria-hidden', 'true');
-      head.appendChild(idx); head.appendChild(name); head.appendChild(latest); head.appendChild(arrow);
-      li.appendChild(head);
-      turnsWith(li, w, pics, latest, null);
-      // o cartão inteiro é o botão que abre a área
-      go.type = 'button'; go.className = 'acard__go';
-      go.setAttribute('aria-label', (pt() ? 'Ver os trabalhos de ' : 'See the work in ') + catName(g.cat) + ' (' + countText(g) + ')');
-      go.addEventListener('click', function (e) { swapTo(g.cat.id, g, pointOf(e, li)); });
-      li.appendChild(go);
-      return li;
+    // ---------- A parede das áreas ----------
+    // Nas áreas, em vez de uma grade de janelas: faixas de cartões, inclinadas, que andam devagar para os lados (uma para
+    // cada lado), como as vitrines que o próprio Roblox já usou no site dele, numa faixa da largura da tela cortada reta em
+    // cima e embaixo (as faixas inclinadas enchem a faixa toda; as de cima e de baixo aparecem cortadas). Cada cartão é uma
+    // área: uma foto, o nome e a contagem. Com poucas áreas, elas se repetem até encher as faixas, e cada repetição mostra
+    // outra foto da área (as capas dos trabalhos dela primeiro, depois as outras fotos; a mesma só quando a área tem uma
+    // foto só). Conforme o portfólio cresce, as faixas enchem com áreas diferentes. Logo abaixo, o nome de cada área num
+    // botão (.awall-pick): abre direto, sem esperar a faixa trazer o cartão; é também o caminho do teclado e do leitor de
+    // tela (a parede, que só anda, fica escondida deles). Um toque num cartão (ou num nome) abre a área: as faixas param, os
+    // cartões à vista pegam fogo, cada um na própria cor e inclinado junto com ele (js/fx.js, burnAway com tilt; o fogo
+    // fica dentro da faixa), e os outros somem. O mouse por cima de uma faixa a faz frear até parar, para dar para olhar e
+    // clicar; dá para arrastar uma faixa (com o dedo ou o mouse), e ela continua um pouco no embalo. Fora da tela, nada anda
+    // (.is-away); quem pediu menos movimento vê as faixas paradas (e pode arrastar). Sozinhas, as faixas andam só com
+    // transform (CSS), que a placa de vídeo faz: a página não trabalha para elas andarem.
+    var TILT = -7, MAX_BURN = 10;     // a inclinação (graus, a mesma do CSS) e quantos cartões queimam com fogo (o limite na placa de vídeo)
+    var SIN = Math.sin(Math.abs(TILT) * Math.PI / 180), COS = Math.cos(TILT * Math.PI / 180);
+    var wall = document.createElement('div'), pick = document.createElement('div'), wallW = 0, wallCw = 300, wallAway = true, wallNear = !window.IntersectionObserver, press = null, loadTimer = 0;
+    wall.className = 'awall'; wall.hidden = true; wall.setAttribute('aria-hidden', 'true');
+    pick.className = 'awall-pick'; pick.hidden = true; pick.setAttribute('role', 'group');
+    list.parentNode.insertBefore(wall, list);
+    list.parentNode.insertBefore(pick, list);
+    // As fotos da parede baixam aos poucos: só as dos cartões que estão na faixa à vista ou chegando nela, pelo relógio de
+    // cada faixa (o loading="lazy" do navegador não vê os cartões que andam com a esteira), conferidas a cada 0,8 s. As
+    // miniaturas do portfólio são grandes (até 1,7 MB): assim só baixa o que alguém vai ver. Cada uma aparece devagar.
+    function wallLoad() {
+      clearTimeout(loadTimer);
+      if (wall.hidden || !wallNear) return;
+      if (wallAway) { loadTimer = setTimeout(wallLoad, 1600); return; }      // fora da tela, as faixas param: nada muda
+      var plane = wall.firstChild, pw = plane ? plane.offsetWidth : 0, near = wallCw * 1.5, left = 0;
+      [].forEach.call(wall.querySelectorAll('.awall__row'), function (row) {
+        var ims = row.querySelectorAll('img[data-src]');
+        if (!ims.length) return;
+        var c = rowOf(row), a = animOf(c), half = c.track.scrollWidth / 2, x = 0;
+        if (a) {
+          var dur = a.effect.getComputedTiming().duration, q = dur ? ((Number(a.currentTime) || 0) % dur) / dur : 0;
+          x = -(c.back ? 1 - q : q) * half;                 // onde a esteira está agora
+        }
+        [].forEach.call(ims, function (im) {
+          var l = im.parentNode.hrX + x;
+          if (l + wallCw > -near && l < pw + near) { im.src = im.dataset.src; im.removeAttribute('data-src'); }
+          else left++;
+        });
+      });
+      if (left) loadTimer = setTimeout(wallLoad, 800);
     }
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (es) { if (es[es.length - 1].isIntersecting) { wallNear = true; wallLoad(); } }, { rootMargin: '900px 0px' }).observe(wall);
+      // fora da tela, as faixas param; na primeira vez que a parede aparece, as faixas chegam deslizando
+      new IntersectionObserver(function (es) {
+        var e = es[es.length - 1];
+        wallAway = !e.isIntersecting; wall.classList.toggle('is-away', wallAway);
+        if (e.intersectionRatio >= 0.2 && wall.classList.contains('is-waiting')) { wall.hrSeen = true; wall.classList.remove('is-waiting'); wall.classList.add('is-arriving'); }
+      }, { threshold: [0, 0.2] }).observe(wall);
+    } else wallAway = false;
+    function clearWall() { clearTimeout(loadTimer); wall.hidden = true; pick.hidden = true; wall.textContent = ''; pick.textContent = ''; wall.className = 'awall'; press = null; }
+    // As fotos de uma área, na ordem em que as repetições dela vão usando: a capa de cada trabalho (do mais novo para o mais
+    // velho), depois a segunda foto de cada um, e assim por diante (até 24). Vídeo sem capa não entra (não há imagem).
+    function wallPicsOf(g) {
+      var lists = g.works.filter(function (it) { return !((it.type === 'video' || it.type === 'youtube') && !it.poster); }).map(picsOf), out = [];
+      for (var k = 0, more = true; more && out.length < 24; k++) {
+        more = false;
+        lists.forEach(function (l) { if (l[k] && out.length < 24) { out.push(l[k]); more = true; } });
+      }
+      return out;
+    }
+    // um cartão da parede (só para o mouse e o dedo: o teclado e o leitor de tela usam os nomes embaixo)
+    function wallCard(g, pic) {
+      var b = document.createElement('div'), txt = document.createElement('span'), nm = document.createElement('span'), ct = document.createElement('span'), hue = hueOf(g.cat.id);
+      b.className = 'awcard'; b.dataset.area = g.cat.id;
+      b.style.setProperty('--c', hue); b.style.setProperty('--c-rgb', rgbOf(hue));
+      if (pic) {
+        var im = document.createElement('img');
+        im.alt = ''; im.decoding = 'async'; im.draggable = false; im.dataset.src = pic.t;
+        im.addEventListener('load', function () { im.classList.add('is-in'); }, { once: true });
+        b.appendChild(im);
+      }
+      // o nome da área e, embaixo, o do trabalho da foto (a contagem não aparece: com poucos, "1 trabalho" chamava atenção
+      // para o pouco; ela fica no rótulo do nome da área embaixo da parede e na barra da área aberta)
+      nm.className = 'awcard__name'; nm.textContent = catName(g.cat);
+      ct.className = 'awcard__work'; ct.appendChild(document.createElement('span')).textContent = pic ? title(pic.item) : '';
+      txt.className = 'awcard__text'; txt.appendChild(nm); if (pic) txt.appendChild(ct); b.appendChild(txt);
+      b.addEventListener('click', function (e) { openArea(g, pointOf(e, b), b); });
+      return b;
+    }
+    // o nome de uma área, logo abaixo da parede: abre a área direto
+    function pickOf(g) {
+      var b = document.createElement('button'), hue = hueOf(g.cat.id);
+      b.type = 'button'; b.className = 'awpick'; b.dataset.area = g.cat.id; b.textContent = catName(g.cat);
+      b.style.setProperty('--c', hue); b.style.setProperty('--c-rgb', rgbOf(hue));
+      b.setAttribute('aria-label', (pt() ? 'Ver os trabalhos de ' : 'See the work in ') + catName(g.cat) + ' (' + countText(g) + ')');
+      b.addEventListener('click', function (e) { openArea(g, pointOf(e, b), null); });
+      return b;
+    }
+    // dealt: depois do Voltar, as faixas chegam deslizando (sem ele, chegam na primeira vez que a parede aparece: .is-waiting)
+    function buildWall(gs, dealt) {
+      if (dealt) wall.hrSeen = true;
+      clearTimeout(loadTimer);
+      wall.textContent = ''; pick.textContent = ''; wall.hidden = false; pick.hidden = false; press = null;
+      wall.className = 'awall' + (wallAway ? ' is-away' : '') + (reduced ? '' : dealt ? ' is-arriving' : !wall.hrSeen && window.IntersectionObserver ? ' is-waiting' : '');
+      pick.setAttribute('aria-label', pt() ? 'Ver uma área' : 'See an area');
+      gs.forEach(function (g) { pick.appendChild(pickOf(g)); });
+      var plane = document.createElement('div'); plane.className = 'awall__plane';
+      wall.appendChild(plane);
+      var cs = getComputedStyle(wall), cw = parseFloat(cs.getPropertyValue('--aw-w')) || 300, gap = parseFloat(cs.getPropertyValue('--aw-gap')) || 20;
+      var ch = cw * (parseFloat(cs.getPropertyValue('--aw-tall')) || 0.64);
+      wallW = wall.clientWidth; wallCw = cw;
+      // quantas faixas: as que cobrem a parede inteira já inclinadas (os cantos mais longe são o de cima à direita e o de
+      // baixo à esquerda), com uma folga
+      var rows = Math.max(2, Math.ceil((wallW * SIN + wall.clientHeight * COS + gap + 8) / (ch + gap)));
+      // uma volta da faixa: mais larga que o plano (que já é mais largo que a tela), com as áreas inteiras (um múltiplo
+      // delas), para a sequência das áreas continuar igual de uma volta para a outra
+      var n = gs.length, per = n * Math.ceil((Math.ceil(plane.offsetWidth / (cw + gap)) + 1) / n);
+      var pics = gs.map(function (g) { var p = wallPicsOf(g); return p.length ? p : [null]; });
+      var speed = [24, 19, 22, 20, 23, 18], lag = [0, 0.5, 0.25, 0.75, 0.4, 0.6];     // px por segundo (cada faixa num ritmo) e o quanto cada uma começa adiantada (em cartões)
+      for (var r = 0; r < rows; r++) {
+        var row = document.createElement('div'), track = document.createElement('div'), start = Math.floor(r * n / rows) % n, v = speed[r % speed.length], line = [], seen = gs.map(function () { return 0; });
+        row.className = 'awall__row' + (r % 2 ? ' is-back' : '');
+        track.className = 'awall__track';
+        row.style.setProperty('--i', String(r));
+        row.style.setProperty('--dur', (per * (cw + gap) / v).toFixed(1) + 's');
+        row.style.setProperty('--delay', (-lag[r % lag.length] * (cw + gap) / v).toFixed(2) + 's');
+        // a primeira volta: a área e a foto de cada lugar. Cada repetição de uma área pega outra foto dela, entremeadas
+        // pelas faixas (a 1a vez da área em cada faixa: as fotos 1, 2, 3...; a 2a vez: as seguintes), para as que estão
+        // na tela ao mesmo tempo serem diferentes
+        for (var j = 0; j < per; j++) { var gi = (start + j) % n, P = pics[gi]; line.push([gs[gi], P[(seen[gi]++ * rows + r) % P.length]]); }
+        // e a segunda, igual: a faixa anda uma volta e recomeça sem emenda
+        for (var half = 0; half < 2; half++) line.forEach(function (x, k) { var card = wallCard(x[0], x[1]); card.hrX = (half * per + k) * (cw + gap); track.appendChild(card); });
+        row.appendChild(track); plane.appendChild(row);
+      }
+      wallLoad();
+    }
+    // ----- A mão nas faixas -----
+    // Cada faixa anda pela animação do CSS; aqui só se mexe no relógio dela (playbackRate, a velocidade, e currentTime, onde
+    // ela está). rowOf guarda o estado de uma faixa: rate, a velocidade agora (1 = a normal), goal, a que ela busca, v, o
+    // embalo depois de arrastar (px por ms) e drag, se o dedo (ou o mouse) está nela.
+    function rowOf(row) { return row.hrRow || (row.hrRow = { row: row, track: row.firstChild, back: row.classList.contains('is-back'), rate: 1, goal: 1, v: 0, drag: false, raf: 0, last: 0 }); }
+    function animOf(c) { var a = c.track.getAnimations ? c.track.getAnimations()[0] : null; return a && a.effect ? a : null; }
+    // leva a faixa dx px para o lado na tela (positivo: para a direita)
+    function shift(c, a, dx) {
+      var dur = a.effect.getComputedTiming().duration, half = c.track.scrollWidth / 2;
+      if (!dur || !half) return;
+      var t = (Number(a.currentTime) || 0) + (c.back ? 1 : -1) * dx / half * dur;
+      a.currentTime = ((t % dur) + dur) % dur;
+    }
+    // um quadro por vez, até a faixa chegar na velocidade que busca: freia rápido (o mouse chegou), solta devagar
+    function steer(c) {
+      if (c.raf) return;
+      c.last = performance.now();
+      c.raf = requestAnimationFrame(function step(now) {
+        var dt = Math.min(50, Math.max(0, now - c.last)), a = animOf(c), want;
+        c.last = now; c.raf = 0;
+        if (!a || !c.row.isConnected) return;
+        if (c.drag) want = 0;
+        else if (c.v) {
+          shift(c, a, c.v * dt); c.v *= Math.exp(-dt / 320); want = 0;
+          if (Math.abs(c.v) < 0.012) c.v = 0;
+        } else {
+          c.rate += (c.goal - c.rate) * (1 - Math.exp(-dt / (c.goal > c.rate ? 520 : 170)));
+          if (Math.abs(c.goal - c.rate) < 0.01) c.rate = c.goal;
+          want = c.rate;
+        }
+        if (a.playbackRate !== want) a.playbackRate = want;
+        if (c.drag || c.v || c.rate !== c.goal) c.raf = requestAnimationFrame(step);
+      });
+    }
+    function calm() { [].forEach.call(wall.querySelectorAll('.awall__row'), function (r) { var c = r.hrRow; if (c) { cancelAnimationFrame(c.raf); c.raf = 0; c.v = 0; c.drag = false; } }); press = null; }
+    // o mouse por cima de uma faixa: ela freia até parar; saindo, volta a andar
+    wall.addEventListener('pointerover', function (e) {
+      var row = e.pointerType === 'mouse' && e.target.closest && e.target.closest('.awall__row');
+      if (!row || (e.relatedTarget && row.contains(e.relatedTarget)) || wall.classList.contains('is-frozen')) return;
+      var c = rowOf(row); c.goal = 0; steer(c);
+    });
+    wall.addEventListener('pointerout', function (e) {
+      var row = e.pointerType === 'mouse' && e.target.closest && e.target.closest('.awall__row');
+      if (!row || (e.relatedTarget && row.contains(e.relatedTarget))) return;
+      var c = rowOf(row); if (!c.drag) { c.goal = 1; steer(c); }
+    });
+    // arrastar: a faixa vai junto com o dedo (só para os lados: de cima para baixo, a página rola, ver touch-action no CSS);
+    // soltando, ela segue no embalo e depois volta ao ritmo dela. O clique que vem depois de arrastar não abre a área.
+    wall.addEventListener('pointerdown', function (e) {
+      var row = e.target.closest && e.target.closest('.awall__row');
+      if (e.button || !row || swapping || wall.classList.contains('is-frozen')) return;
+      press = { c: rowOf(row), id: e.pointerId, x: e.clientX, lx: e.clientX, lt: e.timeStamp, moved: false, v: 0 };
+    });
+    wall.addEventListener('pointermove', function (e) {
+      if (!press || e.pointerId !== press.id) return;
+      var c = press.c, a = animOf(c);
+      if (!press.moved) {
+        if (Math.abs(e.clientX - press.x) < 8) return;
+        press.moved = true; press.lx = e.clientX; press.lt = e.timeStamp;
+        c.drag = true; c.v = 0; c.rate = 0; wall.classList.add('is-dragging');
+        try { c.row.setPointerCapture(e.pointerId); } catch (err) {}
+        steer(c);
+        return;
+      }
+      var dx = e.clientX - press.lx, dt = Math.max(1, e.timeStamp - press.lt);
+      if (a) shift(c, a, dx);
+      press.v = press.v * 0.5 + dx / dt * 0.5;
+      press.lx = e.clientX; press.lt = e.timeStamp;
+    });
+    function letGo(e) {
+      if (!press || e.pointerId !== press.id) return;
+      var c = press.c, p = press;
+      press = null;
+      if (!p.moved) return;
+      c.drag = false;
+      c.v = e.type === 'pointerup' && e.timeStamp - p.lt < 90 ? Math.max(-2.5, Math.min(2.5, p.v)) : 0;
+      c.goal = e.pointerType === 'mouse' && c.row.matches(':hover') ? 0 : 1;
+      wall.classList.remove('is-dragging');
+      wall.hrDragged = true; setTimeout(function () { wall.hrDragged = false; }, 0);
+      steer(c);
+    }
+    wall.addEventListener('pointerup', letGo);
+    wall.addEventListener('pointercancel', letGo);
+    wall.addEventListener('click', function (e) { if (wall.hrDragged) { wall.hrDragged = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    // Abrir uma área pela parede (um cartão, ou o nome dela embaixo): as faixas param; queimam os cartões à vista (o meio
+    // deles dentro da faixa e longe das beiras que esmaecem), até MAX_BURN, a partir do mais perto do toque; os outros
+    // somem. O fogo fica dentro da faixa, como os cartões (clip).
+    function openArea(g, from, b) {
+      if (swapping) return;
+      var wr = wall.getBoundingClientRect(), top = Math.max(wr.top, 0), bottom = Math.min(wr.bottom, window.innerHeight);
+      var left = wr.left + wr.width * 0.06, right = wr.right - wr.width * 0.06, one = b || wall.querySelector('.awcard');
+      var rad = one ? parseFloat(getComputedStyle(one).borderTopLeftRadius) : 14;
+      calm(); wall.classList.add('is-frozen');
+      var fire = [].map.call(wall.querySelectorAll('.awcard'), function (c) { var r = c.getBoundingClientRect(); return { c: c, x: r.left + r.width / 2, y: r.top + r.height / 2 }; })
+        .filter(function (p) { return p.c === b || (p.x > left && p.x < right && p.y > top && p.y < bottom); })
+        .sort(function (p, q) { return Math.hypot(p.x - from.x, p.y - from.y) - Math.hypot(q.x - from.x, q.y - from.y); })
+        .slice(0, MAX_BURN).map(function (p) { return p.c; });
+      fire.forEach(function (c) { c.classList.add('is-fire'); });
+      wall.classList.add('is-burning');
+      swapTo(g.cat.id, g, from, { old: fire, tilt: TILT, radius: isFinite(rad) ? rad : 14, clip: wall });
+    }
+    var wallTimer = 0;
+    window.addEventListener('resize', function () {
+      clearTimeout(wallTimer);
+      wallTimer = setTimeout(function () { if (!view && !wall.hidden && !swapping && !press && Math.abs(wall.clientWidth - wallW) > 40) buildWall(groups(), false); }, 200);
+    });
     // o cartão de um trabalho, na área aberta: a janela (pela qual passam as fotos dele) e, embaixo, o nome e o contador
     // de fotos; o cartão inteiro é o botão que abre o visualizador na foto que está na janela agora
     function wcard(g, item) {
@@ -793,66 +1007,49 @@
       if (e.detail) return { x: e.clientX, y: e.clientY };
       var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     }
-    function swapTo(next, g, from) {
+    // opts (a parede das áreas): old, os cartões que queimam, e o tilt e o radius deles (js/fx.js)
+    function swapTo(next, g, from, opts) {
       if (swapping) return;
-      var old = Array.prototype.slice.call(list.children);
+      opts = opts || {};
+      var old = opts.old || Array.prototype.slice.call(list.children);
       var done = function () {
         swapping = false;
         if (barSaid) barSaid.textContent = next ? (pt() ? 'Mostrando os trabalhos de ' : 'Showing the work in ') + catName(g.cat) : (pt() ? 'Mostrando as áreas' : 'Showing the areas');
-        // o foco vai para o Voltar (ao abrir) ou para o cartão da área de onde se voltou
-        var f = next ? barBack : list.querySelector('.acard[data-area="' + g.cat.id + '"] .acard__go');
+        // o foco vai para o Voltar (ao abrir) ou para o nome da área de onde se voltou (embaixo da parede)
+        var f = next ? barBack : pick.querySelector('.awpick[data-area="' + g.cat.id + '"]');
         if (f) try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); }
         // a barra e o começo da grade à vista (quem abriu uma área lá embaixo não fica olhando o meio da lista)
-        var top = (next ? bar : list).getBoundingClientRect().top;
+        var top = (next ? bar : wall).getBoundingClientRect().top;
         if (top < 70 || top > window.innerHeight * 0.7) window.scrollTo({ top: window.scrollY + top - 110, behavior: reduced ? 'auto' : 'smooth' });
       };
       if (reduced || !window.HRFire || !old.length) { view = next; render(); done(); return; }
       swapping = true;
       // a barra da área aberta some junto (só a transparência; ela volta inteira, escondida, para a próxima vez)
       var fade = bar && !bar.hidden ? bar.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, delay: 380, easing: 'ease-in', fill: 'forwards' }) : null;
-      window.HRFire.burnAway(old, from).then(function () {
+      window.HRFire.burnAway(old, from, opts).then(function () {
         if (fade) fade.cancel();
         view = next;
         render(true);
         done();
       });
     }
-    // as partes de cada cartão de área chegam uma depois da outra quando ele aparece na tela (a janela, o peitoril, o
-    // texto; uma vez, sem prender nada), e a luz da janela acende quando ela termina de chegar (.is-in)
-    var arrive = !reduced && window.IntersectionObserver && Element.prototype.animate ? new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        arrive.unobserve(e.target);
-        var last = null;
-        [].forEach.call(e.target.querySelectorAll('.acard__window, .acard__sill, .acard__head'), function (el, j) {
-          last = el.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: j * 70, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' });
-        });
-        if (last) last.finished.then(function () { e.target.classList.add('is-in'); }, function () {}); else e.target.classList.add('is-in');
-      });
-    }, { threshold: 0.2 }) : null;
-    var arrived = {};                 // um cartão que já chegou não chega de novo (trocar de idioma refaz os cartões)
     // dealt: depois de uma troca de vista, os cartões novos chegam como cartas sendo dadas, um depois do outro
     function render(dealt) {
       root.classList.toggle('no-work', !items || !items.length);
       list.textContent = ''; sharpList = [];
       turners.forEach(function (t) { if (turnSeen) turnSeen.unobserve(t.el); }); turners = [];
       startTurns();                             // o relógio das viradas recomeça com a vista nova
-      if (!items || !items.length) { shownItems = []; build(); drawBar(null); return; }      // sem itens, fica o estado vazio (.empty)
+      if (!items || !items.length) { shownItems = []; build(); drawBar(null); clearWall(); list.hidden = false; return; }      // sem itens, fica o estado vazio (.empty)
       var gs = groups(), open = view ? gs.filter(function (g) { return g.cat.id === view; })[0] : null, made = [];
       if (view && !open) view = null;           // a área aberta ficou sem trabalhos (o dono apagou): de volta às áreas
       drawBar(open);
       list.classList.toggle('is-works', !!open);
-      if (open) open.works.forEach(function (it) { var li = wcard(open, it); list.appendChild(li); made.push(li); });
-      else gs.forEach(function (g, n) {
-        var li = acard(g, n);
-        list.appendChild(li); made.push(li);
-        if (dealt) arrived[g.cat.id] = 1;
-        else if (arrive && !arrived[g.cat.id]) { arrived[g.cat.id] = 1; arrive.observe(li); }
-        else li.classList.add('is-in');         // já chegou antes (o idioma refaz os cartões) ou sem animação: a luz acende já
-      });
+      list.hidden = !open;                      // nas áreas, quem aparece é a parede (buildWall)
+      if (open) { clearWall(); open.works.forEach(function (it) { var li = wcard(open, it); list.appendChild(li); made.push(li); }); }
+      else buildWall(gs, dealt);
       preferFull();                             // os cartões já estão na página: dá para medir antes de as fotos baixarem
       shapeLight();                             // a forma da luz das janelas (uma vez para cada tamanho)
-      if (dealt && !reduced && Element.prototype.animate) {
+      if (dealt && !reduced && Element.prototype.animate && made.length) {
         // Chegam como cartas sendo dadas: cada cartão sobe um pouco e aparece, um depois do outro, e a luz da janela acende
         // quando todos chegaram (.is-in). Só transform e opacity, que a placa de vídeo faz sozinha (antes os cartões se formavam do pó, com um filtro SVG de ruído
         // refeito a cada quadro em cada cartão: era o trecho mais pesado da troca). Enquanto chegam, o mouse por cima não
@@ -867,7 +1064,7 @@
           dealing.forEach(function (el) { el.classList.remove('is-forming'); });
           made.forEach(function (li) { li.classList.add('is-in'); if (window.HRFire) window.HRFire.wake(li); });
         }, function () {});
-      } else if (open || dealt) made.forEach(function (li) { li.classList.add('is-in'); });
+      } else made.forEach(function (li) { li.classList.add('is-in'); });
     }
     render();
     // Quem chegou pelo link de um trabalho cai direto nele, aberto no visualizador, com a grade de trabalhos atrás (ao

@@ -54,6 +54,54 @@
   "items": [
     {
       "type": "image",
+      "src": "media/1-lobby-mx5kel2m0.webp",
+      "thumb": "media/1-lobby-mx5kel2m0-mini.webp",
+      "title": "Cartoon Hide-and-Seek Maps",
+      "title_pt": "Mapas cartoons de hide and seek",
+      "kind": "map",
+      "date": "2026-12-02",
+      "id": "mx5kel2m0",
+      "orig": {
+        "w": 2560,
+        "h": 1292,
+        "px": "465fd459a595e99ddabf49837721ffb7f4038edc75b5f306cd594cdde8e2d37f",
+        "file": "f29b44f05a443b1f53def99cc3198af9ed5c561f831f32c1382b3cac966d03ee"
+      },
+      "more": [
+        {
+          "src": "media/2-candy-mx5keyfm1.webp",
+          "thumb": "media/2-candy-mx5keyfm1-mini.webp",
+          "orig": {
+            "w": 2560,
+            "h": 1292,
+            "px": "c76c12a212717ed4a1d2d752cd1e704ece8fe7d26078de1604682c8b9834b919",
+            "file": "29827522b28292980873f10ba7e1d0306fbe07510ca5bae6db4c88f8f6ad0fad"
+          }
+        },
+        {
+          "src": "media/3-chocofactory-mx5kf1pw2.webp",
+          "thumb": "media/3-chocofactory-mx5kf1pw2-mini.webp",
+          "orig": {
+            "w": 2560,
+            "h": 1292,
+            "px": "f4a37ca01182b0aee4c1feb3a62208bf94fa1e54ba5c61cc8b28c2ae72b3b275",
+            "file": "eaccccf6354029abdd76e600a1e9188617686078f768fb6c398d826630541761"
+          }
+        },
+        {
+          "src": "media/4-cafe-mx5kf4u13.webp",
+          "thumb": "media/4-cafe-mx5kf4u13-mini.webp",
+          "orig": {
+            "w": 2560,
+            "h": 1292,
+            "px": "9b0267710bfe46ada1dacf5e1540489cab2f0d0d7c8468117b9e84e1c39dad28",
+            "file": "406171de50462de862ccff7125d9fc047d77068d6976aca9f75f579b87089f17"
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
       "src": "media/1-salao-de-refeicoes-mx5in9xy4.webp",
       "thumb": "media/1-salao-de-refeicoes-mx5in9xy4-mini.webp",
       "title": "Low-Poly Forest Restaurant [Part 2]",

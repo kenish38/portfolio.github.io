@@ -4,7 +4,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://henriquerocha.dev.br/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-02</lastmod>
+    <image:image><image:loc>https://henriquerocha.dev.br/media/1-lobby-mx5kel2m0.webp</image:loc></image:image>
+    <image:image><image:loc>https://henriquerocha.dev.br/media/2-candy-mx5keyfm1.webp</image:loc></image:image>
+    <image:image><image:loc>https://henriquerocha.dev.br/media/3-chocofactory-mx5kf1pw2.webp</image:loc></image:image>
+    <image:image><image:loc>https://henriquerocha.dev.br/media/4-cafe-mx5kf4u13.webp</image:loc></image:image>
     <image:image><image:loc>https://henriquerocha.dev.br/media/1-salao-de-refeicoes-mx5in9xy4.webp</image:loc></image:image>
     <image:image><image:loc>https://henriquerocha.dev.br/media/2-patio-da-arvore-mx5indsv5.webp</image:loc></image:image>
     <image:image><image:loc>https://henriquerocha.dev.br/media/3-cozinha-mx5inh6u6.webp</image:loc></image:image>

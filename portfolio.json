@@ -54,58 +54,10 @@
   "items": [
     {
       "type": "image",
-      "src": "media/1-salao-de-refeicoes-mx5em01n4.webp",
-      "thumb": "media/1-salao-de-refeicoes-mx5em01n4-mini.webp",
-      "title": "Cartoon restaurant in the forest [Part 2]",
-      "title_pt": "Restaurante cartoon na floresta [Parte 2]",
-      "kind": "map",
-      "date": "2026-12-01",
-      "id": "mx5em01n4",
-      "orig": {
-        "w": 2560,
-        "h": 1292,
-        "px": "2eb7fca364a28e7211ca45bf2651c5819ef1cab3347ec3209582ca2e229c5e90",
-        "file": "79c0da6bc835ccd39f59a87bb5f675c58123336addfcac300401754e25378bf1"
-      },
-      "more": [
-        {
-          "src": "media/2-patio-da-arvore-mx5em3ri5.webp",
-          "thumb": "media/2-patio-da-arvore-mx5em3ri5-mini.webp",
-          "orig": {
-            "w": 2560,
-            "h": 1292,
-            "px": "efd6a420925f3bc7e1bf4760d2be6ac42e4a3e3017b87f777ab0861271cf3294",
-            "file": "ad0a9b889de1409b4664ac29f4c03907c7def2521bf228ec75c76d0a180f0716"
-          }
-        },
-        {
-          "src": "media/3-cozinha-mx5em6n36.webp",
-          "thumb": "media/3-cozinha-mx5em6n36-mini.webp",
-          "orig": {
-            "w": 2560,
-            "h": 1292,
-            "px": "701d9608decdce7bb8088c1ddac6e98eb54f93e5741375d83d5f36fbcc6fbba6",
-            "file": "137c2b8e43ad9508536ee14afc4bb2d1b9f7202558f30869b4b6be986cb1eece"
-          }
-        },
-        {
-          "src": "media/4-jardim-do-terraco-mx5em9fr7.webp",
-          "thumb": "media/4-jardim-do-terraco-mx5em9fr7-mini.webp",
-          "orig": {
-            "w": 2560,
-            "h": 1292,
-            "px": "a2cda81964a4bde243dce99942b789401d60f71ea366237cf9f65ba131db0c3a",
-            "file": "c05b770b28760d2a0f0bdee8013bde631cb25178a9c938f12bd416858c284874"
-          }
-        }
-      ]
-    },
-    {
-      "type": "image",
       "src": "media/1-capa-casa-sobre-o-canion-mx5eks0a0.webp",
       "thumb": "media/1-capa-casa-sobre-o-canion-mx5eks0a0-mini.webp",
-      "title": "Cartoon restaurant in the forest [Part 1]",
-      "title_pt": "Restaurante cartoon na floresta [Parte 1]",
+      "title": "Cartoon restaurant in the forest",
+      "title_pt": "Restaurante cartoon na floresta",
       "kind": "map",
       "date": "2026-12-01",
       "id": "mx5eks0a0",

@@ -54,6 +54,102 @@
   "items": [
     {
       "type": "image",
+      "src": "media/1-salao-de-refeicoes-mx5in9xy4.webp",
+      "thumb": "media/1-salao-de-refeicoes-mx5in9xy4-mini.webp",
+      "title": "Low-Poly Forest Restaurant [Part 2]",
+      "title_pt": "Restaurante na floresta em estilo low poly [Parte 2]",
+      "kind": "map",
+      "date": "2026-12-01",
+      "id": "mx5in9xy4",
+      "orig": {
+        "w": 2560,
+        "h": 1292,
+        "px": "4625bce205c287e04fbef5037a4d6f0f2e98f4d777978183277327c42c6b719d",
+        "file": "92e8e414bf8bdd6c574a99da3e66a1595fd62fd1a1b2e8a37b641267f61d9d7f"
+      },
+      "more": [
+        {
+          "src": "media/2-patio-da-arvore-mx5indsv5.webp",
+          "thumb": "media/2-patio-da-arvore-mx5indsv5-mini.webp",
+          "orig": {
+            "w": 2560,
+            "h": 1292,
+            "px": "74ef0a9a86eaf465120e3ce747d4ecfbcffc6494e49a287363f48b337672323c",
+            "file": "7d91484dbc872fb602c726e96a36b33391f314ebceee5f4c539b415d3e6b2d84"
+          }
+        },
+        {
+          "src": "media/3-cozinha-mx5inh6u6.webp",
+          "thumb": "media/3-cozinha-mx5inh6u6-mini.webp",
+          "orig": {
+            "w": 2560,
+            "h": 1292,
+            "px": "eedc9e075174cc74143e2f40edda032e380f1ed1b1e774c1360d58fdfe583abe",
+            "file": "a9c7a2c12b5102b0f73531166ab5458ede0953896a5769d093ac58efbff89e36"
+          }
+        },
+        {
+          "src": "media/4-jardim-do-terraco-mx5injvv7.webp",
+          "thumb": "media/4-jardim-do-terraco-mx5injvv7-mini.webp",
+          "orig": {
+            "w": 2560,
+            "h": 1292,
+            "px": "630c6d5f3e779a961d6202c2667245ca8d1bd27f70f8d768dc64042024e21279",
+            "file": "1b9fc3bad6f128b5d30c603558a3cc335b6a9a9a5b25eab82e8602edd403e06b"
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "media/1-capa-casa-sobre-o-canion-mx5ikgbv0.webp",
+      "thumb": "media/1-capa-casa-sobre-o-canion-mx5ikgbv0-mini.webp",
+      "title": "Low-Poly Forest Restaurant [Part 1]",
+      "title_pt": "Restaurante na floresta em estilo low poly [Parte 1]",
+      "kind": "map",
+      "date": "2026-12-01",
+      "id": "mx5ikgbv0",
+      "orig": {
+        "w": 2560,
+        "h": 1292,
+        "px": "1a828ab50cb4fe6ddcb76823b10347a383d76a31a546b72ea0e19f6e868d3ec7",
+        "file": "c5d9dfda1680286578f2f5029cc31ba91327aa342b00fcd47c15972d0204ddcb"
+      },
+      "more": [
+        {
+          "src": "media/2-trilha-ate-o-cafe-mx5ikk981.webp",
+          "thumb": "media/2-trilha-ate-o-cafe-mx5ikk981-mini.webp",
+          "orig": {
+            "w": 2560,
+            "h": 1292,
+            "px": "b3053bb1df3df999f792db6cfb894251f65acb71c37387194df26cc074b17ca5",
+            "file": "2c8db2b32a9555255144ccd18e9d1bec9bb8a3696a8a6e76fdd72a755405b455"
+          }
+        },
+        {
+          "src": "media/3-ponte-dos-arcos-mx5ikndu2.webp",
+          "thumb": "media/3-ponte-dos-arcos-mx5ikndu2-mini.webp",
+          "orig": {
+            "w": 2560,
+            "h": 1292,
+            "px": "10b3a6daa5865c4d68b7a97533a20b4384e0cd67a09a044aeca1ced8fa01bfdd",
+            "file": "475814561274161efb4ff534546f24b68b86436027c28000475cace2401a3535"
+          }
+        },
+        {
+          "src": "media/4-interior-do-cafe-mx5ikqgm3.webp",
+          "thumb": "media/4-interior-do-cafe-mx5ikqgm3-mini.webp",
+          "orig": {
+            "w": 2560,
+            "h": 1292,
+            "px": "841939ccc1b6dc7ba8b98d60109953e8d3bd51da56518c70a6ebad962b8cf6c3",
+            "file": "7bd1c69bc171c968071897d71ae4a4b3232e293c6ae90247fb1567146e1cbf59"
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
       "src": "media/1-apresentacao-da-ilha-mx5hcf5q0.webp",
       "thumb": "media/1-apresentacao-da-ilha-mx5hcf5q0-mini.webp",
       "title": "Basic Blocky-Style Island",

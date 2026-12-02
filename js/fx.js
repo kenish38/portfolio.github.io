@@ -12,59 +12,10 @@
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  // ---------- O reflexo dos cartões ----------
-  // Os cartões são janelas (js/page.js): o reflexo fica no vidro (a abertura, .acard__tile), e as medidas são dele
+  // os cartões dos trabalhos (js/page.js)
   var list = document.querySelector('.media');
-  var glassOf = function (li) { return li.querySelector('.acard__tile') || li; };
-  if (list && fine && !reduced) {
-    list.addEventListener('pointermove', function (e) {
-      var li = e.target.closest && e.target.closest('.media > li');
-      if (!li) return;
-      var r = glassOf(li).getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-      li.classList.add('is-tilting');
-      li.style.setProperty('--gx', (px * 100).toFixed(1) + '%'); li.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
-    });
-    list.addEventListener('pointerout', function (e) {
-      var li = e.target.closest && e.target.closest('.media > li');
-      if (!li || (e.relatedTarget && li.contains(e.relatedTarget))) return;
-      li.classList.remove('is-tilting');
-    });
-  }
 
-  // ---------- No toque: o reflexo passa pelos cartões enquanto a página rola ----------
-  // Sem cursor, a luz fica parada a 35% da altura da tela: quando o cartão sobe, ela desce por ele, entrando um pouco
-  // inclinada (da esquerda para a direita). Só os cartões à vista são mexidos, uma vez por quadro.
-  if (list && !fine && !reduced) {
-    // As medidas dos cartões são lidas no evento de rolagem (antes dos quadros, com o layout pronto) e as escritas ficam
-    // para o quadro: medir um cartão logo depois de escrever no anterior obrigava o navegador a refazer o estilo a cada
-    // cartão, a cada quadro da rolagem.
-    var LIGHT = 0.35, ticking = false, seen = null;
-    var measure = function () {
-      var rs = []; for (var i = 0; i < list.children.length; i++) rs.push(glassOf(list.children[i]).getBoundingClientRect());
-      return { vh: window.innerHeight, rs: rs };
-    };
-    var shineFrame = function () {
-      ticking = false;
-      var m = seen && seen.rs.length === list.children.length ? seen : measure(), vh = m.vh, L = vh * LIGHT;
-      seen = null;
-      for (var i = 0; i < list.children.length; i++) {
-        var li = list.children[i], r = m.rs[i];
-        if (r.bottom < -40 || r.top > vh + 40 || !r.height) { if (li.style.getPropertyValue('--shine')) li.style.setProperty('--shine', ''); continue; }
-        var y = (L - r.top) / r.height;              // onde a luz está no cartão: 0 no alto, 1 embaixo
-        var shine = Math.max(0, Math.min(1, 1.25 - Math.abs(y - 0.5) * 1.6));
-        li.style.setProperty('--gy', (y * 100).toFixed(1) + '%');
-        li.style.setProperty('--gx', (25 + y * 50).toFixed(1) + '%');
-        li.style.setProperty('--shine', shine.toFixed(3));
-      }
-    };
-    var queue = function () { if (!ticking) { ticking = true; requestAnimationFrame(shineFrame); } };
-    window.addEventListener('scroll', function () { seen = measure(); queue(); }, { passive: true });
-    window.addEventListener('resize', function () { seen = null; queue(); });
-    new MutationObserver(queue).observe(list, { childList: true });     // os cartões chegam depois (portfolio.json)
-    queue();
-  }
-
-  // ---------- O fogo do cartão (as janelas dos trabalhos de uma área), com o mouse por cima ----------
+  // ---------- O fogo do cartão (os cartões dos trabalhos de uma área), com o mouse por cima ----------
   // Um fogo estilizado, de jogo, na cor da área: chamas com contorno nítido em três tons (a borda mais escura, o meio na
   // cor e o miolo claro), línguas que sobem se torcendo, faíscas subindo e um brilho leve em volta. Ao passar o mouse, as
   // chamas crescem da borda do cartão com um impulso; ao sair, encolhem de volta para dentro dela. Saem da borda de cima
@@ -76,9 +27,8 @@
   // O mesmo fogo também queima os cartões, como papel, quando uma área é aberta ou se volta para as áreas (HRFire.burnAway,
   // chamado por js/page.js), no computador e no toque; com o mouse por cima, só no computador.
   if (list && section && !reduced) {
-    // a folga do canvas em volta do cartão e o canto dele: o da moldura das janelas (4 px; com 14, o fogo de passar o mouse
-    // cobria a ponta da moldura e aquele canto ficava redondo, enquanto o da janela vizinha, sem fogo, ficava quase reto).
-    // Os cartões da parede das áreas têm o deles (burnAway, radius)
+    // a folga do canvas em volta do cartão, e o canto dele quando o cartão não diz o seu (cada fogo usa o canto do próprio
+    // cartão, lido do CSS: com um canto diferente do do cartão, um lado ficava redondo e o outro reto)
     var SIDE = 34, ABOVE = 150, BELOW = 16, RADIUS = 4;
     var fires = [], fireRaf = 0, fireLast = 0, t0 = performance.now();
     var rgbOf = function (hex) { var n = parseInt(String(hex || '').trim().slice(1), 16); return isNaN(n) ? [243, 242, 239] : [n >> 16, (n >> 8) & 255, n & 255]; };
@@ -313,6 +263,8 @@
       for (var i = 0; i < fires.length; i++) if (fires[i].li === li) { if (color) paintWith(fires[i], color); return fires[i]; }
       var hex = color || li.style.getPropertyValue('--c') || '#f3f2ef';
       var f = { li: li, on: 0, v: 0, goal: 0, w: 0, h: 0, dpr: 1, gone: false, lock: 0, n: ++fireN };
+      // o canto do recorte (onde o fogo de passar o mouse não entra) é o do próprio cartão
+      var cr = parseFloat(getComputedStyle(li).borderTopLeftRadius); if (cr >= 0) f.rad = cr;
       paintWith(f, hex);
       f.gl = !!readyGL();
       if (!f.gl) {

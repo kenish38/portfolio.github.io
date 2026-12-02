@@ -274,100 +274,91 @@ html:not(.js) .headline--next { display: none; }
 .section__lead { margin: 16px auto 0; max-width: 48ch; color: var(--muted); text-wrap: balance; }
 .no-work .work__lead, html:not(.js) .work__lead { display: none; }      /* sem itens: quem fala é o estado vazio */
 
-/* Os trabalhos de uma área aberta (nas áreas, quem aparece é a parede: ver .awall): um cartão por trabalho (js/page.js,
-   wcard), três por fileira (dois no tablet, um no celular); a última fileira fica no centro. Cada cartão é uma janela alta: a moldura escura, o vidro com um reflexo leve e, do lado
-   de lá, o trabalho; embaixo, o peitoril e o texto. Da janela sai uma luz na cor da foto que está nela, em volta dela e
-   caindo no chão (ver .acard__light). Sem caixa em volta: a parede é a própria página. A cor da área fica só no
-   fio das tags e na seta com o mouse (o JavaScript põe no cartão --c, a cor, e --c-rgb, a mesma em números; e --lit, a
-   cor da luz). Antes, as áreas também eram janelas assim; antes delas, uma pilha de fotos impressas com borda de papel e
-   o nome da área em neon. */
-.media { display: flex; flex-wrap: wrap; justify-content: center; gap: 72px 44px; }
+/* Os trabalhos de uma área aberta (nas áreas, quem aparece é a parede: ver .awall), num mosaico de cartões-foto
+   (js/page.js, wcard e bento): a foto enche o cartão, de cantos redondos como os da parede, com um fio na cor da área;
+   por cima dela, embaixo, numa sombra que deixa o texto legível em qualquer foto, o nome, a data, o contador de fotos e
+   as tags; no canto de cima, a seta. No computador, uma grade de 6 colunas: o trabalho mais novo em destaque (big, 4
+   colunas e 2 fileiras), os dois seguintes empilhados do lado (side), o resto de três em três (third) e, quando a
+   última fileira não fecha, de dois em dois (half); com um trabalho só, a largura toda (full). No tablet, duas colunas
+   (data-t: o primeiro na largura toda); no celular, uma. As fotos passam sozinhas (js/page.js, turn). Com o mouse: o
+   cartão sobe, a foto chega mais perto, o fio acende e o fogo na cor da área sobe dele (js/fx.js); tudo com transform
+   e opacity, sem repintar a página. Antes: janelas altas (moldura, vidro com reflexo, peitoril e uma luz na cor da
+   foto), retas e paradas; antes delas, uma pilha de fotos impressas. */
+.media { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px; }
 .work { position: relative; }
-/* o fogo do cartão (js/fx.js): o canvas fica na frente dos cartões, então as chamas de um cartão passam por cima do
+/* o conteúdo é cortado na beira da tela (clip: sem virar uma caixa de rolagem e sem atrapalhar o que é preso na rolagem):
+   a parede das áreas tem a largura da tela inteira (100vw, que passa por baixo da barra de rolagem); sem isso, a página
+   rolava para o lado */
+main { overflow-x: clip; }
+/* o fogo dos cartões (js/fx.js): um canvas só, na frente dos cartões, então as chamas de um cartão passam por cima do
    cartão de cima (o próprio cartão o fogo de passar o mouse não cobre: ele é desenhado só fora dele; na troca de área, o
-   cartão queima inteiro). O JavaScript põe o z-index de cada um: 2 na primeira fileira, 3 na segunda... (a de baixo fica
-   na frente). O título da seção fica na frente de todos. */
+   cartão queima inteiro). O título da seção fica na frente. */
 .acard__fire { position: absolute; z-index: 2; pointer-events: none; }
 .work .media, .work .section__head, .work__gone { position: relative; z-index: 1; }
-.work .section__head, .work__gone { z-index: 24; }       /* na frente do fogo de todas as fileiras (abaixo do pó, 25, e da barra do topo, 30) */
+.work .section__head, .work__gone { z-index: 24; }       /* na frente do fogo (abaixo do pó, 25, e da barra do topo, 30) */
+/* o aviso de quem abriu o link de um trabalho que saiu do portfólio */
 /* o aviso de quem abriu o link de um trabalho que saiu do portfólio */
 .work__gone { width: fit-content; max-width: 100%; margin: -8px auto 32px; padding: 10px 18px; border-radius: 999px; background: rgba(255, 255, 255, 0.045); box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; color: var(--soft); text-align: center; }
 .work__gone[hidden] { display: none; }
-.media > li { position: relative; flex: 0 0 calc((100% - 88px) / 3); display: flex; flex-direction: column; }
-@media (max-width: 960px) { .media > li { flex-basis: calc((100% - 44px) / 2); } }
-@media (max-width: 600px) { .media { gap: 56px; } .media > li { flex-basis: 100%; } }
-/* A janela: a moldura (a caixa, grafite, de cantos quase retos, com um fio de luz na beira de cima), o caixilho em volta
-   do vidro (um friso escuro e um fio claro) e a travessa no alto, que separa a bandeira, como numa janela alta de verdade
-   (o trabalho continua atrás dela). --tall é a altura da janela pela largura (no celular, um pouco menos alta). */
-.acard__window { --tall: 1.42; --frame: 10px; position: relative; aspect-ratio: 1 / var(--tall); border-radius: 4px; background: linear-gradient(170deg, #2e2e2e, #1d1d1d 30%, #151515); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 30px 44px -30px rgba(0, 0, 0, 0.95); }
-@media (max-width: 600px) { .acard__window { --tall: 1.24; --frame: 9px; } }
-.acard__tile { position: absolute; inset: var(--frame); display: block; overflow: hidden; border-radius: 2px; background: #0d0d0d; box-shadow: 0 0 0 2px #0c0c0c, 0 0 0 3px rgba(255, 255, 255, 0.06); }
-.acard__window::after { content: ""; position: absolute; left: var(--frame); right: var(--frame); top: calc(var(--frame) + (100% - 2 * var(--frame)) * 0.23); height: 6px; pointer-events: none; background: linear-gradient(#333, #1e1e1e 45%, #151515); box-shadow: 0 0 0 1px #0c0c0c, 0 4px 7px -2px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
-/* do lado de lá do vidro: a foto, um pouco mais alta que a abertura; rolando a página, ela anda devagar por trás da
-   moldura, como uma paisagem vista por uma janela (só onde o navegador faz isso sozinho, preso à rolagem) */
+.media > li { position: relative; grid-column: span 2; aspect-ratio: 16 / 10.4; border-radius: 14px; background: #171717; box-shadow: 0 26px 40px -28px rgba(0, 0, 0, 0.95); transition: transform .5s var(--ease); }
+.media > li[data-l="big"] { grid-column: span 4; grid-row: span 2; aspect-ratio: auto; }
+.media > li[data-l="half"] { grid-column: span 3; }
+.media > li[data-l="full"] { grid-column: span 6; aspect-ratio: 21 / 9; }
+@media (max-width: 960px) {
+  .media { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .media > li, .media > li[data-l] { grid-column: span 1; grid-row: auto; aspect-ratio: 16 / 11; }
+  .media > li[data-t="full"] { grid-column: span 2; aspect-ratio: 16 / 9; }
+}
+@media (max-width: 600px) {
+  .media { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .media > li, .media > li[data-l], .media > li[data-t="full"] { grid-column: auto; aspect-ratio: 16 / 11.5; border-radius: 12px; }
+}
+/* a foto: enche o cartão; um pouco mais alta que ele, anda devagar quando a página rola (só onde o navegador faz isso
+   sozinho, preso à rolagem) */
+.acard__tile { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: inherit; background: #101010; }
 .acard__page { position: absolute; inset: -5% 0; transition: transform .9s var(--ease); }
 .acard__tile img, .acard__tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-/* com o mouse, o que está do lado de lá chega um pouco mais perto. Quem cresce é a caixa da foto (.acard__page), e não a
-   imagem: animada, a própria imagem ia inteira para a placa de vídeo (ver .acard__fresh) */
-@media (hover: hover) { .media > li:hover .acard__page { transform: scale(1.035); } }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .acard__page { animation: beyond linear both; animation-timeline: view(); }
     @keyframes beyond { from { translate: 0 -4%; } to { translate: 0 4%; } }
   }
 }
-/* o vidro: a sombra da moldura caindo na beira da abertura (mais forte em cima, como a verga) e dois reflexos em
-   diagonal, que deslizam um pouco quando o mouse chega */
-.acard__sheen { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; box-shadow: inset 0 12px 16px -12px rgba(0, 0, 0, 0.85), inset 10px 0 14px -12px rgba(0, 0, 0, 0.55), inset -8px 0 12px -12px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
-  background: linear-gradient(112deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.075) 37%, rgba(255, 255, 255, 0.02) 42%, rgba(255, 255, 255, 0) 47%, rgba(255, 255, 255, 0) 58%, rgba(255, 255, 255, 0.05) 62%, rgba(255, 255, 255, 0) 67%) 100% 0 / 240% 100% no-repeat; transition: background-position 1.3s var(--ease); }
-@media (hover: hover) { .media > li:hover .acard__sheen { background-position: 62% 0; } }
-/* o peitoril: uma pedra escura um pouco mais larga que a janela, o tampo mais claro e a frente mais escura, com a luz da
-   janela batendo no tampo, rente à janela */
-.acard__sill { position: relative; height: 14px; margin: 0 -12px; border-radius: 2px 2px 3px 3px; background: linear-gradient(#3a3a3a, #2b2b2b 3px, #1c1c1c 4px, #151515); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 14px 18px -8px rgba(0, 0, 0, 0.9); }
-.acard__sill::before { content: ""; position: absolute; left: 12px; right: 12px; top: 0; height: 3px; border-radius: 2px; background-color: rgb(var(--lit, 255 255 255) / 0.6); opacity: 0; transition: opacity 1.4s ease, background-color .95s ease; }
-/* A luz da janela: a forma (o halo em volta e a luz caindo no chão, na frente do peitoril e do texto) é uma máscara
-   pintada com ruído azul (js/page.js e js/backdrop.js, light; um degradê do navegador sairia em faixas no fundo escuro),
-   e a cor é a da foto que está na janela (--lit), que muda devagar junto com ela. Fica atrás de tudo (z-index -1: a luz
-   de uma janela passa por trás da vizinha, nunca por cima). Acende quando o cartão termina de chegar (.is-in) e a cor da
-   foto já foi lida (.is-lit); com o mouse, fica mais forte. A caixa dela vai de 30% da largura da janela acima até 75%
-   abaixo e para os lados (em % da altura, dividido por --tall). */
-.acard__light { position: absolute; z-index: -1; left: -30%; right: -30%; top: calc(-30% / var(--tall)); bottom: calc(-75% / var(--tall)); pointer-events: none; background-color: rgb(var(--lit, 255 214 170)); -webkit-mask: var(--light-mask, none) 0 0 / 100% 100% no-repeat; mask: var(--light-mask, none) 0 0 / 100% 100% no-repeat; opacity: 0; transition: opacity 1.6s ease, background-color .95s ease; }
-/* a luz das janelas passa um pouco da largura da página (30% de cada lado da janela): o conteúdo é cortado na beira da
-   tela (clip: sem virar uma caixa de rolagem e sem atrapalhar o que é preso na rolagem); sem isso, no celular e em telas
-   até 1366 px, a página rolava para o lado (até 97 px, no celular) */
-main { overflow-x: clip; }
-.media:not(.has-light) .acard__light { visibility: hidden; }      /* sem a máscara pronta, nada (mas com a caixa: é dela que sai a medida da máscara) */
-.is-in.is-lit .acard__light { opacity: 0.88; }
-.is-in.is-lit .acard__sill::before { opacity: 1; }
-@media (hover: hover) { .is-in.is-lit:hover .acard__light { opacity: 1; } }
-/* Embaixo do peitoril, o texto: o nome do trabalho, a data e o contador de fotos e, embaixo, as tags. Do lado, a seta num
-   círculo, que se acende com o mouse. Os textos claros (--soft, e não --muted): a luz da janela clareia o chão embaixo
-   deles. */
-.acard__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px; padding: 22px 4px 0 6px; }
-.acard__head > :not(.acard__arrow) { grid-column: 1; }
-.acard__title { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(23px, 2vw, 27px); line-height: 1.1; color: var(--ink); text-wrap: balance; }
-.acard__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 9px; }
+/* o fio em volta, na cor da área (acende com o mouse), e a sombra embaixo, para o texto */
+.acard__tile::before { content: ""; position: absolute; z-index: 2; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgb(var(--c-rgb, 255 255 255) / 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.media > li::after { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgb(var(--c-rgb, 255 255 255) / 0.85), 0 0 0 1px rgb(var(--c-rgb, 255 255 255) / 0.25); opacity: 0; transition: opacity .4s ease; }
+@media (hover: hover) {
+  .media > li:hover { transform: translateY(-6px); }
+  .media > li:hover .acard__page { transform: scale(1.045); }
+  .media > li:hover::after { opacity: 1; }
+}
+/* O texto, por cima da foto, embaixo: o nome (no itálico dos títulos; maior no destaque), a data e o contador de fotos
+   e, embaixo, as tags (numa linha só; as que não cabem somem na beira). Textos claros sobre a sombra (contraste acima de
+   7:1 em cima de qualquer foto). */
+.acard__head { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; display: grid; gap: 7px; padding: 64px 20px 17px; border-radius: 0 0 14px 14px; pointer-events: none; background: linear-gradient(to top, rgba(9, 9, 9, 0.94), rgba(9, 9, 9, 0.78) 38%, rgba(9, 9, 9, 0)); }
+.acard__title { overflow: hidden; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(21px, 1.75vw, 25px); line-height: 1.12; color: var(--ink); text-wrap: balance; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-shadow: 0 1px 14px rgba(0, 0, 0, 0.5); }
+@media (min-width: 601px) { .media > li[data-l="big"] .acard__title, .media > li[data-l="full"] .acard__title { font-size: clamp(28px, 2.6vw, 38px); } }
+.acard__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 .acard__count { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; line-height: 1; color: var(--soft); font-variant-numeric: tabular-nums; }
 /* a data do trabalho (a que o dono põe no painel), na linha do contador de fotos */
 .acard__date { font-size: 12px; font-weight: 600; line-height: 1; letter-spacing: 0.01em; color: var(--soft); font-variant-numeric: tabular-nums; }
 /* as tags que o dono escreve ("low poly", "cartoon"): fichas pequenas, com o contorno na cor da área */
-.acard__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
-.acard__tags li { padding: 4px 9px 5px; border-radius: 999px; font-size: 11.5px; font-weight: 600; line-height: 1.1; color: var(--soft); background: rgb(var(--c-rgb, 255 255 255) / 0.06); box-shadow: inset 0 0 0 1px rgb(var(--c-rgb, 255 255 255) / 0.32); }
+.acard__tags { display: flex; flex-wrap: nowrap; gap: 6px; overflow: hidden; -webkit-mask: linear-gradient(90deg, #000 85%, transparent); mask: linear-gradient(90deg, #000 85%, transparent); }
+.acard__tags li { flex: none; padding: 4px 9px 5px; border-radius: 999px; font-size: 11.5px; font-weight: 600; line-height: 1.1; color: var(--ink); background: rgb(var(--c-rgb, 255 255 255) / 0.16); box-shadow: inset 0 0 0 1px rgb(var(--c-rgb, 255 255 255) / 0.45); }
 .acard__count::before { content: ""; width: 13px; height: 13px; background: currentColor; -webkit-mask: var(--i-pics) center / contain no-repeat; mask: var(--i-pics) center / contain no-repeat; }
-.acard__arrow { grid-column: 2; grid-row: 1 / span 3; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); transition: background .35s, box-shadow .35s; }
-.acard__arrow::before { content: ""; width: 17px; height: 17px; background: var(--ink); -webkit-mask: var(--i-down) center / contain no-repeat; mask: var(--i-down) center / contain no-repeat; rotate: -90deg; transition: translate .35s var(--ease); }
-.acard__arrow--open::before { width: 13px; height: 13px; -webkit-mask-image: var(--i-out); mask-image: var(--i-out); rotate: none; }
+/* a seta, num círculo de vidro escuro no canto de cima (acende na cor da área com o mouse) */
+.acard__arrow { position: absolute; z-index: 2; top: 14px; right: 14px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(12, 12, 12, 0.55); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); transition: background .35s, box-shadow .35s; }
+.acard__arrow::before { content: ""; width: 13px; height: 13px; background: var(--ink); -webkit-mask: var(--i-out) center / contain no-repeat; mask: var(--i-out) center / contain no-repeat; transition: translate .35s var(--ease); }
 @media (hover: hover) {
-  .media > li:hover .acard__arrow { background: rgb(var(--c-rgb, 255 255 255) / 0.16); box-shadow: inset 0 0 0 1px rgb(var(--c-rgb, 255 255 255) / 0.6); }
-  .media > li:hover .acard__arrow::before { translate: 3px 0; }
-  .media > li:hover .acard__arrow--open::before { translate: 2px -2px; }
+  .media > li:hover .acard__arrow { background: rgb(var(--c-rgb, 255 255 255) / 0.3); box-shadow: inset 0 0 0 1px rgb(var(--c-rgb, 255 255 255) / 0.8); }
+  .media > li:hover .acard__arrow::before { translate: 2px -2px; }
 }
-@media (max-width: 600px) { .acard__head { padding-top: 18px; } .acard__arrow { width: 40px; height: 40px; } }
-/* a próxima foto da janela, por cima e invisível até a virada (js/page.js, turn) */
+@media (max-width: 600px) { .acard__head { padding: 56px 16px 14px; gap: 6px; border-radius: 0 0 12px 12px; } .acard__arrow { top: 12px; right: 12px; width: 36px; height: 36px; } }
+/* a próxima foto, por cima e invisível até a virada (js/page.js, turn) */
 .acard__fresh { position: absolute; inset: 0; opacity: 0; }
-/* o cartão inteiro é um botão (js/page.js): abre a área, ou o trabalho no visualizador */
-.acard__go { position: absolute; z-index: 3; inset: 0; border-radius: 4px; cursor: pointer; }
-.acard__go:focus-visible { outline: 2px solid var(--gold); outline-offset: 6px; }
+/* o cartão inteiro é um botão (js/page.js): abre o trabalho no visualizador */
+.acard__go { position: absolute; z-index: 3; inset: 0; border-radius: inherit; cursor: pointer; }
+.acard__go:focus-visible { outline: 2px solid var(--gold); outline-offset: 5px; }
 /* A barra da área aberta: uma pílula como a das abas lá em cima, com o Voltar e o nome da área, em branco, com o pontinho
    na cor dela (como nos cartões). O fundo é opaco (o tom da página com o véu claro das abas): com o mouse num cartão, o fogo sobe por trás dela, e
    o nome e a contagem continuam legíveis. No celular, a contagem desce para baixo do nome. */
@@ -974,19 +965,6 @@ html:not(.js) .wsx__tabs, html:not(.js) .wsx__more-hint { display: none; }
 .app--uv { --bg-app: #242527; --fg-app: #ef4000; }       /* RizomUV: as ilhas de UV em laranja */
 
 /* ===== Toques de interação (js/fx.js) ===== */
-/* os cartões de trabalho ganham um reflexo de luz que segue o cursor e a borda mais clara. Eles não inclinam mais em 3D:
-   inclinado, o cartão vira uma imagem que o navegador gira, e o título e a foto saíam moles e serrilhados (medido: 10
-   a 12% menos nitidez com o mouse em cima) */
-/* O reflexo no vidro das janelas: com o mouse, uma luz que segue o cursor; no toque, uma luz parada no alto da tela que
-   desce pelo vidro quando ele sobe (js/fx.js põe --gx, --gy e, no toque, o quanto ele aparece, --shine). Só no vidro
-   (a abertura corta o que passa dela): nunca por cima do texto, que o Chrome do Windows desenharia borrado. */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .acard__sheen::after { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity .3s; background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 50%); }
-  .media > li.is-tilting .acard__sheen::after { opacity: 1; }
-}
-@media (hover: none) and (prefers-reduced-motion: no-preference), (pointer: coarse) and (prefers-reduced-motion: no-preference) {
-  .acard__sheen::after { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: var(--shine, 0); background: radial-gradient(400px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0) 50%); }
-}
 /* os títulos que vão se formar do pó ficam escondidos até aparecer na tela */
 .dust-in { opacity: 0; }
 

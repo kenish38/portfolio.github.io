@@ -4,8 +4,10 @@
   'use strict';
   // ---------- No Worker: as fotos da parede no tamanho do cartão (ver wallPic) ----------
   // Recebe { id, url, w, tall }: baixa a foto, recorta o meio na proporção do cartão (altura = largura x tall, o mesmo
-  // recorte do object-fit: cover) e reduz para w pixels de largura. Devolve a cópia (WebP) ou null (sem cópia: a parede
-  // usa a foto como ela é). No máximo 3 de uma vez (cada foto aberta ocupa uns 6 MB até ser reduzida).
+  // recorte do object-fit: cover) e reduz para w pixels de largura, em passos de metade (cada passo junta 2 x 2 pixels:
+  // a redução mais limpa, igual em todos os navegadores; uma redução grande de uma vez perde detalhe ou serrilha).
+  // Devolve a cópia sem perda (PNG; o WebP com perda guarda a cor em resolução menor) ou null (sem cópia: a parede usa a
+  // foto como ela é). No máximo 3 de uma vez (cada foto aberta ocupa uns 6 MB até ser reduzida).
   if (typeof document === 'undefined') {
     var queue = [], busy = 0;
     var shrink = function (m) {
@@ -17,13 +19,19 @@
           if (sh > h) { sh = h; sw = Math.round(h / k); }
           var tw = Math.min(m.w, sw), th = Math.max(1, Math.round(tw * k));
           if (tw >= sw * 0.85) { big.close(); return null; }            // já é quase do tamanho do cartão: fica a foto
-          return createImageBitmap(big, Math.round((w - sw) / 2), Math.round((h - sh) / 2), sw, sh, { resizeWidth: tw, resizeHeight: th, resizeQuality: 'high' })
-            .then(function (sm) {
-              big.close();
-              var c = new OffscreenCanvas(tw, th);
-              c.getContext('2d').drawImage(sm, 0, 0); sm.close();
-              return c.convertToBlob({ type: 'image/webp', quality: 0.92 });
-            });
+          var src = big, x = Math.round((w - sw) / 2), y = Math.round((h - sh) / 2), cw = sw, ch = sh, c, g;
+          // willReadFrequently: o canvas fica no processador, e não na placa de vídeo; a redução sai igual em qualquer placa
+          // (e a cópia é lida de volta sem passar por ela)
+          var step = function (nw, nh) {
+            c = new OffscreenCanvas(nw, nh); g = c.getContext('2d', { willReadFrequently: true });
+            g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+            g.drawImage(src, x, y, cw, ch, 0, 0, nw, nh);
+            src = c; x = 0; y = 0; cw = nw; ch = nh;
+          };
+          while (cw / 2 >= tw) step(Math.round(cw / 2), Math.round(ch / 2));
+          if (cw !== tw) step(tw, th);
+          big.close();
+          return c.convertToBlob({ type: 'image/png' });
         })
         .then(function (blob) { self.postMessage({ id: m.id, blob: blob || null }); }, function () { self.postMessage({ id: m.id, blob: null }); })
         .then(function () { busy--; pump(); });
@@ -684,10 +692,14 @@
       }, { threshold: [0, 0.2] }).observe(wall);
     } else wallAway = false;
     // A foto de um cartão da parede, no tamanho dele na tela: a cópia feita no Worker (lá em cima), guardada por foto e
-    // tamanho (as repetições da mesma foto usam a mesma). Sem Worker (ou se ele falhar), a foto como ela é.
+    // tamanho (as repetições da mesma foto usam a mesma). A cópia tem o dobro dos pixels do cartão na tela: o navegador a
+    // reduz exatamente pela metade, o que sai nítido como antes (com só 10% a mais, ele a reduzia de 330 para 300 px, e
+    // essa redução pequena borrava; mais ainda numa tela a 125% ou 150%), e o zoom do mouse cabe nela. Numa tela de alta
+    // densidade (2 pixels por ponto ou mais), o dobro já passa da miniatura: fica ela. Sem Worker (ou se ele falhar), a
+    // foto como ela é.
     var picWorker = null, picSeq = 0, picWait = {}, picDone = {};
     function wallPic(url, cb) {
-      var k = Math.min(window.devicePixelRatio || 1, 3), w = Math.ceil(wallCw * k * 1.1), key = url + '|' + w;
+      var k = Math.min(window.devicePixelRatio || 1, 3), w = Math.ceil(wallCw * k * 2), key = url + '|' + w;
       if (picDone[key]) { picDone[key].then(cb); return; }
       if (picWorker === null) {
         picWorker = false;

@@ -132,7 +132,7 @@
   // ---------- O efeito ----------
   // opts: { appear: formar em vez de desfazer, duration: ms, dust: quantidade de pó (1 = normal, 0 = nenhum),
   //         spots: função que devolve os retângulos na tela de onde o pó pode sair (sem ela, os próprios elementos),
-  //         tint: uma cor ('r, g, b') para 6 em 10 grãos, como o pó colorido do fogo dos cartões das áreas (ou uma função
+  //         tint: uma cor ('r, g, b') para 6 em 10 grãos, como o pó colorido do fogo dos cartões (ou uma função
   //         que dá a cor de cada elemento: cada cartão vira pó na própria cor) }
   // Ao desfazer, o elemento termina com opacity 0 (quem chamou decide quando mostrar de novo); ao formar, com opacity 1.
   function run(els, opts) {

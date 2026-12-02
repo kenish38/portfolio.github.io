@@ -2,6 +2,37 @@
 // Cada bloco só age se o elemento dele existir na página.
 (function () {
   'use strict';
+  // ---------- No Worker: as fotos da parede no tamanho do cartão (ver wallPic) ----------
+  // Recebe { id, url, w, tall }: baixa a foto, recorta o meio na proporção do cartão (altura = largura x tall, o mesmo
+  // recorte do object-fit: cover) e reduz para w pixels de largura. Devolve a cópia (WebP) ou null (sem cópia: a parede
+  // usa a foto como ela é). No máximo 3 de uma vez (cada foto aberta ocupa uns 6 MB até ser reduzida).
+  if (typeof document === 'undefined') {
+    var queue = [], busy = 0;
+    var shrink = function (m) {
+      busy++;
+      fetch(m.url).then(function (r) { return r.ok ? r.blob() : Promise.reject(new Error('http')); })
+        .then(function (b) { return createImageBitmap(b); })
+        .then(function (big) {
+          var w = big.width, h = big.height, k = m.tall, sw = w, sh = Math.round(w * k);
+          if (sh > h) { sh = h; sw = Math.round(h / k); }
+          var tw = Math.min(m.w, sw), th = Math.max(1, Math.round(tw * k));
+          if (tw >= sw * 0.85) { big.close(); return null; }            // já é quase do tamanho do cartão: fica a foto
+          return createImageBitmap(big, Math.round((w - sw) / 2), Math.round((h - sh) / 2), sw, sh, { resizeWidth: tw, resizeHeight: th, resizeQuality: 'high' })
+            .then(function (sm) {
+              big.close();
+              var c = new OffscreenCanvas(tw, th);
+              c.getContext('2d').drawImage(sm, 0, 0); sm.close();
+              return c.convertToBlob({ type: 'image/webp', quality: 0.92 });
+            });
+        })
+        .then(function (blob) { self.postMessage({ id: m.id, blob: blob || null }); }, function () { self.postMessage({ id: m.id, blob: null }); })
+        .then(function () { busy--; pump(); });
+    };
+    var pump = function () { while (busy < 3 && queue.length) shrink(queue.shift()); };
+    self.onmessage = function (e) { queue.push(e.data); pump(); };
+    return;
+  }
+  var me = document.currentScript && document.currentScript.src;
   var root = document.documentElement;
 
   // ---------- Portfólio: imagens e vídeos de portfolio.json ----------
@@ -637,7 +668,7 @@
         }
         [].forEach.call(ims, function (im) {
           var l = im.parentNode.hrX + x;
-          if (l + wallCw > -near && l < pw + near) { im.src = im.dataset.src; im.removeAttribute('data-src'); }
+          if (l + wallCw > -near && l < pw + near) { var u = im.dataset.src; im.removeAttribute('data-src'); im.dataset.pic = u; wallPic(u, function (src) { im.src = src; }); }
           else left++;
         });
       });
@@ -652,6 +683,28 @@
         if (e.intersectionRatio >= 0.2 && wall.classList.contains('is-waiting')) { wall.hrSeen = true; wall.classList.remove('is-waiting'); wall.classList.add('is-arriving'); }
       }, { threshold: [0, 0.2] }).observe(wall);
     } else wallAway = false;
+    // A foto de um cartão da parede, no tamanho dele na tela: a cópia feita no Worker (lá em cima), guardada por foto e
+    // tamanho (as repetições da mesma foto usam a mesma). Sem Worker (ou se ele falhar), a foto como ela é.
+    var picWorker = null, picSeq = 0, picWait = {}, picDone = {};
+    function wallPic(url, cb) {
+      var k = Math.min(window.devicePixelRatio || 1, 3), w = Math.ceil(wallCw * k * 1.1), key = url + '|' + w;
+      if (picDone[key]) { picDone[key].then(cb); return; }
+      if (picWorker === null) {
+        picWorker = false;
+        if (me && window.Worker && window.OffscreenCanvas && window.createImageBitmap) {
+          try {
+            picWorker = new Worker(me);
+            picWorker.onmessage = function (e) { var ok = picWait[e.data.id]; delete picWait[e.data.id]; if (ok) ok(e.data.blob); };
+            picWorker.onerror = function (e) { if (e && e.preventDefault) e.preventDefault(); picWorker = false; Object.keys(picWait).forEach(function (id) { var ok = picWait[id]; delete picWait[id]; ok(null); }); };
+          } catch (err) { picWorker = false; }
+        }
+      }
+      if (!picWorker) { cb(url); return; }
+      var id = ++picSeq, tall = parseFloat(getComputedStyle(wall).getPropertyValue('--aw-tall')) || 0.64;
+      picDone[key] = new Promise(function (ok) { picWait[id] = ok; }).then(function (blob) { return blob ? URL.createObjectURL(blob) : url; });
+      picWorker.postMessage({ id: id, url: new URL(url, location.href).href, w: w, tall: tall });
+      picDone[key].then(cb);
+    }
     function clearWall() { clearTimeout(loadTimer); wall.hidden = true; pick.hidden = true; wall.textContent = ''; pick.textContent = ''; wall.className = 'awall'; press = null; }
     // As fotos de uma área, na ordem em que as repetições dela vão usando: a capa de cada trabalho (do mais novo para o mais
     // velho), depois a segunda foto de cada um, e assim por diante (até 24). Vídeo sem capa não entra (não há imagem).

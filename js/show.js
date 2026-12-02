@@ -64,8 +64,17 @@
     later(260, function () { dusted = true; ash.run([first], { appear: true, duration: 1000, dust: 1.2 }); });
     later(1000, function () {
       anim(note, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+      anim(skipBtn, [{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-out' });     // o "Pular" sai do lugar da barra antes de ela chegar
       anim(down, [{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 250 });
-      anim(bar, [{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: 120, easing: 'ease-out' });
+      // No celular as abas ficam presas embaixo da tela, mas dentro da barra: com a barra deslocada (transform), elas iam
+      // junto com ela para o topo durante a entrada, por cima do nome. Ali a barra só aparece, e quem desliza são o nome e
+      // o lado direito; no computador, a barra inteira, como sempre.
+      if (window.matchMedia && window.matchMedia('(max-width: 760px)').matches) {
+        anim(bar, [{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 120, easing: 'ease-out' });
+        [bar.querySelector('.brand'), bar.querySelector('.bar__end')].forEach(function (n) {
+          if (n) anim(n, [{ transform: 'translateY(-8px)' }, { transform: 'none' }], { duration: 600, delay: 120, easing: 'ease-out' });
+        });
+      } else anim(bar, [{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: 120, easing: 'ease-out' });
     });
     later(1750, finish);
   }

@@ -51,6 +51,16 @@
   ];
   var MAX_CATS = 16, MAX_CAT = 30;                                      // quantas categorias no máximo e o tamanho do nome de uma
   var MAX_PICS = 4;                                                     // imagens por trabalho: a principal e até 3 extras
+  // As tags de um trabalho ("low poly", "cartoon"...): o dono escreve as que quiser. Vão para portfolio.json em "tags"
+  // (o site mostra no cartão do trabalho e no visualizador). Até MAX_TAGS por trabalho, de até MAX_TAG letras; a mesma
+  // tag, com maiúsculas diferentes, conta uma vez só (e sai escrita como na primeira vez que apareceu).
+  var MAX_TAGS = 6, MAX_TAG = 24;
+  function tagText(t) { return String(t || '').replace(/\s+/g, ' ').replace(/^#+/, '').trim().slice(0, MAX_TAG).trim(); }
+  function tagsOf(list) {
+    var seen = {}, out = [];
+    (Array.isArray(list) ? list : []).forEach(function (t) { t = tagText(t); var k = t.toLowerCase(); if (t && !seen[k] && out.length < MAX_TAGS) { seen[k] = 1; out.push(t); } });
+    return out;
+  }
 
   // Troca a página por um aviso com um link, e o painel não começa
   function stop(title, text, href) {
@@ -150,6 +160,7 @@
     });
     if ((ids || []).indexOf(it.kind) >= 0) o.kind = it.kind;
     var d = dateOf(it); if (d) o.date = d;
+    var tg = tagsOf(it.tags); if (tg.length) o.tags = tg;
     o.id = HRShare.idOf(it);     // o link do trabalho e a prévia dele (ver admin/share.js); trocar as imagens não muda
     var or = origOf(it.orig); if (or) o.orig = or;     // o registro do original (ver "O original")
     // fotos extras do trabalho: só imagens que estão em media/
@@ -672,7 +683,7 @@
   // Redesenhar a lista recria todos os campos. Para quem está digitando ou usando o teclado não se perder, o foco volta
   // ao mesmo campo do mesmo trabalho, com o cursor no mesmo ponto (ou ao lugar mais perto, se aquilo saiu da lista).
   var drawn = [];      // o trabalho de cada cartão desenhado, na ordem
-  var FIELDS = ['row__edit', 'row__title', 'row__title-pt', 'row__desc', 'row__desc-pt', 'row__kind', 'row__files', 'row__up', 'row__down', 'row__del'];
+  var FIELDS = ['row__edit', 'row__title', 'row__title-pt', 'row__desc', 'row__desc-pt', 'row__kind', 'row__date', 'row__tags', 'row__files', 'row__up', 'row__down', 'row__del'];
   function spot() {    // onde está o foco dentro da lista
     var a = document.activeElement, row = a && a.closest && listEl.contains(a) ? a.closest('.row') : null, s, box;
     if (!row) return null;
@@ -698,6 +709,41 @@
     el.focus({ preventScroll: !s.seen });         // à vista, continua à vista (a seta de um trabalho que desceu, por exemplo)
     if (s.from !== undefined && el.setSelectionRange) { try { el.setSelectionRange(s.from, s.to, s.dir); el.scrollTop = s.top; } catch (e) {} }
   }
+  // as tags que já existem em algum trabalho, em ordem alfabética (a sugestão do campo de tags)
+  function allTags() {
+    var seen = {}, out = [];
+    items.forEach(function (it) { tagsOf(it.tags).forEach(function (t) { var k = t.toLowerCase(); if (!seen[k]) { seen[k] = 1; out.push(t); } }); });
+    return out.sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); });
+  }
+  function fillTags() {
+    var dl = document.getElementById('tag-names'); if (!dl) return;
+    dl.textContent = '';
+    allTags().forEach(function (t) { var o = document.createElement('option'); o.value = t; dl.appendChild(o); });
+  }
+  // O trabalho com a data trocada vai para o lugar dela na lista: depois dos mais novos, antes dos mais velhos (no mesmo
+  // dia, na frente dos outros). Sem data (um vídeo do YouTube antigo) conta como novo. A ordem continua podendo ser
+  // trocada à mão (⠿ e setas).
+  // O trabalho só muda de lugar depois do clique que tirou o foco da data: a lista é redesenhada, e no meio do clique o
+  // campo ou botão clicado (o título ao lado, o Apagar de outro trabalho) sumiria antes de receber o clique, e o foco ia
+  // parar na página. Sem botão apertado (o Tab), logo depois de o foco chegar no campo seguinte.
+  var pressing = false;
+  document.addEventListener('pointerdown', function () { pressing = true; }, true);
+  function afterPress(fn) {
+    if (!pressing) { setTimeout(fn, 0); return; }
+    var up = function () { document.removeEventListener('pointerup', up, true); document.removeEventListener('pointercancel', up, true); pressing = false; setTimeout(fn, 0); };
+    document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
+  }
+  document.addEventListener('pointerup', function () { setTimeout(function () { pressing = false; }, 0); }, true);
+  function settle(it) {
+    it._dated = false;
+    var i = items.indexOf(it), d = dateOf(it);
+    if (i < 0 || !d || busy) return;
+    items.splice(i, 1);
+    var at = 0;
+    while (at < items.length && (dateOf(items[at]) || '9999-12-31') > d) at++;
+    items.splice(at, 0, it);
+    if (at !== i) render();
+  }
   function render() {
     var s = spot();
     listEl.textContent = ''; chips = [];
@@ -713,7 +759,8 @@
       if ((it.more || []).length) bit((it.more.length + 1) + ' fotos');
       function tag(text) { var b = document.createElement('b'); b.textContent = text; meta.appendChild(b); }
       if (i === 0) tag('Destaque');
-      var sent = dateOf(it); if (sent) bit('enviado em ' + sent.split('-').reverse().join('/'));
+      var sent = dateOf(it); if (sent) bit(sent.split('-').reverse().join('/'));
+      var tagBit = document.createElement('span'); meta.appendChild(tagBit);       // as tags (atualizadas ao mexer nelas, ver drawTags)
       if (it._new) { tag('Novo'); it._files.forEach(function (f) { size += f.blob.size; }); if (size) bit(mb(size)); }
       // a conferência das imagens (ver "A conferência das imagens publicadas"): o selo na linha, e cada imagem no trabalho aberto
       var chip = document.createElement('span'); chip.className = 'chk'; meta.appendChild(chip);
@@ -744,6 +791,56 @@
       den.addEventListener('input', function () { it.desc = den.value; note = null; refresh(); });
       dpt.addEventListener('input', function () { it.desc_pt = dpt.value; note = null; refresh(); });
       kind.addEventListener('change', function () { it.kind = kind.value; note = null; drawKinds(); refresh(); });
+      // A data do trabalho (para um antigo, a de quando ele foi feito). Ao deixar o campo, o trabalho vai para o lugar da
+      // data na lista (o site mostra na ordem da lista: os mais recentes primeiro). Data pela metade ou apagada: volta a
+      // que estava.
+      var dt = $('.row__date', row);
+      dt.max = today(); dt.value = dateOf(it) || '';
+      function goodDay(v) { return /^\d{4}-\d{2}-\d{2}$/.test(v) && v >= '2000-01-01' && v <= today(); }
+      dt.addEventListener('change', function () {
+        if (!goodDay(dt.value) || dt.value === dateOf(it)) return;        // ainda digitando o ano (0002, 0020...) ou igual
+        it.date = dt.value; it._dated = true; note = null; refresh();
+        if (document.activeElement !== dt) settle(it);                    // escolhida no calendário, com o foco já fora
+      });
+      dt.addEventListener('blur', function () {
+        if (!goodDay(dt.value)) dt.value = dateOf(it) || '';
+        if (it._dated) afterPress(function () { if (it._dated) settle(it); });
+      });
+      // As tags: escreva e aperte Enter ou vírgula (colar "low poly, cartoon" põe as duas); Backspace no campo vazio tira a
+      // última; o × de cada uma tira ela. As que já existem em algum trabalho aparecem como sugestão.
+      var tagList = $('.tags__list', row), tagIn = $('.row__tags', row);
+      function drawTags() {
+        var l = tagsOf(it.tags), full = l.length >= MAX_TAGS;
+        tagBit.textContent = l.join(' · '); tagBit.hidden = !l.length;
+        tagList.textContent = '';
+        l.forEach(function (t, k) {
+          var li = document.createElement('li'), x = document.createElement('button');
+          li.appendChild(document.createTextNode(t));
+          x.type = 'button'; x.className = 'tags__x'; x.textContent = '×'; x.setAttribute('aria-label', 'Tirar a tag ' + t);
+          x.addEventListener('click', function () { var m = tagsOf(it.tags); m.splice(k, 1); it.tags = m; note = null; drawTags(); refresh(); fillTags(); tagIn.focus(); });
+          li.appendChild(x); tagList.appendChild(li);
+        });
+        tagIn.disabled = full;
+        tagIn.placeholder = full ? MAX_TAGS + ' tags (o máximo)' : l.length ? 'Mais uma...' : 'Escreva e aperte Enter';
+      }
+      function addTags(raw) {
+        var l = tagsOf(it.tags), known = allTags(), more = false;
+        String(raw || '').split(/[,;]/).forEach(function (p) {
+          var t = tagText(p), k = t.toLowerCase();
+          if (!t || l.length >= MAX_TAGS || l.some(function (x) { return x.toLowerCase() === k; })) return;
+          l.push(known.filter(function (x) { return x.toLowerCase() === k; })[0] || t); more = true;     // a mesma tag, escrita igual em todos os trabalhos
+        });
+        if (more) { it.tags = l; note = null; refresh(); fillTags(); }
+        drawTags();
+      }
+      tagIn.addEventListener('keydown', function (e) {
+        if ((e.key === 'Enter' || e.key === ',') && !e.isComposing) { e.preventDefault(); if (tagIn.value.trim()) { addTags(tagIn.value); tagIn.value = ''; } }
+        else if (e.key === 'Backspace' && !tagIn.value && tagsOf(it.tags).length) { var m = tagsOf(it.tags); m.pop(); it.tags = m; note = null; drawTags(); refresh(); fillTags(); }
+      });
+      tagIn.addEventListener('input', function () { if (/[,;]/.test(tagIn.value)) { addTags(tagIn.value.replace(/[^,;]*$/, '')); tagIn.value = tagIn.value.replace(/^.*[,;]\s*/, ''); } });   // colou "a, b, c"
+      tagIn.addEventListener('change', function () { if (tagIn.value.trim()) { addTags(tagIn.value); tagIn.value = ''; } });     // deixou o campo com uma escrita
+      $('.tags', row).addEventListener('click', function (e) { if (e.target === e.currentTarget || e.target === tagList) tagIn.focus(); });
+      drawTags();
       // fotos extras: miniaturas com um botão de tirar, e o botão de adicionar mais
       var moreEl = $('.row__more', row), addIn = $('.row__files', row);
       (it.more || []).forEach(function (m, k) {
@@ -792,6 +889,7 @@
       listEl.appendChild(row);
     });
     drawn = items.slice();
+    fillTags();
     noneEl.hidden = items.length > 0;
     drawKinds();
     refresh();
@@ -1284,6 +1382,15 @@
     if (gone) parts.push(gone + (gone > 1 ? ' apagados' : ' apagado'));
     if (pics) parts.push(pics + (pics > 1 ? ' fotos extras novas' : ' foto extra nova'));
     if (goneExtras) parts.push(goneExtras + (goneExtras > 1 ? ' fotos extras apagadas' : ' foto extra apagada'));
+    var was = {}; try { JSON.parse(remoteJson).items.forEach(function (x) { was[HRShare.idOf(x)] = x; }); } catch (e) {}
+    var dated = 0, tagged = 0;
+    items.forEach(function (it) {
+      var w = was[HRShare.idOf(it)]; if (!w || it._new) return;
+      if ((dateOf(w) || '') !== (dateOf(it) || '')) dated++;
+      if (JSON.stringify(tagsOf(w.tags)) !== JSON.stringify(tagsOf(it.tags))) tagged++;
+    });
+    if (dated) parts.push('data alterada em ' + dated + (dated > 1 ? ' trabalhos' : ' trabalho'));
+    if (tagged) parts.push('tags alteradas em ' + tagged + (tagged > 1 ? ' trabalhos' : ' trabalho'));
     var catsBefore = ''; try { catsBefore = JSON.stringify(JSON.parse(remoteJson).categories); } catch (e) {}
     if (JSON.stringify(cleanCats(cats)) !== catsBefore) parts.push('categorias alteradas');
     var origBefore = {}; try { JSON.parse(remoteJson).items.forEach(function (it) { origBefore[it.src] = JSON.stringify(it.orig || null); (it.more || []).forEach(function (m) { origBefore[m.src] = JSON.stringify(m.orig || null); }); }); } catch (e) {}

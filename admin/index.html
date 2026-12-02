@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="../img/favicon.svg?v=e27b727f">
   <link rel="preload" href="../fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../fonts/bodoni-moda-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="admin.css?v=df5f37ac">
+  <link rel="stylesheet" href="admin.css?v=183c3847">
 </head>
 <body>
   <!--
@@ -142,6 +142,9 @@
     </div>
   </div>
 
+  <!-- as tags que já existem em algum trabalho (sugestão no campo de tags; admin.js preenche) -->
+  <datalist id="tag-names"></datalist>
+
   <!-- Modelo de um item da lista (admin.js copia e preenche) -->
   <template id="row">
     <li class="row">
@@ -167,6 +170,13 @@
           <label>Descrição em inglês <span>(opcional)</span> <textarea class="row__desc" maxlength="240" rows="2" placeholder="What it is, what I did, the tools."></textarea></label>
           <label>Descrição em português <span>(opcional)</span> <textarea class="row__desc-pt" maxlength="240" rows="2" placeholder="O que é, o que eu fiz, as ferramentas."></textarea></label>
           <label class="row__kind-field">Categoria <select class="row__kind"></select></label>
+          <!-- a data do trabalho (para um antigo, a de quando foi feito): ao trocar, ele vai para o lugar dela na lista -->
+          <label class="row__date-field">Data do trabalho <span>(vai para o lugar da data na lista)</span> <input type="date" class="row__date" min="2000-01-01"></label>
+          <!-- as tags: escreva e aperte Enter (ou vírgula); as que já existem aparecem como sugestão -->
+          <div class="row__tags-field">
+            <span>Tags <span>(opcional: low poly, cartoon...)</span></span>
+            <div class="tags"><ul class="tags__list" aria-label="Tags deste trabalho"></ul><input type="text" class="row__tags" maxlength="60" list="tag-names" aria-label="Nova tag" autocomplete="off"></div>
+          </div>
         </div>
       </div>
       <div class="row__tools">
@@ -179,7 +189,7 @@
     </li>
   </template>
 
-  <script src="share.js?v=48e1c54c"></script>
-  <script src="admin.js?v=153dc5b5"></script>
+  <script src="share.js?v=c6df2c8e"></script>
+  <script src="admin.js?v=817fefb5"></script>
 </body>
 </html>

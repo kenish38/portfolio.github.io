@@ -142,6 +142,12 @@ html:not(.js) .tabs__glow { display: none; }
    era um degradê de cinza-escuro: saía em faixas) */
 .hero__stage { position: relative; height: 100vh; height: 100svh; min-height: 600px; overflow: hidden; padding: calc(var(--bar-h) + 20px) var(--gutter) 34px; }
 /* telas muito baixas (celular deitado): a janela cresce com o conteúdo */
+/* telas altas e largas (1440p, iMac, monitores 16:10): a janela para de crescer na altura que ela tem no Full HD (940 px).
+   Sem isso, com a largura presa em 1080 px, ela ficava mais alta que larga, com um vão enorme entre o título e a nota;
+   o palco encolhe junto, e o começo dos trabalhos aparece embaixo dela. Telas até 1082 px de altura não mudam (o min) */
+@media (orientation: landscape) and (min-width: 761px) and (min-height: 540px) {
+  .hero__stage { height: min(100vh, calc(var(--bar-h) + 994px)); height: min(100svh, calc(var(--bar-h) + 994px)); }
+}
 @media (max-height: 539px) {
   .hero__stage { height: auto; min-height: 0; padding-bottom: 60px; }
   .window { height: auto !important; }
@@ -212,8 +218,9 @@ html:not(.js) .headline--next { display: none; }
   text-shadow: none; filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.26));
 }
 .note { align-self: flex-end; width: min(100%, 36ch); margin-top: auto; margin-right: 4%; font-size: clamp(17px, 1.45vw, 21px); line-height: 1.4; letter-spacing: -0.01em; }
-.note__lead { color: var(--ink); font-weight: 500; }
-.note__more { color: var(--muted); }
+/* textos curtos: linhas do mesmo tamanho, sem uma palavra sozinha na última (antes: "…engineer and Roblox / developer.") */
+.note__lead { color: var(--ink); font-weight: 500; text-wrap: balance; }
+.note__more { color: var(--muted); text-wrap: balance; }
 .note__link { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; padding: 6px 0; font-size: 15px; color: var(--soft); border-bottom: 1px solid var(--line-strong); transition: color .2s, border-color .2s; }
 .note__link:hover { color: var(--ink); border-color: var(--ink); }
 .window__down {
@@ -226,8 +233,10 @@ html:not(.js) .headline--next { display: none; }
   position: absolute; z-index: 4; left: 50%; top: 50%; width: min(90vw, 26ch); transform: translate(-50%, -50%); text-align: center; pointer-events: none; opacity: 0;
   font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(26px, 3.2vw, 40px); line-height: 1.1; color: var(--ink); text-shadow: var(--glow);
 }
-/* o botão de pular a apresentação, no canto de baixo enquanto ela passa */
-.skip { position: absolute; z-index: 5; right: max(var(--gutter), env(safe-area-inset-right, 0px)); bottom: 28px; min-height: 40px; padding: 0 16px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--soft); box-shadow: inset 0 0 0 1px var(--line-strong); background: rgba(20, 20, 20, 0.6); transition: color .2s, box-shadow .2s; }
+/* o botão de pular a apresentação: no alto, à direita, no lugar da barra, que só aparece no fim do show (e aí ele sai,
+   js/show.js). Embaixo, ele caía em cima do canto da janela no celular, no tablet e no notebook, e no celular deitado
+   ficava abaixo da tela */
+.skip { position: fixed; z-index: 31; top: max(24px, calc(env(safe-area-inset-top, 0px) + 4px)); right: max(var(--gutter), env(safe-area-inset-right, 0px)); min-height: 40px; padding: 0 16px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--soft); box-shadow: inset 0 0 0 1px var(--line-strong); background: rgba(20, 20, 20, 0.6); transition: color .2s, box-shadow .2s; }
 .skip:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 /* quando a apresentação não roda (visitas seguintes da sessão): a janela sobe e o título acende */
 @media (prefers-reduced-motion: no-preference) {
@@ -344,6 +353,11 @@ main { overflow-x: clip; }
 .acard__title { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(23px, 2vw, 27px); line-height: 1.1; color: var(--ink); text-wrap: balance; }
 .acard__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 9px; }
 .acard__count { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; line-height: 1; color: var(--soft); font-variant-numeric: tabular-nums; }
+/* a data do trabalho (a que o dono põe no painel), na linha do contador de fotos */
+.acard__date { font-size: 12px; font-weight: 600; line-height: 1; letter-spacing: 0.01em; color: var(--soft); font-variant-numeric: tabular-nums; }
+/* as tags que o dono escreve ("low poly", "cartoon"): fichas pequenas, com o contorno na cor da área */
+.acard__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
+.acard__tags li { padding: 4px 9px 5px; border-radius: 999px; font-size: 11.5px; font-weight: 600; line-height: 1.1; color: var(--soft); background: rgb(var(--c-rgb, 255 255 255) / 0.06); box-shadow: inset 0 0 0 1px rgb(var(--c-rgb, 255 255 255) / 0.32); }
 .acard__count::before { content: ""; width: 13px; height: 13px; background: currentColor; -webkit-mask: var(--i-pics) center / contain no-repeat; mask: var(--i-pics) center / contain no-repeat; }
 .acard__arrow { grid-column: 2; grid-row: 1 / span 3; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); transition: background .35s, box-shadow .35s; }
 .acard__arrow::before { content: ""; width: 17px; height: 17px; background: var(--ink); -webkit-mask: var(--i-down) center / contain no-repeat; mask: var(--i-down) center / contain no-repeat; rotate: -90deg; transition: translate .35s var(--ease); }
@@ -414,6 +428,9 @@ main { overflow-x: clip; }
 .studio { --i-reset: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.8 8a5.2 5.2 0 1 0 1.6-3.8'/%3E%3Cpath d='M2.5 2.2v2.9h2.9'/%3E%3C/svg%3E"); }
 /* o palco: a cidade e o que aparece por cima dela conforme a etapa */
 .studio__stage { grid-area: stage; position: relative; height: clamp(420px, 46vw, 580px); }
+/* tela baixa e larga (o celular deitado): o palco cabe na altura da tela, embaixo da barra (com 420 px, os botões dele ficavam
+   abaixo da dobra e não havia como ver o palco inteiro) */
+@media (min-width: 761px) and (max-height: 560px) { .studio__stage { height: clamp(250px, calc(100svh - var(--bar-h) - 28px), 420px); } }
 .studio__canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; touch-action: pan-y; outline: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* no jogo, tocar e arrastar mira (a página rola fora da cena) */
 .studio[data-tool="script"] .studio__canvas { cursor: crosshair; touch-action: none; }
@@ -534,7 +551,8 @@ main { overflow-x: clip; }
 .studio__hint { position: absolute; z-index: 1; left: 0; right: 0; top: 14px; width: max-content; max-width: calc(100% - 28px); margin-inline: auto; padding: 6px 14px; border-radius: 999px; background: #121212; box-shadow: inset 0 0 0 1px var(--line-strong); font-size: 13px; font-weight: 500; color: var(--ink); white-space: nowrap; pointer-events: none; transition: opacity .5s; }
 .studio__hint.is-gone { opacity: 0; }
 .studio__hint::before { content: "\2022"; margin-right: 8px; color: var(--gold); }
-.studio[data-tool="ui"] .studio__hint, .studio[data-tool="script"] .studio__hint { opacity: 0; }
+/* o aviso fala de construir: em outra ferramenta (o Iluminar já monta a cidade inteira) ele some na hora */
+.studio:not([data-tool="build"]) .studio__hint { opacity: 0; }
 /* o que muda entre mouse e toque */
 .hint-touch { display: none; }
 @media (hover: none), (pointer: coarse) { .hint-mouse { display: none; } .hint-touch { display: inline; } }
@@ -610,7 +628,7 @@ html:not(.has-studio) .studio__info + .studio__info { margin-top: 24px; }
 
 /* ===== Workstation X (js/wsx.js): o projeto mais ambicioso, com o mapa vivo do sistema ===== */
 .wsx__head { max-width: 780px; }
-.wsx__eyebrow { margin-bottom: 14px; font-size: 13px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
+.wsx__eyebrow { margin-bottom: 14px; text-wrap: balance; font-size: 13px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
 /* o degradê só pinta dentro da caixa do título: a folga dos lados deixa a perna do X inteira (o espaçamento negativo
    encolhia a caixa e cortava a ponta da letra) */
 .wsx__head h2 {
@@ -622,6 +640,7 @@ html:not(.has-studio) .studio__info + .studio__info { margin-top: 24px; }
 /* telas bem estreitas (320 px): um pouco menor, para "Workstation X" não quebrar a linha com a folga dos lados */
 @media (max-width: 340px) { .wsx__head h2 { font-size: 48px; } }
 .wsx__lead { max-width: 62ch; margin-inline: auto; }
+@media (max-width: 400px) { .section__lead, .wsx__quote p { text-wrap: pretty; } }    /* mais de 6 linhas: o balance não vale, o pretty sim */
 .wsx__learn { margin-top: 14px; font-size: clamp(17px, 1.4vw, 20px); color: var(--ink); text-wrap: balance; }
 .wsx__all { width: fit-content; max-width: 100%; margin: 30px auto 0; padding: 11px 22px; border-radius: 999px; background: rgba(240, 178, 74, 0.08); box-shadow: inset 0 0 0 1px rgba(240, 178, 74, 0.38), 0 0 20px -6px rgba(240, 178, 74, 0.5); font-weight: 600; color: var(--ink); text-align: center; text-wrap: balance; }
 /* o mapa: um quadro escuro com grade fina, as ligações no canvas e as partes por cima */
@@ -677,18 +696,26 @@ html:not(.has-studio) .studio__info + .studio__info { margin-top: 24px; }
 @media (min-width: 761px) and (max-width: 900px) {
   .wsx__node--bl { --x: 21.5%; } .wsx__node--pt { --x: 13.5%; } .wsx__node--ds { --x: 11%; } .wsx__node--ps { --x: 13.5%; } .wsx__node--rs { --x: 21.5%; }
   .wsx__node--memory { --y: 84.5%; }
+  .wsx__board { aspect-ratio: 16 / 9.4; }    /* um pouco mais alto: de 761 a 800 px, a legenda de baixo ("mais de mil lições") ainda encostava na borda */
 }
 /* o ciclo embaixo do quadro: a etapa da vez acende */
 .wsx__steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
 .wsx__steps li { padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); transition: color .3s, box-shadow .3s, background .3s; }
 .wsx__steps li.is-on { color: #141414; background: var(--gold); box-shadow: 0 0 20px rgba(240, 178, 74, 0.55); }
+/* celular: as cinco etapas não cabem numa fileira; em vez de 4 + 1 (a última sozinha embaixo), 3 + 2 centradas, todas da
+   mesma largura */
+@media (max-width: 429px) {
+  .wsx__steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 340px; margin-inline: auto; }
+  .wsx__steps li { grid-column: span 2; text-align: center; }
+  .wsx__steps li:nth-child(4) { grid-column: 2 / span 2; }
+}
 .wsx__caption { max-width: 64ch; min-height: 4.8em; margin: 16px auto 0; font-size: 16px; line-height: 1.6; color: var(--soft); text-align: center; text-wrap: balance; }
 .wsx__caption b { color: var(--ink); font-weight: 600; }
 /* os números */
 .wsx__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin-top: clamp(48px, 6vw, 72px); overflow: hidden; border-radius: 20px; background: var(--line); box-shadow: 0 0 0 1px var(--line); }
 .wsx__stats li { display: grid; align-content: start; gap: 8px; padding: 28px 26px; background: #151515; }
 .wsx__stats b { font-size: clamp(40px, 4.8vw, 64px); font-weight: 600; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; background: linear-gradient(100deg, #fff, #f0c77a); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.wsx__stats span { font-size: 15px; line-height: 1.45; color: var(--soft); }
+.wsx__stats span { font-size: 15px; line-height: 1.45; color: var(--soft); text-wrap: balance; }    /* sem "…learned from / me" */
 /* como ela funciona: seis cartões numerados */
 .wsx__sub { margin: clamp(72px, 9vw, 104px) 0 26px; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(30px, 3.2vw, 42px); line-height: 1.1; color: var(--ink); text-align: center; text-wrap: balance; font-optical-sizing: none; font-variation-settings: var(--serif-text); }
 .wsx__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: card; }
@@ -815,7 +842,7 @@ html:not(.js) .wsx__tabs, html:not(.js) .wsx__more-hint { display: none; }
 /* a dock de programas (js/about.js): os ícones têm o tamanho que couber numa fileira só; no celular, duas fileiras */
 .tools { --icon: 56px; --gap: 10px; container: tools / inline-size; margin-top: clamp(64px, 8vw, 112px); text-align: center; }
 @supports (width: 1cqw) { .tools { --icon: clamp(38px, calc((100cqw - 28px - 10 * var(--gap)) / 11), 56px); } }
-.tools__title { margin-bottom: 56px; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(26px, 2.6vw, 36px); line-height: 1.1; color: var(--ink); font-optical-sizing: none; font-variation-settings: var(--serif-text); text-wrap: balance; }
+.tools__title { margin-bottom: 56px; text-wrap: balance; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(26px, 2.6vw, 36px); line-height: 1.1; color: var(--ink); font-optical-sizing: none; font-variation-settings: var(--serif-text); text-wrap: balance; }
 .dock { position: relative; isolation: isolate; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: var(--gap); width: fit-content; max-width: 100%; margin: 0 auto; padding: 12px 14px 14px; }
 /* a prateleira de vidro fica num pseudo-elemento: assim ela cresce junto com os ícones sem mexer no resto da página */
 .dock::before, .dock::after { content: ""; position: absolute; z-index: -1; inset: 0 calc(var(--grow, 0px) / -2); border-radius: 22px; pointer-events: none; }
@@ -899,14 +926,14 @@ html:not(.js) .wsx__tabs, html:not(.js) .wsx__more-hint { display: none; }
 .store__brand { display: flex; align-items: center; gap: 24px; }
 .store__mono { width: clamp(72px, 8vw, 112px); flex: none; }
 .store__words { display: grid; gap: 8px; width: clamp(170px, 22vw, 300px); }
-.store__text { max-width: 40ch; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.45; letter-spacing: -0.01em; color: var(--ink); }
+.store__text { max-width: 40ch; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.45; letter-spacing: -0.01em; color: var(--ink); text-wrap: pretty; }
 .store__join { margin-top: 24px; }
 @media (max-width: 860px) { .store__panel { grid-template-columns: minmax(0, 1fr); } }
 
 /* ===== Contato e rodapé ===== */
 .contact { padding: clamp(128px, 15vw, 200px) max(var(--gutter), env(safe-area-inset-right, 0px)) 0 max(var(--gutter), env(safe-area-inset-left, 0px)); text-align: center; }
 .contact__title { max-width: 14ch; margin: 0 auto; font-weight: 400; font-size: clamp(40px, 6vw, 84px); line-height: 1; letter-spacing: -0.045em; color: var(--ink); text-shadow: var(--glow); text-wrap: balance; }
-.contact__text { max-width: 44ch; margin: 22px auto 0; font-size: 18px; color: var(--muted); }
+.contact__text { max-width: 44ch; margin: 22px auto 0; font-size: 18px; color: var(--muted); text-wrap: balance; }    /* sem "…o estilo que / procura." */
 .contact__ways { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 16px; margin-top: 40px; }
 /* o e-mail: o endereço e o botão de copiar numa pílula só */
 .mail { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 48px; padding: 0 5px 0 clamp(14px, 4vw, 22px); border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-strong); }
@@ -932,20 +959,20 @@ html:not(.js) .wsx__tabs, html:not(.js) .wsx__more-hint { display: none; }
    100dvh: a altura visível de verdade no celular (100vh inclui a área atrás da barra do navegador). */
 .lightbox {
   --lb-side: 96px; --lb-top: 28px; --lb-bar: 112px; --lb-strip: 0px; --safe-b: env(safe-area-inset-bottom, 0px);
-  border: 0; padding: 0; background: transparent; color: var(--ink); max-width: none; max-height: none; width: 100vw; height: 100vh; height: 100dvh; overscroll-behavior: contain;
+  border: 0; padding: 0; background: transparent; color: var(--ink); max-width: none; max-height: none; width: 100%; height: 100vh; height: 100dvh; overscroll-behavior: contain;
   --i-share: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 10.5V2.5M5 5.5l3-3 3 3'/%3E%3Cpath d='M5.5 7h-1A1.5 1.5 0 0 0 3 8.5v4A1.5 1.5 0 0 0 4.5 14h7a1.5 1.5 0 0 0 1.5-1.5v-4A1.5 1.5 0 0 0 11.5 7h-1'/%3E%3C/svg%3E");
   --i-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
   --i-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
 }
-/* a página de trás não rola com o visualizador aberto (js/page.js põe a classe ao abrir e tira no "close"). Era um
-   html:has(.lightbox[open]): com ele, cada nó inserido ou tirado em qualquer lugar (os números que contam da Workstation X,
-   os filtros do pó) fazia o navegador reavaliar a página a partir da raiz */
-/* o lugar da barra de rolagem fica sempre reservado: sem isso, no Windows (barra de 15 a 17 px), ela sumia ao abrir o
-   visualizador e voltava ao fechar, e a página inteira andava meia barra para o lado e voltava (uma tremida). Com a
-   página travada, esse lugar fica vazio e mostra o fundo da tela, que aqui ganha a cor do fundo do visualizador (sem
-   isso, sobrava uma faixa mais clara na beira direita; o fundo do visualizador não cobre esse lugar) */
+/* A página de trás não rola com o visualizador aberto, e a barra de rolagem dela fica onde está, do começo ao fim: quem
+   segura a rolagem é js/page.js (a roda, o dedo e as teclas de rolar, dentro do visualizador). Antes, a página ganhava
+   overflow: hidden ao abrir: no Windows a barra sumia, a faixa dela ficava escura e vazia enquanto a foto voltava para o
+   cartão, e a barra só reaparecia no fim, de uma vez (o pulo na beira direita). O lugar da barra continua reservado
+   (scrollbar-gutter), para nada andar para o lado.
+   overflow: hidden no próprio visualizador: o navegador dá overflow: auto a um diálogo aberto, e enquanto os botões e a
+   tira entravam (subindo um pouco, de baixo) ele achava que havia o que rolar e mostrava uma barra dele, que piscava. */
 html { scrollbar-gutter: stable; }
-html.is-viewing { overflow: hidden; background-color: #0a0a0a; }
+.lightbox { overflow: hidden; }
 .lightbox[open] { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto calc(var(--lb-bar) + var(--safe-b)); }
 /* cada parte na linha dela: num trabalho de uma foto só (sem a tira), a barra caía na linha da tira, subia e deixava uma
    faixa vazia no pé da tela, e o pé da imagem (medida para a barra lá embaixo) era cortado */
@@ -992,14 +1019,16 @@ html.is-viewing { overflow: hidden; background-color: #0a0a0a; }
 .lightbox__thumb.is-on { opacity: 1; box-shadow: 0 0 0 2px var(--ink), 0 0 18px -4px rgba(255, 255, 255, 0.5); }
 /* embaixo, no meio: o nome grande, a descrição e a linha da data, da contagem e do Compartilhar */
 .lightbox__bar { display: flex; justify-content: center; padding: 14px max(var(--gutter), env(safe-area-inset-right, 0px)) var(--safe-b) max(var(--gutter), env(safe-area-inset-left, 0px)); text-align: center; }
-.lightbox__text { display: grid; justify-items: center; align-content: start; gap: 6px; width: min(100%, 780px); min-width: 0; }
+.lightbox__text { display: grid; grid-template-columns: minmax(0, 100%); justify-items: center; align-content: start; gap: 6px; width: min(100%, 780px); min-width: 0; }   /* a coluna não passa da caixa: o nome longo encurta (…) dentro dela, e a linha de baixo quebra */
 .lightbox__title { max-width: 100%; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(22px, 1.9vw, 28px); line-height: 1.15; color: var(--ink); }
 .lightbox__name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 0.1em; }
 .lightbox__desc { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; max-width: 62ch; font-size: 14px; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
 .lightbox__desc:empty { display: none; }
 .lightbox__meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 16px; margin-top: 2px; font-size: 13px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
 .lightbox__count { white-space: pre; }
-.lightbox__count:empty { display: none; }
+.lightbox__count:empty, .lightbox__date:empty, .lightbox__tags:empty { display: none; }
+.lightbox__tags { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.lightbox__tags span { padding: 3px 9px 4px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.1; color: var(--soft); box-shadow: inset 0 0 0 1px rgb(var(--lb-rgb, 255 255 255) / 0.36); }
 /* compartilhar: o link do trabalho aberto (no computador copia; ao copiar, o ícone vira um visto) */
 .lightbox__share { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 34px; padding: 0 13px 0 11px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--soft); box-shadow: inset 0 0 0 1px var(--line-strong); transition: box-shadow .2s, color .2s; }
 .lightbox__share::before { content: ""; flex: none; width: 15px; height: 15px; background: currentColor; -webkit-mask: var(--i-share) center / contain no-repeat; mask: var(--i-share) center / contain no-repeat; }
@@ -1048,11 +1077,11 @@ html.is-viewing { overflow: hidden; background-color: #0a0a0a; }
   .hero__stage { min-height: 480px; padding-left: 12px; padding-right: 12px; padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
   .window__copy { padding: 40px 22px 76px; }
   .window__address { padding: 2px 10px; font-size: 11.5px; }
-  .skip { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  .skip { top: max(16px, calc(env(safe-area-inset-top, 0px) + 2px)); }    /* no meio da barra, que aqui é mais baixa */
   /* o visualizador no celular: a foto na largura toda (a faixa de cima fica para o X); anterior e próximo na barra de
      baixo, dos lados do nome */
   .lightbox { --lb-side: 12px; --lb-top: 74px; --lb-bar: 128px; }
-  .lightbox.has-desc { --lb-bar: 150px; }
+  .lightbox.has-desc { --lb-bar: 166px; }      /* o nome em até três linhas, a descrição em duas e a linha da data */
   .lightbox__close { top: 14px; right: 12px; }
   .lightbox__prev, .lightbox__next { top: auto; bottom: calc(var(--safe-b) + var(--lb-bar) - 66px); translate: none; width: 48px; height: 48px; }
   .lightbox__prev { left: 12px; } .lightbox__next { right: 12px; }
@@ -1062,10 +1091,18 @@ html.is-viewing { overflow: hidden; background-color: #0a0a0a; }
   .lightbox__share::before { width: 18px; height: 18px; }
   .lightbox__share span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .lightbox.is-single .lightbox__bar { padding-left: 16px; padding-right: 16px; }
-  .lightbox__title { font-size: 21px; }
+  .lightbox__title { font-size: 21px; line-height: 1.2; }
+  /* o nome em até três linhas (antes, numa só, ele passava da tela entre as setas e era cortado pela beira: "Restaurante
+     na floresta em estilo lo"; os nomes mais longos, como "Textura de tijolos pintada à mão, criada no Substance
+     Designer", precisam de três entre as setas); as tags ficam no cartão (aqui, com a data e o contador, não cabiam) */
+  .lightbox__name { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; white-space: normal; }
+  .lightbox__tags { display: none; }
   .store__brand { gap: 16px; }
   .contact__ways { flex-direction: column; }
   .contact__ways .btn { width: 100%; max-width: 380px; }
+  /* a caixa do e-mail na mesma largura do botão de cima (antes ela ficava mais estreita, centrada embaixo dele) */
+  .contact__ways .mail { width: 100%; max-width: 380px; }
+  .contact__ways .mail__link { flex: 1 1 auto; }
   .foot { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }    /* espaço para as abas do pé da tela */
 }
 /* seis abas no pé da tela: o espaço entre elas encolhe com a largura para todas caberem */

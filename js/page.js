@@ -16,6 +16,7 @@
     var boxName = box.querySelector('.lightbox__name'), boxCount = box.querySelector('.lightbox__count'), shown = -1;
     var gone = document.querySelector('.work__gone');
     var share = box.querySelector('.lightbox__share'), shareText = share && share.querySelector('span'), boxSaid = box.querySelector('.lightbox__said');
+    var boxDate = box.querySelector('.lightbox__date'), boxTags = box.querySelector('.lightbox__tags');
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     // as categorias de quando portfolio.json ainda não tem as dele (as mesmas chaves que os trabalhos antigos usam)
     var DEFAULT_CATS = [
@@ -83,8 +84,22 @@
       for (i = 0; i < items.length; i++) { a = slugOf(items[i].title_pt); b = slugOf(items[i].title); if ((a && h.indexOf(a + '-') === 0) || (b && h.indexOf(b + '-') === 0)) return items[i]; }
       return null;
     }
-    // A data de cada trabalho não aparece no site: o painel grava o dia do envio, e não o da criação (o campo "date"
-    // continua no portfolio.json).
+    // A data de cada trabalho (o campo "date" de portfolio.json, AAAA-MM-DD): o dono escolhe no painel (para um trabalho
+    // antigo, a data em que ele foi feito; para um novo, o painel põe o dia do envio). Aparece no cartão do trabalho e no
+    // visualizador: "2 dez 2026" em português, "Dec 2, 2026" em inglês.
+    var MONTHS = { pt: ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };
+    function dateText(item) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(item.date || ''), mo = m ? +m[2] : 0, d = m ? +m[3] : 0;
+      if (!m || mo < 1 || mo > 12 || d < 1 || d > 31) return '';
+      return pt() ? d + ' ' + MONTHS.pt[mo - 1] + ' ' + m[1] : MONTHS.en[mo - 1] + ' ' + d + ', ' + m[1];
+    }
+    // As tags de cada trabalho ("low poly", "cartoon"...): o dono escreve no painel, do jeito que quiser (até 6, de até 24
+    // letras); o site mostra como vieram, no cartão do trabalho e no visualizador.
+    function tagsOf(item) {
+      var seen = {};
+      return (Array.isArray(item.tags) ? item.tags : []).map(function (t) { return typeof t === 'string' ? t.replace(/\s+/g, ' ').trim().slice(0, 24) : ''; })
+        .filter(function (t) { var k = t.toLowerCase(); if (!t || seen[k]) return false; seen[k] = 1; return true; }).slice(0, 6);
+    }
 
     // ---------- Imagem nítida no cartão ----------
     // A grade usa a miniatura (leve), mas o cartão é em pé e recorta a imagem: numa foto larga, a miniatura tem pouca
@@ -291,13 +306,18 @@
       if (shownItems.length > 1) where.push(two(sl.n + 1) + ' / ' + two(shownItems.length));
       if (sl.of > 1) where.push((pt() ? 'foto ' : 'photo ') + (sl.k + 1) + '/' + sl.of);
       boxCount.textContent = where.join('  ·  ');
+      if (boxDate) { boxDate.textContent = dateText(item); if (item.date) boxDate.dateTime = item.date; else boxDate.removeAttribute('datetime'); }
+      if (boxTags) {
+        boxTags.textContent = '';
+        tagsOf(item).forEach(function (t) { var x = document.createElement('span'); x.textContent = t; boxTags.appendChild(x); });
+      }
       box.classList.toggle('is-single', slides.length < 2);
       // o brilho do fundo na cor da área do trabalho
       var c0 = catOf(item) || OTHER; box.style.setProperty('--lb-rgb', rgbOf(hueOf(c0.id)));
       fillStrip(sl);
       resetShare(); mark(item);
       if (gone) gone.hidden = true;
-      if (!box.open && box.showModal) { box.showModal(); root.classList.add('is-viewing'); }     // trava a página de trás (site.css)
+      if (!box.open && box.showModal) { box.showModal(); root.classList.add('is-viewing'); }     // a página de trás fica parada (ver "A página de trás", embaixo)
       if (el.tagName === 'IMG' && light) el.hrSized = sizeTo(el, el.hrOrig);
       if (!was) flyIn(el, how.from);
       else slideIn(el, how.dir || 1);
@@ -323,6 +343,9 @@
       if (reduced || !el || !el.animate) { boxStage.textContent = ''; box.close(); return; }
       closing = true; box.classList.add('is-closing');
       var to = item && coverOf(item), b = el.getBoundingClientRect(), a = to && (to.closest('.acard__tile') || to).getBoundingClientRect(), anim;
+      // a janela do cartão passa para a foto que está voltando (escondida durante o voo, ela aparece já com ela)
+      var tt = to && turnerOf(to.closest('li')), k = shown >= 0 ? slides[shown].k : 0;
+      if (tt && tt.pics[k] && tt.pics[k].item === item && tt.pics.every(function (p) { return p.item === item; })) showPic(tt, k);
       if (el.tagName === 'IFRAME') el.style.visibility = 'hidden';            // o player do YouTube não voa: some na hora
       if (a && a.width && b.width && el.tagName !== 'IFRAME') {
         hide(to);
@@ -336,6 +359,21 @@
       }, function () {});
     }
     box.querySelector('.lightbox__close').addEventListener('click', close);
+    // A página de trás: com o visualizador aberto, ela não rola, e a barra de rolagem dela fica onde está, do começo ao fim.
+    // Antes, a página ganhava overflow: hidden: no Windows a barra sumia ao abrir e só voltava depois de a foto voltar
+    // para o cartão, de uma vez (o pulo na beira direita); e o próprio visualizador mostrava uma barra dele enquanto os
+    // botões entravam (ver .lightbox no CSS). Agora a roda, o dedo e as teclas de rolar, dentro dele, não rolam nada (a
+    // roda em cima da foto continua sendo o zoom, js/zoom.js; com Ctrl, o zoom do navegador).
+    var ROLL = { PageUp: 1, PageDown: 1, Home: 1, End: 1, ArrowUp: 1, ArrowDown: 1, ' ': 1 };
+    box.addEventListener('wheel', function (e) { if (!e.ctrlKey && e.cancelable) e.preventDefault(); }, { passive: false });
+    box.addEventListener('touchmove', function (e) { if (e.cancelable && e.touches.length === 1) e.preventDefault(); }, { passive: false });
+    box.addEventListener('keydown', function (e) {
+      if (!ROLL[e.key] || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      var t = e.target && e.target.closest ? e.target : null;
+      if (t && t.closest('video, iframe, input, textarea, select')) return;          // o vídeo usa as setas (volume) e o espaço
+      if (e.key === ' ' && t && t.closest('button, a')) return;                      // o espaço aperta o botão
+      e.preventDefault();
+    });
     // um toque fora da foto (no fundo da área dela ou fora de tudo) fecha
     box.addEventListener('click', function (e) { if (e.target === box || e.target === boxStage) close(); });
     box.addEventListener('cancel', function (e) { e.preventDefault(); close(); });     // o Esc
@@ -570,17 +608,35 @@
         }, t0 + k * TURN - now);
       })();
     }
+    function pickPic(p) { return p.ready && p.f ? p.f : p.t; }       // a imagem inteira, se ela já entrou (sharp, preferFull)
+    function turnerOf(li) { for (var i = 0; i < turners.length; i++) if (turners[i].li === li) return turners[i]; return null; }
+    // a janela mostra a foto i agora, sem a virada (no clique, e quando a foto volta do visualizador para o cartão)
+    function showPic(t, i) {
+      var n = t.pics.length; i = ((i % n) + n) % n;
+      if (t.i === i && !t.busy) return;
+      t.token = (t.token || 0) + 1;                   // uma virada no meio do caminho não termina por cima
+      if (t.anim) { t.anim.cancel(); t.anim = null; }
+      t.busy = false; t.i = i;
+      var now = t.pics[i];
+      t.cover.src = pickPic(now); t.li.dataset.k = String(now.k);
+      if (t.say) t.say.textContent = title(now.item) || '';
+      if (t.count) t.count.textContent = (i + 1) + '/' + n;
+      t.fresh.src = pickPic(t.pics[(i + 1) % n]);
+      var c = tintOf(t.cover); if (c) t.li.style.setProperty('--lit', c);
+    }
     function turn(t) {
       var li = t.li;
+      if (box.open) return;                                                        // com o visualizador aberto, nenhuma vira
       if (t.busy || !li.isConnected || (turnSeen && !t.el.hrSeen) || li.matches(':hover') || !li.classList.contains('is-in')) return;
       if (li.getAnimations && li.getAnimations().length) return;                   // o cartão ainda chegando
       if (!t.fresh.complete || !t.fresh.naturalWidth) return;                       // a próxima foto ainda baixando
       t.busy = true;
-      var n = t.pics.length, pick = function (p) { return p.ready && p.f ? p.f : p.t; };   // a imagem inteira, se ela já entrou (sharp, preferFull)
+      var n = t.pics.length, pick = pickPic, token = t.token = (t.token || 0) + 1;
       var c = tintOf(t.fresh); if (c) li.style.setProperty('--lit', c);              // a luz muda de cor junto com a foto (lida antes)
-      var a = t.fresh.parentNode.animate([{ opacity: 0, transform: 'scale(1.035)' }, { opacity: 1, transform: 'none' }], { duration: 950, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' });
+      var a = t.anim = t.fresh.parentNode.animate([{ opacity: 0, transform: 'scale(1.035)' }, { opacity: 1, transform: 'none' }], { duration: 950, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' });
       if (t.say && t.pics[(t.i + 1) % n].item !== t.pics[t.i].item) t.say.animate([{ opacity: 1 }, { opacity: 0, offset: 0.4 }, { opacity: 0, offset: 0.55 }, { opacity: 1 }], { duration: 950 });
       a.finished.then(function () {
+        if (t.token !== token) return;                // showPic passou na frente
         if (!li.isConnected) { t.busy = false; return; }
         t.i = (t.i + 1) % n;
         var now = t.pics[t.i], nxt = t.pics[(t.i + 1) % n];
@@ -588,14 +644,15 @@
         if (t.say) t.say.textContent = title(now.item) || '';
         if (t.count) t.count.textContent = (t.i + 1) + '/' + n;
         (t.cover.decode ? t.cover.decode().catch(function () {}) : Promise.resolve()).then(function () {
-          t.busy = false;
+          if (t.token !== token) return;
+          t.busy = false; t.anim = null;
           if (!li.isConnected) return;
           a.cancel();                   // a janela já mostra a foto nova: a de cima volta a ficar invisível, com a seguinte
           t.fresh.src = pick(nxt);
           if (!c) li.style.setProperty('--lit', tintOf(t.cover) || li.style.getPropertyValue('--lit'));
           if (now.f && !now.ready) sharp(t.cover, now.f, null, function () { now.ready = true; });
         });
-      }, function () { t.busy = false; });
+      }, function () { if (t.token === token) { t.busy = false; t.anim = null; } });
     }
 
     // A janela de um cartão: a luz (por trás, saindo dela), a moldura, a abertura (o vidro, com o trabalho do lado de lá:
@@ -679,23 +736,33 @@
       var t = title(item), meta = document.createElement('p'), arrow = document.createElement('span');
       if (t) { var tt = document.createElement('h3'); tt.className = 'acard__title'; tt.textContent = t; head.appendChild(tt); }
       meta.className = 'acard__meta';
+      var when = dateText(item);
+      if (when) { var tm = document.createElement('time'); tm.className = 'acard__date'; tm.dateTime = item.date; tm.textContent = when; meta.appendChild(tm); }
       if (pics.length > 1) { count = document.createElement('span'); count.className = 'acard__count'; count.textContent = '1/' + pics.length; meta.appendChild(count); }
       if (meta.childNodes.length) head.appendChild(meta);
+      var tags = tagsOf(item);
+      if (tags.length) {
+        var ul = document.createElement('ul'); ul.className = 'acard__tags'; ul.setAttribute('aria-label', 'Tags');
+        tags.forEach(function (x) { var tl = document.createElement('li'); tl.textContent = x; ul.appendChild(tl); });
+        head.appendChild(ul);
+      }
       arrow.className = 'acard__arrow acard__arrow--open'; arrow.setAttribute('aria-hidden', 'true'); head.appendChild(arrow);
       li.appendChild(head);
       if (!film) turnsWith(li, w, pics, null, count);
       var label = film ? (pt() ? 'Abrir vídeo' : 'Open video') : (pt() ? 'Abrir imagem' : 'Open image');
       go.type = 'button'; go.className = 'acard__go';
-      go.setAttribute('aria-label', label + ': ' + (alt(item) || title(item)) + (pics.length > 1 ? (pt() ? ' (' + pics.length + ' fotos)' : ' (' + pics.length + ' photos)') : ''));
+      go.setAttribute('aria-label', label + ': ' + (alt(item) || title(item)) + (pics.length > 1 ? (pt() ? ' (' + pics.length + ' fotos)' : ' (' + pics.length + ' photos)') : '') + (when ? ', ' + when : '') + (tags.length ? ' (' + tags.join(', ') + ')' : ''));
       if (item.type === 'image') {
         // a imagem inteira começa a baixar quando o mouse chega no cartão (ou o foco): ao abrir, ela já está pronta, ou quase
         var pre = function () { prefetch(item.src); };
         go.addEventListener('pointerenter', pre, { once: true }); go.addEventListener('focus', pre, { once: true });
       }
-      go.addEventListener('click', function () {               // abre na foto que está na janela agora
-        var k = +(li.dataset.k || 0);
+      go.addEventListener('click', function () {
+        // abre sempre na primeira foto do trabalho (a capa), mesmo com a janela mostrando outra (antes abria na que estava
+        // passando); a janela volta para a capa antes, para a foto sair dela
+        var t = turnerOf(li); if (t) showPic(t, 0);
         setGroup(g);
-        for (var s = 0; s < slides.length; s++) if (slides[s].item === item && slides[s].k === k) { open(s, { from: w.cover }); return; }
+        for (var s = 0; s < slides.length; s++) if (slides[s].item === item && !slides[s].k) { open(s, { from: w.cover }); return; }
       });
       li.appendChild(go);
       return li;

@@ -75,6 +75,17 @@
   // O texto sobre o Henrique fica aqui embaixo (ABOUT): mudou o site, mude aqui também. tools/textos.js refaz os três
   // arquivos fora do painel, com a mesma conta.
   var ROBLOX = 'https://www.roblox.com/users/3749374809/profile', DISCORD = 'https://discord.com/users/992401997309415424';
+  // a data do trabalho em inglês ("Dec 2, 2026"; vazia se não houver) e as tags dele (as mesmas regras de js/page.js)
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function dayOf(it) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(it.date || ''), mo = m ? +m[2] : 0;
+    return m && mo >= 1 && mo <= 12 ? MONTHS[mo - 1] + ' ' + (+m[3]) + ', ' + m[1] : '';
+  }
+  function tagsOf(it) {
+    var seen = {};
+    return (Array.isArray(it.tags) ? it.tags : []).map(function (t) { return typeof t === 'string' ? t.replace(/\s+/g, ' ').trim().slice(0, 24) : ''; })
+      .filter(function (t) { var k = t.toLowerCase(); if (!t || seen[k]) return false; seen[k] = 1; return true; }).slice(0, 6);
+  }
   function catOf(data, it) {
     var c = (data.categories || []).filter(function (x) { return x.id === it.kind; })[0];
     return c ? { en: c.en || c.pt || '', pt: c.pt || c.en || '' } : null;
@@ -103,7 +114,7 @@
     var L = ['<noscript>', '  <ul class="work__text">'];
     items.forEach(function (it) {
       var c = catOf(data, it), title = it.title || it.title_pt || 'Untitled', pt = it.title_pt && it.title_pt !== title ? it.title_pt : '';
-      var meta = c ? c.en : '';           // sem a data: é a do envio, e não a da criação (ver js/page.js)
+      var meta = [c ? c.en : '', dayOf(it), tagsOf(it).join(', ')].filter(Boolean).join(' · ');      // a área, a data (a que o dono escolhe) e as tags
       var cover = it.type === 'youtube' ? '' : fromRoot(it.thumb || it.poster || it.src), open = fromRoot(it.src);   // a miniatura leva ao arquivo cheio
       L.push('    <li>');
       if (cover) L.push('      <a href="' + esc(open) + '"><img src="' + esc(cover) + '" alt="' + esc(it.alt || title) + '" loading="lazy"></a>');
@@ -170,6 +181,8 @@
     items.forEach(function (it) {
       var c = catOf(data, it), title = it.title || it.title_pt || 'Untitled', bits = [];
       if (c) bits.push(c.en + (c.pt && c.pt !== c.en ? ' (' + c.pt + ')' : ''));
+      if (dayOf(it)) bits.push(dayOf(it));
+      if (tagsOf(it).length) bits.push('tags: ' + tagsOf(it).join(', '));
       if (it.title_pt && it.title_pt !== title) bits.push('in Portuguese: ' + it.title_pt);
       var line = '- [' + title + '](' + SITE + '/w/' + idOf(it) + ')' + (bits.length ? ': ' + bits.join(', ') + '.' : '');
       if (it.desc) line += ' ' + it.desc;

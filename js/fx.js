@@ -70,9 +70,8 @@
   // chamas crescem da borda do cartão com um impulso; ao sair, encolhem de volta para dentro dela. Saem da borda de cima
   // e, mais baixas, dos lados; nada fica em cima do cartão (o fogo é desenhado só fora dele), e o título da seção fica na
   // frente. O canvas fica na frente dos cartões: as chamas passam por cima do cartão de cima, e as de uma fileira mais de
-  // baixo ficam na frente das da fileira de cima. Quem desenha é a placa de vídeo (WebGL2, um canvas por cartão aceso, só
-  // enquanto o fogo dura); sem ela, um
-  // fogo de partículas faz as vezes. Um pontilhado finíssimo no brilho evita faixas no fundo quase preto.
+  // baixo ficam na frente das da fileira de cima. Quem desenha é a placa de vídeo (WebGL2, num canvas só para todos os
+  // fogos acesos: ver makeGL); sem ela, um fogo de partículas faz as vezes. Um pontilhado finíssimo no brilho evita faixas no fundo quase preto.
   var section = list && list.closest('.work');
   // O mesmo fogo também queima os cartões, como papel, quando uma área é aberta ou se volta para as áreas (HRFire.burnAway,
   // chamado por js/page.js), no computador e no toque; com o mouse por cima, só no computador.
@@ -85,11 +84,16 @@
     var rgbOf = function (hex) { var n = parseInt(String(hex || '').trim().slice(1), 16); return isNaN(n) ? [243, 242, 239] : [n >> 16, (n >> 8) & 255, n & 255]; };
 
     // ----- o fogo desenhado pela placa de vídeo -----
-    var VS = '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}';
+    // cada fogo é um quadrado (os cantos de 0 a 1) levado ao lugar dele no canvas, girado em volta do centro do cartão
+    // quando ele é inclinado: l é o ponto em px do fogo, com o y para cima (como era o canvas de cada fogo), e cp, em px
+    // do canvas (para o recorte na faixa da parede)
+    var VS = '#version 300 es\nin vec2 a;uniform vec2 L,O,P,V;uniform float A;out vec2 l,cp;' +
+      'void main(){vec2 q=a*L;l=vec2(q.x,L.y-q.y);vec2 d=q-P;float c=cos(A),s=sin(A);cp=O+P+vec2(c*d.x-s*d.y,s*d.x+c*d.y);' +
+      'gl_Position=vec4(cp.x/V.x*2.0-1.0,1.0-cp.y/V.y*2.0,0.0,1.0);}';
     var FS = [
       '#version 300 es',
       'precision highp float;',
-      'uniform vec2 R;uniform vec4 C,B;uniform float T,ON,HV,D,RAD,E,X;uniform vec3 K0,K1,K2,S;out vec4 o;',
+      'in vec2 l,cp;uniform vec4 C,B,Q;uniform float T,ON,HV,RAD,E,X;uniform vec3 K0,K1,K2,S;out vec4 o;',
       // a forma do fogo: a altura das chamas de cima e o quanto as dos lados saem da borda (px), o tamanho e a velocidade
       // do ruído, o quanto ele se torce, a força da base e onde começam o tom do meio e o miolo claro
       // (CR: em quantos px, a partir da borda do lado, as chamas de cima chegam à altura cheia)
@@ -99,8 +103,10 @@
       'float fbm(vec2 p){float v=0.0,a=0.5;for(int i=0;i<4;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=0.5;}return v;}',
       'float box(vec2 p,vec2 c,vec2 b,float r){vec2 q=abs(p-c)-b+r;return length(max(q,0.0))+min(max(q.x,q.y),0.0)-r;}',
       'void main(){',
-      // o ponto, em px da página, com o y para cima; a distância até a borda do cartão (negativa dentro dele)
-      '  vec2 p=gl_FragCoord.xy/D,c=(C.xy+C.zw)*0.5,b=(C.zw-C.xy)*0.5;',
+      // fora da faixa (Q, a parede das áreas), nada; o ponto, em px do fogo, com o y para cima; a distância até a borda do
+      // cartão (negativa dentro dele)
+      '  if(cp.x<Q.x||cp.y<Q.y||cp.x>Q.z||cp.y>Q.w){o=vec4(0.0);return;}',
+      '  vec2 p=l,c=(C.xy+C.zw)*0.5,b=(C.zw-C.xy)*0.5;',
       '  float d=box(p,c,b,RAD);',
       '  if(d<0.0&&E<=0.0){o=vec4(0.0);return;}',
       // Queimando (E = 1, ver HRFire.burnAway): a frente do fogo, em px acima do pé do cartão em cada x. B.x é quanto ela
@@ -176,31 +182,63 @@
       '  o=vec4(rgb,al);',
       '}'
     ].join('\n');
-    var pool = [], noGL = false;
-    var glSlot = function () {
-      for (var i = 0; i < pool.length; i++) if (!pool[i].busy && !pool[i].lost) { pool[i].busy = true; pool[i].cv.hidden = false; return pool[i]; }
-      if (noGL || pool.length >= 10) return null;        // até 10 cartões queimando juntos (o navegador aguenta 16)
+    // Um canvas só para todos os fogos, com um contexto WebGL e o programa compilados uma vez: ele cobre os fogos acesos
+    // (e muda de tamanho quando eles mudam), fica dentro da seção (rola junto com a página, sem atraso) e, a cada quadro,
+    // cada fogo é desenhado no lugar dele, girado junto com o cartão quando ele é inclinado (no shader). Antes, cada cartão
+    // aceso tinha o canvas e o contexto dele: com 10 queimando, eram 10 contextos (o programa compilado 10 vezes no primeiro
+    // clique, uma pausa longa no Windows) e 10 imagens novas por quadro para o navegador juntar na tela; medido, o custo
+    // crescia com o número de canvas mesmo com o shader sem desenhar nada (10 fogos: 4,5 quadros por segundo no modo sem
+    // placa de vídeo; 3 fogos: 12).
+    var GLR = null, noGL = false, fireN = 0;
+    var makeGL = function () {
+      if (GLR || noGL) return GLR;
       var cv = document.createElement('canvas'), gl = null;
       try { gl = cv.getContext('webgl2', { premultipliedAlpha: true, antialias: false, depth: false, stencil: false }); } catch (e) {}
       if (!gl) { noGL = true; return null; }
-      var sh = function (type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
-      var vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS), pr = gl.createProgram();
-      if (!vs || !fs) { noGL = true; return null; }
-      gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
-      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { noGL = true; return null; }
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);   // um triângulo que cobre tudo
-      var at = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-      gl.useProgram(pr);
-      var u = {};
-      ['R', 'C', 'B', 'S', 'T', 'ON', 'HV', 'D', 'RAD', 'E', 'X', 'K0', 'K1', 'K2'].forEach(function (k) { u[k] = gl.getUniformLocation(pr, k); });
-      cv.className = 'acard__fire'; cv.setAttribute('aria-hidden', 'true');
+      var sh = function (type, src) { var x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); return x; };
+      var pr = gl.createProgram();
+      gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+      // onde dá, a compilação corre em paralelo e a página não espera por ela (KHR_parallel_shader_compile)
+      GLR = { cv: cv, gl: gl, pr: pr, par: gl.getExtension('KHR_parallel_shader_compile'), ready: false, lost: false, box: null, dpr: 0 };
+      cv.className = 'acard__fire'; cv.setAttribute('aria-hidden', 'true'); cv.hidden = true;
       section.appendChild(cv);
-      var slot = { cv: cv, gl: gl, u: u, busy: true, lost: false };
-      cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); slot.lost = true; noGL = true; });
-      pool.push(slot);
-      return slot;
+      cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); GLR.lost = true; noGL = true; });
+      return GLR;
     };
+    // termina de montar (se a compilação não acabou, espera por ela): os uniformes, o quadrado e a mistura das cores
+    var readyGL = function () {
+      var R = makeGL();
+      if (!R || R.lost) return null;
+      if (R.ready) return R;
+      var gl = R.gl;
+      if (!gl.getProgramParameter(R.pr, gl.LINK_STATUS)) { noGL = true; R.lost = true; return null; }
+      gl.useProgram(R.pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);      // os cantos do fogo
+      var at = gl.getAttribLocation(R.pr, 'a'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+      R.u = {};
+      ['L', 'O', 'P', 'V', 'A', 'Q', 'C', 'B', 'S', 'T', 'ON', 'HV', 'RAD', 'E', 'X', 'K0', 'K1', 'K2'].forEach(function (k) { R.u[k] = gl.getUniformLocation(R.pr, k); });
+      // um fogo por cima do outro (as cores do shader já vêm multiplicadas pela transparência, como no canvas de antes)
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0);
+      R.ready = true;
+      return R;
+    };
+    // De antemão, com a página parada: cria o contexto e manda compilar; numa volta seguinte (quando a compilação acabou),
+    // termina de montar e desenha uma vez, num canvas de 1 pixel (a placa de vídeo termina de preparar o programa ali, e
+    // não no primeiro mouse ou clique)
+    var idle = function (fn) { if (window.requestIdleCallback) requestIdleCallback(fn, { timeout: 1500 }); else setTimeout(fn, 300); };
+    var warm = function () {
+      var R = makeGL();
+      if (!R || R.ready) return;
+      (function done() {
+        if (R.ready || R.lost) return;
+        if (R.par && !R.gl.getProgramParameter(R.pr, R.par.COMPLETION_STATUS_KHR)) { idle(done); return; }
+        if (!readyGL()) return;
+        var gl = R.gl; R.cv.width = R.cv.height = 1; gl.viewport(0, 0, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        R.box = null;
+      })();
+    };
+    if (document.readyState === 'complete') idle(warm); else window.addEventListener('load', function () { idle(warm); }, { once: true });
 
     // ----- a reserva: o fogo de partículas, sem a placa de vídeo -----
     var sprites = {};
@@ -274,11 +312,10 @@
     var fireOf = function (li, color) {
       for (var i = 0; i < fires.length; i++) if (fires[i].li === li) { if (color) paintWith(fires[i], color); return fires[i]; }
       var hex = color || li.style.getPropertyValue('--c') || '#f3f2ef';
-      var f = { li: li, on: 0, v: 0, goal: 0, w: 0, h: 0, dpr: 1, gone: false, lock: 0 };
+      var f = { li: li, on: 0, v: 0, goal: 0, w: 0, h: 0, dpr: 1, gone: false, lock: 0, n: ++fireN };
       paintWith(f, hex);
-      f.slot = glSlot();
-      if (f.slot) f.cv = f.slot.cv;
-      else {
+      f.gl = !!readyGL();
+      if (!f.gl) {
         f.cv = document.createElement('canvas'); f.cv.className = 'acard__fire'; f.cv.setAttribute('aria-hidden', 'true');
         section.appendChild(f.cv);
         f.ctx = f.cv.getContext('2d'); f.parts = []; f.carry = 0; f.img = sprite(hex);
@@ -286,7 +323,7 @@
       fires.push(f);
       return f;
     };
-    var drop = function (f) { if (f.slot) { f.slot.busy = false; f.cv.hidden = true; } else f.cv.remove(); };
+    var drop = function (f) { if (!f.gl && f.cv) f.cv.remove(); };
     // O canvas acompanha o cartão (se a grade mudar de lugar, ele vai junto). Em duas voltas: primeiro todas as medidas
     // (gauge), depois todas as escritas (place), e só do que mudou. Antes, cada fogo media e escrevia em seguida: com três
     // cartões queimando, o navegador refazia o layout três vezes por quadro.
@@ -313,9 +350,10 @@
     };
     var place = function (f) {
       var m = f.m; if (!m || f.gone) return;
-      // queimando, o fogo cobre o cartão inteiro: 1,5 pixel por pixel da tela basta (as bordas da chama continuam firmes)
-      // e é bem menos conta para a placa de vídeo do que 2
-      var w = m.w + 2 * SIDE, h = m.h + ABOVE + BELOW, dpr = Math.min(window.devicePixelRatio || 1, f.slot && !f.b ? 2 : 1.5);
+      f.w = m.w; f.h = m.h; f.left = m.left;
+      if (f.gl) return;                  // os fogos da placa de vídeo vão todos no canvas só (paintAll)
+      // as partículas (sem a placa de vídeo): o canvas do fogo acompanha o cartão
+      var w = m.w + 2 * SIDE, h = m.h + ABOVE + BELOW, dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       var B = m.tilt && m.box, key = m.x.toFixed(1) + ' ' + m.y.toFixed(1) + ' ' + w + ' ' + h + ' ' + m.row + ' ' + (m.tilt || 0) + (B ? ' ' + B.map(Math.round).join(' ') : '');
       if (key !== f.key) {
         f.key = key;
@@ -333,20 +371,69 @@
       if (f.cv.width !== Math.round(w * dpr) || f.cv.height !== Math.round(h * dpr)) { f.cv.width = Math.round(w * dpr); f.cv.height = Math.round(h * dpr); }
       f.w = m.w; f.h = m.h; f.left = m.left; f.dpr = f.cv.width / w;
     };
-    var paint = function (f, now) {
-      var g = f.slot.gl, u = f.slot.u;
-      g.viewport(0, 0, f.cv.width, f.cv.height);
-      g.uniform2f(u.R, f.w + 2 * SIDE, f.h + ABOVE + BELOW);
-      g.uniform4f(u.C, SIDE, BELOW, SIDE + f.w, BELOW + f.h);      // o cartão, com o y para cima
-      g.uniform1f(u.T, ((now - t0) / 1000) % 600);
-      g.uniform1f(u.ON, Math.max(0, f.on)); g.uniform1f(u.D, f.dpr);
-      g.uniform1f(u.HV, f.b ? Math.max(0, f.b.hv * (1 - (now - f.b.t0) / 450)) : 0); g.uniform1f(u.RAD, f.rad != null ? f.rad : RADIUS);
-      g.uniform1f(u.E, f.b ? 1 : 0); g.uniform1f(u.X, f.front == null ? -1e5 : f.front - f.left);
-      var st = f.st || { R: -1e4, CH: 0 }, bb = f.b || { ix: 0, slope: 0, seed: [0, 0, 0] };
-      g.uniform4f(u.B, st.R, st.CH, bb.ix, bb.slope); g.uniform3f(u.S, bb.seed[0], bb.seed[1], bb.seed[2]);
-      g.uniform3f(u.K0, f.k0[0], f.k0[1], f.k0[2]); g.uniform3f(u.K1, f.k1[0], f.k1[1], f.k1[2]); g.uniform3f(u.K2, f.k2[0], f.k2[1], f.k2[2]);
-      g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
-      g.drawArrays(g.TRIANGLES, 0, 3);
+    // a caixa de um fogo (o cartão com a folga em volta), em px da seção, já girada com o cartão
+    var boxOf = function (m) {
+      var W = m.w + 2 * SIDE, H = m.h + ABOVE + BELOW;
+      if (!m.tilt) return [m.x, m.y, m.x + W, m.y + H];
+      var t = m.tilt * Math.PI / 180, c = Math.cos(t), sn = Math.sin(t), px = m.x + SIDE + m.w / 2, py = m.y + ABOVE + m.h / 2, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      [[m.x, m.y], [m.x + W, m.y], [m.x, m.y + H], [m.x + W, m.y + H]].forEach(function (q) {
+        var dx = q[0] - px, dy = q[1] - py, X = px + c * dx - sn * dy, Y = py + sn * dx + c * dy;
+        x0 = Math.min(x0, X); y0 = Math.min(y0, Y); x1 = Math.max(x1, X); y1 = Math.max(y1, Y);
+      });
+      return [x0, y0, x1, y1];
+    };
+    // Se a máquina não der conta (vários quadros seguidos de mais de 30 ms com fogo), a resolução do fogo cai um degrau,
+    // até 60%: o desenho é o mesmo, um pouco menos nítido, e anda liso. Só desce (e fica guardada para a próxima visita).
+    var scale = 1, slow = 0;
+    try { scale = Math.max(0.6, Math.min(1, Number(localStorage.getItem('hr-fire-scale')) || 1)); } catch (e) {}
+    var paintAll = function (now, dt) {
+      var R = GLR, gl = R.gl, todo = [], x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, hot = false;
+      for (var i = 0; i < fires.length; i++) {
+        var f = fires[i], m = f.m;
+        if (!f.gl || !m) continue;
+        var bx = boxOf(m), Q = m.box;
+        if (Q) bx = [Math.max(bx[0], Q[0]), Math.max(bx[1], Q[1]), Math.min(bx[2], Q[2]), Math.min(bx[3], Q[3])];      // dentro da faixa da parede
+        if (bx[2] <= bx[0] || bx[3] <= bx[1]) continue;
+        todo.push(f); if (f.b) hot = true;
+        x0 = Math.min(x0, bx[0]); y0 = Math.min(y0, bx[1]); x1 = Math.max(x1, bx[2]); y1 = Math.max(y1, bx[3]);
+      }
+      if (!todo.length) { if (!R.cv.hidden) { gl.clear(gl.COLOR_BUFFER_BIT); R.cv.hidden = true; } R.box = null; return; }
+      // a resolução: com o mouse, até 2 pixels por pixel da tela; queimando, 1,5 (a borda da chama continua firme)
+      var dpr = Math.min(window.devicePixelRatio || 1, hot ? 1.5 : 2) * scale;
+      // a caixa do canvas: a dos fogos, com folga; só muda quando um fogo sai dela, ou quando ela ficou grande demais
+      var b = R.box, need = [Math.floor(x0), Math.floor(y0), Math.ceil(x1), Math.ceil(y1)];
+      if (!b || R.dpr !== dpr || need[0] < b[0] || need[1] < b[1] || need[2] > b[2] || need[3] > b[3] || (b[2] - b[0]) * (b[3] - b[1]) > 2.2 * (need[2] - need[0] + 96) * (need[3] - need[1] + 96)) {
+        b = R.box = [need[0] - 48, need[1] - 48, need[2] + 48, need[3] + 48]; R.dpr = dpr;
+        var cs = R.cv.style; cs.left = b[0] + 'px'; cs.top = b[1] + 'px'; cs.width = (b[2] - b[0]) + 'px'; cs.height = (b[3] - b[1]) + 'px';
+        R.cv.width = Math.max(1, Math.round((b[2] - b[0]) * dpr)); R.cv.height = Math.max(1, Math.round((b[3] - b[1]) * dpr));
+      }
+      R.cv.hidden = false;
+      var u = R.u;
+      gl.viewport(0, 0, R.cv.width, R.cv.height);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform2f(u.V, b[2] - b[0], b[3] - b[1]);
+      gl.uniform1f(u.T, ((now - t0) / 1000) % 600);
+      // O fogo fica na frente dos cartões: as chamas de um cartão passam por cima do cartão de cima. O próprio cartão não
+      // é coberto: o fogo de passar o mouse só é desenhado fora dele. E o fogo de uma fileira mais de baixo, desenhado
+      // depois, fica na frente do da fileira de cima (no celular, cada cartão é uma fileira).
+      todo.sort(function (p, q) { return p.m.row - q.m.row || p.n - q.n; });
+      todo.forEach(function (f) {
+        var m = f.m, Q = m.box;
+        gl.uniform2f(u.L, m.w + 2 * SIDE, m.h + ABOVE + BELOW); gl.uniform2f(u.O, m.x - b[0], m.y - b[1]);
+        gl.uniform2f(u.P, SIDE + m.w / 2, ABOVE + m.h / 2); gl.uniform1f(u.A, (m.tilt || 0) * Math.PI / 180);
+        if (Q) gl.uniform4f(u.Q, Q[0] - b[0], Q[1] - b[1], Q[2] - b[0], Q[3] - b[1]); else gl.uniform4f(u.Q, -1e6, -1e6, 1e6, 1e6);
+        gl.uniform4f(u.C, SIDE, BELOW, SIDE + f.w, BELOW + f.h);      // o cartão, com o y para cima
+        gl.uniform1f(u.ON, Math.max(0, f.on));
+        gl.uniform1f(u.HV, f.b ? Math.max(0, f.b.hv * (1 - (now - f.b.t0) / 450)) : 0); gl.uniform1f(u.RAD, f.rad != null ? f.rad : RADIUS);
+        gl.uniform1f(u.E, f.b ? 1 : 0); gl.uniform1f(u.X, f.front == null ? -1e5 : f.front - f.left);
+        var st = f.st || { R: -1e4, CH: 0 }, bb = f.b || { ix: 0, slope: 0, seed: [0, 0, 0] };
+        gl.uniform4f(u.B, st.R, st.CH, bb.ix, bb.slope); gl.uniform3f(u.S, bb.seed[0], bb.seed[1], bb.seed[2]);
+        gl.uniform3f(u.K0, f.k0[0], f.k0[1], f.k0[2]); gl.uniform3f(u.K1, f.k1[0], f.k1[1], f.k1[2]); gl.uniform3f(u.K2, f.k2[0], f.k2[1], f.k2[2]);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      });
+      if (dt > 0.03) {
+        if (++slow > 14 && scale > 0.6) { scale = Math.max(0.6, Math.round((scale - 0.2) * 10) / 10); slow = 0; try { localStorage.setItem('hr-fire-scale', String(scale)); } catch (e) {} }
+      } else slow = Math.max(0, slow - 1);
     };
     // ----- a queima de um cartão (HRFire.burnAway) -----
     // A frente do fogo sobe a partir do ponto onde acendeu (no pé do cartão), cada vez mais rápido, e desce para os lados
@@ -385,9 +472,10 @@
       }
       for (i = fires.length - 1; i >= 0; i--) {                      // depois, as escritas e o desenho
         f = fires[i];
-        if (f.slot && f.slot.lost) { endBurn(f); drop(f); fires.splice(i, 1); continue; }
+        if (f.gl && (!GLR || GLR.lost)) { endBurn(f); drop(f); fires.splice(i, 1); continue; }
         try { tick(f, now, dt); } catch (err) { endBurn(f); drop(f); fires.splice(fires.indexOf(f), 1); }
       }
+      if (GLR && GLR.ready && !GLR.lost) try { paintAll(now, dt); } catch (err) { GLR.lost = true; noGL = true; }
       if (fires.length) fireRaf = requestAnimationFrame(burn); else fireLast = 0;
     };
     // a queima de um fogo terminou (ou foi interrompida): o cartão some e a promessa dele se cumpre
@@ -408,8 +496,8 @@
       // a mola: acende com um impulso (passa um pouco do tamanho e volta) e apaga encolhendo (queimando, mais devagar)
       f.v += ((f.goal - f.on) * (f.b ? 40 : 90) - f.v * (f.b ? 11 : 13)) * dt; f.on += f.v * dt;
       if (f.on < 0) { f.on = 0; f.v = 0; }
-      var alive = f.slot ? (paint(f, now), true) : dots(f, now, dt);
-      if (!f.goal && f.on < 0.004 && Math.abs(f.v) < 0.02 && (f.slot || !alive)) { drop(f); fires.splice(fires.indexOf(f), 1); }
+      var alive = f.gl ? true : dots(f, now, dt);          // os da placa de vídeo, todos juntos depois (paintAll)
+      if (!f.goal && f.on < 0.004 && Math.abs(f.v) < 0.02 && (f.gl || !alive)) { drop(f); fires.splice(fires.indexOf(f), 1); }
     };
     var ignite = function (li, on) {
       var f = on ? fireOf(li) : fires.filter(function (x) { return x.li === li; })[0];

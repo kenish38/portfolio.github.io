@@ -35,4 +35,4 @@ Roblox Studio, Blender, ZBrush, Substance 3D Painter, Substance 3D Designer, Sub
 
 ## Work
 
-Work samples are being added to the portfolio. Ask for examples on Discord.
+- [Cartoon Restaurant Kitchen](https://henriquerocha.dev.br/w/mx81bk520): Environments, Dec 3, 2026, tags: cartoon, low poly, showcase. A kitchen built completely from scratch in 3 hours. I did everything you see in the scene: blockout, asset modeling, map assembly, composition, lighting, and VFX. There are 66 different assets and 140 objects spread throughout the scene, from the sink full of foam and the stack of dishes to the dish cart, shelves, ventilation ducts, and puddles on the floor. The environment was designed to feel calm and a little nostalgic, with warm wood, pastel-colored tiles, and soft light coming in through the window. A short project made to showcase both quality and speed. It also includes a 360° image so you can explore the entire kitchen. Images: https://henriquerocha.dev.br/media/1-cozinha-360-mx81bk520.webp https://henriquerocha.dev.br/media/2-cozinha-mx81d0jy1.webp

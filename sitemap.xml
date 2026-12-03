@@ -4,6 +4,8 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://henriquerocha.dev.br/</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-03</lastmod>
+    <image:image><image:loc>https://henriquerocha.dev.br/media/1-cozinha-360-mx81bk520.webp</image:loc></image:image>
+    <image:image><image:loc>https://henriquerocha.dev.br/media/2-cozinha-mx81d0jy1.webp</image:loc></image:image>
   </url>
 </urlset>

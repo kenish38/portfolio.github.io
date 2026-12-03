@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="../img/favicon.svg?v=e27b727f">
   <link rel="preload" href="../fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../fonts/bodoni-moda-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="admin.css?v=9d676d35">
+  <link rel="stylesheet" href="admin.css?v=cad99e19">
 </head>
 <body>
   <!--
@@ -168,8 +168,8 @@
         <div class="row__grid">
           <label>Título em inglês <input type="text" class="row__title" maxlength="90" placeholder="Forest map: modeling and lighting"></label>
           <label>Título em português <input type="text" class="row__title-pt" maxlength="90" placeholder="Mapa de floresta: modelagem e iluminação"></label>
-          <label>Descrição em inglês <span>(opcional)</span> <textarea class="row__desc" maxlength="240" rows="2" placeholder="What it is, what I did, the tools."></textarea></label>
-          <label>Descrição em português <span>(opcional)</span> <textarea class="row__desc-pt" maxlength="240" rows="2" placeholder="O que é, o que eu fiz, as ferramentas."></textarea></label>
+          <label class="row__desc-field">Descrição em inglês <span>(opcional, até 2000 letras: aparece embaixo do título, na página do trabalho)</span> <textarea class="row__desc" maxlength="2000" rows="3" placeholder="What it is, what I did, the tools."></textarea></label>
+          <label class="row__desc-field">Descrição em português <span>(opcional, até 2000 letras)</span> <textarea class="row__desc-pt" maxlength="2000" rows="3" placeholder="O que é, o que eu fiz, as ferramentas."></textarea></label>
           <label class="row__kind-field">Categoria <select class="row__kind"></select></label>
           <!-- a data do trabalho (para um antigo, a de quando foi feito): ao trocar, ele vai para o lugar dela na lista -->
           <label class="row__date-field">Data do trabalho <span>(vai para o lugar da data na lista)</span> <input type="date" class="row__date" min="2000-01-01"></label>
@@ -204,7 +204,7 @@
     </li>
   </template>
 
-  <script src="share.js?v=c36aa85b"></script>
-  <script src="admin.js?v=b54c8aad"></script>
+  <script src="share.js?v=a4113bd9"></script>
+  <script src="admin.js?v=5611c777"></script>
 </body>
 </html>

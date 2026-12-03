@@ -51,24 +51,5 @@
       "en": "AI Engineering"
     }
   ],
-  "items": [
-    {
-      "type": "image",
-      "src": "media/teste-baseplate-360-8k-mx6w8d9g0.webp",
-      "thumb": "media/teste-baseplate-360-8k-mx6w8d9g0-mini.webp",
-      "title": "Baseplate 360 8K",
-      "date": "2026-12-02",
-      "tags": [
-        "Test"
-      ],
-      "id": "mx6w8d9g0",
-      "orig": {
-        "w": 8192,
-        "h": 4096,
-        "px": "a3bf34db4351c86b7ac43e375bc2a1876fa1aa69757cf45413a6b883b5e7e724",
-        "file": "43c036b5e8d39abfdd95989b2091db333dfc0b4cac9f08e6cfbea3ff7f8b7f60"
-      },
-      "pano": true
-    }
-  ]
+  "items": []
 }

@@ -112,9 +112,10 @@ Se aparecer emenda, a causa costuma ser uma destas:
 
 ## 5. Subir no site
 
-(A vista 360° do site e o painel ainda estão sendo terminados; quando estiverem no ar, é assim.) Suba o `360.png` pelo painel, como um trabalho comum ou como foto extra de um trabalho. O painel reconhece a proporção
+Suba o `360.png` pelo painel, como um trabalho comum ou como foto extra de um trabalho. O painel reconhece a proporção
 2 por 1, marca a imagem como 360° e faz sozinho a miniatura do cartão, com a vista da frente. No site, o cartão ganha a
-etiqueta 3D.
+etiqueta 3D. A caixa "Imagens 2 por 1 são vistas 360°", logo abaixo da área de envio, vem marcada; desmarque só
+para mandar uma foto comum que seja 2 por 1.
 
 Um trabalho pode ter até 4 imagens. Dá para pôr vários pontos do mesmo mapa (a entrada, o meio, o alto de uma torre)
 ou misturar 360° com fotos comuns.

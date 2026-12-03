@@ -26,6 +26,13 @@
   // maior: numa foto larga, a miniatura ficava com uns 500 px de altura e borrava no cartão.
   // (js/page.js repete esta conta, em thumbSize, para saber antes de baixar se a miniatura basta: mudou aqui, mude lá)
   var THUMB_SHORT = 900, THUMB_LONG = 2000;
+  // A imagem 360° (equirretangular: a volta inteira na largura, do céu ao chão na altura; ver tools/360/TUTORIAL.md): é a que
+  // tem exatamente 2 por 1 e pelo menos PANO_MIN px de largura (com a caixa "Imagens 2 por 1 são vistas 360°" marcada). Ela
+  // vai inteira até PANO_FULL px (3840 dão a volta inteira e o meio fica mole; 8192 é o que a vista 360° do site usa no
+  // computador). A miniatura dela é a vista da frente, sem a distorção: 1600 x 900, com PANO_VFOV graus de campo de visão na
+  // altura (js/pano.js começa a câmera exatamente nela: mudou aqui, mude lá).
+  var PANO_MIN = 1024, PANO_FULL = 8192, PANO_VFOV = 70, PANO_W = 1600, PANO_H = 900;
+  function isPanoSize(w, h) { return w === 2 * h && w >= PANO_MIN; }
   function thumbSide(src) {
     var w = src.videoWidth || src.naturalWidth || src.width, h = src.videoHeight || src.naturalHeight || src.height;
     return Math.round(Math.max(w, h) * Math.min(1, THUMB_SHORT / Math.min(w, h), THUMB_LONG / Math.max(w, h)));
@@ -90,6 +97,8 @@
   function $(sel, el) { return (el || document).querySelector(sel); }
   var loginEl = $('#login'), panelEl = $('#panel'), barEl = $('.bar'), outBtn = $('.top__out'), waitEl = $('.wait'), howEl = $('.how');
   var form = $('.login__form'), tokenIn = $('#token'), loginMsg = $('.login__form .msg');
+  var panoIn = $('#pano-auto');
+  function panoOn() { return !panoIn || panoIn.checked; }
   var rememberIn = $('#remember'), dropEl = $('.drop'), filesIn = $('#files'), filesMsg = $('.msg--files'), listEl = $('.list'), noneEl = $('.none');
   var stateEl = $('.bar__state'), meterEl = $('.bar__meter'), meterFill = $('.bar__meter i'), publishBtn = $('.bar__publish'), discardBtn = $('.bar__discard');
   var tubeForm = $('.tube'), tubeIn = $('#tube'), tubeMsg = $('.msg--tube'), rowTpl = $('#row');
@@ -163,10 +172,12 @@
     var tg = tagsOf(it.tags); if (tg.length) o.tags = tg;
     o.id = HRShare.idOf(it);     // o link do trabalho e a prévia dele (ver admin/share.js); trocar as imagens não muda
     var or = origOf(it.orig); if (or) o.orig = or;     // o registro do original (ver "O original")
+    if (it.pano && o.type === 'image') o.pano = true;  // a imagem é uma 360° (o site abre a vista 360°)
     // fotos extras do trabalho: só imagens que estão em media/
     var more = (Array.isArray(it.more) ? it.more : []).filter(function (m) { return m && mine(m.src); }).map(function (m) {
       var x = { src: m.src }; if (mine(m.thumb)) x.thumb = m.thumb;
       var mo = origOf(m.orig); if (mo) x.orig = mo;
+      if (m.pano) x.pano = true;
       return x;
     });
     if (more.length) o.more = more;
@@ -307,6 +318,31 @@
       return jpeg();
     }).then(function (b) { if (!b) throw new Error('não consegui converter a imagem'); return b; });
   }
+  // A vista da frente de uma imagem 360° (a miniatura dela): para cada pixel, a direção da câmera (olhando para a frente, o
+  // meio da imagem) e o ponto da imagem 360° nessa direção, com a mistura dos 4 pixels em volta. A imagem é lida antes
+  // reduzida para uns 4800 px de largura (no meio da vista, 1 pixel dela por pixel da miniatura).
+  function panoFront(img) {
+    var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, k = Math.min(1, 4800 / w);
+    var sw = Math.round(w * k), sh = Math.round(h * k), cv = document.createElement('canvas'), g;
+    cv.width = sw; cv.height = sh; g = cv.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, sw, sh);
+    var src = g.getImageData(0, 0, sw, sh).data, out = document.createElement('canvas'), o, od;
+    out.width = PANO_W; out.height = PANO_H; o = out.getContext('2d'); od = o.createImageData(PANO_W, PANO_H);
+    var t = Math.tan(PANO_VFOV * Math.PI / 360), d = od.data, i = 0;
+    for (var y = 0; y < PANO_H; y++) {
+      var Y = (1 - (y + 0.5) / PANO_H * 2) * t;
+      for (var x = 0; x < PANO_W; x++, i += 4) {
+        var X = ((x + 0.5) / PANO_W * 2 - 1) * t * PANO_W / PANO_H, n = Math.sqrt(X * X + Y * Y + 1);
+        var fx = (Math.atan2(X / n, 1 / n) / (2 * Math.PI) + 0.5) * sw - 0.5, fy = (0.5 - Math.asin(Y / n) / Math.PI) * sh - 0.5;
+        var x0 = Math.floor(fx), y0 = Math.max(0, Math.min(sh - 1, Math.floor(fy))), x1 = (x0 + 1 + sw) % sw, y1 = Math.min(sh - 1, y0 + 1);
+        var ax = fx - x0, ay = fy - Math.floor(fy); x0 = (x0 + sw) % sw;
+        var a = (y0 * sw + x0) * 4, b = (y0 * sw + x1) * 4, c = (y1 * sw + x0) * 4, e = (y1 * sw + x1) * 4;
+        for (var ch = 0; ch < 3; ch++) d[i + ch] = (src[a + ch] * (1 - ax) + src[b + ch] * ax) * (1 - ay) + (src[c + ch] * (1 - ax) + src[e + ch] * ax) * ay;
+        d[i + 3] = 255;
+      }
+    }
+    o.putImageData(od, 0, 0);
+    return out;
+  }
   function ext(blob) { return blob.type === 'image/webp' ? '.webp' : blob.type === 'image/png' ? '.png' : blob.type === 'image/gif' ? '.gif' : '.jpg'; }
 
   // ---------- O original: os pixels do arquivo, guardados sem mudar nada ----------
@@ -405,11 +441,12 @@
   //   o resto (AVIF, BMP...): WebP sem perda.
   // Depois, confere: o arquivo pronto, aberto de novo, tem de dar a mesma impressão do original. Passando do FULL, a imagem é
   // reduzida (e a conferência avisa que não é mais a original).
-  function fullOf(file, img, orig) {
-    var reduce = Math.max(orig.w, orig.h) > FULL, keep = !reduce && (/^image\/(webp|jpeg)$/.test(file.type) || (file.type === 'image/png' && orig.semi));
+  function fullOf(file, img, orig, max) {
+    max = max || FULL;
+    var reduce = Math.max(orig.w, orig.h) > max, keep = !reduce && (/^image\/(webp|jpeg)$/.test(file.type) || (file.type === 'image/png' && orig.semi));
     function same(blob) { return printOf(blob).then(function (p) { return p.px === orig.px && p.w === orig.w && p.h === orig.h; }, function () { return false; }); }
     function canvas() {
-      return shrink(img, FULL).then(function (b) {
+      return shrink(img, max).then(function (b) {
         if (reduce) return { blob: b, check: 'reduced' };
         return same(b).then(function (ok) {
           if (ok) return { blob: b, check: 'ok' };
@@ -569,10 +606,13 @@
       return digest(p.data).then(function (px) {
         p = null;                                   // os pixels já viraram a impressão: libera a memória antes de preparar
         var orig = { w: img.naturalWidth || img.width, h: img.naturalHeight || img.height, px: px, semi: semi };
-        return (gif ? Promise.resolve({ blob: file, check: 'ok' }) : fullOf(file, img, orig)).then(function (got) {
+        var pano = !gif && panoOn() && isPanoSize(orig.w, orig.h), front = pano ? panoFront(img) : null;
+        return (gif ? Promise.resolve({ blob: file, check: 'ok' }) : fullOf(file, img, orig, pano ? PANO_FULL : FULL)).then(function (got) {
           var full = got.blob;
-          // a impressão do arquivo que vai para o site, só quando ele tem os pixels do original
-          return Promise.all([shrink(img, thumbSide(img)), opts.cover ? ogShot(img) : null, got.check === 'ok' ? bytes(full).then(digest) : null]).then(function (r) {
+          if (pano) it.pano = true;
+          // a impressão do arquivo que vai para o site, só quando ele tem os pixels do original; numa imagem 360°, a miniatura
+          // e a prévia do link saem da vista da frente
+          return Promise.all([front ? shrink(front, PANO_W) : shrink(img, thumbSide(img)), opts.cover ? ogShot(front || img) : null, got.check === 'ok' ? bytes(full).then(digest) : null]).then(function (r) {
             var small = r[0];
             it.src = base + ext(full); it.thumb = base + '-mini' + ext(small);
             it._files.push({ path: it.src, blob: full }, { path: it.thumb, blob: small });
@@ -638,7 +678,7 @@
     }, function (x) {
       it.more = it.more || [];
       if (it.more.length >= MAX_PICS - 1) { if (x._url) URL.revokeObjectURL(x._url); cut++; return; }   // outra leva já encheu o trabalho
-      it.more.push({ src: x.src, thumb: x.thumb, orig: x.orig, _check: x._check, _files: x._files, _url: x._url, _new: true });
+      it.more.push({ src: x.src, thumb: x.thumb, orig: x.orig, pano: !!x.pano, _check: x._check, _files: x._files, _url: x._url, _new: true });
     }).then(function () {
       if (cut) { filesMsg.className = 'msg msg--files'; filesMsg.textContent = (filesMsg.textContent ? filesMsg.textContent + '\n' : '') + 'Cada trabalho tem até ' + MAX_PICS + ' imagens: ' + (cut > 1 ? cut + ' fotos ficaram de fora.' : '1 foto ficou de fora.'); }
     });
@@ -757,8 +797,10 @@
       var cat = cats.filter(function (c) { return c.id === it.kind; })[0];
       if (cat) bit(cat.pt || cat.en);
       if ((it.more || []).length) bit((it.more.length + 1) + ' fotos');
+      var panos = (it.pano ? 1 : 0) + (it.more || []).filter(function (m) { return m.pano; }).length;
       function tag(text) { var b = document.createElement('b'); b.textContent = text; meta.appendChild(b); }
       if (i === 0) tag('Destaque');
+      if (panos) tag(panos > 1 ? panos + ' vistas 360°' : 'Vista 360°');
       var sent = dateOf(it); if (sent) bit(sent.split('-').reverse().join('/'));
       var tagBit = document.createElement('span'); meta.appendChild(tagBit);       // as tags (atualizadas ao mexer nelas, ver drawTags)
       if (it._new) { tag('Novo'); it._files.forEach(function (f) { size += f.blob.size; }); if (size) bit(mb(size)); }
@@ -845,7 +887,7 @@
       var moreEl = $('.row__more', row), addIn = $('.row__files', row);
       (it.more || []).forEach(function (m, k) {
         var w = document.createElement('div'), img = document.createElement('img'), x = document.createElement('button');
-        w.className = 'row__x' + (m._new ? ' is-new' : '');
+        w.className = 'row__x' + (m._new ? ' is-new' : '') + (m.pano ? ' is-pano' : '');
         img.alt = ''; img.loading = 'lazy'; img.src = m._url || RAW + (m.thumb || m.src);
         // a foto também "atende" ao toque, sem fazer nada: sem isso, o celular puxa para o × ao lado um toque que caiu na foto
         img.addEventListener('click', function () {});
@@ -1171,10 +1213,10 @@
       var cover = made[0];
       if (!it._new && !it._redo) { [it.src, it.thumb, it.poster].forEach(gone); (it.more || []).forEach(function (m) { if (!m._new) [m.src, m.thumb].forEach(gone); }); }
       revoke(it);
-      it.type = cover.type; it.src = cover.src; it.thumb = cover.thumb; it.poster = cover.poster; it.id = id;
+      it.type = cover.type; it.src = cover.src; it.thumb = cover.thumb; it.poster = cover.poster; it.id = id; it.pano = !!cover.pano;
       it.orig = cover.orig; it._check = cover._check;
       it._files = cover._files; it._url = cover._url;
-      it.more = made.slice(1).map(function (x) { return { src: x.src, thumb: x.thumb, orig: x.orig, _check: x._check, _files: x._files, _url: x._url, _new: true }; });
+      it.more = made.slice(1).map(function (x) { return { src: x.src, thumb: x.thumb, orig: x.orig, pano: !!x.pano, _check: x._check, _files: x._files, _url: x._url, _new: true }; });
       if (!it._new) it._redo = true;
       note = null; render();
     });

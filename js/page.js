@@ -88,9 +88,14 @@
       shownItems.forEach(function (item, n) {
         var more = extras(item);
         slides.push({ item: item, n: n, k: 0, of: more.length + 1, media: item });
-        more.forEach(function (m, k) { slides.push({ item: item, n: n, k: k + 1, of: more.length + 1, media: { type: 'image', src: m.src } }); });
+        more.forEach(function (m, k) { slides.push({ item: item, n: n, k: k + 1, of: more.length + 1, media: { type: 'image', src: m.src, thumb: m.thumb, pano: !!m.pano } }); });
       });
     }
+    // Uma imagem 360° (o painel marca "pano": a imagem equirretangular, 2 por 1; a miniatura dela é a vista da frente): no
+    // visualizador ela abre como vista 360° (js/pano.js), e o cartão fica sempre com a miniatura (a imagem 360° inteira é
+    // distorcida e pesada). has3d: o trabalho tem alguma imagem 360° (a etiqueta 3D).
+    function isPano(m) { return !!(m && m.pano && m.type !== 'video' && m.type !== 'youtube'); }
+    function has3d(item) { return isPano(item) || extras(item).some(function (m) { return m.pano; }); }
     function cover(item) { return item.type === 'youtube' && !item.poster ? 'https://i.ytimg.com/vi/' + ytId(item.src) + '/hqdefault.jpg' : item.thumb || item.poster || item.src; }
 
     // ---------- O link de cada trabalho ----------
@@ -226,6 +231,11 @@
       } catch (e) {}
     }
     // a tira de miniaturas do visualizador: as imagens do trabalho da vez, com a atual marcada
+    function clearStage() {
+      var c = boxStage.firstChild;
+      if (c && c.hrPano) { c.hrPano.destroy(); c.hrPano = null; }
+      boxStage.textContent = '';
+    }
     function fillStrip(sl) {
       strip.textContent = '';
       var many = sl.of > 1;
@@ -234,8 +244,9 @@
       var first = slides.indexOf(sl) - sl.k;
       for (var k = 0; k < sl.of; k++) (function (k) {
         var b = document.createElement('button'), im = document.createElement('img'), src = k ? (extras(sl.item)[k - 1].thumb || extras(sl.item)[k - 1].src) : cover(sl.item);
-        b.type = 'button'; b.className = 'lightbox__thumb' + (k === sl.k ? ' is-on' : '');
-        b.setAttribute('aria-label', (pt() ? 'Foto ' : 'Photo ') + (k + 1) + (pt() ? ' de ' : ' of ') + sl.of);
+        var pk = k ? !!extras(sl.item)[k - 1].pano : isPano(sl.item);
+        b.type = 'button'; b.className = 'lightbox__thumb' + (k === sl.k ? ' is-on' : '') + (pk ? ' is-pano' : '');
+        b.setAttribute('aria-label', (pt() ? 'Foto ' : 'Photo ') + (k + 1) + (pt() ? ' de ' : ' of ') + sl.of + (pk ? ' (360°)' : ''));
         if (k === sl.k) b.setAttribute('aria-current', 'true');
         im.src = src; im.alt = ''; b.appendChild(im);
         b.addEventListener('click', function () { if (k !== sl.k) open(first + k, { dir: k > sl.k ? 1 : -1 }); });
@@ -301,9 +312,16 @@
       how = how || {};
       var sl = slides[s], item = sl.item, media = sl.media, was = box.open && !closing; shown = s;
       if (closing) { closing = false; box.classList.remove('is-closing'); }
-      boxStage.textContent = '';
-      var el = document.createElement(media.type === 'youtube' ? 'iframe' : media.type === 'video' ? 'video' : 'img');
-      if (media.type === 'youtube') {      // o player do YouTube só é carregado aqui, quando o visitante abre o vídeo
+      clearStage();
+      var pano = isPano(media) && window.HRPano, el = document.createElement(pano ? 'div' : media.type === 'youtube' ? 'iframe' : media.type === 'video' ? 'video' : 'img');
+      if (pano) {
+        // a vista 360°: abre depois que o visualizador aparece (ela mede a caixa); a miniatura (a vista da frente) aparece
+        // na hora, e a câmera começa nela
+        el.className = 'pano';
+        el.hrPanoOpts = { src: media.src, still: media.thumb || cover(item), label: (alt(item) || title(item)) + ' (360°)',
+          hint: pt() ? 'Arraste para olhar em volta' : 'Drag to look around', loading: pt() ? 'Abrindo a vista 360°…' : 'Opening the 360° view…',
+          fail: pt() ? 'Este navegador não abre a vista 360°' : 'This browser can\u2019t open the 360° view' };
+      } else if (media.type === 'youtube') {      // o player do YouTube só é carregado aqui, quando o visitante abre o vídeo
         el.src = 'https://www.youtube-nocookie.com/embed/' + ytId(media.src) + '?autoplay=1&rel=0&playsinline=1';
         el.title = title(item) || 'YouTube'; el.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; el.allowFullscreen = true;
       } else if (media.type === 'video') { el.src = media.src; el.controls = true; el.autoplay = true; el.playsInline = true; }
@@ -358,6 +376,7 @@
       if (gone) gone.hidden = true;
       if (!box.open && box.showModal) { box.showModal(); root.classList.add('is-viewing'); }     // a página de trás fica parada (ver "A página de trás", embaixo)
       if (el.tagName === 'IMG' && light) el.hrSized = sizeTo(el, el.hrOrig);
+      if (el.hrPanoOpts && !el.hrPano) el.hrPano = window.HRPano.open(el, el.hrPanoOpts);
       if (!was) flyIn(el, how.from);
       else slideIn(el, how.dir || 1);
     }
@@ -379,7 +398,7 @@
     function close() {
       if (!box.open || closing) return;
       var el = boxStage.firstChild, item = shown >= 0 ? slides[shown].item : null;
-      if (reduced || !el || !el.animate) { boxStage.textContent = ''; box.close(); return; }
+      if (reduced || !el || !el.animate) { clearStage(); box.close(); return; }
       closing = true; box.classList.add('is-closing');
       var to = item && coverOf(item), b = el.getBoundingClientRect(), a = to && (to.closest('.acard__tile') || to).getBoundingClientRect(), anim;
       // a janela do cartão passa para a foto que está voltando (escondida durante o voo, ela aparece já com ela)
@@ -394,7 +413,7 @@
       anim.finished.then(function () {
         if (!closing) return;            // abriu de novo no meio do caminho
         closing = false; box.classList.remove('is-closing');
-        boxStage.textContent = ''; box.close();
+        clearStage(); box.close();
       }, function () {});
     }
     box.querySelector('.lightbox__close').addEventListener('click', close);
@@ -416,7 +435,7 @@
     // um toque fora da foto (no fundo da área dela ou fora de tudo) fecha
     box.addEventListener('click', function (e) { if (e.target === box || e.target === boxStage) close(); });
     box.addEventListener('cancel', function (e) { e.preventDefault(); close(); });     // o Esc
-    box.addEventListener('close', function () { root.classList.remove('is-viewing'); boxStage.textContent = ''; strip.textContent = ''; shown = -1; closing = false; box.classList.remove('is-closing'); hide(null); resetShare(); unmark(); });
+    box.addEventListener('close', function () { root.classList.remove('is-viewing'); clearStage(); strip.textContent = ''; shown = -1; closing = false; box.classList.remove('is-closing'); hide(null); resetShare(); unmark(); });
 
     // Compartilhar: no celular (e tablet), a folha de compartilhar do sistema (WhatsApp, Discord...); no computador, copia
     // o link e o botão mostra "Link copiado". O link vai sem o ?lang: quem recebe abre em inglês, como todo mundo, e troca para PT se quiser.
@@ -491,8 +510,8 @@
     // o que passa pela janela de um trabalho: a capa e as fotos extras dele, na ordem do visualizador. f: a imagem inteira
     // (numa foto com miniatura), que entra no lugar da miniatura quando a tela pede (sharp)
     function picsOf(item) {
-      return [{ t: cover(item), f: item.type === 'image' && item.thumb ? item.src : null, item: item, k: 0 }].concat(extras(item).map(function (x, j) {
-        return { t: x.thumb || x.src, f: x.thumb ? x.src : null, item: item, k: j + 1 };
+      return [{ t: cover(item), f: item.type === 'image' && item.thumb && !isPano(item) ? item.src : null, item: item, k: 0, pano: isPano(item) }].concat(extras(item).map(function (x, j) {
+        return { t: x.thumb || x.src, f: x.thumb && !x.pano ? x.src : null, item: item, k: j + 1, pano: !!x.pano };
       }));
     }
     // e pela janela de uma área: a capa de cada trabalho dela, do mais novo para o mais velho (até 4); numa área com um
@@ -604,7 +623,7 @@
         m.src = 'https://i.ytimg.com/vi/' + ytId(item.src) + '/maxresdefault.jpg';
       } else {        // a miniatura (leve); numa foto, a imagem inteira entra no lugar quando a tela pede (sharp)
         m = document.createElement('img'); m.loading = 'lazy'; m.alt = '';
-        if (item.type === 'image' && item.thumb) sharp(m, item.src, item.orig, function () { pics[0].ready = true; });
+        if (item.type === 'image' && item.thumb && !isPano(item)) sharp(m, item.src, item.orig, function () { pics[0].ready = true; });
         m.src = cover(item);
       }
       page.className = 'acard__page'; page.appendChild(m);
@@ -732,6 +751,7 @@
     function wallCard(g, pic) {
       var b = document.createElement('div'), txt = document.createElement('span'), nm = document.createElement('span'), ct = document.createElement('span'), hue = hueOf(g.cat.id);
       b.className = 'awcard'; b.dataset.area = g.cat.id; b.hrGroup = g; b.hrPic = pic;
+      if (pic && pic.pano) { var t3 = document.createElement('span'); t3.className = 'awcard__3d'; t3.textContent = '3D'; b.appendChild(t3); }
       b.style.setProperty('--c', hue); b.style.setProperty('--c-rgb', rgbOf(hue));
       if (pic) {
         var im = document.createElement('img');
@@ -940,11 +960,12 @@
       }
       arrow.className = 'acard__arrow'; arrow.setAttribute('aria-hidden', 'true');
       li.appendChild(head); li.appendChild(arrow);
+      if (has3d(item)) { var tag3 = document.createElement('span'); tag3.className = 'acard__3d'; tag3.setAttribute('aria-hidden', 'true'); tag3.textContent = '3D'; li.appendChild(tag3); }
       if (!film) turnsWith(li, w, pics, null, count);
-      var label = film ? (pt() ? 'Abrir vídeo' : 'Open video') : (pt() ? 'Abrir imagem' : 'Open image');
+      var label = film ? (pt() ? 'Abrir vídeo' : 'Open video') : isPano(item) ? (pt() ? 'Abrir vista 360°' : 'Open 360° view') : (pt() ? 'Abrir imagem' : 'Open image');
       go.type = 'button'; go.className = 'acard__go';
       go.setAttribute('aria-label', label + ': ' + (alt(item) || title(item)) + (pics.length > 1 ? (pt() ? ' (' + pics.length + ' fotos)' : ' (' + pics.length + ' photos)') : '') + (when ? ', ' + when : '') + (tags.length ? ' (' + tags.join(', ') + ')' : ''));
-      if (item.type === 'image') {
+      if (item.type === 'image' && !isPano(item)) {
         // a imagem inteira começa a baixar quando o mouse chega no cartão (ou o foco): ao abrir, ela já está pronta, ou quase
         var pre = function () { prefetch(item.src); };
         go.addEventListener('pointerenter', pre, { once: true }); go.addEventListener('focus', pre, { once: true });

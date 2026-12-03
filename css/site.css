@@ -38,6 +38,7 @@
   /* setas (usadas como máscara, pegam a cor do texto): para fora do site e para baixo na página */
   --i-out: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 9.5l7-7M4 2.5h5.5V8' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E");
   --i-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3v17M5.5 13.5L12 20l6.5-6.5' fill='none' stroke='%23000' stroke-width='1.4'/%3E%3C/svg%3E");
+  --i-cube: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.8l8.2 4.6v9.2L12 21.2l-8.2-4.6V7.4zM3.8 7.4L12 12l8.2-4.6M12 12v9.2' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
   --i-edit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 13.5l.8-3.4 7.6-7.6 2.6 2.6-7.6 7.6zM9.3 4.1l2.6 2.6' fill='none' stroke='%23000' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E");   /* lápis do botão do dono */
   --i-pics: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Crect x='1.75' y='4.75' width='9.5' height='9.5' rx='1.5'/%3E%3Cpath d='M5 1.75h7.75a1.5 1.5 0 0 1 1.5 1.5V11'/%3E%3C/svg%3E");   /* fotos empilhadas: o contador da capa */
 }
@@ -1083,6 +1084,8 @@ html { scrollbar-gutter: stable; }
 .lightbox__strip[hidden] { display: none; }
 .lightbox__thumb { width: 60px; height: 60px; flex: none; overflow: hidden; border-radius: 10px; opacity: 0.5; box-shadow: inset 0 0 0 1px var(--line-strong); transition: opacity .2s, box-shadow .2s, translate .25s var(--ease); }
 .lightbox__thumb img { width: 100%; height: 100%; object-fit: cover; }
+.lightbox__thumb { position: relative; }
+.lightbox__thumb.is-pano::after { content: "3D"; position: absolute; left: 4px; bottom: 4px; padding: 1px 5px; border-radius: 6px; background: rgba(12, 12, 12, 0.72); font-size: 10px; font-weight: 700; line-height: 1.4; letter-spacing: 0.04em; color: var(--ink); }
 @media (hover: hover) { .lightbox__thumb:hover { opacity: 0.85; translate: 0 -2px; } }
 .lightbox__thumb.is-on { opacity: 1; box-shadow: 0 0 0 2px var(--ink), 0 0 18px -4px rgba(255, 255, 255, 0.5); }
 /* embaixo, no meio: o nome grande, a descrição e a linha da data, da contagem e do Compartilhar */
@@ -1300,3 +1303,30 @@ html { scrollbar-gutter: stable; }
    senão as fotos, os ícones e as linhas finas ficariam serrilhados. */
 .has-backdrop, .has-backdrop body, .window.is-painted, .wsx__board.is-painted { image-rendering: pixelated; }
 .has-backdrop body > *, .is-painted > *, .is-painted::before, .is-painted::after { image-rendering: auto; }
+
+
+/* ===== A vista 360° (js/pano.js) ===== */
+/* No visualizador, a vista ocupa a área da foto inteira. Por baixo, a miniatura (a vista da frente) aparece na hora; a vista
+   360° entra por cima dela, esmaecendo, quando a imagem termina de baixar (.is-ready), começando no mesmo ângulo. O aviso
+   embaixo diz como mexer e some quando a pessoa mexe (.is-touched); se o navegador não abrir a vista, fica a miniatura e o
+   aviso diz por quê (.is-failed). */
+.lightbox__stage .pano { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 6px; background: #0b0b0b; box-shadow: 0 34px 80px -34px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.06); touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+.pano.is-grabbing { cursor: grabbing; }
+.pano__still, .pano__view { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.pano__still { background: #0b0b0b center / cover no-repeat; transition: opacity .5s ease; }
+.pano__view { opacity: 0; outline: none; transition: opacity .5s ease; }
+.pano.is-ready .pano__view { opacity: 1; }
+.pano.is-ready .pano__still { opacity: 0; }
+.pano__view:focus-visible { box-shadow: inset 0 0 0 2px var(--gold); }
+.pano__hint { position: absolute; left: 50%; bottom: 16px; display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 15px 8px 12px; translate: -50% 0; border-radius: 999px; background: rgba(12, 12, 12, 0.66); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); font-size: 13.5px; font-weight: 500; line-height: 1.2; white-space: nowrap; color: var(--ink); pointer-events: none; transition: opacity .4s ease; }
+.pano__hint::before { content: ""; flex: none; width: 15px; height: 15px; background: currentColor; -webkit-mask: var(--i-cube) center / contain no-repeat; mask: var(--i-cube) center / contain no-repeat; }
+.pano.is-touched .pano__hint { opacity: 0; }
+.pano.is-failed .pano__hint { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .pano__still, .pano__view, .pano__hint { transition: none; } }
+/* a etiqueta 3D: no cartão do trabalho (no canto de cima, do lado oposto da seta) e no cartão da parede */
+.acard__3d, .awcard__3d { position: absolute; z-index: 3; display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; background: rgba(12, 12, 12, 0.62); box-shadow: inset 0 0 0 1px rgb(var(--c-rgb, 255 255 255) / 0.7); font-weight: 700; letter-spacing: 0.05em; color: var(--ink); pointer-events: none; }
+.acard__3d { top: 14px; left: 14px; height: 30px; padding: 0 12px 0 10px; font-size: 12.5px; }
+.awcard__3d { top: 10px; left: 10px; height: 24px; padding: 0 9px 0 8px; font-size: 11px; }
+.acard__3d::before, .awcard__3d::before { content: ""; flex: none; width: 14px; height: 14px; background: rgb(var(--c-rgb, 255 255 255)); -webkit-mask: var(--i-cube) center / contain no-repeat; mask: var(--i-cube) center / contain no-repeat; }
+.awcard__3d::before { width: 12px; height: 12px; }
+@media (max-width: 600px) { .acard__3d { top: 12px; left: 12px; height: 28px; } }

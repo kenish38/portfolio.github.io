@@ -73,7 +73,10 @@
     function catOf(item) { for (var i = 0; i < cats.length; i++) if (cats[i].id === item.kind) return cats[i]; return null; }
     function catName(c) { return c ? (pt() ? c.pt : c.en) || c.pt || c.en : ''; }
     // descrição da imagem para quem não a vê: "alt" e "alt_pt" em portfolio.json; sem eles, a descrição ou o título
-    function alt(item) { return (pt() && item.alt_pt ? item.alt_pt : item.alt) || desc(item) || title(item); }
+    // a descrição da imagem para quem não vê: a escrita para isso; senão a descrição do trabalho, se for curta; senão o título
+    function alt(item) { var d = desc(item); return (pt() && item.alt_pt ? item.alt_pt : item.alt) || (d.length <= 240 ? d : '') || title(item); }
+    // texto longo (ou com quebras de linha): no site, alinhado à esquerda, como um parágrafo; centralizado, cansava
+    function longText(t, n) { return t.length > n || t.indexOf('\n') >= 0; }
     // as fotos extras (o painel deixa até 11, então são até 12 imagens na galeria de cada trabalho)
     function extras(item) { return Array.isArray(item.more) ? item.more.filter(function (m) { return m && typeof m.src === 'string'; }).slice(0, 11) : []; }
     // a lista de categorias de portfolio.json, só com o que é válido
@@ -363,8 +366,9 @@
       }
       boxStage.appendChild(el);
       boxName.textContent = title(item);
-      boxDesc.textContent = desc(item);
-      box.classList.toggle('has-desc', !!desc(item));
+      var said = sl.cap || desc(item);      // uma foto do devlog: a legenda dela; as da galeria: a descrição do trabalho
+      boxDesc.textContent = said;
+      box.classList.toggle('has-desc', !!said);
       // o número do trabalho dentro da área (só quando ela tem mais de um) e o da foto dentro do trabalho
       var where = [];
       if (shownItems.length > 1) where.push(two(sl.n + 1) + ' / ' + two(shownItems.length));
@@ -486,7 +490,7 @@
     // desliga quando sai (cada uma ocupa a placa de vídeo); nela, arrastar para os lados olha em volta e a roda do mouse
     // continua rolando a página (o botão do canto abre a vista no visualizador, com tudo). Os textos vêm em português e em
     // inglês (o inglês pode faltar: aí vale o português). O link do trabalho (/w/<chave>) abre esta página.
-    var post = null, postIn = null, postItem = null, postEls = {}, postPanos = [], postIO = null, postGal = 0, postGalN = 1, postStage = null, postThumbs = null;
+    var post = null, postIn = null, postItem = null, postEls = {}, postPanos = [], postIO = null, postGal = 0, postGalN = 1, postStage = null, postThumbs = null, postCount = null;
     function postOn() { return !!(post && post.open); }
     function tx(b) { return pt() ? (b.pt || b.en || '') : (b.en || b.pt || ''); }
     function picOk(m) { return !!(m && typeof m.src === 'string' && m.src); }
@@ -506,8 +510,9 @@
     function postSlides(item) {
       var list = [item].concat(extras(item).map(function (m) { return { type: 'image', src: m.src, thumb: m.thumb, orig: m.orig, pano: !!m.pano }; }));
       postGalN = list.length;
-      blocksOf(item).forEach(function (b) { if (b.t === 'img') picsIn(b).forEach(function (m) { list.push(mediaOf(m)); }); });
-      return list.map(function (m, k) { return { item: item, n: 0, k: k, of: list.length, media: m }; });
+      var caps = [];      // a legenda de cada foto do devlog (a do bloco dela): no visualizador, ela fica no lugar da descrição
+      blocksOf(item).forEach(function (b) { if (b.t === 'img') picsIn(b).forEach(function (m) { caps[list.length] = tx(b); list.push(mediaOf(m)); }); });
+      return list.map(function (m, k) { return { item: item, n: 0, k: k, of: list.length, media: m, cap: caps[k] || '' }; });
     }
     function make(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
     // a foto de um quadro na página (para a volta do visualizador): só se estiver na tela
@@ -573,6 +578,7 @@
         holder.addEventListener('click', function () { openLb(i, im); });
       }
       postStage.appendChild(holder);
+      if (postCount) postCount.textContent = (i + 1) + ' / ' + n;
       if (postThumbs) [].forEach.call(postThumbs.children, function (b, k) { b.classList.toggle('is-on', k === i); if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
       post.classList.toggle('has-many', n > 1);
     }
@@ -589,17 +595,21 @@
       where.appendChild(make('span', 'post__dot')); where.appendChild(document.createTextNode(catName(c0)));
       sh.type = 'button'; sh.appendChild(shT); sh.addEventListener('click', function () { sharePost(item, sh, shT); });
       bar.appendChild(back); bar.appendChild(where); bar.appendChild(sh); postIn.appendChild(bar);
-      // o cabeçalho
-      var head = make('header', 'post__head'), meta = make('p', 'post__meta'), bits = [];
+      // o cabeçalho: o título e, embaixo, a descrição (a abertura do trabalho) com a ficha dele ao lado, como o painel de
+      // propriedades do Roblox Studio: a data, as fotos (na galeria e no devlog, e a etiqueta 3D) e as tags. Sem descrição,
+      // a ficha fica numa linha só.
+      var head = make('header', 'post__head'), intro = make('div', 'post__intro'), props = make('dl', 'post__props');
       head.appendChild(make('h1', 'post__title', title(item)));
-      if (dateText(item)) bits.push(dateText(item));
-      if (postGalN > 1) bits.push(postGalN + (pt() ? ' fotos' : ' photos'));
-      meta.textContent = bits.join('  ·  ');
-      if (has3d(item)) { var t3 = make('span', 'post__3d', '3D'); meta.appendChild(t3); }
-      if (meta.childNodes.length) head.appendChild(meta);
+      function prop(k, v) { var r = make('div', 'post__prop'), dd = make('dd'); r.appendChild(make('dt', '', k)); if (typeof v === 'string') dd.textContent = v; else dd.appendChild(v); r.appendChild(dd); props.appendChild(r); return dd; }
+      if (dateText(item)) prop(pt() ? 'Data' : 'Date', dateText(item));
+      var logN = slides.length - postGalN, nPics = logN ? (pt() ? postGalN + ' na galeria, ' + logN + ' no devlog' : postGalN + ' in the gallery, ' + logN + ' in the devlog') : String(postGalN);
+      var picsDd = prop(pt() ? 'Fotos' : 'Photos', nPics);
+      if (has3d(item)) picsDd.appendChild(make('span', 'post__3d', '3D'));
       var tags = tagsOf(item);
-      if (tags.length) { var tl = make('ul', 'post__tags'); tags.forEach(function (t) { tl.appendChild(make('li', '', t)); }); head.appendChild(tl); }
-      if (desc(item)) head.appendChild(make('p', 'post__desc', desc(item)));
+      if (tags.length) { var tl = make('ul', 'post__tags'); tags.forEach(function (t) { tl.appendChild(make('li', '', t)); }); prop('Tags', tl); }
+      if (desc(item)) intro.appendChild(make('p', 'post__desc' + (longText(desc(item), 220) ? ' is-long' : ''), desc(item)));
+      else intro.classList.add('is-bare');
+      intro.appendChild(props); head.appendChild(intro);
       postIn.appendChild(head);
       // a galeria
       var gal = make('section', 'post__gallery'), prev = make('button', 'post__prev'), next = make('button', 'post__next-pic');
@@ -612,6 +622,8 @@
       prev.type = next.type = 'button'; prev.setAttribute('aria-label', pt() ? 'Foto anterior' : 'Previous photo'); next.setAttribute('aria-label', pt() ? 'Próxima foto' : 'Next photo');
       prev.addEventListener('click', function () { showGal(postGal - 1); }); next.addEventListener('click', function () { showGal(postGal + 1); });
       gal.appendChild(prev); gal.appendChild(next);
+      postCount = postGalN > 1 ? make('span', 'post__count') : null;      // "2 / 5": a foto da vez (só com mais de uma)
+      if (postCount) { postCount.setAttribute('aria-hidden', 'true'); gal.appendChild(postCount); }
       postThumbs = null;
       if (postGalN > 1) {
         postThumbs = make('div', 'post__thumbs');
@@ -637,6 +649,8 @@
           else {
             var ps = picsIn(b), grid = make('div', 'post__grid');
             grid.dataset.n = String(ps.length);
+            var rs = ps.map(function (m) { var o = m.orig; return o && o.w > 0 && o.h > 0 ? o.w / o.h : 0; }).filter(Boolean).sort(function (x, y) { return x - y; });
+            if (rs.length) grid.style.setProperty('--ar', String(Math.round(Math.min(1.9, Math.max(1.25, rs[rs.length >> 1])) * 1000) / 1000));
             ps.forEach(function (m) {
               var s = at++;
               if (m.pano && window.HRPano) { grid.appendChild(panoBox(m, s, cap)); return; }
@@ -650,7 +664,7 @@
             });
             fig.appendChild(grid);
           }
-          if (cap) fig.appendChild(make('figcaption', '', cap));
+          if (cap) fig.appendChild(make('figcaption', longText(cap, 140) ? 'is-long' : '', cap));
           log.appendChild(fig);
         });
         postIn.appendChild(log);

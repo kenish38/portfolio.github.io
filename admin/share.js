@@ -8,6 +8,9 @@
   'use strict';
   var SITE = 'https://henriquerocha.dev.br';
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  // um texto numa linha só (a descrição guarda as quebras de linha) e o começo dele, cortado numa palavra inteira
+  function flat(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
+  function cut(s, max) { var t = flat(s); return t.length > max ? t.slice(0, max - 1).replace(/\s+\S*$/, '') + '…' : t; }
   function ytId(url) { var m = /(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([A-Za-z0-9_-]{11})/.exec(String(url || '')); return m ? m[1] : ''; }
   // as mesmas regras do link no site (js/page.js): o título só deixa o link legível; quem decide é o id
   function slugOf(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48).replace(/-+$/, ''); }
@@ -25,7 +28,8 @@
   function page(it) {
     var id = idOf(it), url = SITE + '/w/' + id, go = '/#' + linkOf(it), tube = it.type === 'youtube';
     var title = it.title || it.title_pt || 'Henrique Rocha';
-    var desc = it.desc || it.desc_pt || 'A piece by Henrique Rocha, full-stack Roblox developer.';
+    // a descrição da prévia do link: o começo da descrição do trabalho (o Discord, o WhatsApp e o X mostram umas 200 letras)
+    var desc = cut(it.desc || it.desc_pt, 200) || 'A piece by Henrique Rocha, full-stack Roblox developer.';
     var img = tube ? 'https://i.ytimg.com/vi/' + ytId(it.src) + '/hqdefault.jpg' : SITE + '/w/' + id + '.jpg';
     var L = [
       '<!doctype html>',
@@ -133,8 +137,8 @@
       if (cover) L.push('      <a href="' + esc(open) + '"><img src="' + esc(cover) + '" alt="' + esc(it.alt || title) + '" loading="lazy"></a>');
       L.push('      <h3><a href="' + esc(SITE + '/w/' + idOf(it)) + '">' + esc(title) + '</a></h3>');
       if (meta || pt) L.push('      <p>' + esc(meta) + (pt ? (meta ? ' · ' : '') + '<span lang="pt-BR">' + esc(pt) + '</span>' : '') + '</p>');
-      if (it.desc) L.push('      <p>' + esc(it.desc) + '</p>');
-      if (it.desc_pt && it.desc_pt !== it.desc) L.push('      <p lang="pt-BR">' + esc(it.desc_pt) + '</p>');
+      if (it.desc) L.push('      <p>' + esc(flat(it.desc)) + '</p>');
+      if (it.desc_pt && it.desc_pt !== it.desc) L.push('      <p lang="pt-BR">' + esc(flat(it.desc_pt)) + '</p>');
       var lg = logText(it, 600); if (lg) L.push('      <p>' + esc(lg) + '</p>');      // o devlog, resumido
       if (it.type === 'youtube') L.push('      <p><a href="' + esc(it.src) + '">Watch on YouTube</a></p>');
       L.push('    </li>');
@@ -200,7 +204,7 @@
       if (tagsOf(it).length) bits.push('tags: ' + tagsOf(it).join(', '));
       if (it.title_pt && it.title_pt !== title) bits.push('in Portuguese: ' + it.title_pt);
       var line = '- [' + title + '](' + SITE + '/w/' + idOf(it) + ')' + (bits.length ? ': ' + bits.join(', ') + '.' : '');
-      if (it.desc) line += ' ' + it.desc;
+      if (it.desc) line += ' ' + flat(it.desc);
       var lg = logText(it, 1500); if (lg) line += ' Devlog: ' + lg;
       var imgs = imagesOf(it).map(abs);
       if (it.type === 'youtube') line += ' Video: ' + it.src;

@@ -47,7 +47,9 @@
   }
   function dateOf(it) { return /^\d{4}-\d{2}-\d{2}$/.test(it.date || '') ? it.date : it.type === 'youtube' ? '' : fileDay(it.src); }
   var MAX_VIDEO = 50 * 1024 * 1024;                                     // vídeos maiores que isso pesam demais para o visitante
-  var MAX_TITLE = 90, MAX_DESC = 240;                                   // tamanho máximo dos títulos e das descrições
+  // tamanho máximo dos títulos, das descrições (o texto do trabalho, com as quebras de linha: aparece embaixo do título,
+  // na página dele) e da descrição da imagem para quem não vê (alt)
+  var MAX_TITLE = 90, MAX_DESC = 2000, MAX_ALT = 240;
   // As categorias: o dono cria, renomeia (em português e em inglês), ordena e apaga. Vão para portfolio.json em
   // "categories"; cada trabalho guarda a chave (id) da sua em "kind". Enquanto o arquivo não tem a lista, valem estas
   // (as mesmas chaves dos tipos antigos; o site, em js/page.js, tem a mesma lista)
@@ -59,7 +61,7 @@
   var MAX_CATS = 16, MAX_CAT = 30;                                      // quantas categorias no máximo e o tamanho do nome de uma
   var MAX_PICS = 12;                                                    // imagens por trabalho (a galeria no alto da página dele): a principal e até 11 extras
   // o devlog (ver "O devlog"): quantos blocos, quantas fotos lado a lado num bloco e o tamanho dos textos
-  var MAX_BLOCKS = 40, MAX_BPICS = 6, MAX_BH = 120, MAX_BP = 4000, MAX_BCAP = 300;
+  var MAX_BLOCKS = 40, MAX_BPICS = 6, MAX_BH = 120, MAX_BP = 4000, MAX_BCAP = 2000;
   // As tags de um trabalho ("low poly", "cartoon"...): o dono escreve as que quiser. Vão para portfolio.json em "tags"
   // (o site mostra no cartão do trabalho e no visualizador). Até MAX_TAGS por trabalho, de até MAX_TAG letras; a mesma
   // tag, com maiúsculas diferentes, conta uma vez só (e sai escrita como na primeira vez que apareceu).
@@ -166,8 +168,8 @@
   function clean(it, ids) {    // só os campos públicos de um item, na ordem em que aparecem no arquivo (ids: as categorias que existem)
     var o = { type: it.type === 'video' || it.type === 'youtube' ? it.type : 'image', src: it.src };
     ['thumb', 'poster'].forEach(function (k) { if (mine(it[k])) o[k] = it[k]; });
-    [['title', MAX_TITLE], ['title_pt', MAX_TITLE], ['desc', MAX_DESC], ['desc_pt', MAX_DESC], ['alt', MAX_DESC], ['alt_pt', MAX_DESC]].forEach(function (f) {
-      var v = text(it[f[0]], f[1]); if (v) o[f[0]] = v;
+    [['title', MAX_TITLE], ['title_pt', MAX_TITLE], ['desc', MAX_DESC], ['desc_pt', MAX_DESC], ['alt', MAX_ALT], ['alt_pt', MAX_ALT]].forEach(function (f) {
+      var v = (/^desc/.test(f[0]) ? para : text)(it[f[0]], f[1]); if (v) o[f[0]] = v;      // a descrição guarda as quebras de linha
     });
     if ((ids || []).indexOf(it.kind) >= 0) o.kind = it.kind;
     var d = dateOf(it); if (d) o.date = d;
@@ -195,7 +197,7 @@
     var out = [];
     (Array.isArray(list) ? list : []).forEach(function (b) {
       if (!b || typeof b !== 'object' || out.length >= MAX_BLOCKS) return;
-      var x = { t: b.t }, max = b.t === 'h' ? MAX_BH : b.t === 'p' ? MAX_BP : MAX_BCAP, f = b.t === 'p' ? para : text;
+      var x = { t: b.t }, max = b.t === 'h' ? MAX_BH : b.t === 'p' ? MAX_BP : MAX_BCAP, f = b.t === 'h' ? text : para;   // texto e legenda guardam as quebras de linha
       var p = f(b.pt, max), e = f(b.en, max);
       if (b.t === 'img') {
         var pics = (Array.isArray(b.pics) ? b.pics : []).filter(function (m) { return m && mine(m.src); }).slice(0, MAX_BPICS).map(picOf);
@@ -827,14 +829,35 @@
   function moveBlock(it, k, d) { if (busy) return; var l = blocksIn(it), b = l.splice(k, 1)[0]; l.splice(k + d, 0, b); note = null; render(); }
   function make(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
   // um campo de texto do bloco (key: pt ou en)
+  // Os campos de texto longo (a descrição do trabalho, os textos e as legendas do devlog) crescem com o texto, sem barra de
+  // rolagem dentro deles (o CSS faz com field-sizing; no navegador sem ele, grow), e perto do limite dizem quantas letras
+  // faltam: o campo para de aceitar letras no limite, e um texto colado maior que ele perdia o fim sem aviso.
+  var GROWS = !!(window.CSS && CSS.supports && CSS.supports('field-sizing', 'content'));
+  function grow(f) {
+    if (GROWS || !f.offsetParent) return;
+    f.style.height = 'auto'; f.style.height = (f.scrollHeight + 2) + 'px';
+  }
+  function roomy(f, max) {
+    var c = make('span', 'count');
+    f.maxLength = max;
+    function show() {
+      var n = f.value.length;
+      c.textContent = n >= max ? 'Chegou ao limite de ' + max + ' letras.' : n >= max * 0.85 ? 'Faltam ' + (max - n) + ' letras para o limite (' + max + ').' : '';
+      c.classList.toggle('is-full', n >= max);
+      grow(f);
+    }
+    f.addEventListener('input', show); f.addEventListener('focus', function () { grow(f); });
+    f.insertAdjacentElement('afterend', c); show();
+  }
   function blkField(b, key, label, hint, multi, max, ph) {
     var lb = make('label', 'blk__field'), f = make(multi ? 'textarea' : 'input', 'blk__' + key);
     lb.appendChild(document.createTextNode(label + ' '));
     if (hint) lb.appendChild(make('span', '', hint));
-    if (multi) f.rows = 5; else { f.type = 'text'; f.autocomplete = 'off'; }
+    if (multi) f.rows = b.t === 'p' ? 5 : 2; else { f.type = 'text'; f.autocomplete = 'off'; }
     f.maxLength = max; f.value = b[key] || ''; if (ph) f.placeholder = ph;
     f.addEventListener('input', function () { b[key] = f.value; note = null; refresh(); });
     lb.appendChild(f);
+    if (multi) roomy(f, max);
     return lb;
   }
   function blkButton(cls, textIn, label) { var bt = make('button', cls, textIn); bt.type = 'button'; bt.setAttribute('aria-label', label); return bt; }
@@ -897,8 +920,8 @@
         grid.appendChild(blkField(b, 'pt', 'Em português', '', true, MAX_BP, 'O que você fez, o que mudou, o que deu trabalho, o próximo passo...'));
         grid.appendChild(blkField(b, 'en', 'Em inglês', '(opcional: sem ele, o site mostra o português)', true, MAX_BP, 'What you did, what changed, what was hard, what is next...'));
       } else if (cap) {
-        grid.appendChild(blkField(b, 'pt', 'Legenda em português', '(opcional)', false, MAX_BCAP, b.t === 'img' ? 'O pátio, ainda sem as luzes.' : 'Uma volta pelo mapa.'));
-        grid.appendChild(blkField(b, 'en', 'Legenda em inglês', '(opcional)', false, MAX_BCAP, b.t === 'img' ? 'The courtyard, still without the lights.' : 'A walk through the map.'));
+        grid.appendChild(blkField(b, 'pt', 'Legenda em português', '(opcional, até ' + MAX_BCAP + ' letras)', true, MAX_BCAP, b.t === 'img' ? 'O pátio, ainda sem as luzes.' : 'Uma volta pelo mapa.'));
+        grid.appendChild(blkField(b, 'en', 'Legenda em inglês', '(opcional: sem ela, o site mostra a em português)', true, MAX_BCAP, b.t === 'img' ? 'The courtyard, still without the lights.' : 'A walk through the map.'));
       }
       li.appendChild(grid);
       list.appendChild(li);
@@ -1056,6 +1079,7 @@
         edit.setAttribute('aria-label', (opened ? 'Fechar a edição de ' : 'Editar ') + (it.title_pt || it.title || 'este trabalho'));
       }
       en.value = it.title || ''; pt.value = it.title_pt || ''; den.value = it.desc || ''; dpt.value = it.desc_pt || '';
+      roomy(den, MAX_DESC); roomy(dpt, MAX_DESC);
       [{ id: '', pt: 'Sem categoria' }].concat(cats).forEach(function (c) { var o = document.createElement('option'); o.value = c.id; o.textContent = c.pt || c.en; kind.appendChild(o); });
       kind.value = ids(cats).indexOf(it.kind) >= 0 ? it.kind : '';
       preview();
@@ -1170,6 +1194,7 @@
     entries().forEach(function (x) { if (x.e._new && !verdict[x.e.src]) checkOne(x); });     // as novas: o que a preparação conferiu
     paintChips(); drawCheck();
     back(s);
+    if (!GROWS) [].forEach.call(listEl.querySelectorAll('textarea'), grow);
     if (wantBlk) {               // o bloco recém-criado no devlog: o foco no primeiro campo dele
       var nb = [].filter.call(listEl.querySelectorAll('.blk'), function (x) { return x.hrB === wantBlk; })[0], f = nb && ($('.blk__src', nb) || $('.blk__pt', nb));
       wantBlk = null;

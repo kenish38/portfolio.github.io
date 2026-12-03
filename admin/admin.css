@@ -61,6 +61,14 @@ input[type="password"], input[type="text"], input[type="date"], textarea, select
   box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink); font-size: 15px; transition: box-shadow .2s;
 }
 textarea { resize: vertical; min-height: 64px; line-height: 1.4; }
+/* os campos de texto longo crescem com o texto, sem rolagem dentro deles: o texto inteiro fica à vista e quem rola é a
+   página (com um limite de altura, no celular uma descrição longa voltava a rolar dentro do campo). No navegador sem
+   field-sizing, o admin.js faz a mesma conta (grow) */
+.row__grid textarea, .blk__field textarea { field-sizing: content; overflow-wrap: anywhere; }
+/* quantas letras faltam, perto do limite (ver roomy, no admin.js) */
+.count { display: block; margin-top: 5px; font-size: 12.5px; font-weight: 400; line-height: 1.4; color: var(--muted); }
+.count:empty { display: none; }
+.count.is-full { color: var(--gold); }
 select { appearance: none; padding-right: 36px; background-image: linear-gradient(45deg, transparent 50%, var(--soft) 50%), linear-gradient(135deg, var(--soft) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
 select option { background: #1b1b1b; color: var(--ink); }
 input:focus, textarea:focus, select:focus { outline: none; box-shadow: inset 0 0 0 1px var(--ink); }
@@ -204,6 +212,7 @@ input::placeholder, textarea::placeholder { color: #5f5e5a; }
 .row__grid input, .row__grid textarea, .row__grid select { margin-top: 5px; font-weight: 400; }
 /* a categoria e a data lado a lado; as tags embaixo, na largura toda */
 .row__date-field input { min-width: 0; }
+.row__desc-field { grid-column: 1 / -1; }      /* a descrição pede a largura toda: com um texto longo, lado a lado ficava estreita */
 .row__tags-field { grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: var(--soft); }
 .row__tags-field > span > span { font-weight: 400; color: var(--muted); }
 /* o campo das tags: as fichas e, no fim, onde se escreve a próxima */
@@ -254,11 +263,12 @@ input::placeholder, textarea::placeholder { color: #5f5e5a; }
 .blk__top button:disabled { opacity: 0.3; cursor: default; }
 .blk__top .blk__del:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--bad); color: var(--bad); }
 .blk__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
-.blk--p .blk__grid { grid-template-columns: minmax(0, 1fr); }      /* o texto pede a largura toda */
+.blk--p .blk__grid, .blk--img .blk__grid, .blk--video .blk__grid { grid-template-columns: minmax(0, 1fr); }      /* o texto e as legendas pedem a largura toda */
 .blk__field { display: block; font-size: 13px; font-weight: 600; }
 .blk__field span { font-weight: 400; color: var(--muted); }
 .blk__field input, .blk__field textarea { margin-top: 5px; font-weight: 400; }
 .blk__field textarea { min-height: 112px; line-height: 1.55; resize: vertical; }
+.blk--img .blk__field textarea, .blk--video .blk__field textarea { min-height: 64px; }      /* a legenda começa com duas linhas e cresce */
 .blk__pics { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .blk__pics:empty { display: none; }
 .blk__x { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 6px; background: #0e0e0e; }

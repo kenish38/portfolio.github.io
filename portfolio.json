@@ -51,5 +51,46 @@
       "en": "AI Engineering"
     }
   ],
-  "items": []
+  "items": [
+    {
+      "type": "image",
+      "src": "media/1-cozinha-360-mx81bk520.webp",
+      "thumb": "media/1-cozinha-360-mx81bk520-mini.webp",
+      "title": "Cartoon Restaurant Kitchen",
+      "desc": "A kitchen built completely from scratch in 3 hours. I did everything you see in the scene: blockout, asset modeling, map assembly, composition, lighting, and VFX.\n\nThere are 66 different assets and 140 objects spread throughout the scene, from the sink full of foam and the stack of dishes to the dish cart, shelves, ventilation ducts, and puddles on the floor. The environment was designed to feel calm and a little nostalgic, with warm wood, pastel-colored tiles, and soft light coming in through the window.\n\nA short project made to showcase both quality and speed. It also includes a 360° image so you can explore the entire kitchen.",
+      "kind": "map",
+      "date": "2026-12-03",
+      "tags": [
+        "cartoon",
+        "low poly",
+        "showcase"
+      ],
+      "id": "mx81bk520",
+      "orig": {
+        "w": 8192,
+        "h": 4096,
+        "px": "caac07af442d5e6ba3118b067a1ba8ef51ed434a71126667fc71ae514a7b1b20",
+        "file": "9e7acc191f12fe9dd9d5f0786a70cae2f3c000aeb7b341a02d5a7fe5382ecf99"
+      },
+      "pano": true,
+      "blocks": [
+        {
+          "t": "img",
+          "pics": [
+            {
+              "src": "media/2-cozinha-mx81d0jy1.webp",
+              "thumb": "media/2-cozinha-mx81d0jy1-mini.webp",
+              "orig": {
+                "w": 3840,
+                "h": 1938,
+                "px": "02a8f9e59424154a025e8e6679121e7d126ceb8c75e79b21612bfef6f30c91c7",
+                "file": "98a46f35e91c9ff153809db17eb4f2a72988d92f312475335996a0e218c945a3"
+              }
+            }
+          ],
+          "en": "Preview"
+        }
+      ]
+    }
+  ]
 }

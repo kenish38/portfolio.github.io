@@ -96,8 +96,20 @@
   function imagesOf(it) {               // os arquivos das imagens de um trabalho, a capa primeiro
     if (it.type === 'youtube') return [];
     var out = [it.type === 'video' ? it.poster : it.src];
-    (it.more || []).forEach(function (m) { out.push(m.src); });
-    return out.filter(Boolean);
+    (it.more || []).forEach(function (m) { out.push(m && m.src); });
+    (Array.isArray(it.blocks) ? it.blocks : []).forEach(function (b) { if (b && b.t === 'img' && Array.isArray(b.pics)) b.pics.forEach(function (m) { out.push(m && m.src); }); });   // as fotos do devlog
+    return out.filter(function (p) { return typeof p === 'string' && !!p; });
+  }
+  // o texto do devlog (os subtítulos e os textos, em inglês, ou em português quando falta) numa linha só, cortado em max
+  function logText(it, max) {
+    var out = [];
+    (Array.isArray(it.blocks) ? it.blocks : []).forEach(function (b) {
+      if (!b || (b.t !== 'h' && b.t !== 'p')) return;
+      var t = String(b.en || b.pt || '').replace(/\s+/g, ' ').trim();
+      if (t) out.push(b.t === 'h' ? t.replace(/[.:]+$/, '') + ':' : t);
+    });
+    var s = out.join(' ').replace(/:$/, '');      // um subtítulo no fim, sem texto depois
+    return s.length > max ? s.slice(0, max - 1).replace(/\s+\S*$/, '') + '…' : s;
   }
   var EMPTY = [               // o aviso de quando não há trabalhos (a grade, com JavaScript, mostra o mesmo: ver .empty no CSS)
     '<div class="empty">',
@@ -123,6 +135,7 @@
       if (meta || pt) L.push('      <p>' + esc(meta) + (pt ? (meta ? ' · ' : '') + '<span lang="pt-BR">' + esc(pt) + '</span>' : '') + '</p>');
       if (it.desc) L.push('      <p>' + esc(it.desc) + '</p>');
       if (it.desc_pt && it.desc_pt !== it.desc) L.push('      <p lang="pt-BR">' + esc(it.desc_pt) + '</p>');
+      var lg = logText(it, 600); if (lg) L.push('      <p>' + esc(lg) + '</p>');      // o devlog, resumido
       if (it.type === 'youtube') L.push('      <p><a href="' + esc(it.src) + '">Watch on YouTube</a></p>');
       L.push('    </li>');
     });
@@ -188,6 +201,7 @@
       if (it.title_pt && it.title_pt !== title) bits.push('in Portuguese: ' + it.title_pt);
       var line = '- [' + title + '](' + SITE + '/w/' + idOf(it) + ')' + (bits.length ? ': ' + bits.join(', ') + '.' : '');
       if (it.desc) line += ' ' + it.desc;
+      var lg = logText(it, 1500); if (lg) line += ' Devlog: ' + lg;
       var imgs = imagesOf(it).map(abs);
       if (it.type === 'youtube') line += ' Video: ' + it.src;
       else if (imgs.length) line += ' Images: ' + imgs.join(' ');

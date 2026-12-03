@@ -231,13 +231,62 @@ input::placeholder, textarea::placeholder { color: #5f5e5a; }
    os botões ao lado. Assim a lista não vira um paredão de formulários; o Editar abre o cartão inteiro. */
 .row__sum { display: none; }
 .row.is-closed { grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 10px 12px; }
-.row.is-closed .row__more, .row.is-closed .row__add, .row.is-closed .row__redo, .row.is-closed .row__compare, .row.is-closed .row__check, .row.is-closed .row__compare-msg, .row.is-closed .row__grid, .row.is-closed .row__cap { display: none; }
+.row.is-closed .row__more, .row.is-closed .row__add, .row.is-closed .row__redo, .row.is-closed .row__compare, .row.is-closed .row__check, .row.is-closed .row__compare-msg, .row.is-closed .row__grid, .row.is-closed .log, .row.is-closed .row__cap { display: none; }
 .row.is-closed .row__pic::after { left: 4px; top: 4px; padding: 0 5px; font-size: 10px; }
 .row.is-closed .row__sum { display: block; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 600; color: var(--ink); }
 .row.is-closed .row__meta { margin-bottom: 0; }
 .row.is-closed .row__tools { grid-template-columns: auto 42px 42px 42px auto; align-items: center; }
 .row.is-closed .row__edit, .row.is-closed .row__grip, .row.is-closed .row__del { grid-column: auto; }
 .row.is-closed .row__del { padding: 0 12px; }
+/* O devlog do trabalho (ver "O devlog" em admin.js): os blocos numa coluna, cada um com o tipo, as setas e o Tirar em
+   cima; embaixo, os botões de adicionar */
+.log { grid-column: 1 / -1; padding-top: 16px; border-top: 1px solid var(--line); }   /* a largura toda do cartão, embaixo */
+.log__head { margin: 0; font-size: 15px; font-weight: 700; }
+.log__count { margin-left: 6px; font-weight: 400; font-size: 13px; color: var(--muted); }
+.log__hint { margin-top: 4px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.log__list { list-style: none; display: grid; gap: 10px; margin: 12px 0 0; padding: 0; }
+.log__list:empty { display: none; }
+.blk { padding: 10px 12px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.035); box-shadow: inset 0 0 0 1px var(--line); }
+.blk__top { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.blk__kind { flex: 1; min-width: 0; font-size: 13px; font-weight: 700; color: var(--soft); }
+.blk__top button { min-width: 36px; min-height: 36px; padding: 0 10px; border-radius: 9px; box-shadow: inset 0 0 0 1px var(--line-strong); font-size: 13px; font-weight: 600; transition: box-shadow .2s, color .2s; }
+.blk__top button:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--ink); }
+.blk__top button:disabled { opacity: 0.3; cursor: default; }
+.blk__top .blk__del:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--bad); color: var(--bad); }
+.blk__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+.blk--p .blk__grid { grid-template-columns: minmax(0, 1fr); }      /* o texto pede a largura toda */
+.blk__field { display: block; font-size: 13px; font-weight: 600; }
+.blk__field span { font-weight: 400; color: var(--muted); }
+.blk__field input, .blk__field textarea { margin-top: 5px; font-weight: 400; }
+.blk__field textarea { min-height: 112px; line-height: 1.55; resize: vertical; }
+.blk__pics { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.blk__pics:empty { display: none; }
+.blk__x { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 6px; background: #0e0e0e; }
+.blk__x.is-new { box-shadow: 0 0 0 1px rgba(240, 178, 74, 0.7); }
+.blk__x.is-wait { display: grid; place-items: center; font-size: 11px; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+.blk__x.is-pano::after { content: "360°"; position: absolute; left: 3px; bottom: 3px; padding: 0 4px; border-radius: 4px; background: rgba(0, 0, 0, 0.72); font-size: 10px; font-weight: 700; color: var(--ink); }
+.blk__x img { width: 100%; height: 100%; object-fit: cover; }
+.blk__x button { position: absolute; top: 2px; right: 2px; width: 24px; height: 24px; border-radius: 50%; background: rgba(0, 0, 0, 0.72); font-size: 15px; line-height: 24px; color: var(--ink); }
+.blk__x button:hover { background: var(--bad); color: #000; }
+.blk__x button:focus-visible { outline-offset: 0; }
+.blk__more { position: relative; display: inline-flex; align-items: center; min-height: 34px; margin: 8px 0 10px; padding: 0 14px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-strong); font-size: 12.5px; font-weight: 600; color: var(--soft); cursor: pointer; transition: box-shadow .2s, color .2s; }
+.blk__more:hover { box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
+.blk__more.is-full { opacity: 0.5; cursor: default; }
+.blk__more input, .log__pick input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.blk__more:focus-within, .log__pick:focus-within { outline: 2px solid var(--gold); outline-offset: 3px; }
+.blk__link { margin-bottom: 4px; }
+.blk__link input { margin-top: 5px; font-weight: 400; }
+.blk__msg { margin: 0 0 6px; min-height: 0; }
+.blk__msg:empty { display: none; }
+.blk__yt { display: block; width: 200px; max-width: 100%; aspect-ratio: 16 / 9; margin-bottom: 10px; border-radius: 8px; object-fit: cover; background: #0e0e0e; }
+.blk__video { display: grid; place-items: center; width: 240px; max-width: 100%; aspect-ratio: 16 / 9; margin-bottom: 10px; overflow: hidden; border-radius: 8px; background: #0e0e0e; font-size: 12px; color: var(--muted); }
+.blk__video img, .blk__video video { width: 100%; height: 100%; object-fit: cover; }
+.log__add { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.log__new { position: relative; display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-strong); font-size: 13px; font-weight: 600; color: var(--soft); cursor: pointer; transition: box-shadow .2s, color .2s; }
+.log__new:hover:not(.is-full):not(:disabled) { box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
+.log__new.is-full, .log__new:disabled { opacity: 0.4; cursor: default; }
+.log__msg:empty { display: none; }
+.log__msg { white-space: pre-line; }
 .none { margin-top: 26px; color: var(--muted); }
 .wait { color: var(--soft); }
 
@@ -254,6 +303,8 @@ input::placeholder, textarea::placeholder { color: #5f5e5a; }
 @media (max-width: 760px) {
   .row { grid-template-columns: 120px minmax(0, 1fr); }
   .row__grid { grid-template-columns: minmax(0, 1fr); }
+  .blk__grid { grid-template-columns: minmax(0, 1fr); }
+  .blk__pics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .row__more { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* 2 por linha: a coluna do cartão é estreita no celular */
   .row__tools { grid-column: 1 / -1; grid-template-columns: 44px 44px 1fr; }
   .row__grip { display: none; }          /* no celular não dá para arrastar: ficam as setas */

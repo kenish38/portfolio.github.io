@@ -50,6 +50,15 @@ function entries(data) {
     out.push({ name, label: 'Capa', src: it.src, orig: origOf(it.orig) });
     (it.more || []).forEach((m, k) => out.push({ name, label: 'Foto ' + (k + 2), src: m.src, orig: origOf(m.orig) }));
   });
+  // as fotos do devlog de cada trabalho (ver "O devlog" em admin/admin.js)
+  (data.items || []).forEach((it) => {
+    const name = it.title_pt || it.title || it.id || it.src;
+    let n = 0;
+    (Array.isArray(it.blocks) ? it.blocks : []).forEach((b) => {
+      if (b && b.t === 'img' && Array.isArray(b.pics)) b.pics.forEach((m) => { if (m) out.push({ name, label: 'Devlog, foto ' + (++n), src: m.src, orig: origOf(m.orig) }); });
+      if (b && b.t === 'video' && b.type === 'video') { out.push({ name, label: 'Devlog, vídeo', src: b.src, video: true }); if (b.poster) out.push({ name, label: 'Devlog, capa do vídeo', src: b.poster }); }
+    });
+  });
   return out.filter((e) => typeof e.src === 'string' && /^media\/[\w.-]+$/.test(e.src));
 }
 // o formato e o tamanho de uma imagem, pelo começo do arquivo (o mesmo que o painel lê)

@@ -57,7 +57,9 @@
     { id: 'game', pt: 'Experiences', en: 'Experiences' }, { id: 'ai', pt: 'AI Engineering', en: 'AI Engineering' }
   ];
   var MAX_CATS = 16, MAX_CAT = 30;                                      // quantas categorias no máximo e o tamanho do nome de uma
-  var MAX_PICS = 4;                                                     // imagens por trabalho: a principal e até 3 extras
+  var MAX_PICS = 12;                                                    // imagens por trabalho (a galeria no alto da página dele): a principal e até 11 extras
+  // o devlog (ver "O devlog"): quantos blocos, quantas fotos lado a lado num bloco e o tamanho dos textos
+  var MAX_BLOCKS = 40, MAX_BPICS = 6, MAX_BH = 120, MAX_BP = 4000, MAX_BCAP = 300;
   // As tags de um trabalho ("low poly", "cartoon"...): o dono escreve as que quiser. Vão para portfolio.json em "tags"
   // (o site mostra no cartão do trabalho e no visualizador). Até MAX_TAGS por trabalho, de até MAX_TAG letras; a mesma
   // tag, com maiúsculas diferentes, conta uma vez só (e sai escrita como na primeira vez que apareceu).
@@ -181,7 +183,35 @@
       return x;
     });
     if (more.length) o.more = more;
+    var blocks = cleanBlocks(it.blocks); if (blocks.length) o.blocks = blocks;     // o devlog (ver "O devlog")
     return o;
+  }
+  // o texto de um parágrafo do devlog: os espaços certos e as quebras de linha (no máximo uma linha em branco seguida)
+  function para(v, max) { return String(v || '').replace(/\r\n?/g, '\n').replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, max); }
+  function picOf(m) { var x = { src: m.src }; if (mine(m.thumb)) x.thumb = m.thumb; var mo = origOf(m.orig); if (mo) x.orig = mo; if (m.pano) x.pano = true; return x; }
+  // os blocos do devlog, só os que têm o que mostrar: subtítulo ou texto com algo escrito, fotos que estão em media/, um
+  // link do YouTube que dá para ler (gravado no formato curto) ou um vídeo em media/; cada texto em português e/ou inglês
+  function cleanBlocks(list) {
+    var out = [];
+    (Array.isArray(list) ? list : []).forEach(function (b) {
+      if (!b || typeof b !== 'object' || out.length >= MAX_BLOCKS) return;
+      var x = { t: b.t }, max = b.t === 'h' ? MAX_BH : b.t === 'p' ? MAX_BP : MAX_BCAP, f = b.t === 'p' ? para : text;
+      var p = f(b.pt, max), e = f(b.en, max);
+      if (b.t === 'img') {
+        var pics = (Array.isArray(b.pics) ? b.pics : []).filter(function (m) { return m && mine(m.src); }).slice(0, MAX_BPICS).map(picOf);
+        if (!pics.length) return;
+        x.pics = pics;
+      } else if (b.t === 'video') {
+        if (b.type === 'youtube') { var id = ytId(b.src); if (!id) return; x.type = 'youtube'; x.src = 'https://youtu.be/' + id; }
+        else if (b.type === 'video' && mine(b.src)) { x.type = 'video'; x.src = b.src; if (mine(b.poster)) x.poster = b.poster; }
+        else return;
+      } else if (b.t !== 'h' && b.t !== 'p') return;
+      else if (!p && !e) return;
+      if (p) x.pt = p;
+      if (e) x.en = e;
+      out.push(x);
+    });
+    return out;
   }
   // o registro do original de uma imagem, só se estiver certo: largura, altura, a impressão dos pixels (px) e, quando há, a do
   // arquivo publicado (file: o SHA-256 dos bytes dele, ver "O original")
@@ -213,6 +243,7 @@
   function revoke(it) {        // solta as prévias guardadas na memória do navegador
     if (it._url) URL.revokeObjectURL(it._url);
     (it.more || []).forEach(function (m) { if (m._url) URL.revokeObjectURL(m._url); });
+    (Array.isArray(it.blocks) ? it.blocks : []).forEach(revokeBlock);
   }
 
   // A lista de portfolio.json numa versão do site (a branch ou um commit), limpa do jeito que o painel a escreveria
@@ -628,10 +659,12 @@
   }
   // Prepara uma leva de arquivos, um por vez: check(arquivo) diz por que recusar (ou ''), each(item pronto) põe na lista.
   // Enquanto houver leva em preparo (pending), o Publicar fica desligado: senão a lista iria ao ar sem os arquivos que faltam.
-  function batch(files, check, each, prep) {
+  // say(texto, ok): onde vai o recado (o padrão é embaixo da área de envio; o devlog mostra no próprio trabalho)
+  function batch(files, check, each, prep, say) {
     var problems = [], chain = Promise.resolve(), run = prep || function (file) { return prepare(file); };
+    say = say || function (t, ok) { filesMsg.className = 'msg msg--files' + (ok ? ' is-ok' : ''); filesMsg.textContent = t; };
     pending++; refresh();
-    filesMsg.className = 'msg msg--files is-ok'; filesMsg.textContent = 'Preparando ' + files.length + (files.length > 1 ? ' arquivos...' : ' arquivo...');
+    say('Preparando ' + files.length + (files.length > 1 ? ' arquivos...' : ' arquivo...'), true);
     files.forEach(function (file, i) {
       chain = chain.then(function () {
         var bad = check(file);
@@ -641,7 +674,7 @@
     });
     function end() {
       pending--;
-      if (problems.length || !pending) { filesMsg.className = 'msg msg--files'; filesMsg.textContent = problems.join('\n'); }
+      if (problems.length || !pending) say(problems.join('\n'));
       refresh();
     }
     return chain.then(end, end);
@@ -711,6 +744,181 @@
     tubeIn.value = ''; tubeMsg.textContent = ''; note = null; render();
   });
 
+  // ---------- O devlog: a página do trabalho no site ----------
+  // Embaixo da galeria, na página do trabalho (js/page.js, "A página do projeto"), vão os blocos montados aqui, nesta
+  // ordem: subtítulo, texto, fotos com legenda (de 1 a 6 lado a lado; uma imagem 360° vira a vista 360°) e vídeo (do
+  // YouTube, pelo link, ou um arquivo MP4/WebM). Cada texto em português e, se quiser, em inglês (sem o inglês, o site
+  // mostra o português). As fotos passam pela mesma preparação das outras: o original sem perda, com a conferência.
+  var BLK = { h: 'Subtítulo', p: 'Texto', img: 'Fotos', video: 'Vídeo' };
+  var BFIELDS = ['blk__pt', 'blk__en', 'blk__src', 'blk__files', 'blk__up', 'blk__down', 'blk__del'];
+  var wantBlk = null;          // o bloco recém-criado: depois de desenhar, o foco vai para o primeiro campo dele
+  function blocksIn(it) { if (!Array.isArray(it.blocks)) it.blocks = []; return it.blocks; }
+  function revokeBlock(b) { if (!b) return; if (b._url) URL.revokeObjectURL(b._url); (b.pics || []).forEach(function (m) { if (m._url) URL.revokeObjectURL(m._url); }); }
+  function goneBlock(b) {      // os arquivos publicados de um bloco que sai (ver gone)
+    if (b.t === 'img') (b.pics || []).forEach(function (m) { if (!m._new) [m.src, m.thumb].forEach(gone); });
+    else if (b.t === 'video' && b.type === 'video' && !b._new) [b.src, b.poster].forEach(gone);
+  }
+  function blockOut(it, b) { var l = blocksIn(it), k = l.indexOf(b); if (k >= 0) l.splice(k, 1); }
+  // o recado do devlog, no próprio trabalho (fica guardado para a lista redesenhada)
+  function logSay(it) {
+    return function (t, ok) {
+      it._logMsg = t ? { t: t, ok: !!ok } : null;
+      var row = listEl.children[drawn.indexOf(it)], el = row && $('.log__msg', row);
+      if (el) { el.className = 'msg log__msg' + (ok ? ' is-ok' : ''); el.textContent = t || ''; }
+    };
+  }
+  function newBlock(it, b) { if (busy) { logSay(it)(WAIT); return; } blocksIn(it).push(b); it._open = true; wantBlk = b; note = null; render(); }
+  // fotos no devlog: num bloco que já existe (b) ou num novo, no fim
+  function addBlockPics(it, b, fileList) {
+    var files = [].slice.call(fileList || []), say = logSay(it), cut = 0;
+    if (!files.length) return;
+    if (busy) { say(WAIT); return; }
+    if (!b) { b = { t: 'img', pics: [], pt: '', en: '' }; blocksIn(it).push(b); wantBlk = b; it._open = true; }
+    var room = MAX_BPICS - b.pics.length - (b._wait || 0);
+    if (room <= 0) { say('Este bloco já tem ' + MAX_BPICS + ' fotos, o máximo. Para mais, use o "+ Fotos" de novo (vira outro bloco).'); return; }
+    if (files.length > room) { cut = files.length - room; files = files.slice(0, room); }
+    b._wait = (b._wait || 0) + files.length; note = null; render();
+    batch(files, function (file) {
+      return !/^image\//.test(file.type) || /^image\/svg/.test(file.type) ? 'no bloco de fotos entram só imagens (PNG, JPEG, WebP ou GIF); para vídeo, use o "+ Vídeo (arquivo)".' : '';
+    }, function (x) {
+      b._wait = Math.max(0, (b._wait || 0) - 1);
+      if (b.pics.length >= MAX_BPICS) { revoke(x); cut++; return; }
+      b.pics.push({ src: x.src, thumb: x.thumb, orig: x.orig, pano: !!x.pano, _check: x._check, _files: x._files, _url: x._url, _new: true });
+    }, null, say).then(function () {
+      b._wait = 0;
+      if (!b.pics.length) blockOut(it, b);         // nenhuma deu certo: o bloco vazio sai
+      if (cut) say((it._logMsg ? it._logMsg.t + '\n' : '') + 'Cada bloco tem até ' + MAX_BPICS + ' fotos lado a lado: ' + (cut > 1 ? cut + ' ficaram de fora' : '1 ficou de fora') + ' (use o "+ Fotos" de novo para um bloco novo).');
+      note = null; render();
+    });
+  }
+  function addBlockVideo(it, fileList) {
+    var file = fileList && fileList[0], say = logSay(it), b;
+    if (!file) return;
+    if (busy) { say(WAIT); return; }
+    b = { t: 'video', type: 'video', src: '', pt: '', en: '', _wait: 1 };
+    blocksIn(it).push(b); wantBlk = b; it._open = true; note = null; render();
+    batch([file], function (f) { return /^video\//.test(f.type) ? '' : 'aqui entra um vídeo em MP4 ou WebM (para fotos, use o "+ Fotos").'; }, function (x) {
+      b.src = x.src; b.poster = x.poster; b._files = x._files; b._url = x._url; b._new = true; b._wait = 0;
+    }, null, say).then(function () {
+      b._wait = 0;
+      if (!b.src) blockOut(it, b);
+      note = null; render();
+    });
+  }
+  function dropBlockPic(it, b, k) {
+    if (busy) return;
+    var m = b.pics[k];
+    if (!m._new && !window.confirm('Tirar esta foto do devlog? Ela sai do site quando você publicar.')) return;
+    b.pics.splice(k, 1);
+    if (m._url) URL.revokeObjectURL(m._url);
+    if (!m._new) [m.src, m.thumb].forEach(gone);
+    if (!b.pics.length && !b._wait && !b.pt && !b.en) blockOut(it, b);     // o bloco ficou vazio
+    note = null; render();
+  }
+  function dropBlock(it, k) {
+    var l = blocksIn(it), b = l[k];
+    if (busy || !b || b._wait) return;
+    var media = b.t === 'img' ? b.pics.some(function (m) { return !m._new; }) : b.t === 'video' && b.type === 'video' && !b._new;
+    var filled = !!(String(b.pt || '').trim() || String(b.en || '').trim() || (b.t === 'img' && b.pics.length) || (b.t === 'video' && String(b.src || '').trim()));
+    if (filled && !window.confirm('Tirar este bloco do devlog (' + (BLK[b.t] || 'bloco').toLowerCase() + ')?' + (media ? ' O que ele tem de foto ou vídeo sai do site quando você publicar.' : ''))) return;
+    l.splice(k, 1); goneBlock(b); revokeBlock(b);
+    note = null; render();
+  }
+  function moveBlock(it, k, d) { if (busy) return; var l = blocksIn(it), b = l.splice(k, 1)[0]; l.splice(k + d, 0, b); note = null; render(); }
+  function make(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  // um campo de texto do bloco (key: pt ou en)
+  function blkField(b, key, label, hint, multi, max, ph) {
+    var lb = make('label', 'blk__field'), f = make(multi ? 'textarea' : 'input', 'blk__' + key);
+    lb.appendChild(document.createTextNode(label + ' '));
+    if (hint) lb.appendChild(make('span', '', hint));
+    if (multi) f.rows = 5; else { f.type = 'text'; f.autocomplete = 'off'; }
+    f.maxLength = max; f.value = b[key] || ''; if (ph) f.placeholder = ph;
+    f.addEventListener('input', function () { b[key] = f.value; note = null; refresh(); });
+    lb.appendChild(f);
+    return lb;
+  }
+  function blkButton(cls, textIn, label) { var bt = make('button', cls, textIn); bt.type = 'button'; bt.setAttribute('aria-label', label); return bt; }
+  function drawLog(it, row) {
+    var list = $('.log__list', row), msg = $('.log__msg', row), l = blocksIn(it);
+    if (it._logMsg) { msg.className = 'msg log__msg' + (it._logMsg.ok ? ' is-ok' : ''); msg.textContent = it._logMsg.t; }
+    l.forEach(function (b, k) {
+      var li = make('li', 'blk blk--' + b.t), top = make('div', 'blk__top'), name;
+      li.hrB = b;
+      name = b.t === 'video' ? (b.type === 'youtube' ? 'Vídeo do YouTube' : 'Vídeo') : b.t === 'img' ? (b.pics.length > 1 ? b.pics.length + ' fotos lado a lado' : 'Foto') : BLK[b.t] || b.t;
+      top.appendChild(make('span', 'blk__kind', (k + 1) + '. ' + name));
+      var up = blkButton('blk__up', '↑', 'Subir este bloco'), down = blkButton('blk__down', '↓', 'Descer este bloco'), del = blkButton('blk__del', 'Tirar', 'Tirar este bloco do devlog');
+      up.disabled = k === 0; down.disabled = k === l.length - 1; del.disabled = !!b._wait;
+      up.addEventListener('click', function () { moveBlock(it, k, -1); });
+      down.addEventListener('click', function () { moveBlock(it, k, 1); });
+      del.addEventListener('click', function () { dropBlock(it, k); });
+      top.appendChild(up); top.appendChild(down); top.appendChild(del);
+      li.appendChild(top);
+      var cap = b.t === 'img' || b.t === 'video';
+      if (b.t === 'img') {
+        var pics = make('div', 'blk__pics');
+        b.pics.forEach(function (m, j) {
+          var w = make('div', 'blk__x' + (m._new ? ' is-new' : '') + (m.pano ? ' is-pano' : '')), img = make('img'), x = blkButton('', '×', 'Tirar a foto ' + (j + 1) + ' deste bloco');
+          img.alt = ''; img.loading = 'lazy'; img.src = m._url || RAW + (m.thumb || m.src);
+          img.addEventListener('click', function () {});        // ver row__x: o toque na foto não vai parar no ×
+          x.addEventListener('click', function () { dropBlockPic(it, b, j); });
+          w.appendChild(img); w.appendChild(x); pics.appendChild(w);
+        });
+        for (var n = 0; n < (b._wait || 0); n++) pics.appendChild(make('div', 'blk__x is-wait', 'Preparando…'));
+        li.appendChild(pics);
+        var full = b.pics.length + (b._wait || 0) >= MAX_BPICS, add = make('label', 'blk__more' + (full ? ' is-full' : '')), inp = make('input', 'blk__files');
+        add.appendChild(make('span', '', full ? MAX_BPICS + ' de ' + MAX_BPICS + ' fotos (o máximo do bloco)' : '+ Mais fotos neste bloco (' + b.pics.length + ' de ' + MAX_BPICS + ')'));
+        inp.type = 'file'; inp.multiple = true; inp.accept = 'image/png,image/jpeg,image/webp,image/avif,image/gif'; inp.disabled = full;
+        inp.addEventListener('change', function () { addBlockPics(it, b, inp.files); inp.value = ''; });
+        add.appendChild(inp); li.appendChild(add);
+      } else if (b.t === 'video' && b.type === 'youtube') {
+        var lb = make('label', 'blk__field blk__link'), src = make('input', 'blk__src'), see = make('img', 'blk__yt'), bad = make('p', 'msg blk__msg');
+        lb.appendChild(document.createTextNode('Link do vídeo no YouTube '));
+        src.type = 'text'; src.inputMode = 'url'; src.autocomplete = 'off'; src.maxLength = 200; src.placeholder = 'https://youtu.be/...'; src.value = b.src || '';
+        see.alt = ''; see.loading = 'lazy';
+        function look() {
+          var id = ytId(b.src);
+          see.hidden = !id; if (id) see.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+          bad.textContent = String(b.src || '').trim() && !id ? 'Não reconheci este link. Abra o vídeo no YouTube, clique em Compartilhar e cole o link aqui.' : '';
+        }
+        src.addEventListener('input', function () { b.src = src.value; look(); note = null; refresh(); });
+        lb.appendChild(src); li.appendChild(lb); li.appendChild(bad); li.appendChild(see); look();
+      } else if (b.t === 'video') {
+        var box = make('div', 'blk__video');
+        if (b._wait) box.textContent = 'Preparando o vídeo…';
+        else if (b.poster) { var pi = make('img'); pi.alt = ''; pi.loading = 'lazy'; pi.src = b._new ? b._url : RAW + b.poster; box.appendChild(pi); }
+        else if (b.src) { var vd = make('video'); vd.muted = true; vd.playsInline = true; vd.preload = 'metadata'; vd.src = b._new ? b._url : RAW + b.src; box.appendChild(vd); }
+        li.appendChild(box);
+      }
+      var grid = make('div', 'blk__grid');
+      if (b.t === 'h') {
+        grid.appendChild(blkField(b, 'pt', 'Em português', '', false, MAX_BH, 'Como começou'));
+        grid.appendChild(blkField(b, 'en', 'Em inglês', '(opcional: sem ele, o site mostra o português)', false, MAX_BH, 'How it started'));
+      } else if (b.t === 'p') {
+        grid.appendChild(blkField(b, 'pt', 'Em português', '', true, MAX_BP, 'O que você fez, o que mudou, o que deu trabalho, o próximo passo...'));
+        grid.appendChild(blkField(b, 'en', 'Em inglês', '(opcional: sem ele, o site mostra o português)', true, MAX_BP, 'What you did, what changed, what was hard, what is next...'));
+      } else if (cap) {
+        grid.appendChild(blkField(b, 'pt', 'Legenda em português', '(opcional)', false, MAX_BCAP, b.t === 'img' ? 'O pátio, ainda sem as luzes.' : 'Uma volta pelo mapa.'));
+        grid.appendChild(blkField(b, 'en', 'Legenda em inglês', '(opcional)', false, MAX_BCAP, b.t === 'img' ? 'The courtyard, still without the lights.' : 'A walk through the map.'));
+      }
+      li.appendChild(grid);
+      list.appendChild(li);
+    });
+    $('.log__count', row).textContent = l.length ? l.length + (l.length > 1 ? ' blocos' : ' bloco') : 'vazio';
+    [].forEach.call(row.querySelectorAll('.log__new[data-t]'), function (bt) {
+      bt.addEventListener('click', function () {
+        var t = bt.dataset.t;
+        newBlock(it, t === 'yt' ? { t: 'video', type: 'youtube', src: '', pt: '', en: '' } : { t: t, pt: '', en: '' });
+      });
+    });
+    var picsIn = $('.log__pics', row), vidIn = $('.log__video', row);
+    picsIn.addEventListener('change', function () { addBlockPics(it, null, picsIn.files); picsIn.value = ''; });
+    vidIn.addEventListener('change', function () { addBlockVideo(it, vidIn.files); vidIn.value = ''; });
+    var full = l.length >= MAX_BLOCKS;
+    [].forEach.call(row.querySelectorAll('.log__new'), function (x) { x.classList.toggle('is-full', full); });
+    [].forEach.call(row.querySelectorAll('.log__new button, button.log__new, .log__new input'), function (x) { x.disabled = full; });
+    if (full && !it._logMsg) { msg.className = 'msg log__msg is-ok'; msg.textContent = 'O devlog chegou a ' + MAX_BLOCKS + ' blocos, o máximo.'; }
+  }
+
   // ---------- Desenhar a lista ----------
   function picture(it) {
     var el, shown = it._url || (it.thumb || it.poster || (it.type === 'image' ? it.src : ''));
@@ -733,6 +941,13 @@
     s.seen = box.bottom > 0 && box.top < innerHeight;            // estava à vista? (se o dono rolou para longe, a página não pula de volta)
     FIELDS.forEach(function (c) { if (a.classList.contains(c)) s.field = c; });
     if (a.parentNode.classList.contains('row__x')) s.x = [].indexOf.call(a.parentNode.parentNode.children, a.parentNode);   // o × de uma foto extra
+    // no devlog: o bloco (e o campo, o botão ou o × de uma foto dele), ou um dos botões de adicionar
+    var bk = a.closest('.blk');
+    if (bk) {
+      s.blk = [].indexOf.call(bk.parentNode.children, bk); s.bo = bk.hrB; s.bf = ''; s.bx = -1;
+      BFIELDS.forEach(function (c) { if (a.classList.contains(c)) s.bf = c; });
+      if (a.parentNode.classList.contains('blk__x')) s.bx = [].indexOf.call(a.parentNode.parentNode.children, a.parentNode);
+    } else if (a.closest('.log__add')) s.ladd = a.dataset.t ? '[data-t="' + a.dataset.t + '"]' : a.classList.contains('log__pics') ? '.log__pics' : '.log__video';
     try { if (typeof a.selectionStart === 'number') { s.from = a.selectionStart; s.to = a.selectionEnd; s.dir = a.selectionDirection; s.top = a.scrollTop; } } catch (e) {}
     return s;
   }
@@ -742,9 +957,22 @@
     if (i < 0) i = Math.min(s.at, items.length - 1);      // o trabalho saiu da lista: o cartão que ficou no lugar dele
     row = listEl.children[i];
     if (!row) { filesIn.focus(); return; }                // a lista ficou vazia: o "Escolher imagens"
-    if (s.x >= 0) { xs = row.querySelectorAll('.row__x button'); el = xs[Math.min(s.x, xs.length - 1)] || $('.row__files', row); }   // a foto extra ao lado, ou o "+ Fotos extras"
+    if (s.blk !== undefined) {
+      // no devlog: o mesmo bloco (que pode ter mudado de lugar), ou o que ficou no lugar dele
+      var bl = row.querySelectorAll('.log__list > .blk'), bi = -1, bk;
+      [].forEach.call(bl, function (x, j) { if (x.hrB === s.bo) bi = j; });
+      bk = bl[bi >= 0 ? bi : Math.min(s.blk, bl.length - 1)];
+      if (bk) {
+        if (s.bx >= 0) { xs = bk.querySelectorAll('.blk__x button'); el = xs[Math.min(s.bx, xs.length - 1)] || $('.blk__files', bk); }
+        else if (s.bf) el = $('.' + s.bf, bk);
+        if (el && el.disabled) el = $(s.bf === 'blk__up' ? '.blk__down' : '.blk__up', bk);
+        if (!el || el.disabled) el = $('.blk__del', bk);
+      }
+      if (!el || el.disabled) el = $('.log__new', row);
+    } else if (s.ladd) el = $('.log__add ' + s.ladd, row);
+    else if (s.x >= 0) { xs = row.querySelectorAll('.row__x button'); el = xs[Math.min(s.x, xs.length - 1)] || $('.row__files', row); }   // a foto extra ao lado, ou o "+ Fotos extras"
     else if (s.field) el = $('.' + s.field, row);
-    if (el && el.disabled) el = $(s.field === 'row__up' ? '.row__down' : '.row__up', row);     // chegou ao topo ou ao fim: a outra seta
+    if (s.blk === undefined && !s.ladd && el && el.disabled) el = $(s.field === 'row__up' ? '.row__down' : '.row__up', row);     // chegou ao topo ou ao fim: a outra seta
     if (!el || el.disabled) el = $('.row__del', row);
     el.focus({ preventScroll: !s.seen });         // à vista, continua à vista (a seta de um trabalho que desceu, por exemplo)
     if (s.from !== undefined && el.setSelectionRange) { try { el.setSelectionRange(s.from, s.to, s.dir); el.scrollTop = s.top; } catch (e) {} }
@@ -797,10 +1025,13 @@
       var cat = cats.filter(function (c) { return c.id === it.kind; })[0];
       if (cat) bit(cat.pt || cat.en);
       if ((it.more || []).length) bit((it.more.length + 1) + ' fotos');
+      var nb = cleanBlocks(it.blocks).length; if (nb) bit('Devlog: ' + nb + (nb > 1 ? ' blocos' : ' bloco'));
+      var panoLog = (Array.isArray(it.blocks) ? it.blocks : []).some(function (b) { return b && b.t === 'img' && (b.pics || []).some(function (m) { return m.pano; }); });
       var panos = (it.pano ? 1 : 0) + (it.more || []).filter(function (m) { return m.pano; }).length;
       function tag(text) { var b = document.createElement('b'); b.textContent = text; meta.appendChild(b); }
       if (i === 0) tag('Destaque');
       if (panos) tag(panos > 1 ? panos + ' vistas 360°' : 'Vista 360°');
+      else if (panoLog) tag('Vista 360° no devlog');
       var sent = dateOf(it); if (sent) bit(sent.split('-').reverse().join('/'));
       var tagBit = document.createElement('span'); meta.appendChild(tagBit);       // as tags (atualizadas ao mexer nelas, ver drawTags)
       if (it._new) { tag('Novo'); it._files.forEach(function (f) { size += f.blob.size; }); if (size) bit(mb(size)); }
@@ -899,6 +1130,7 @@
       addLabel.classList.toggle('is-full', full); addIn.disabled = full;
       $('.row__add-text', row).textContent = full ? MAX_PICS + ' de ' + MAX_PICS + ' imagens (o máximo)' : '+ Fotos extras (' + pics + ' de ' + MAX_PICS + ')';
       addIn.addEventListener('change', function () { addExtras(it, addIn.files); addIn.value = ''; });
+      drawLog(it, row);
       var redoIn = $('.row__redo-files', row);
       $('.row__redo', row).hidden = it.type !== 'image';
       redoIn.addEventListener('change', function () { replaceImages(it, redoIn.files); redoIn.value = ''; });
@@ -938,6 +1170,11 @@
     entries().forEach(function (x) { if (x.e._new && !verdict[x.e.src]) checkOne(x); });     // as novas: o que a preparação conferiu
     paintChips(); drawCheck();
     back(s);
+    if (wantBlk) {               // o bloco recém-criado no devlog: o foco no primeiro campo dele
+      var nb = [].filter.call(listEl.querySelectorAll('.blk'), function (x) { return x.hrB === wantBlk; })[0], f = nb && ($('.blk__src', nb) || $('.blk__pt', nb));
+      wantBlk = null;
+      if (f) f.focus();
+    }
   }
   // ---------- A conferência das imagens publicadas ----------
   // Para cada imagem inteira do site (a capa e as fotos extras de cada trabalho), o painel lê o arquivo publicado no próprio
@@ -1006,9 +1243,12 @@
   function entries() {
     var out = [];
     items.forEach(function (it) {
-      if (it.type === 'youtube') return;
-      out.push({ it: it, e: it, label: 'Capa' });
-      (it.more || []).forEach(function (m, k) { out.push({ it: it, e: m, label: 'Foto ' + (k + 2) }); });
+      if (it.type !== 'youtube') {
+        out.push({ it: it, e: it, label: 'Capa' });
+        (it.more || []).forEach(function (m, k) { out.push({ it: it, e: m, label: 'Foto ' + (k + 2) }); });
+      }
+      var n = 0;
+      (Array.isArray(it.blocks) ? it.blocks : []).forEach(function (b) { if (b && b.t === 'img') (b.pics || []).forEach(function (m) { if (m.src) out.push({ it: it, e: m, label: 'Devlog, foto ' + (++n) }); }); });
     });
     return out;
   }
@@ -1196,6 +1436,7 @@
     revoke(it);
     if (!it._new) [it.src, it.thumb, it.poster].forEach(gone);
     (it.more || []).forEach(function (m) { if (!m._new) [m.src, m.thumb].forEach(gone); });
+    (Array.isArray(it.blocks) ? it.blocks : []).forEach(goneBlock);
     if (!it._new) { var w = 'w/' + HRShare.idOf(it); removed.push(w + '.html', w + '.jpg'); }
     note = null; render();
   }
@@ -1432,10 +1673,13 @@
       if (JSON.stringify(tagsOf(w.tags)) !== JSON.stringify(tagsOf(it.tags))) tagged++;
     });
     if (dated) parts.push('data alterada em ' + dated + (dated > 1 ? ' trabalhos' : ' trabalho'));
+    var logged = 0;
+    items.forEach(function (it) { var w = was[HRShare.idOf(it)]; if (w && !it._new && JSON.stringify(cleanBlocks(it.blocks)) !== JSON.stringify(w.blocks || [])) logged++; });
+    if (logged) parts.push('devlog alterado em ' + logged + (logged > 1 ? ' trabalhos' : ' trabalho'));
     if (tagged) parts.push('tags alteradas em ' + tagged + (tagged > 1 ? ' trabalhos' : ' trabalho'));
     var catsBefore = ''; try { catsBefore = JSON.stringify(JSON.parse(remoteJson).categories); } catch (e) {}
     if (JSON.stringify(cleanCats(cats)) !== catsBefore) parts.push('categorias alteradas');
-    var origBefore = {}; try { JSON.parse(remoteJson).items.forEach(function (it) { origBefore[it.src] = JSON.stringify(it.orig || null); (it.more || []).forEach(function (m) { origBefore[m.src] = JSON.stringify(m.orig || null); }); }); } catch (e) {}
+    var origBefore = {}; try { JSON.parse(remoteJson).items.forEach(function (it) { origBefore[it.src] = JSON.stringify(it.orig || null); (it.more || []).forEach(function (m) { origBefore[m.src] = JSON.stringify(m.orig || null); }); (it.blocks || []).forEach(function (b) { (b.pics || []).forEach(function (m) { origBefore[m.src] = JSON.stringify(m.orig || null); }); }); }); } catch (e) {}
     var reg = 0; entries().forEach(function (x) { if (!x.e._new && origBefore[x.e.src] !== undefined && origBefore[x.e.src] !== JSON.stringify(origOf(x.e.orig))) reg++; });
     if (reg) parts.push('registro do original em ' + reg + (reg > 1 ? ' imagens' : ' imagem'));
     if (icon) parts.push('ícone do site novo');
@@ -1517,9 +1761,16 @@
       if (it._new || it._redo) fresh.push(it);
       (it._files || []).forEach(function (f) { job.files.push(f); });
       (it.more || []).forEach(function (m) { if (m._new) fresh.push(m); (m._files || []).forEach(function (f) { job.files.push(f); }); });
+      (Array.isArray(it.blocks) ? it.blocks : []).forEach(function (b) {          // o devlog: as fotos e o vídeo novos
+        (b.t === 'img' ? b.pics || [] : [b]).forEach(function (m) { if (m._new) { fresh.push(m); (m._files || []).forEach(function (f) { job.files.push(f); }); } });
+      });
     });
     // só apaga o arquivo que nenhum trabalho da lista nova usa (o mesmo arquivo pode estar em dois trabalhos, se a lista foi editada à mão)
-    list.forEach(function (it) { [it.src, it.thumb, it.poster].forEach(function (p) { keep[p] = 1; }); (it.more || []).forEach(function (m) { keep[m.src] = keep[m.thumb] = 1; }); });
+    list.forEach(function (it) {
+      [it.src, it.thumb, it.poster].forEach(function (p) { keep[p] = 1; });
+      (it.more || []).forEach(function (m) { keep[m.src] = keep[m.thumb] = 1; });
+      (it.blocks || []).forEach(function (b) { (b.pics || []).forEach(function (m) { keep[m.src] = keep[m.thumb] = 1; }); if (b.t === 'video') keep[b.src] = keep[b.poster] = 1; });
+    });
     job.gone = removed.filter(function (p) { return !keep[p]; });
     busy = true; note = null; refresh();
     progress('Conferindo a versão que está no site...', 0.03);

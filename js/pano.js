@@ -8,7 +8,8 @@
 // miniatura do trabalho (a vista da frente, feita pelo painel), que aparece na hora e some quando a imagem 360° termina de
 // baixar; a câmera começa exatamente nela (mesmo ângulo e mesmo campo de visão), então a troca não pula. O aviso embaixo
 // diz "loading" enquanto a imagem baixa, "hint" (como mexer) quando ela fica pronta e "fail" se o navegador não abrir.
-// Sem WebGL 2, fica a vista da frente, parada, com um aviso.
+// Sem WebGL 2, fica a vista da frente, parada, com um aviso. Com { wheel: false }, a roda do mouse não aproxima (a vista no
+// meio de uma página que rola, como o devlog: ela continua rolando a página).
 (function () {
   'use strict';
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -142,7 +143,8 @@
     cv.addEventListener('pointermove', move);
     cv.addEventListener('pointerup', up);
     cv.addEventListener('pointercancel', up);
-    cv.addEventListener('wheel', wheel, { passive: false });
+    // wheel: false (a vista no meio de uma página que rola): a roda continua rolando a página
+    if (o.wheel !== false) cv.addEventListener('wheel', wheel, { passive: false });
     cv.addEventListener('keydown', key);
     cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 

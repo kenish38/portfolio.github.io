@@ -74,8 +74,8 @@
     function catName(c) { return c ? (pt() ? c.pt : c.en) || c.pt || c.en : ''; }
     // descrição da imagem para quem não a vê: "alt" e "alt_pt" em portfolio.json; sem eles, a descrição ou o título
     function alt(item) { return (pt() && item.alt_pt ? item.alt_pt : item.alt) || desc(item) || title(item); }
-    // as fotos extras (o painel deixa até três, então são até quatro imagens por trabalho)
-    function extras(item) { return Array.isArray(item.more) ? item.more.filter(function (m) { return m && typeof m.src === 'string'; }).slice(0, 3) : []; }
+    // as fotos extras (o painel deixa até 11, então são até 12 imagens na galeria de cada trabalho)
+    function extras(item) { return Array.isArray(item.more) ? item.more.filter(function (m) { return m && typeof m.src === 'string'; }).slice(0, 11) : []; }
     // a lista de categorias de portfolio.json, só com o que é válido
     function readCats(d) {
       var ok = d && Array.isArray(d.categories) ? d.categories.filter(function (c) { return c && typeof c.id === 'string' && /^[a-z0-9-]{1,32}$/.test(c.id) && (typeof c.pt === 'string' || typeof c.en === 'string'); }) : null;
@@ -88,14 +88,14 @@
       shownItems.forEach(function (item, n) {
         var more = extras(item);
         slides.push({ item: item, n: n, k: 0, of: more.length + 1, media: item });
-        more.forEach(function (m, k) { slides.push({ item: item, n: n, k: k + 1, of: more.length + 1, media: { type: 'image', src: m.src, thumb: m.thumb, pano: !!m.pano } }); });
+        more.forEach(function (m, k) { slides.push({ item: item, n: n, k: k + 1, of: more.length + 1, media: { type: 'image', src: m.src, thumb: m.thumb, orig: m.orig, pano: !!m.pano } }); });
       });
     }
     // Uma imagem 360° (o painel marca "pano": a imagem equirretangular, 2 por 1; a miniatura dela é a vista da frente): no
     // visualizador ela abre como vista 360° (js/pano.js), e o cartão fica sempre com a miniatura (a imagem 360° inteira é
     // distorcida e pesada). has3d: o trabalho tem alguma imagem 360° (a etiqueta 3D).
     function isPano(m) { return !!(m && m.pano && m.type !== 'video' && m.type !== 'youtube'); }
-    function has3d(item) { return isPano(item) || extras(item).some(function (m) { return m.pano; }); }
+    function has3d(item) { return isPano(item) || extras(item).some(function (m) { return m.pano; }) || blocksOf(item).some(function (b) { return b.t === 'img' && b.pics.some(function (m) { return m && m.pano; }); }); }
     function cover(item) { return item.type === 'youtube' && !item.poster ? 'https://i.ytimg.com/vi/' + ytId(item.src) + '/hqdefault.jpg' : item.thumb || item.poster || item.src; }
 
     // ---------- O link de cada trabalho ----------
@@ -108,6 +108,11 @@
     function fromRoot(it) {
       ['src', 'thumb', 'poster'].forEach(function (k) { if (typeof it[k] === 'string') it[k] = rooted(it[k]); });
       if (Array.isArray(it.more)) it.more.forEach(function (m) { if (m && typeof m === 'object') { m.src = rooted(m.src); if (m.thumb) m.thumb = rooted(m.thumb); } });
+      if (Array.isArray(it.blocks)) it.blocks.forEach(function (b) {
+        if (!b || typeof b !== 'object') return;
+        if (Array.isArray(b.pics)) b.pics.forEach(function (m) { if (m && typeof m === 'object') { m.src = rooted(m.src); if (m.thumb) m.thumb = rooted(m.thumb); } });
+        if (b.t === 'video' && b.type !== 'youtube') { b.src = rooted(b.src); if (b.poster) b.poster = rooted(b.poster); }
+      });
       return it;
     }
     function keyOf(item) {
@@ -243,8 +248,10 @@
       if (!many) return;
       var first = slides.indexOf(sl) - sl.k;
       for (var k = 0; k < sl.of; k++) (function (k) {
-        var b = document.createElement('button'), im = document.createElement('img'), src = k ? (extras(sl.item)[k - 1].thumb || extras(sl.item)[k - 1].src) : cover(sl.item);
-        var pk = k ? !!extras(sl.item)[k - 1].pano : isPano(sl.item);
+        var s2 = slides[first + k], md = s2 ? s2.media : null;
+        if (!md) return;
+        var b = document.createElement('button'), im = document.createElement('img'), src = md === s2.item ? cover(s2.item) : (md.thumb || md.src);
+        var pk = isPano(md);
         b.type = 'button'; b.className = 'lightbox__thumb' + (k === sl.k ? ' is-on' : '') + (pk ? ' is-pano' : '');
         b.setAttribute('aria-label', (pt() ? 'Foto ' : 'Photo ') + (k + 1) + (pt() ? ' de ' : ' of ') + sl.of + (pk ? ' (360°)' : ''));
         if (k === sl.k) b.setAttribute('aria-current', 'true');
@@ -328,7 +335,7 @@
       else {
         el.alt = alt(item) + (sl.of > 1 ? ' (' + (sl.k + 1) + '/' + sl.of + ')' : '');
         el.decoding = 'async';
-        var ex = sl.k ? extras(item)[sl.k - 1] : item, light = ex.thumb && ex.thumb !== media.src && !ready(media.src) && !(how.from && how.from.currentSrc && how.from.currentSrc.indexOf(media.src) >= 0) ? ex.thumb : null;
+        var ex = media || item, light = ex.thumb && ex.thumb !== media.src && !ready(media.src) && !(how.from && how.from.currentSrc && how.from.currentSrc.indexOf(media.src) >= 0) ? ex.thumb : null;
         // No computador, a imagem nunca é esticada além do tamanho real dela: cada pixel da imagem num pixel da tela (numa
         // tela 4K a 150%, uma imagem de 2560 px ocupa 2560 pixels da tela, e não 3840, esticada e mole). Maior que a
         // tela, ela encolhe para caber, como antes. Para ver maior, o zoom (js/zoom.js). No celular fica como era: os
@@ -400,7 +407,7 @@
       var el = boxStage.firstChild, item = shown >= 0 ? slides[shown].item : null;
       if (reduced || !el || !el.animate) { clearStage(); box.close(); return; }
       closing = true; box.classList.add('is-closing');
-      var to = item && coverOf(item), b = el.getBoundingClientRect(), a = to && (to.closest('.acard__tile') || to).getBoundingClientRect(), anim;
+      var to = postOn() ? postTarget(shown) : item && coverOf(item), b = el.getBoundingClientRect(), a = to && (to.closest('.acard__tile') || to).getBoundingClientRect(), anim;
       // a janela do cartão passa para a foto que está voltando (escondida durante o voo, ela aparece já com ela)
       var tt = to && turnerOf(to.closest('li')), k = shown >= 0 ? slides[shown].k : 0;
       if (tt && tt.pics[k] && tt.pics[k].item === item && tt.pics.every(function (p) { return p.item === item; })) showPic(tt, k);
@@ -435,7 +442,7 @@
     // um toque fora da foto (no fundo da área dela ou fora de tudo) fecha
     box.addEventListener('click', function (e) { if (e.target === box || e.target === boxStage) close(); });
     box.addEventListener('cancel', function (e) { e.preventDefault(); close(); });     // o Esc
-    box.addEventListener('close', function () { root.classList.remove('is-viewing'); clearStage(); strip.textContent = ''; shown = -1; closing = false; box.classList.remove('is-closing'); hide(null); resetShare(); unmark(); });
+    box.addEventListener('close', function () { root.classList.remove('is-viewing'); clearStage(); strip.textContent = ''; shown = -1; closing = false; box.classList.remove('is-closing'); hide(null); resetShare(); if (postOn()) mark(postItem); else unmark(); });
 
     // Compartilhar: no celular (e tablet), a folha de compartilhar do sistema (WhatsApp, Discord...); no computador, copia
     // o link e o botão mostra "Link copiado". O link vai sem o ?lang: quem recebe abre em inglês, como todo mundo, e troca para PT se quiser.
@@ -467,6 +474,240 @@
       if (coarse && navigator.share) navigator.share({ title: (name ? name + ' · ' : '') + 'Henrique Rocha', url: url }).catch(function (e) { if (!e || e.name !== 'AbortError') copy(); });
       else copy();
     });
+
+
+    // ---------- A página do projeto (o devlog) ----------
+    // O cartão de um trabalho abre a página dele, por cima do site, que rola: no alto, a barra (Voltar, a área e
+    // Compartilhar), o título, a área, a data, as tags e a descrição; a galeria (até 12: foto, vista 360° ou vídeo, grande, com
+    // as miniaturas embaixo); e, rolando, o devlog: os blocos que o dono monta no painel, na ordem dele (subtítulo, texto,
+    // fotos com legenda, uma ou várias lado a lado, vista 360° e vídeo). No fim, o próximo trabalho da área.
+    // Uma foto (da galeria ou do devlog) abre no visualizador, com o zoom; as setas dele andam pelas fotos da página; ao
+    // fechar, a foto volta para o lugar dela na página. A vista 360° no meio do devlog só liga quando aparece na tela e
+    // desliga quando sai (cada uma ocupa a placa de vídeo); nela, arrastar para os lados olha em volta e a roda do mouse
+    // continua rolando a página (o botão do canto abre a vista no visualizador, com tudo). Os textos vêm em português e em
+    // inglês (o inglês pode faltar: aí vale o português). O link do trabalho (/w/<chave>) abre esta página.
+    var post = null, postIn = null, postItem = null, postEls = {}, postPanos = [], postIO = null, postGal = 0, postGalN = 1, postStage = null, postThumbs = null;
+    function postOn() { return !!(post && post.open); }
+    function tx(b) { return pt() ? (b.pt || b.en || '') : (b.en || b.pt || ''); }
+    function picOk(m) { return !!(m && typeof m.src === 'string' && m.src); }
+    // os blocos do devlog que valem (o painel só grava os certos; aqui, a página não quebra com um torto)
+    function blocksOf(item) {
+      return (Array.isArray(item.blocks) ? item.blocks : []).filter(function (b) {
+        if (!b || typeof b !== 'object') return false;
+        if (b.t === 'h' || b.t === 'p') return typeof (b.pt || b.en) === 'string' && !!(b.pt || b.en);
+        if (b.t === 'img') return Array.isArray(b.pics) && b.pics.some(picOk);
+        if (b.t === 'video') return typeof b.src === 'string' && (b.type === 'youtube' ? !!ytId(b.src) : !!b.src);
+        return false;
+      }).slice(0, 80);
+    }
+    function picsIn(b) { return b.pics.filter(picOk).slice(0, 6); }
+    function mediaOf(m) { return { type: 'image', src: m.src, thumb: m.thumb, orig: m.orig, pano: !!m.pano }; }
+    // os quadros do visualizador para a página: a galeria (a principal e as extras) e, depois, as fotos do devlog, na ordem
+    function postSlides(item) {
+      var list = [item].concat(extras(item).map(function (m) { return { type: 'image', src: m.src, thumb: m.thumb, orig: m.orig, pano: !!m.pano }; }));
+      postGalN = list.length;
+      blocksOf(item).forEach(function (b) { if (b.t === 'img') picsIn(b).forEach(function (m) { list.push(mediaOf(m)); }); });
+      return list.map(function (m, k) { return { item: item, n: 0, k: k, of: list.length, media: m }; });
+    }
+    function make(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+    // a foto de um quadro na página (para a volta do visualizador): só se estiver na tela
+    function postTarget(s) {
+      var e = postEls[s];
+      if (!e || !e.isConnected) return null;
+      var r = e.getBoundingClientRect();
+      return r.width && r.bottom > 0 && r.top < window.innerHeight ? e : null;
+    }
+    function openLb(s, from) { if (slides[s]) open(s, { from: from }); }
+    // a vista 360° dentro da página: liga quando aparece, desliga quando sai
+    function panoBox(m, s, cap) {
+      var w = make('div', 'post__pano'), box = make('div', 'pano'), big = make('button', 'post__expand');
+      w.appendChild(box);
+      big.type = 'button'; big.setAttribute('aria-label', pt() ? 'Abrir a vista 360° na tela inteira' : 'Open the 360° view full screen');
+      big.addEventListener('click', function () { openLb(s, box); });
+      w.appendChild(big);
+      box.hrOpts = { src: m.src, still: m.thumb || m.src, label: (cap || title(postItem)) + ' (360°)', wheel: false,
+        hint: pt() ? 'Arraste para os lados para olhar em volta' : 'Drag sideways to look around', loading: pt() ? 'Abrindo a vista 360°…' : 'Opening the 360° view…',
+        fail: pt() ? 'Este navegador não abre a vista 360°' : 'This browser can\u2019t open the 360° view' };
+      // antes de ligar (e depois de desligar), a vista da frente parada
+      box.style.backgroundImage = 'url("' + String(m.thumb || '').replace(/["\\]/g, '') + '")';
+      if (postIO) postIO.observe(box);
+      postEls[s] = box;
+      return w;
+    }
+    function panoOn(box) { if (!box.hrPano && window.HRPano) { box.hrPano = window.HRPano.open(box, box.hrOpts); postPanos.push(box); } }
+    function panoOff(box) { if (box.hrPano) { box.hrPano.destroy(); box.hrPano = null; box.textContent = ''; box.className = 'pano'; postPanos = postPanos.filter(function (x) { return x !== box; }); } }
+    function destroyPanos() { postPanos.slice().forEach(panoOff); if (postIO) postIO.disconnect(); }
+    // um vídeo: do YouTube, a capa com o play (o player só carrega no clique); de arquivo, o vídeo com os controles
+    function videoEl(v) {
+      if (v.type === 'youtube') {
+        var b = make('button', 'post__yt'), im = make('img');
+        b.type = 'button'; b.setAttribute('aria-label', (pt() ? 'Ver o vídeo' : 'Play the video') + (title(postItem) ? ': ' + title(postItem) : ''));
+        im.alt = ''; im.loading = 'lazy'; im.src = v.poster || 'https://i.ytimg.com/vi/' + ytId(v.src) + '/hqdefault.jpg';
+        b.appendChild(im);
+        b.addEventListener('click', function () {
+          var f = make('iframe', 'post__frame');
+          f.src = 'https://www.youtube-nocookie.com/embed/' + ytId(v.src) + '?autoplay=1&rel=0&playsinline=1';
+          f.title = title(postItem) || 'YouTube'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+          b.replaceWith(f);
+        });
+        return b;
+      }
+      var vd = make('video', 'post__video'); vd.controls = true; vd.playsInline = true; vd.preload = 'metadata'; vd.src = v.src; if (v.poster) vd.poster = v.poster;
+      return vd;
+    }
+    // a galeria: o que está grande (foto, 360° ou vídeo) e as miniaturas embaixo
+    function showGal(i) {
+      var n = postGalN; i = ((i % n) + n) % n; postGal = i;
+      var sl = slides[i], m = sl.media, item = sl.item;
+      [].forEach.call(postStage.querySelectorAll('.pano'), panoOff);
+      postStage.textContent = '';
+      var holder;
+      if (isPano(m) && window.HRPano) { holder = panoBox(m, i, title(item)); panoOn(holder.firstChild); }
+      else if (m.type === 'video' || m.type === 'youtube') holder = videoEl({ type: m.type, src: m.src, poster: m.poster });
+      else {
+        holder = make('button', 'post__big'); holder.type = 'button';
+        holder.setAttribute('aria-label', (pt() ? 'Abrir a foto ' : 'Open photo ') + (i + 1) + (pt() ? ' de ' : ' of ') + n + (pt() ? ' em tela cheia' : ' full screen'));
+        var im = make('img'); im.alt = alt(item); im.decoding = 'async'; im.src = m === item ? cover(item) : (m.thumb || m.src);
+        if (m.thumb && m.src !== im.src) sharp(im, m.src, m.orig);
+        holder.appendChild(im); postEls[i] = im;
+        holder.addEventListener('click', function () { openLb(i, im); });
+      }
+      postStage.appendChild(holder);
+      if (postThumbs) [].forEach.call(postThumbs.children, function (b, k) { b.classList.toggle('is-on', k === i); if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      post.classList.toggle('has-many', n > 1);
+    }
+    function renderPost(item, keepScroll) {
+      destroyPanos(); postEls = {};
+      postIO = window.IntersectionObserver ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) panoOn(e.target); else panoOff(e.target); }); }, { root: post, rootMargin: '120px 0px' }) : null;
+      shownItems = [item]; slides = postSlides(item);
+      var top = keepScroll ? post.scrollTop : 0, c0 = catOf(item) || OTHER, hue = hueOf(c0.id), g = groupOf(item);
+      post.style.setProperty('--c', hue); post.style.setProperty('--c-rgb', rgbOf(hue));
+      postIn.textContent = '';
+      // a barra do alto (presa ao rolar)
+      var bar = make('div', 'post__bar'), back = make('button', 'post__back', pt() ? 'Voltar' : 'Back'), where = make('p', 'post__where'), sh = make('button', 'post__share'), shT = make('span', '', pt() ? 'Compartilhar' : 'Share');
+      back.type = 'button'; back.addEventListener('click', closePost);
+      where.appendChild(make('span', 'post__dot')); where.appendChild(document.createTextNode(catName(c0)));
+      sh.type = 'button'; sh.appendChild(shT); sh.addEventListener('click', function () { sharePost(item, sh, shT); });
+      bar.appendChild(back); bar.appendChild(where); bar.appendChild(sh); postIn.appendChild(bar);
+      // o cabeçalho
+      var head = make('header', 'post__head'), meta = make('p', 'post__meta'), bits = [];
+      head.appendChild(make('h1', 'post__title', title(item)));
+      if (dateText(item)) bits.push(dateText(item));
+      if (postGalN > 1) bits.push(postGalN + (pt() ? ' fotos' : ' photos'));
+      meta.textContent = bits.join('  ·  ');
+      if (has3d(item)) { var t3 = make('span', 'post__3d', '3D'); meta.appendChild(t3); }
+      if (meta.childNodes.length) head.appendChild(meta);
+      var tags = tagsOf(item);
+      if (tags.length) { var tl = make('ul', 'post__tags'); tags.forEach(function (t) { tl.appendChild(make('li', '', t)); }); head.appendChild(tl); }
+      if (desc(item)) head.appendChild(make('p', 'post__desc', desc(item)));
+      postIn.appendChild(head);
+      // a galeria
+      var gal = make('section', 'post__gallery'), prev = make('button', 'post__prev'), next = make('button', 'post__next-pic');
+      gal.setAttribute('aria-label', pt() ? 'Fotos do trabalho' : 'Photos of the work');
+      // a galeria na proporção da foto principal (de 5 por 4 a 12 por 5), para ela encher o quadro; uma foto de outra
+      // proporção fica inteira, com faixas; a altura não muda ao trocar de foto (o que vem embaixo não pula)
+      postStage = make('div', 'post__stage'); gal.appendChild(postStage);
+      var o = item.orig, ar = !isPano(item) && o && o.w > 0 && o.h > 0 ? o.w / o.h : 16 / 9;
+      postStage.style.aspectRatio = String(Math.round(Math.min(2.4, Math.max(1.25, ar)) * 1000) / 1000);
+      prev.type = next.type = 'button'; prev.setAttribute('aria-label', pt() ? 'Foto anterior' : 'Previous photo'); next.setAttribute('aria-label', pt() ? 'Próxima foto' : 'Next photo');
+      prev.addEventListener('click', function () { showGal(postGal - 1); }); next.addEventListener('click', function () { showGal(postGal + 1); });
+      gal.appendChild(prev); gal.appendChild(next);
+      postThumbs = null;
+      if (postGalN > 1) {
+        postThumbs = make('div', 'post__thumbs');
+        for (var k = 0; k < postGalN; k++) (function (k) {
+          var m = slides[k].media, b = make('button', 'post__thumb' + (isPano(m) ? ' is-pano' : '')), im = make('img');
+          b.type = 'button'; b.setAttribute('aria-label', (pt() ? 'Foto ' : 'Photo ') + (k + 1) + (isPano(m) ? ' (360°)' : ''));
+          im.alt = ''; im.loading = 'lazy'; im.src = m === item ? cover(item) : (m.thumb || m.src);
+          b.appendChild(im); b.addEventListener('click', function () { showGal(k); });
+          postThumbs.appendChild(b);
+        })(k);
+        gal.appendChild(postThumbs);
+      }
+      postIn.appendChild(gal);
+      // o devlog
+      var bl = blocksOf(item), at = postGalN;
+      if (bl.length) {
+        var log = make('article', 'post__log');
+        bl.forEach(function (b) {
+          if (b.t === 'h') { log.appendChild(make('h2', 'post__h', tx(b))); return; }
+          if (b.t === 'p') { log.appendChild(make('p', 'post__p', tx(b))); return; }
+          var fig = make('figure', 'post__fig'), cap = tx(b);
+          if (b.t === 'video') { fig.classList.add('post__fig--video'); fig.appendChild(videoEl(b)); }
+          else {
+            var ps = picsIn(b), grid = make('div', 'post__grid');
+            grid.dataset.n = String(ps.length);
+            ps.forEach(function (m) {
+              var s = at++;
+              if (m.pano && window.HRPano) { grid.appendChild(panoBox(m, s, cap)); return; }
+              var bt = make('button', 'post__pic'), im = make('img');
+              bt.type = 'button'; bt.setAttribute('aria-label', (cap || alt(item) || title(item)) + (pt() ? ' (abrir em tela cheia)' : ' (open full screen)'));
+              im.alt = cap || ''; im.loading = 'lazy'; im.decoding = 'async'; im.src = m.thumb || m.src;
+              if (m.thumb && ps.length === 1) sharp(im, m.src, m.orig);
+              bt.appendChild(im); postEls[s] = im;
+              bt.addEventListener('click', function () { openLb(s, im); });
+              grid.appendChild(bt);
+            });
+            fig.appendChild(grid);
+          }
+          if (cap) fig.appendChild(make('figcaption', '', cap));
+          log.appendChild(fig);
+        });
+        postIn.appendChild(log);
+      }
+      // o próximo trabalho da área (com mais de um)
+      if (g && g.works.length > 1) {
+        var nx = g.works[(g.works.indexOf(item) + 1) % g.works.length], nb = make('button', 'post__nextwork'), ni = make('img'), nt = make('span', 'post__nextwork-text');
+        nb.type = 'button'; ni.alt = ''; ni.loading = 'lazy'; ni.src = cover(nx);
+        nt.appendChild(make('span', 'post__nextwork-label', pt() ? 'Próximo trabalho' : 'Next work')); nt.appendChild(make('span', 'post__nextwork-title', title(nx)));
+        nb.appendChild(ni); nb.appendChild(nt);
+        nb.addEventListener('click', function () { openPost(nx); });
+        postIn.appendChild(nb);
+      }
+      showGal(keepScroll ? Math.min(postGal, postGalN - 1) : 0);
+      post.scrollTop = top;
+    }
+    function buildPost() {
+      post = make('dialog', 'post'); postIn = make('div', 'post__in');
+      post.setAttribute('aria-label', pt() ? 'Trabalho' : 'Work');
+      post.appendChild(postIn); document.body.appendChild(post);
+      post.addEventListener('cancel', function (e) { e.preventDefault(); closePost(); });     // o Esc (com o visualizador aberto, o Esc fecha ele primeiro)
+      post.addEventListener('close', function () { destroyPanos(); postIn.textContent = ''; root.classList.remove('is-reading'); postItem = null; unmark(); if (post.hrBack && post.hrBack.isConnected) try { post.hrBack.focus({ preventScroll: true }); } catch (e) {} });
+      post.addEventListener('keydown', function (e) {
+        if (box.open || e.altKey || e.ctrlKey || e.metaKey || postGalN < 2) return;
+        var t = e.target; if (t && t.closest && t.closest('video, iframe, .pano')) return;
+        if (e.key === 'ArrowLeft') { e.preventDefault(); showGal(postGal - 1); } else if (e.key === 'ArrowRight') { e.preventDefault(); showGal(postGal + 1); }
+      });
+    }
+    function openPost(item, from) {
+      if (!post) buildPost();
+      var was = postOn();
+      postItem = item; post.hrBack = from && from.closest ? from.closest('li') && from.closest('li').querySelector('.acard__go') : post.hrBack;
+      renderPost(item, false);
+      if (!was) {
+        post.showModal(); root.classList.add('is-reading');
+        if (!reduced && postIn.animate) postIn.animate([{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.2, .7, .2, 1)' });
+        try { postIn.querySelector('.post__back').focus({ preventScroll: true }); } catch (e) {}
+      } else if (!reduced && postIn.animate) postIn.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
+      mark(item);
+    }
+    function closePost() {
+      if (!postOn() || post.hrClosing) return;
+      if (box.open) box.close();
+      if (reduced || !postIn.animate) { post.close(); return; }
+      post.hrClosing = true;
+      var a = postIn.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(18px)' }], { duration: 240, easing: 'ease-in', fill: 'forwards' });
+      a.finished.then(function () { post.hrClosing = false; post.close(); a.cancel(); }, function () { post.hrClosing = false; });
+    }
+    // Compartilhar o trabalho: como no visualizador (a folha do sistema no celular; no computador, copia o link)
+    function sharePost(item, btn, label) {
+      var url = location.origin + '/w/' + keyOf(item), name = title(item);
+      function done() { label.textContent = pt() ? 'Link copiado' : 'Link copied'; btn.classList.add('is-done'); setTimeout(function () { label.textContent = pt() ? 'Compartilhar' : 'Share'; btn.classList.remove('is-done'); }, 1800); }
+      function copy() { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { label.textContent = url; }); else label.textContent = url; }
+      if (coarse && navigator.share) navigator.share({ title: (name ? name + ' · ' : '') + 'Henrique Rocha', url: url }).catch(function (e) { if (!e || e.name !== 'AbortError') copy(); });
+      else copy();
+    }
+    document.addEventListener('langchange', function () { if (postOn() && postItem) { renderPost(postItem, true); post.setAttribute('aria-label', pt() ? 'Trabalho' : 'Work'); } });
 
     // ---------- As áreas ----------
     // Os trabalhos ficam agrupados por área (Environments, 3D, VFX...): um cartão por área, no tom do fundo, com o nome na
@@ -545,7 +786,8 @@
     // num relógio só: a próxima foto (já baixada, por cima e invisível) aparece devagar, assentando de um zoom leve, e vira
     // a do cartão, e o contador acompanha. Depois da última, volta para a primeira. O relógio recomeça a cada vista nova.
     // Um cartão fora da tela,
-    // com o mouse por cima ou ainda chegando pula a vez; com a aba escondida, nenhuma vira. Quem pediu menos movimento
+    // com o mouse por cima ou ainda chegando pula a vez; com a aba escondida (ou a página de um trabalho aberta por cima),
+    // nenhuma vira. Quem pediu menos movimento
     // não vê. (Antes era a ponta dobrada de uma foto impressa, que virava como papel.)
     var TURN = 6500;                  // ms entre uma virada e a seguinte
     var canTurn = !reduced && !!Element.prototype.animate;
@@ -559,7 +801,8 @@
       (function next() {                // a próxima marca de 6,5 s a partir do começo (uma aba que ficou escondida não acumula viradas)
         var now = performance.now(), k = Math.floor((now - t0) / TURN) + 1;
         turnClock = setTimeout(function () {
-          if (!document.hidden) turners.slice().forEach(function (t, j) { setTimeout(function () { turn(t); }, j * 700); });
+          // com a página de um trabalho aberta por cima (ou o visualizador), os cartões de trás não viram: ninguém vê
+          if (!document.hidden && !root.classList.contains('is-reading') && !root.classList.contains('is-viewing')) turners.slice().forEach(function (t, j) { setTimeout(function () { turn(t); }, j * 700); });
           next();
         }, t0 + k * TURN - now);
       })();
@@ -962,7 +1205,7 @@
       li.appendChild(head); li.appendChild(arrow);
       if (has3d(item)) { var tag3 = document.createElement('span'); tag3.className = 'acard__3d'; tag3.setAttribute('aria-hidden', 'true'); tag3.textContent = '3D'; li.appendChild(tag3); }
       if (!film) turnsWith(li, w, pics, null, count);
-      var label = film ? (pt() ? 'Abrir vídeo' : 'Open video') : isPano(item) ? (pt() ? 'Abrir vista 360°' : 'Open 360° view') : (pt() ? 'Abrir imagem' : 'Open image');
+      var label = pt() ? 'Abrir o trabalho' : 'Open the work';
       go.type = 'button'; go.className = 'acard__go';
       go.setAttribute('aria-label', label + ': ' + (alt(item) || title(item)) + (pics.length > 1 ? (pt() ? ' (' + pics.length + ' fotos)' : ' (' + pics.length + ' photos)') : '') + (when ? ', ' + when : '') + (tags.length ? ' (' + tags.join(', ') + ')' : ''));
       if (item.type === 'image' && !isPano(item)) {
@@ -974,8 +1217,7 @@
         // abre sempre na primeira foto do trabalho (a capa), mesmo com a janela mostrando outra (antes abria na que estava
         // passando); a janela volta para a capa antes, para a foto sair dela
         var t = turnerOf(li); if (t) showPic(t, 0);
-        setGroup(g);
-        for (var s = 0; s < slides.length; s++) if (slides[s].item === item && !slides[s].k) { open(s, { from: w.cover }); return; }
+        openPost(item, w.cover);
       });
       li.appendChild(go);
       return li;
@@ -1095,9 +1337,9 @@
       // o visualizador anda pela área do trabalho; com ele já aberto (outro link colado), só troca o que ele mostra:
       // fechar e reabrir apagaria o novo
       var g0 = groupOf(item);
-      if (g0 && view !== g0.cat.id) { view = g0.cat.id; render(); }      // atrás do visualizador, a área do trabalho aberta
-      setGroup(g0);
-      for (var s = 0; s < slides.length; s++) if (slides[s].item === item && !slides[s].k) { open(s); break; }
+      if (g0 && view !== g0.cat.id) { view = g0.cat.id; render(); }      // atrás da página do trabalho, a área dele aberta
+      if (box.open) box.close();
+      openPost(item);
       return true;
     }
     // quem chegou por um link de seção (#about, #contact...) e ainda não mexeu na página volta para a seção depois que os

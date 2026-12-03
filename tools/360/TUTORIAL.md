@@ -117,8 +117,9 @@ Suba o `360.png` pelo painel, como um trabalho comum ou como foto extra de um tr
 etiqueta 3D. A caixa "Imagens 2 por 1 são vistas 360°", logo abaixo da área de envio, vem marcada; desmarque só
 para mandar uma foto comum que seja 2 por 1.
 
-Um trabalho pode ter até 4 imagens. Dá para pôr vários pontos do mesmo mapa (a entrada, o meio, o alto de uma torre)
-ou misturar 360° com fotos comuns.
+Um trabalho pode ter até 12 imagens na galeria. Dá para pôr vários pontos do mesmo mapa (a entrada, o meio, o alto de
+uma torre) ou misturar 360° com fotos comuns. No devlog do trabalho (embaixo da galeria, na página dele), uma 360° também
+entra pelo "+ Fotos" e vira a vista 360° no meio do texto.
 
 ## Se não ficar legal
 

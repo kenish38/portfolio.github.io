@@ -200,6 +200,49 @@
           ]
         }
       ]
+    },
+    {
+      "type": "image",
+      "src": "media/1-d4c-jojo-mxfkxy6g0.webp",
+      "thumb": "media/1-d4c-jojo-mxfkxy6g0-mini.webp",
+      "title": "D4C Roblox R15 Adaptation",
+      "desc": "A Roblox R15 adaptation of D4C (Dirty Deeds Done Dirt Cheap), the Stand from JoJo's Bizarre Adventure: Steel Ball Run, made as personal fanart. The focus was on keeping the blocky avatar proportions while bringing in the manga look: colors sampled from the official art, ink hatching in the shadows and a classic JoJo pose.",
+      "kind": "model",
+      "date": "2026-03-05",
+      "tags": [
+        "roblox r15",
+        "jojo",
+        "steel ball run"
+      ],
+      "id": "mxfkxy6g0",
+      "orig": {
+        "w": 2000,
+        "h": 2000,
+        "px": "9247918e202f17804cb111d83982628e1363c9999a30dba27d8bded0846af3a1",
+        "file": "3eac9e6e7fe68b258ecafa4236f448ab09bed2e5b6683e83131e91d8b89ef023"
+      },
+      "more": [
+        {
+          "src": "media/1-d4c-jojo-sem-titulo-mxfky4h71.webp",
+          "thumb": "media/1-d4c-jojo-sem-titulo-mxfky4h71-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "c55d9af186a19a1e80d34ea065df652cc0c6bb3074f83d8bfc81e2342cf538b3",
+            "file": "45244920adc4cbfd2030ffcaaa4e545e27de34052ca8eb710ed805859af01e69"
+          }
+        },
+        {
+          "src": "media/2-d4c-clay-mxfky99t2.webp",
+          "thumb": "media/2-d4c-clay-mxfky99t2-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "fc666aad32797dff7ce7188ca1270bc3d6faf35d8a9bfd29b615ed06ca366e37",
+            "file": "e9027584e6782092f98f5dfc2e858713a21452b161bb9a16269add975caec5e8"
+          }
+        }
+      ]
     }
   ]
 }

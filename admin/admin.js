@@ -20,8 +20,8 @@
   var KEY = 'hr-admin-token';                                           // onde a chave fica no navegador (só este painel lê)
   var OWNER = 'hr-owner';                                               // marca sem segredo: o site (js/page.js) mostra o botão do dono por ela
   var DIR = 'media/', FULL = 3840;         // pasta dos arquivos e lado maior, em px, da imagem inteira (3840: um print em 4K fica do tamanho original, bom para o zoom do site)
-  // A miniatura (a imagem do cartão na grade, e a capa parada dos vídeos): o cartão é em pé e recorta a imagem, então quem
-  // conta é o lado MENOR dela. Ela sai com 900 px no lado menor (até 2000 no maior): nítida em telas comuns e a 150%; o
+  // A miniatura (a imagem do cartão na grade, e a capa parada dos vídeos): o cartão é quadrado e recorta a imagem, então
+  // quem conta é o lado MENOR dela. Ela sai com 900 px no lado menor (até 2000 no maior): nítida em telas comuns e a 150%; o
   // site troca pela imagem inteira quando a tela pede mais (celular, telas de alta densidade). Antes era 1000 px no lado
   // maior: numa foto larga, a miniatura ficava com uns 500 px de altura e borrava no cartão.
   // (js/page.js repete esta conta, em thumbSize, para saber antes de baixar se a miniatura basta: mudou aqui, mude lá)
@@ -640,6 +640,9 @@
         p = null;                                   // os pixels já viraram a impressão: libera a memória antes de preparar
         var orig = { w: img.naturalWidth || img.width, h: img.naturalHeight || img.height, px: px, semi: semi };
         var pano = !gif && panoOn() && isPanoSize(orig.w, orig.h), front = pano ? panoFront(img) : null;
+        // o padrão do site é a foto quadrada (como as do ArtStation; a 360° continua 2 por 1): a que não é vai do mesmo jeito,
+        // e o recado da área de envio avisa (ver batch). _flat não vai para o site (clean só leva os campos públicos).
+        if (!pano && orig.w !== orig.h) it._flat = 'não é quadrada (' + orig.w + ' × ' + orig.h + ' px). O padrão do site é a foto quadrada: no cartão, aparece só o quadrado do meio dela (na página do trabalho, ela aparece inteira).';
         return (gif ? Promise.resolve({ blob: file, check: 'ok' }) : fullOf(file, img, orig, pano ? PANO_FULL : FULL)).then(function (got) {
           var full = got.blob;
           if (pano) it.pano = true;
@@ -663,7 +666,9 @@
   // Enquanto houver leva em preparo (pending), o Publicar fica desligado: senão a lista iria ao ar sem os arquivos que faltam.
   // say(texto, ok): onde vai o recado (o padrão é embaixo da área de envio; o devlog mostra no próprio trabalho)
   function batch(files, check, each, prep, say) {
-    var problems = [], chain = Promise.resolve(), run = prep || function (file) { return prepare(file); };
+    // notes: os avisos que não impedem (a foto que não é quadrada), só no recado da área de envio (capas e fotos extras; no
+    // devlog, a foto aparece inteira, na proporção dela)
+    var problems = [], notes = [], chain = Promise.resolve(), run = prep || function (file) { return prepare(file); }, mine = !say;
     say = say || function (t, ok) { filesMsg.className = 'msg msg--files' + (ok ? ' is-ok' : ''); filesMsg.textContent = t; };
     pending++; refresh();
     say('Preparando ' + files.length + (files.length > 1 ? ' arquivos...' : ' arquivo...'), true);
@@ -671,12 +676,12 @@
       chain = chain.then(function () {
         var bad = check(file);
         if (bad) { problems.push(file.name + ': ' + bad); return; }
-        return run(file, i).then(function (x) { each(x); note = null; render(); }, function (err) { problems.push(file.name + ': ' + err.message); });
+        return run(file, i).then(function (x) { if (mine && x && x._flat) notes.push(file.name + ': ' + x._flat); each(x); note = null; render(); }, function (err) { problems.push(file.name + ': ' + err.message); });
       });
     });
     function end() {
       pending--;
-      if (problems.length || !pending) say(problems.join('\n'));
+      if (problems.length || notes.length || !pending) say(problems.concat(notes).join('\n'), !problems.length && notes.length > 0);
       refresh();
     }
     return chain.then(end, end);

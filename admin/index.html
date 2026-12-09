@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="../img/favicon.svg?v=e27b727f">
   <link rel="preload" href="../fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../fonts/bodoni-moda-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="admin.css?v=cad99e19">
+  <link rel="stylesheet" href="admin.css?v=5b2daba5">
 </head>
 <body>
   <!--
@@ -71,7 +71,7 @@
       <label class="drop" for="files">
         <input id="files" type="file" multiple accept="image/*,video/mp4,video/webm">
         <span class="drop__title">Escolher imagens</span>
-        <span class="drop__hint">ou arraste os arquivos para cá, ou cole uma imagem com Ctrl+V. Cada imagem vira um trabalho novo e vai para o site como o original, pixel por pixel, só sem os dados escondidos do arquivo (lugar, aparelho, autor). Só imagem com mais de 3840 px é reduzida, e o painel avisa (uma imagem 360° vai inteira até 8192 px). Também aceita vídeo curto em MP4 ou WebM, de até 50 MB.</span>
+        <span class="drop__hint">ou arraste os arquivos para cá, ou cole uma imagem com Ctrl+V. Cada imagem vira um trabalho novo e vai para o site como o original, pixel por pixel, só sem os dados escondidos do arquivo (lugar, aparelho, autor). O padrão do site é a foto quadrada (como no ArtStation), de até 3840 × 3840 px (4K); a que não é quadrada entra do mesmo jeito, e o painel avisa. Só imagem com mais de 3840 px é reduzida, e o painel avisa (uma imagem 360° continua 2 por 1, inteira até 8192 × 4096 px). Também aceita vídeo curto em MP4 ou WebM, de até 50 MB.</span>
       </label>
       <label class="pano-auto"><input id="pano-auto" type="checkbox" checked> Imagens 2 por 1 são vistas 360° <span>(a imagem 360° de um mapa, como no tutorial em tools/360: no site, quem abre arrasta para olhar em volta, e o cartão ganha a etiqueta 3D; desmarque para mandar uma foto comum que seja 2 por 1)</span></label>
       <p class="msg msg--files" role="alert"></p>
@@ -205,6 +205,6 @@
   </template>
 
   <script src="share.js?v=a4113bd9"></script>
-  <script src="admin.js?v=5611c777"></script>
+  <script src="admin.js?v=433929c6"></script>
 </body>
 </html>

@@ -614,11 +614,13 @@
       // a galeria
       var gal = make('section', 'post__gallery'), prev = make('button', 'post__prev'), next = make('button', 'post__next-pic');
       gal.setAttribute('aria-label', pt() ? 'Fotos do trabalho' : 'Photos of the work');
-      // a galeria na proporção da foto principal (de 5 por 4 a 12 por 5), para ela encher o quadro; uma foto de outra
-      // proporção fica inteira, com faixas; a altura não muda ao trocar de foto (o que vem embaixo não pula)
+      // a galeria na proporção da foto principal (de quadrada a 12 por 5; a 360° em 16 por 9), para ela encher o quadro;
+      // uma foto de outra proporção fica inteira, com faixas; a altura não muda ao trocar de foto (o que vem embaixo não
+      // pula). A largura sai dela (--gar, em css/site.css): a quadrada não passa da altura da tela e fica no meio.
       postStage = make('div', 'post__stage'); gal.appendChild(postStage);
       var o = item.orig, ar = !isPano(item) && o && o.w > 0 && o.h > 0 ? o.w / o.h : 16 / 9;
-      postStage.style.aspectRatio = String(Math.round(Math.min(2.4, Math.max(1.25, ar)) * 1000) / 1000);
+      ar = String(Math.round(Math.min(2.4, Math.max(1, ar)) * 1000) / 1000);
+      postStage.style.aspectRatio = ar; gal.style.setProperty('--gar', ar);
       prev.type = next.type = 'button'; prev.setAttribute('aria-label', pt() ? 'Foto anterior' : 'Previous photo'); next.setAttribute('aria-label', pt() ? 'Próxima foto' : 'Next photo');
       prev.addEventListener('click', function () { showGal(postGal - 1); }); next.addEventListener('click', function () { showGal(postGal + 1); });
       gal.appendChild(prev); gal.appendChild(next);
@@ -649,8 +651,11 @@
           else {
             var ps = picsIn(b), grid = make('div', 'post__grid');
             grid.dataset.n = String(ps.length);
-            var rs = ps.map(function (m) { var o = m.orig; return o && o.w > 0 && o.h > 0 ? o.w / o.h : 0; }).filter(Boolean).sort(function (x, y) { return x - y; });
-            if (rs.length) grid.style.setProperty('--ar', String(Math.round(Math.min(1.9, Math.max(1.25, rs[rs.length >> 1])) * 1000) / 1000));
+            // lado a lado, todas na proporção do meio delas (de quadrada a 1,9 por 1); uma foto sozinha, na dela, e a
+            // quadrada não passa da altura da tela (is-one e --ar na figura, em css/site.css)
+            var rs = ps.filter(function (m) { return !m.pano; }).map(function (m) { var o = m.orig; return o && o.w > 0 && o.h > 0 ? o.w / o.h : 0; }).filter(Boolean).sort(function (x, y) { return x - y; });
+            if (rs.length) grid.style.setProperty('--ar', String(Math.round(Math.min(1.9, Math.max(1, rs[rs.length >> 1])) * 1000) / 1000));
+            if (ps.length === 1 && !ps[0].pano && rs.length) { fig.classList.add('is-one'); fig.style.setProperty('--ar', String(Math.round(Math.min(4, Math.max(0.5, rs[0])) * 1000) / 1000)); }
             ps.forEach(function (m) {
               var s = at++;
               if (m.pano && window.HRPano) { grid.appendChild(panoBox(m, s, cap)); return; }
@@ -781,7 +786,7 @@
 
     // ---------- Os cartões: as áreas e os trabalhos de uma área ----------
     // Duas vistas. Nas áreas, a parede de faixas inclinadas que andam (ver "A parede das áreas"), com o nome de cada área
-    // embaixo. Aberta uma área, um mosaico de cartões-foto, um por trabalho dela (bento; pela foto passam as fotos dele, e
+    // embaixo. Aberta uma área, uma grade de cartões-foto quadrados, um por trabalho dela (squares; pela foto passam as fotos dele, e
     // por cima, embaixo, vão o nome, a data, o contador de fotos e as tags), e em cima a barra com o Voltar e o nome da
     // área; um toque no cartão abre o visualizador, e as setas andam pelos trabalhos da área. Abrir uma área ou
     // voltar põe fogo em todos os cartões, na cor da área, e eles viram pó; os novos se formam do pó (js/fx.js e
@@ -1288,23 +1293,16 @@
         done();
       });
     }
-    // O mosaico dos trabalhos de uma área. No computador, numa grade de 6 colunas: o mais novo em destaque (big, 4 colunas
-    // e 2 fileiras), os dois seguintes empilhados do lado dele (side) e o resto de três em três (third); quando a última
-    // fileira não fecha, ela vira de dois em dois (half), para nunca sobrar buraco. Com 1 trabalho, ele ocupa a largura
-    // toda (full); com 2 ou 4, de dois em dois. No tablet, o primeiro na largura toda e o resto de dois em dois (um que
-    // sobra no fim, na largura toda); no celular, um por fileira.
-    function bento(lis) {
-      var n = lis.length, d = lis.map(function () { return 'third'; }), t = lis.map(function () { return 'half'; }), k;
-      if (n === 1) d[0] = 'full';
-      else if (n === 2 || n === 4) d = d.map(function () { return 'half'; });
-      else if (n >= 3) {
-        d[0] = 'big'; d[1] = d[2] = 'side';
-        var rest = n - 3;
-        if (rest % 3 === 2) d[n - 1] = d[n - 2] = 'half';
-        else if (rest % 3 === 1) for (k = n - 4; k < n; k++) d[k] = 'half';
-      }
-      t[0] = 'full'; if (n > 1 && (n - 1) % 2) t[n - 1] = 'full';
-      lis.forEach(function (li, i) { li.dataset.l = d[i]; li.dataset.t = t[i]; });
+    // A grade dos trabalhos de uma área: cartões quadrados, todos do mesmo tamanho (css/site.css, .media). Aqui, só quantas
+    // colunas: no computador (--cols-d), 1 ou 2 trabalhos em duas colunas (um só fica no meio, do tamanho de meia
+    // largura), 3 e 4 lado a lado, e depois de quatro em quatro ou de três em três, o que deixar a última fileira mais
+    // cheia (no empate, quatro); no tablet (--cols-t), de dois em dois, e um só com uns 70% da largura. data-size diz o
+    // tamanho dos cartões no computador (big: meia largura, com o nome maior).
+    function squares(lis) {
+      var n = lis.length, c = n <= 2 ? 2 : n <= 4 ? n : ((3 - n % 3) % 3 < (4 - n % 4) % 4 ? 3 : 4);
+      list.style.setProperty('--cols-d', String(c));
+      list.style.setProperty('--cols-t', n === 1 ? '1.4' : '2');
+      list.dataset.size = c === 2 ? 'big' : c === 3 ? 'mid' : 'small';
     }
     // dealt: depois de uma troca de vista, os cartões novos chegam como cartas sendo dadas, um depois do outro
     function render(dealt) {
@@ -1318,7 +1316,7 @@
       drawBar(open);
       list.classList.toggle('is-works', !!open);
       list.hidden = !open;                      // nas áreas, quem aparece é a parede (buildWall)
-      if (open) { clearWall(); open.works.forEach(function (it) { var li = wcard(open, it); list.appendChild(li); made.push(li); }); bento(made); }
+      if (open) { clearWall(); open.works.forEach(function (it) { var li = wcard(open, it); list.appendChild(li); made.push(li); }); squares(made); }
       else buildWall(gs, dealt);
       preferFull();                             // os cartões já estão na página: dá para medir antes de as fotos baixarem
       if (dealt && !reduced && Element.prototype.animate && made.length) {

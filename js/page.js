@@ -1024,7 +1024,13 @@
     // ela está). rowOf guarda o estado de uma faixa: rate, a velocidade agora (1 = a normal), goal, a que ela busca, v, o
     // embalo depois de arrastar (px por ms) e drag, se o dedo (ou o mouse) está nela.
     function rowOf(row) { return row.hrRow || (row.hrRow = { row: row, track: row.firstChild, back: row.classList.contains('is-back'), rate: 1, goal: 1, v: 0, drag: false, raf: 0, last: 0 }); }
-    function animOf(c) { var a = c.track.getAnimations ? c.track.getAnimations()[0] : null; return a && a.effect ? a : null; }
+    // a animação da esteira, guardada: pedir getAnimations() faz o navegador refazer o estilo na hora, e isso era feito a
+    // cada quadro de cada faixa enquanto ela freava (com o mouse por cima, também no meio da rolagem)
+    function animOf(c) {
+      var a = c.anim;
+      if (!a || !a.effect || a.playState === 'idle' || a.effect.target !== c.track) { a = c.track.getAnimations ? c.track.getAnimations()[0] : null; c.anim = a && a.effect ? a : null; }
+      return c.anim;
+    }
     // leva a faixa dx px para o lado na tela (positivo: para a direita)
     function shift(c, a, dx) {
       var dur = a.effect.getComputedTiming().duration, half = c.track.scrollWidth / 2;

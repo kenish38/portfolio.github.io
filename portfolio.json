@@ -54,6 +54,55 @@
   "items": [
     {
       "type": "image",
+      "src": "media/1-castelo-mxfo1cne0.webp",
+      "thumb": "media/1-castelo-mxfo1cne0-mini.webp",
+      "title": "Fairytale Castle",
+      "desc": "A fairytale castle presented in a soft anime look: gentle light-to-shadow transitions, pastel colors, painted grass and a light atmospheric haze. Red roofs, cream walls and timber-framed towers built around a central keep.",
+      "kind": "model",
+      "date": "2025-11-13",
+      "tags": [
+        "castle",
+        "medieval",
+        "kireon studios"
+      ],
+      "id": "mxfo1cne0",
+      "orig": {
+        "w": 2000,
+        "h": 2000,
+        "px": "cd6a0a59ffd4b025a6cde33196d7a5c9fa05e419dee6726ad3916947b91bf86b",
+        "file": "2fc11e1cfed851dcadc8a63307fe7c869020cd4f3f1dba53356cd3c4ecd67f1f"
+      },
+      "more": [
+        {
+          "src": "media/1-castelo-sem-titulo-mxfo1mck1.webp",
+          "thumb": "media/1-castelo-sem-titulo-mxfo1mck1-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "f3329f7250e5ef853f92f1b9cc37b4e65acbc50b81bfe03bd6e0c71046cb5a9d",
+            "file": "c8910989ec0d956c3d743b056722fa9978a157beec2ba06a8525e791a4674d3f"
+          }
+        },
+        {
+          "src": "media/2-castelo-clay-mxfo1trf2.webp",
+          "thumb": "media/2-castelo-clay-mxfo1trf2-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "67787c86af3316047a1063a8fe3810c1ccfa84c0aedce1962803e4e68ea29a01",
+            "file": "b6a13bb61be7ed779b174e9c53f4f931ba29959d56648461a81ec9a4dc5978d6"
+          }
+        }
+      ],
+      "blocks": [
+        {
+          "t": "p",
+          "en": "Main castle created for Clash of Castles by Kireon Studios."
+        }
+      ]
+    },
+    {
+      "type": "image",
       "src": "media/1-popa-boreste-mxfjtri01.webp",
       "thumb": "media/1-popa-boreste-mxfjtri01-mini.webp",
       "title": "Stylized Galleon",

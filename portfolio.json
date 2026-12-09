@@ -54,6 +54,81 @@
   "items": [
     {
       "type": "image",
+      "src": "media/1-carroca-mxfr3ws40.webp",
+      "thumb": "media/1-carroca-mxfr3ws40-mini.webp",
+      "title": "The Traveler's Wagon",
+      "desc": "A traveling merchant's wagon resting on a dirt road at night. Its own hanging lantern lights the scene: warm light spills over the red curtains, the carved wood and the road, while cool moonlight shapes the rest. Curved shafts, a red canopy on wooden arches, a rope cargo net with barrels, and tools and bundles strapped on top.",
+      "kind": "model",
+      "date": "2026-12-09",
+      "tags": [
+        "stylized",
+        "fantasy",
+        "medieval",
+        "kireon studios"
+      ],
+      "id": "mxfr3ws40",
+      "orig": {
+        "w": 2000,
+        "h": 2000,
+        "px": "d14933ae774458eda289aee14f23591a31795a192e3e3fdc13bab3c22e467dd2",
+        "file": "877af5104f052b9a8c214275036315ed78887da546c5ac3a40a02941fd9bfcdc"
+      },
+      "more": [
+        {
+          "src": "media/1-carroca-sem-titulo-mxfr46hj1.webp",
+          "thumb": "media/1-carroca-sem-titulo-mxfr46hj1-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "7496659021b872da93a24df40661dad63a24dc038bf95231d6ff3310deeaa59c",
+            "file": "68fd0d65af7bbdd04ea6530aeb8efab2f1851863cdf471e00cf2f9482fe68c10"
+          }
+        },
+        {
+          "src": "media/2-carroca-traseira-mxfr4cov2.webp",
+          "thumb": "media/2-carroca-traseira-mxfr4cov2-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "74d0703bffb5b159d36870767b4967464f13feee25b2e123e18a5b6770d0b4e2",
+            "file": "83be37b4fddd6c5a0021185ffa5ffb865320652b60d8983123fb7f43f40ff936"
+          }
+        }
+      ],
+      "blocks": [
+        {
+          "t": "img",
+          "pics": [
+            {
+              "src": "media/3-carroca-clay-frente-mxfr4mv73.webp",
+              "thumb": "media/3-carroca-clay-frente-mxfr4mv73-mini.webp",
+              "orig": {
+                "w": 2000,
+                "h": 2000,
+                "px": "de0a4d89b4c667d49237942f187178cdeec0a783fd07e63d24fd02e26a902619",
+                "file": "9589bd493bf37746d1997aea32e5387bbf60644a7ae2b2aa9289343331e6bd59"
+              }
+            },
+            {
+              "src": "media/4-carroca-clay-traseira-mxfr4q424.webp",
+              "thumb": "media/4-carroca-clay-traseira-mxfr4q424-mini.webp",
+              "orig": {
+                "w": 2000,
+                "h": 2000,
+                "px": "c8cc8f17828b904254d20306c8579c80090914e2af138a937a447dbeb9e9a4a3",
+                "file": "02c39566dfaa221942b4e7e62d21beb3b5bc6e912e2093ac261fa4dcae0fa591"
+              }
+            }
+          ]
+        },
+        {
+          "t": "p",
+          "en": "Wagon created for Clash of Castles by Kireon Studios."
+        }
+      ]
+    },
+    {
+      "type": "image",
       "src": "media/1-castelo-mxfo1cne0.webp",
       "thumb": "media/1-castelo-mxfo1cne0-mini.webp",
       "title": "Fairytale Castle",

@@ -1183,7 +1183,7 @@
       if (swapping) return;
       var wr = wall.getBoundingClientRect(), top = Math.max(wr.top, 0), bottom = Math.min(wr.bottom, window.innerHeight);
       var left = wr.left + wr.width * 0.06, right = wr.right - wr.width * 0.06, one = b || wall.querySelector('.awcard');
-      var rad = one ? parseFloat(getComputedStyle(one).borderTopLeftRadius) : 14;
+      var rad = one ? parseFloat(getComputedStyle(one).borderTopLeftRadius) : 4;
       calm(); wall.classList.add('is-frozen');
       var fire = [].map.call(wall.querySelectorAll('.awcard'), function (c) { var r = c.getBoundingClientRect(); return { c: c, x: r.left + r.width / 2, y: r.top + r.height / 2 }; })
         .filter(function (p) { return p.c === b || (p.x > left && p.x < right && p.y > top && p.y < bottom); })
@@ -1191,7 +1191,7 @@
         .slice(0, MAX_BURN).map(function (p) { return p.c; });
       fire.forEach(function (c) { c.classList.add('is-fire'); });
       wall.classList.add('is-burning');
-      swapTo(g.cat.id, g, from, { old: fire, tilt: TILT, radius: isFinite(rad) ? rad : 14, clip: wall });
+      swapTo(g.cat.id, g, from, { old: fire, tilt: TILT, radius: isFinite(rad) ? rad : 4, clip: wall });
     }
     var wallTimer = 0;
     window.addEventListener('resize', function () {

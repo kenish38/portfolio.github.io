@@ -145,6 +145,21 @@
       if (!m || mo < 1 || mo > 12 || d < 1 || d > 31) return '';
       return pt() ? d + ' ' + MONTHS.pt[mo - 1] + ' ' + m[1] : MONTHS.en[mo - 1] + ' ' + d + ', ' + m[1];
     }
+    // A ordem do site é a da data de cada trabalho, do mais novo para o mais velho (no mesmo dia, a ordem do painel), em
+    // todo lugar: a grade de cada área, a parede, o visualizador e o próximo trabalho. Sem data no arquivo, vale a do código
+    // no nome do arquivo (a hora do envio em base 36: o painel faz a mesma conta, em fileDay); sem nenhuma, fica na frente,
+    // como no painel. Antes valia a ordem da lista do painel, que é a do envio.
+    function dayOf(item) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(item.date || '')) return item.date;
+      if (item.type === 'youtube') return '';
+      var name = String(item.src || '').split(/[?#]/)[0].split('/').pop().replace(/\.[^.]+$/, ''), m = /-([0-9a-z]{9,})$/.exec(name), t = m ? parseInt(m[1].slice(0, 8), 36) : NaN;
+      if (!(t > Date.UTC(2024, 0, 1) && t < Date.now() + 864e5)) return '';
+      var d = new Date(t); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);     // no dia de quem vê, como o painel
+    }
+    function byDate(list) {
+      return list.map(function (it, i) { return { it: it, i: i, d: dayOf(it) || '9999-12-31' }; })
+        .sort(function (a, b) { return a.d === b.d ? a.i - b.i : a.d < b.d ? 1 : -1; }).map(function (x) { return x.it; });
+    }
     // As tags de cada trabalho ("low poly", "cartoon"...): o dono escreve no painel, do jeito que quiser (até 6, de até 24
     // letras); o site mostra como vieram, no cartão do trabalho e no visualizador.
     function tagsOf(item) {
@@ -412,9 +427,6 @@
       if (reduced || !el || !el.animate) { clearStage(); box.close(); return; }
       closing = true; box.classList.add('is-closing');
       var to = postOn() ? postTarget(shown) : item && coverOf(item), b = el.getBoundingClientRect(), a = to && (to.closest('.acard__tile') || to).getBoundingClientRect(), anim;
-      // a janela do cartão passa para a foto que está voltando (escondida durante o voo, ela aparece já com ela)
-      var tt = to && turnerOf(to.closest('li')), k = shown >= 0 ? slides[shown].k : 0;
-      if (tt && tt.pics[k] && tt.pics[k].item === item && tt.pics.every(function (p) { return p.item === item; })) showPic(tt, k);
       if (el.tagName === 'IFRAME') el.style.visibility = 'hidden';            // o player do YouTube não voa: some na hora
       if (a && a.width && b.width && el.tagName !== 'IFRAME') {
         hide(to);
@@ -786,8 +798,8 @@
 
     // ---------- Os cartões: as áreas e os trabalhos de uma área ----------
     // Duas vistas. Nas áreas, a parede de faixas inclinadas que andam (ver "A parede das áreas"), com o nome de cada área
-    // embaixo. Aberta uma área, uma grade de cartões-foto quadrados, um por trabalho dela (squares; pela foto passam as fotos dele, e
-    // por cima, embaixo, vão o nome, a data, o contador de fotos e as tags), e em cima a barra com o Voltar e o nome da
+    // embaixo. Aberta uma área, uma grade de cartões quadrados, um por trabalho dela (squares: a capa e, embaixo dela, o nome, a
+    // data, quantas fotos e as tags), e em cima a barra com o Voltar e o nome da
     // área; um toque no cartão abre o visualizador, e as setas andam pelos trabalhos da área. Abrir uma área ou
     // voltar põe fogo em todos os cartões, na cor da área, e eles viram pó; os novos se formam do pó (js/fx.js e
     // js/ash.js). Quem pediu menos movimento vê só a troca.
@@ -800,81 +812,12 @@
         : plural(g.works.length, 'piece', 'pieces') + ' · ' + plural(total, 'photo', 'photos');
     }
 
-    // ---------- As fotos que passam sozinhas pelo cartão ----------
-    // A cada 6,5 segundos, os cartões com mais de uma foto passam para a seguinte, um depois do outro (0,7 s entre eles),
-    // num relógio só: a próxima foto (já baixada, por cima e invisível) aparece devagar, assentando de um zoom leve, e vira
-    // a do cartão, e o contador acompanha. Depois da última, volta para a primeira. O relógio recomeça a cada vista nova.
-    // Um cartão fora da tela,
-    // com o mouse por cima ou ainda chegando pula a vez; com a aba escondida (ou a página de um trabalho aberta por cima),
-    // nenhuma vira. Quem pediu menos movimento
-    // não vê. (Antes era a ponta dobrada de uma foto impressa, que virava como papel.)
-    var TURN = 6500;                  // ms entre uma virada e a seguinte
-    var canTurn = !reduced && !!Element.prototype.animate;
-    var turners = [], turnClock = 0, turnSeen = canTurn && window.IntersectionObserver ? new IntersectionObserver(function (es) {
-      es.forEach(function (e) { e.target.hrSeen = e.isIntersecting; });
-    }, { threshold: 0.35 }) : null;
-    function startTurns() {
-      clearTimeout(turnClock);
-      if (!canTurn) return;
-      var t0 = performance.now();
-      (function next() {                // a próxima marca de 6,5 s a partir do começo (uma aba que ficou escondida não acumula viradas)
-        var now = performance.now(), k = Math.floor((now - t0) / TURN) + 1;
-        turnClock = setTimeout(function () {
-          // com a página de um trabalho aberta por cima (ou o visualizador), os cartões de trás não viram: ninguém vê
-          if (!document.hidden && !root.classList.contains('is-reading') && !root.classList.contains('is-viewing')) turners.slice().forEach(function (t, j) { setTimeout(function () { turn(t); }, j * 700); });
-          next();
-        }, t0 + k * TURN - now);
-      })();
-    }
-    function pickPic(p) { return p.ready && p.f ? p.f : p.t; }       // a imagem inteira, se ela já entrou (sharp, preferFull)
-    function turnerOf(li) { for (var i = 0; i < turners.length; i++) if (turners[i].li === li) return turners[i]; return null; }
-    // a janela mostra a foto i agora, sem a virada (no clique, e quando a foto volta do visualizador para o cartão)
-    function showPic(t, i) {
-      var n = t.pics.length; i = ((i % n) + n) % n;
-      if (t.i === i && !t.busy) return;
-      t.token = (t.token || 0) + 1;                   // uma virada no meio do caminho não termina por cima
-      if (t.anim) { t.anim.cancel(); t.anim = null; }
-      t.busy = false; t.i = i;
-      var now = t.pics[i];
-      t.cover.src = pickPic(now); t.li.dataset.k = String(now.k);
-      if (t.say) t.say.textContent = title(now.item) || '';
-      if (t.count) t.count.textContent = (i + 1) + '/' + n;
-      t.fresh.src = pickPic(t.pics[(i + 1) % n]);
-    }
-    function turn(t) {
-      var li = t.li;
-      if (box.open) return;                                                        // com o visualizador aberto, nenhuma vira
-      if (t.busy || !li.isConnected || (turnSeen && !t.el.hrSeen) || li.matches(':hover') || !li.classList.contains('is-in')) return;
-      if (li.getAnimations && li.getAnimations().length) return;                   // o cartão ainda chegando
-      if (!t.fresh.complete || !t.fresh.naturalWidth) return;                       // a próxima foto ainda baixando
-      t.busy = true;
-      var n = t.pics.length, pick = pickPic, token = t.token = (t.token || 0) + 1;
-      var a = t.anim = t.fresh.parentNode.animate([{ opacity: 0, transform: 'scale(1.035)' }, { opacity: 1, transform: 'none' }], { duration: 950, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' });
-      if (t.say && t.pics[(t.i + 1) % n].item !== t.pics[t.i].item) t.say.animate([{ opacity: 1 }, { opacity: 0, offset: 0.4 }, { opacity: 0, offset: 0.55 }, { opacity: 1 }], { duration: 950 });
-      a.finished.then(function () {
-        if (t.token !== token) return;                // showPic passou na frente
-        if (!li.isConnected) { t.busy = false; return; }
-        t.i = (t.i + 1) % n;
-        var now = t.pics[t.i], nxt = t.pics[(t.i + 1) % n];
-        t.cover.src = pick(now); li.dataset.k = String(now.k);
-        if (t.say) t.say.textContent = title(now.item) || '';
-        if (t.count) t.count.textContent = (t.i + 1) + '/' + n;
-        (t.cover.decode ? t.cover.decode().catch(function () {}) : Promise.resolve()).then(function () {
-          if (t.token !== token) return;
-          t.busy = false; t.anim = null;
-          if (!li.isConnected) return;
-          a.cancel();                   // a janela já mostra a foto nova: a de cima volta a ficar invisível, com a seguinte
-          t.fresh.src = pick(nxt);
-          if (now.f && !now.ready) sharp(t.cover, now.f, null, function () { now.ready = true; });
-        });
-      }, function () { if (t.token === token) { t.busy = false; t.anim = null; } });
-    }
-
-    // A foto de um cartão de trabalho (.acard__tile): ela enche o cartão; por cima, invisível, a próxima (as fotos passam
-    // sozinhas, ver turn). pics: as fotos que passam por ela (picsOf); a primeira é a capa. Devolve as partes que o cartão
-    // usa. (Antes era uma janela: moldura, vidro com reflexo, peitoril e uma luz na cor da foto, lida de cada imagem.)
+    // A foto de um cartão de trabalho (.acard__tile): a capa, quadrada, em cima do cartão (o texto vai embaixo dela). pics:
+    // a capa, de picsOf (a primeira). Devolve as partes que o cartão usa. (Antes as outras fotos do trabalho passavam
+    // sozinhas por ela, a cada 6,5 s; antes disso, era uma janela: moldura, vidro com reflexo, peitoril e uma luz na cor da
+    // foto, lida de cada imagem.)
     function windowOf(li, item, pics) {
-      var b = document.createElement('span'), page = document.createElement('span'), m, fresh = null;
+      var b = document.createElement('span'), page = document.createElement('span'), m;
       var film = item.type === 'video' || item.type === 'youtube';
       b.hrItem = item;
       b.className = 'acard__tile' + (film ? ' acard__tile--video' : '');
@@ -899,32 +842,17 @@
         };
         m.addEventListener('load', arrived, { once: true }); m.addEventListener('error', arrived, { once: true });
       }
-      if (pics.length > 1 && !film) {
-        // a próxima foto vai numa caixa (.acard__fresh), e é a caixa que aparece na virada: animando a própria imagem, o
-        // navegador mandava a foto inteira (até 3 MB) para a placa de vídeo de uma vez, travando a página uns 25 ms
-        var box2 = document.createElement('span');
-        box2.className = 'acard__fresh';
-        fresh = document.createElement('img'); fresh.alt = ''; fresh.loading = 'lazy'; fresh.decoding = 'async';
-        fresh.src = pics[1].t;
-        box2.appendChild(fresh); page.appendChild(box2);
-      }
       b.appendChild(page);
       li.appendChild(b);
-      return { tile: b, cover: m, fresh: fresh };
-    }
-    function turnsWith(li, w, pics, say, count) {
-      if (!w.fresh || !canTurn) return;
-      var t = { li: li, el: w.tile, cover: w.cover, fresh: w.fresh, pics: pics, i: 0, busy: false, say: say, count: count };
-      turners.push(t);
-      if (turnSeen) turnSeen.observe(w.tile);
+      return { tile: b, cover: m };
     }
     // ---------- A parede das áreas ----------
     // Nas áreas, em vez de uma grade de janelas: faixas de cartões, inclinadas, que andam devagar para os lados (uma para
     // cada lado), como as vitrines que o próprio Roblox já usou no site dele, numa faixa da largura da tela cortada reta em
     // cima e embaixo (as faixas inclinadas enchem a faixa toda; as de cima e de baixo aparecem cortadas). Cada cartão é uma
-    // área: uma foto, o nome e a contagem. Com poucas áreas, elas se repetem até encher as faixas, e cada repetição mostra
-    // outra foto da área (as capas dos trabalhos dela primeiro, depois as outras fotos; a mesma só quando a área tem uma
-    // foto só). Conforme o portfólio cresce, as faixas enchem com áreas diferentes. Logo abaixo, o nome de cada área num
+    // área: a capa de um trabalho dela e, embaixo, o nome da área e o do trabalho. Com poucas áreas, elas se repetem até
+    // encher as faixas, e cada repetição mostra a capa de outro trabalho da área (a mesma só quando a área tem um trabalho
+    // só). Conforme o portfólio cresce, as faixas enchem com áreas diferentes. Logo abaixo, o nome de cada área num
     // botão (.awall-pick): abre direto, sem esperar a faixa trazer o cartão; é também o caminho do teclado e do leitor de
     // tela (a parede, que só anda, fica escondida deles). Um toque num cartão (ou num nome) abre a área: as faixas param, os
     // cartões à vista pegam fogo, cada um na própria cor e inclinado junto com ele (js/fx.js, burnAway com tilt; o fogo
@@ -956,7 +884,7 @@
           x = -(c.back ? 1 - q : q) * half;                 // onde a esteira está agora
         }
         [].forEach.call(ims, function (im) {
-          var l = im.parentNode.hrX + x;
+          var l = im.closest('.awcard').hrX + x;
           if (l + wallCw > -near && l < pw + near) { var u = im.dataset.src; im.removeAttribute('data-src'); im.dataset.pic = u; wallPic(u, function (src) { im.src = src; }); }
           else left++;
         });
@@ -993,38 +921,37 @@
         }
       }
       if (!picWorker) { cb(url); return; }
-      var id = ++picSeq, tall = parseFloat(getComputedStyle(wall).getPropertyValue('--aw-tall')) || 0.64;
+      var id = ++picSeq, tall = parseFloat(getComputedStyle(wall).getPropertyValue('--aw-tall')) || 1;
       picDone[key] = new Promise(function (ok) { picWait[id] = ok; }).then(function (blob) { return blob ? URL.createObjectURL(blob) : url; });
       picWorker.postMessage({ id: id, url: new URL(url, location.href).href, w: w, tall: tall });
       picDone[key].then(cb);
     }
     function clearWall() { clearTimeout(loadTimer); wall.hidden = true; pick.hidden = true; wall.textContent = ''; pick.textContent = ''; wall.className = 'awall'; press = null; }
-    // As fotos de uma área, na ordem em que as repetições dela vão usando: a capa de cada trabalho (do mais novo para o mais
-    // velho), depois a segunda foto de cada um, e assim por diante (até 24). Vídeo sem capa não entra (não há imagem).
+    // As fotos de uma área, na ordem em que as repetições dela vão usando: só a capa de cada trabalho (a foto que o dono faz
+    // com o título), do mais novo para o mais velho (até 24). Vídeo sem capa não entra (não há imagem). Antes, depois das
+    // capas, entravam as outras fotos dos trabalhos.
     function wallPicsOf(g) {
-      var lists = g.works.filter(function (it) { return !((it.type === 'video' || it.type === 'youtube') && !it.poster); }).map(picsOf), out = [];
-      for (var k = 0, more = true; more && out.length < 24; k++) {
-        more = false;
-        lists.forEach(function (l) { if (l[k] && out.length < 24) { out.push(l[k]); more = true; } });
-      }
-      return out;
+      return g.works.filter(function (it) { return !((it.type === 'video' || it.type === 'youtube') && !it.poster); }).slice(0, 24).map(function (it) { return picsOf(it)[0]; });
     }
     // um cartão da parede (só para o mouse e o dedo: o teclado e o leitor de tela usam os nomes embaixo)
     function wallCard(g, pic) {
-      var b = document.createElement('div'), txt = document.createElement('span'), nm = document.createElement('span'), ct = document.createElement('span'), hue = hueOf(g.cat.id);
+      var b = document.createElement('div'), box = document.createElement('span'), txt = document.createElement('span'), nm = document.createElement('span'), ct = document.createElement('span'), hue = hueOf(g.cat.id);
       b.className = 'awcard'; b.dataset.area = g.cat.id; b.hrGroup = g; b.hrPic = pic;
-      if (pic && pic.pano) { var t3 = document.createElement('span'); t3.className = 'awcard__3d'; t3.textContent = '3D'; b.appendChild(t3); }
       b.style.setProperty('--c', hue); b.style.setProperty('--c-rgb', rgbOf(hue));
+      // em cima, a capa, quadrada (nada por cima dela); embaixo, o nome da área e o do trabalho da capa (a contagem não
+      // aparece: com poucos, "1 trabalho" chamava atenção para o pouco; ela fica no rótulo do nome da área embaixo da parede
+      // e na barra da área aberta)
+      box.className = 'awcard__pic';
       if (pic) {
         var im = document.createElement('img');
         im.alt = ''; im.decoding = 'async'; im.draggable = false; im.dataset.src = pic.t;
         im.addEventListener('load', function () { im.classList.add('is-in'); }, { once: true });
-        b.appendChild(im);
+        box.appendChild(im);
       }
-      // o nome da área e, embaixo, o do trabalho da foto (a contagem não aparece: com poucos, "1 trabalho" chamava atenção
-      // para o pouco; ela fica no rótulo do nome da área embaixo da parede e na barra da área aberta)
+      b.appendChild(box);
       nm.className = 'awcard__name'; nm.textContent = catName(g.cat);
       ct.className = 'awcard__work'; ct.appendChild(document.createElement('span')).textContent = pic ? title(pic.item) : '';
+      if (pic && pic.pano) { var t3 = document.createElement('span'); t3.className = 'awcard__3d'; t3.textContent = '3D'; ct.appendChild(t3); }
       txt.className = 'awcard__text'; txt.appendChild(nm); if (pic) txt.appendChild(ct); b.appendChild(txt);
       b.addEventListener('click', function (e) { openArea(g, pointOf(e, b), b); });
       return b;
@@ -1065,7 +992,7 @@
       var plane = document.createElement('div'); plane.className = 'awall__plane';
       wall.appendChild(plane);
       var cs = getComputedStyle(wall), cw = parseFloat(cs.getPropertyValue('--aw-w')) || 300, gap = parseFloat(cs.getPropertyValue('--aw-gap')) || 20;
-      var ch = cw * (parseFloat(cs.getPropertyValue('--aw-tall')) || 0.64);
+      var ch = cw * (parseFloat(cs.getPropertyValue('--aw-tall')) || 1) + (parseFloat(cs.getPropertyValue('--aw-cap')) || 0);     // a foto e o texto embaixo dela
       wallW = wall.clientWidth; wallCw = cw;
       // quantas faixas: as que cobrem a parede inteira já inclinadas (os cantos mais longe são o de cima à direita e o de
       // baixo à esquerda), com uma folga
@@ -1198,21 +1125,24 @@
       clearTimeout(wallTimer);
       wallTimer = setTimeout(function () { if (!view && !wall.hidden && !swapping && !press && Math.abs(wall.clientWidth - wallW) > 40) buildWall(groups(), false); }, 200);
     });
-    // o cartão de um trabalho, na área aberta: a foto (as dele passam por ela) e, por cima dela, embaixo, o nome, a data,
-    // o contador de fotos e as tags; o cartão inteiro é o botão que abre o visualizador na primeira foto dele
+    // o cartão de um trabalho, na área aberta: a capa e, embaixo dela, o nome, a data, quantas fotos e as tags; o cartão
+    // inteiro é o botão que abre a página do trabalho
     function wcard(g, item) {
       var li = document.createElement('li'), hue = hueOf(g.cat.id), head = document.createElement('div'), go = document.createElement('button');
       var pics = picsOf(item), film = item.type === 'video' || item.type === 'youtube', count = null;
       li.className = 'wcard';
       li.style.setProperty('--c', hue); li.style.setProperty('--c-rgb', rgbOf(hue));
-      var w = windowOf(li, item, film ? pics.slice(0, 1) : pics);
+      var w = windowOf(li, item, pics.slice(0, 1));     // só a capa (a primeira foto, a que o dono faz com o título)
+      // embaixo da capa (nada fica por cima dela): o nome, com a seta do lado; a data, quantas fotos e a etiqueta 3D; as tags
       head.className = 'acard__head';
       var t = title(item), meta = document.createElement('p'), arrow = document.createElement('span');
+      arrow.className = 'acard__arrow'; arrow.setAttribute('aria-hidden', 'true'); head.appendChild(arrow);
       if (t) { var tt = document.createElement('h3'); tt.className = 'acard__title'; tt.textContent = t; head.appendChild(tt); }
       meta.className = 'acard__meta';
       var when = dateText(item);
       if (when) { var tm = document.createElement('time'); tm.className = 'acard__date'; tm.dateTime = item.date; tm.textContent = when; meta.appendChild(tm); }
-      if (pics.length > 1) { count = document.createElement('span'); count.className = 'acard__count'; count.textContent = '1/' + pics.length; meta.appendChild(count); }
+      if (pics.length > 1) { count = document.createElement('span'); count.className = 'acard__count'; count.textContent = pics.length + (pt() ? ' fotos' : ' photos'); meta.appendChild(count); }
+      if (has3d(item)) { var tag3 = document.createElement('span'); tag3.className = 'acard__3d'; tag3.setAttribute('aria-hidden', 'true'); tag3.textContent = '3D'; meta.appendChild(tag3); }
       if (meta.childNodes.length) head.appendChild(meta);
       var tags = tagsOf(item);
       if (tags.length) {
@@ -1220,10 +1150,7 @@
         tags.forEach(function (x) { var tl = document.createElement('li'); tl.textContent = x; ul.appendChild(tl); });
         head.appendChild(ul);
       }
-      arrow.className = 'acard__arrow'; arrow.setAttribute('aria-hidden', 'true');
-      li.appendChild(head); li.appendChild(arrow);
-      if (has3d(item)) { var tag3 = document.createElement('span'); tag3.className = 'acard__3d'; tag3.setAttribute('aria-hidden', 'true'); tag3.textContent = '3D'; li.appendChild(tag3); }
-      if (!film) turnsWith(li, w, pics, null, count);
+      li.appendChild(head);
       var label = pt() ? 'Abrir o trabalho' : 'Open the work';
       go.type = 'button'; go.className = 'acard__go';
       go.setAttribute('aria-label', label + ': ' + (alt(item) || title(item)) + (pics.length > 1 ? (pt() ? ' (' + pics.length + ' fotos)' : ' (' + pics.length + ' photos)') : '') + (when ? ', ' + when : '') + (tags.length ? ' (' + tags.join(', ') + ')' : ''));
@@ -1233,9 +1160,6 @@
         go.addEventListener('pointerenter', pre, { once: true }); go.addEventListener('focus', pre, { once: true });
       }
       go.addEventListener('click', function () {
-        // abre sempre na primeira foto do trabalho (a capa), mesmo com a janela mostrando outra (antes abria na que estava
-        // passando); a janela volta para a capa antes, para a foto sair dela
-        var t = turnerOf(li); if (t) showPic(t, 0);
         openPost(item, w.cover);
       });
       li.appendChild(go);
@@ -1308,8 +1232,6 @@
     function render(dealt) {
       root.classList.toggle('no-work', !items || !items.length);
       list.textContent = ''; sharpList = [];
-      turners.forEach(function (t) { if (turnSeen) turnSeen.unobserve(t.el); }); turners = [];
-      startTurns();                             // o relógio das viradas recomeça com a vista nova
       if (!items || !items.length) { shownItems = []; build(); drawBar(null); clearWall(); list.hidden = false; return; }      // sem itens, fica o estado vazio (.empty)
       var gs = groups(), open = view ? gs.filter(function (g) { return g.cat.id === view; })[0] : null, made = [];
       if (view && !open) view = null;           // a área aberta ficou sem trabalhos (o dono apagou): de volta às áreas
@@ -1364,7 +1286,7 @@
     }
     // no-cache: o navegador confere com o servidor antes de usar a cópia guardada (o dono publica pelo painel e quer ver na hora)
     if (window.fetch) fetch('/portfolio.json', { cache: 'no-cache' }).then(function (res) { return res.ok ? res.json() : null; }).then(function (d) {
-      items = d && Array.isArray(d.items) ? d.items.filter(function (it) { return it && typeof it.src === 'string'; }).map(fromRoot) : null;
+      items = d && Array.isArray(d.items) ? byDate(d.items.filter(function (it) { return it && typeof it.src === 'string'; }).map(fromRoot)) : null;
       cats = readCats(d);
       render();
       if (!fromLink()) land();

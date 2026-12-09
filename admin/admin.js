@@ -262,7 +262,7 @@
   function load() {
     return fetchList(BRANCH).then(function (got) {
       items.forEach(revoke);
-      items = got.items; cats = got.cats;
+      items = byDay(got.items); cats = got.cats;
       removed = []; goneExtras = 0; remoteJson = json(); note = null;
       verdict = {};
       dropIcon();
@@ -1030,6 +1030,13 @@
     document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
   }
   document.addEventListener('pointerup', function () { setTimeout(function () { pressing = false; }, 0); }, true);
+  // A ordem da lista é a do site: pela data, do mais novo para o mais velho (no mesmo dia, a ordem em que estavam; sem data,
+  // na frente). O site (js/page.js, byDate) faz a mesma conta, então a lista mostra o que vai aparecer. Arrastar ou usar
+  // as setas só muda a ordem entre trabalhos do mesmo dia; para mudar o lugar de um trabalho, muda-se a data dele.
+  function byDay(list) {
+    return list.map(function (it, i) { return { it: it, i: i, d: dateOf(it) || '9999-12-31' }; })
+      .sort(function (a, b) { return a.d === b.d ? a.i - b.i : a.d < b.d ? 1 : -1; }).map(function (x) { return x.it; });
+  }
   function settle(it) {
     it._dated = false;
     var i = items.indexOf(it), d = dateOf(it);
@@ -1094,7 +1101,7 @@
       dpt.addEventListener('input', function () { it.desc_pt = dpt.value; note = null; refresh(); });
       kind.addEventListener('change', function () { it.kind = kind.value; note = null; drawKinds(); refresh(); });
       // A data do trabalho (para um antigo, a de quando ele foi feito). Ao deixar o campo, o trabalho vai para o lugar da
-      // data na lista (o site mostra na ordem da lista: os mais recentes primeiro). Data pela metade ou apagada: volta a
+      // data na lista (o site mostra na ordem da data: os mais recentes primeiro; ver byDay). Data pela metade ou apagada: volta a
       // que estava.
       var dt = $('.row__date', row);
       dt.max = today(); dt.value = dateOf(it) || '';

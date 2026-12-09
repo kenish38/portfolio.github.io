@@ -54,41 +54,150 @@
   "items": [
     {
       "type": "image",
-      "src": "media/1-cozinha-360-mx81bk520.webp",
-      "thumb": "media/1-cozinha-360-mx81bk520-mini.webp",
-      "title": "Cartoon Restaurant Kitchen",
-      "desc": "A kitchen built completely from scratch in 3 hours. I did everything you see in the scene: blockout, asset modeling, map assembly, composition, lighting, and VFX.\n\nThere are 66 different assets and 140 objects spread throughout the scene, from the sink full of foam and the stack of dishes to the dish cart, shelves, ventilation ducts, and puddles on the floor. The environment was designed to feel calm and a little nostalgic, with warm wood, pastel-colored tiles, and soft light coming in through the window.\n\nA short project made to showcase both quality and speed. It also includes a 360° image so you can explore the entire kitchen.",
-      "kind": "map",
-      "date": "2026-12-03",
+      "src": "media/1-popa-boreste-mxfjtri01.webp",
+      "thumb": "media/1-popa-boreste-mxfjtri01-mini.webp",
+      "title": "Stylized Galleon",
+      "desc": "A stylized galleon designed as a showcase piece, blending cartoon proportions with an anime-inspired look. The focus was on layered shapes, a strong silhouette and a raised bow and stern to give the ship presence.",
+      "date": "2026-11-24",
       "tags": [
-        "cartoon",
-        "low poly",
-        "showcase"
+        "stylized",
+        "cartoon"
       ],
-      "id": "mx81bk520",
+      "id": "mxfjtri01",
       "orig": {
-        "w": 8192,
-        "h": 4096,
-        "px": "caac07af442d5e6ba3118b067a1ba8ef51ed434a71126667fc71ae514a7b1b20",
-        "file": "9e7acc191f12fe9dd9d5f0786a70cae2f3c000aeb7b341a02d5a7fe5382ecf99"
+        "w": 2000,
+        "h": 2000,
+        "px": "c07a6389599bf718a1092124c29a86ca198f8887ec9141db00ac1af358b3e600",
+        "file": "8e96dc9bc63b9f9493408722b1d1d4b9a61c206a44aa720f96f1057d1f8e8604"
       },
-      "pano": true,
+      "more": [
+        {
+          "src": "media/1-popa-boreste-sem-titulo-mxfjusfx5.webp",
+          "thumb": "media/1-popa-boreste-sem-titulo-mxfjusfx5-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "e8f5be845f785b97ba8a5ed49828b85b5038d8f46b6479ac5b09a63340fe81df",
+            "file": "fb55d5069c96a37ceceac590fa6be5ab2a4cfd65235583ec64d1fbdfe3ef4afd"
+          }
+        },
+        {
+          "src": "media/2-proa-mxfjuxhm6.webp",
+          "thumb": "media/2-proa-mxfjuxhm6-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "f4682c127eb65947b14db3ab02bdb0af3dfafad68398b66355583a18f6a9b6ae",
+            "file": "c21780398e24b8140c9151174271a8cf79742fa0e3a2f3d635b81ae067d81127"
+          }
+        },
+        {
+          "src": "media/3-costado-mxfjuzxo7.webp",
+          "thumb": "media/3-costado-mxfjuzxo7-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "b38f314bc56612807d66702ce626ff2954918fd0fd544a45e1044f1a897cc22c",
+            "file": "b914fdc9b30b16c0bc3a952c91b2691797bd7d16d9158f0a8391725b25cf2353"
+          }
+        },
+        {
+          "src": "media/4-galeria-da-popa-mxfjv2qs8.webp",
+          "thumb": "media/4-galeria-da-popa-mxfjv2qs8-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "1df3cd285cc237e66ebac9081185a2a04592b6308799d65d921d6b10485d8eeb",
+            "file": "17e19d524a4ed37a6889924aac15437e1684d4b0b93d938170057bef4098ee03"
+          }
+        },
+        {
+          "src": "media/5-popa-de-lado-mxfjv5cg9.webp",
+          "thumb": "media/5-popa-de-lado-mxfjv5cg9-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "22f9088fbae1b35a02047a3da93122ab4878bc30b1b7f760b636d17ee55e4d5a",
+            "file": "6210ac9b731906c026a9b9a706c934efdc1a6187584ccc141cab73b6fd97334a"
+          }
+        },
+        {
+          "src": "media/6-conves-mxfjv7t2a.webp",
+          "thumb": "media/6-conves-mxfjv7t2a-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "e3904145c2959b0e53381d506112d3329c5cee872866dfece8c985212d85f214",
+            "file": "06d35dfcf784ceaffba26d5aba84e8d6001530cb0d71a7be719005b831c73849"
+          }
+        }
+      ],
       "blocks": [
         {
           "t": "img",
           "pics": [
             {
-              "src": "media/2-cozinha-mx81d0jy1.webp",
-              "thumb": "media/2-cozinha-mx81d0jy1-mini.webp",
+              "src": "media/7-popa-boreste-clay-mxfjvf9ib.webp",
+              "thumb": "media/7-popa-boreste-clay-mxfjvf9ib-mini.webp",
               "orig": {
-                "w": 3840,
-                "h": 1938,
-                "px": "02a8f9e59424154a025e8e6679121e7d126ceb8c75e79b21612bfef6f30c91c7",
-                "file": "98a46f35e91c9ff153809db17eb4f2a72988d92f312475335996a0e218c945a3"
+                "w": 2000,
+                "h": 2000,
+                "px": "8cdbc43cef21a16561c0308034d5d0f1fba8f5373a4169c82fc491f3f37f3da3",
+                "file": "9a3b7c03c37afc7924f075d14a1c2abb1d7a78a059bb4a2c56c4c831c6592177"
+              }
+            },
+            {
+              "src": "media/8-proa-clay-mxfjvjdvc.webp",
+              "thumb": "media/8-proa-clay-mxfjvjdvc-mini.webp",
+              "orig": {
+                "w": 2000,
+                "h": 2000,
+                "px": "bcc1a9dfd10f6a06468b408c42ab4e49e8730469e232fabfbdee19e93962c911",
+                "file": "29a3c1fb9fb59fb38e0279d387ba4a03b4b7bb7e612b3070e91aa286b355add5"
+              }
+            },
+            {
+              "src": "media/9-costado-clay-mxfjvlxrd.webp",
+              "thumb": "media/9-costado-clay-mxfjvlxrd-mini.webp",
+              "orig": {
+                "w": 2000,
+                "h": 2000,
+                "px": "aa35b519aed96f64382268980b8358ad4c7aa30e53b145558354874a82a36267",
+                "file": "fd1d470577f5971f9012c6325ea6a3bea0a2b08a627bf56f2fff06375414e5c1"
+              }
+            },
+            {
+              "src": "media/10-galeria-da-popa-clay-mxfjvofze.webp",
+              "thumb": "media/10-galeria-da-popa-clay-mxfjvofze-mini.webp",
+              "orig": {
+                "w": 2000,
+                "h": 2000,
+                "px": "c9cc7d5694854a527fba4b8290c9413567780a1cd0c1002780d3f70487f5957b",
+                "file": "bb74f32155b0b5f4a155a05c20b82af104b1ff51e6bad525fedd9b1cfbf640da"
+              }
+            },
+            {
+              "src": "media/11-popa-de-lado-clay-mxfjvqrqf.webp",
+              "thumb": "media/11-popa-de-lado-clay-mxfjvqrqf-mini.webp",
+              "orig": {
+                "w": 2000,
+                "h": 2000,
+                "px": "0694299700f9b96d9ea8c5c2194527044fc83a297e03588b06de452da0ac7046",
+                "file": "2ecdced4595dc4596f6e4497769b858e474b6000d57cfe069c36abaaea421a88"
+              }
+            },
+            {
+              "src": "media/12-conves-clay-mxfjvuidg.webp",
+              "thumb": "media/12-conves-clay-mxfjvuidg-mini.webp",
+              "orig": {
+                "w": 2000,
+                "h": 2000,
+                "px": "b42daa8af08af7ed6f12196eabeab4ac4f09ed45e369d6de9ec6c9b97c419a37",
+                "file": "2c4fdbe33388a81944a2d381c4061f0152afbc095f1cea41cbae159078f34adc"
               }
             }
           ],
-          "en": "Preview"
+          "pt": "Clay"
         }
       ]
     }

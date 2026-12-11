@@ -273,6 +273,72 @@ html:not(.js) .headline--next { display: none; }
 .section__lead { margin: 16px auto 0; max-width: 48ch; color: var(--muted); text-wrap: balance; }
 .no-work .work__lead, html:not(.js) .work__lead { display: none; }      /* sem itens: quem fala é o estado vazio */
 
+/* ===== Os grupos do Roblox em que ele já trabalhou (logo depois da abertura) =====
+   Um título curto e a soma (membros e visitas), e um cartão por grupo (o da DragonT é do estúdio, com os dois grupos
+   embaixo): a foto do grupo (o quadrado de cantos redondos do Roblox), o nome no itálico dos títulos (com o selo azul de
+   verificado, quando o grupo tem), os números (membros, visitas e jogadores ao mesmo tempo) e o que ele fez; a seta no
+   canto diz que o cartão abre o grupo no Roblox (o cartão inteiro clica no link do nome; os links dos grupos, embaixo,
+   ficam por cima dele). Dois lado a lado; no celular, um embaixo do outro. */
+.groups__head { max-width: 680px; margin: 0 auto clamp(24px, 3vw, 34px); text-align: center; }
+.groups__title { font-weight: 400; font-size: clamp(26px, 2.8vw, 36px); line-height: 1.1; letter-spacing: -0.025em; color: var(--ink); text-wrap: balance; }
+.groups__lead { margin-top: 10px; color: var(--muted); text-wrap: balance; }
+.groups__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 980px; margin: 0 auto; padding: 0; list-style: none; }
+.group { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 18px; padding: 20px 46px 20px 20px; border-radius: 20px;
+  background: rgba(255, 255, 255, 0.035); box-shadow: inset 0 0 0 1px var(--line), 0 24px 40px -30px rgba(0, 0, 0, 0.9); transition: transform .4s var(--ease), background .3s, box-shadow .3s; }
+.group__icon { width: 76px; height: 76px; border-radius: 18px; object-fit: cover; background: #1b1b1b; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12); }
+/* a foto de fundo transparente (a da DragonT) num quadro cinza, como o Roblox mostra */
+.group__icon--clear { background: radial-gradient(90% 90% at 50% 40%, #3a3a3a, #202020); }
+.group__text { display: grid; gap: 12px; min-width: 0; }
+.group__name { display: flex; align-items: center; gap: 7px; min-width: 0; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(21px, 1.9vw, 25px); line-height: 1.12; color: var(--ink); font-optical-sizing: none; font-variation-settings: var(--serif-text); }
+.group__link { color: inherit; text-decoration: none; }
+/* o link do nome cobre o cartão inteiro */
+.group__link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 20px; }
+.group__link:focus-visible { outline: none; }
+.group__link:focus-visible::after { outline: 2px solid var(--gold); outline-offset: 4px; }
+/* o estúdio principal (Kireon Studios): o cartão na largura toda, em cima dos outros, com a etiqueta ao lado do nome, na
+   cor do ícone dele (um grupo pequeno: sem números) */
+.group--main { grid-column: 1 / -1; align-items: center; background: linear-gradient(100deg, rgba(64, 150, 255, 0.09), rgba(255, 255, 255, 0.03) 55%); box-shadow: inset 0 0 0 1px rgba(110, 170, 255, 0.28), 0 24px 40px -30px rgba(0, 0, 0, 0.9); }
+.group--main .group__text { gap: 8px; }
+.group__main { flex: none; padding: 3px 10px 4px; border-radius: 999px; font-family: var(--sans); font-style: normal; font-size: 12.5px; font-weight: 600; line-height: 1.2; letter-spacing: 0; color: #d7e7ff; background: rgba(64, 150, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(110, 170, 255, 0.45); }
+@media (hover: hover) { .group--main:hover { background: linear-gradient(100deg, rgba(64, 150, 255, 0.13), rgba(255, 255, 255, 0.05) 55%); box-shadow: inset 0 0 0 1px rgba(130, 185, 255, 0.5), 0 28px 44px -30px rgba(0, 0, 0, 0.95); } }
+/* o selo de verificado do Roblox: azul, com o visto branco */
+.group__verified { flex: none; width: 17px; height: 17px; margin-top: 1px; border-radius: 50%; background: #1d9bf0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.4 8.3l2.4 2.4 4.8-5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat; }
+/* os números: o valor em destaque e o que ele é embaixo, três lado a lado */
+.group__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.group__stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 3px; min-width: 0; }
+.group__stats dd { margin: 0; white-space: nowrap; font-size: clamp(19px, 1.7vw, 23px); font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.group__stats dt { font-size: 13px; line-height: 1.3; color: var(--muted); }
+.group__role { font-size: 14.5px; line-height: 1.45; color: var(--soft); text-wrap: pretty; }
+.group__groups { position: relative; z-index: 2; margin-top: -4px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.group__groups a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; transition: text-decoration-color .2s; }
+.group__groups a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 3px; }
+.group__out { position: absolute; top: 18px; right: 18px; width: 12px; height: 12px; background: var(--muted); -webkit-mask: var(--i-out) center / contain no-repeat; mask: var(--i-out) center / contain no-repeat; transition: translate .35s var(--ease), background .3s; }
+@media (hover: hover) {
+  .group:hover { transform: translateY(-3px); background: rgba(255, 255, 255, 0.055); box-shadow: inset 0 0 0 1px var(--line-strong), 0 28px 44px -30px rgba(0, 0, 0, 0.95); }
+  .group:hover .group__out { translate: 2px -2px; background: var(--ink); }
+  .group__groups a:hover { text-decoration-color: var(--ink); }
+}
+/* no celular: a foto e o nome numa linha, e os números, o que ele fez e os grupos embaixo, na largura do cartão (ao lado
+   da foto, os números ficavam espremidos e quebravam: "604,1 / mi") */
+@media (max-width: 760px) {
+  .groups__list { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .group { gap: 14px; padding: 16px; border-radius: 18px; }
+  .group__text { display: contents; }
+  .group__icon { grid-row: 1; width: 60px; height: 60px; border-radius: 14px; }
+  .group__name { grid-column: 2; grid-row: 1; align-self: center; flex-wrap: wrap; row-gap: 6px; padding-right: 22px; }
+  .group__stats, .group__role, .group__groups { grid-column: 1 / -1; }
+  .group__groups { margin-top: -6px; }
+  .group__link::after { border-radius: 18px; }
+  .group__out { top: 16px; right: 16px; }
+  .group__stats { gap: 8px; }
+  .group__stats dt { font-size: 12.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .group, .group__out { transition: none; } }
+/* o dia em que os números foram atualizados, embaixo dos cartões */
+.groups__when { margin-top: 16px; font-size: 13px; color: var(--muted); text-align: center; }
+/* os trabalhos logo embaixo: um pouco mais perto que entre duas seções (a faixa é curta) */
+.groups + .section { padding-top: clamp(72px, 9vw, 120px); }
+
 /* Os trabalhos de uma área aberta (nas áreas, quem aparece é a parede: ver .awall), numa grade de cartões-foto quadrados,
    como os de um portfólio do ArtStation (js/page.js, wcard e squares; as fotos do site são quadradas, e as 360° aparecem
    pelo meio da vista da frente delas): em cima, a capa do trabalho (a primeira foto, a que o dono faz com o título), com

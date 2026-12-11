@@ -703,17 +703,38 @@
       post.setAttribute('aria-label', pt() ? 'Trabalho' : 'Work');
       post.appendChild(postIn); document.body.appendChild(post);
       post.addEventListener('cancel', function (e) { e.preventDefault(); closePost(); });     // o Esc (com o visualizador aberto, o Esc fecha ele primeiro)
-      post.addEventListener('close', function () { destroyPanos(); postIn.textContent = ''; root.classList.remove('is-reading'); postItem = null; unmark(); if (post.hrBack && post.hrBack.isConnected) try { post.hrBack.focus({ preventScroll: true }); } catch (e) {} });
+      post.addEventListener('close', function () {
+        destroyPanos(); postIn.textContent = ''; root.classList.remove('is-reading'); postItem = null; unmark();
+        // o cartão de onde a página abriu: o de agora (trocar o idioma com a página aberta refaz os cartões), achado pelo
+        // trabalho; o foco volta para ele, e ele volta para o mesmo lugar da tela: o idioma muda a altura dos textos de trás
+        // (a faixa dos grupos, os nomes dos cartões), e o ajuste do próprio navegador nem sempre compensa tudo (no celular, o
+        // cartão voltava uns 40 px acima)
+        var li = post.hrFrom ? cardOf(post.hrFrom) : null, back = li ? li.querySelector('.acard__go') : post.hrBack && post.hrBack.isConnected ? post.hrBack : null;
+        if (back) try { back.focus({ preventScroll: true }); } catch (e) {}
+        if (li && post.hrAt != null) { var d = li.getBoundingClientRect().top - post.hrAt; if (Math.abs(d) > 1) window.scrollTo({ top: window.scrollY + d, behavior: 'instant' }); }
+        post.hrAt = null; post.hrFrom = null;
+      });
       post.addEventListener('keydown', function (e) {
         if (box.open || e.altKey || e.ctrlKey || e.metaKey || postGalN < 2) return;
         var t = e.target; if (t && t.closest && t.closest('video, iframe, .pano')) return;
         if (e.key === 'ArrowLeft') { e.preventDefault(); showGal(postGal - 1); } else if (e.key === 'ArrowRight') { e.preventDefault(); showGal(postGal + 1); }
       });
     }
+    // o cartão (li) de um trabalho na grade de agora, ou null
+    function cardOf(item) {
+      var ts = list.querySelectorAll('.acard__tile');
+      for (var i = 0; i < ts.length; i++) if (ts[i].hrItem === item) return ts[i].closest('li');
+      return null;
+    }
     function openPost(item, from) {
       if (!post) buildPost();
       var was = postOn();
-      postItem = item; post.hrBack = from && from.closest ? from.closest('li') && from.closest('li').querySelector('.acard__go') : post.hrBack;
+      var fromLi = from && from.closest ? from.closest('li') : null;
+      postItem = item; post.hrBack = fromLi ? fromLi.querySelector('.acard__go') : post.hrBack;
+      if (!was) {                       // o trabalho do cartão de onde ela abriu e onde ele está na tela (ver o close)
+        var tile = fromLi && fromLi.querySelector('.acard__tile');
+        post.hrFrom = tile ? tile.hrItem : null; post.hrAt = fromLi ? fromLi.getBoundingClientRect().top : null;
+      }
       renderPost(item, false);
       if (!was) {
         post.showModal(); root.classList.add('is-reading');

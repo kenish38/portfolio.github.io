@@ -50,6 +50,26 @@ def longo(n):                  # para o llms.txt: 4.1 million, 604.1 million, 10
     return '{:,}'.format(n)
 
 
+def extenso(n, lang):         # 11000000000 -> 11 bilhões / 11 billion; 10000000 -> 10 milhões; 100000 -> 100 mil / 100,000
+    if n >= 1_000_000_000:
+        v = n // 1_000_000_000
+        return '%d billion' % v if lang == 'en' else '%d %s' % (v, 'bilhão' if v == 1 else 'bilhões')
+    if n >= 1_000_000:
+        v = n // 1_000_000
+        return '%d million' % v if lang == 'en' else '%d %s' % (v, 'milhão' if v == 1 else 'milhões')
+    if n >= 1000:
+        return '{:,}'.format(n) if lang == 'en' else '%d mil' % (n // 1000)
+    return str(n)
+
+
+def comissoes(d, chave):       # a frase das comissões rápidas (en, pt ou llms), com os números por extenso
+    c = d['comissoes']; lang = 'pt' if chave == 'pt' else 'en'
+    t = c[chave]
+    for k in ('visitas', 'membros', 'jogando'):
+        t = t.replace('{%s}' % k, extenso(c[k], lang))
+    return t
+
+
 def periodo(g, lang):          # ago 2025 – hoje / set – nov 2026 / Sep – Nov 2026
     def parte(s):
         y, m = s.split('-')
@@ -135,7 +155,10 @@ def html_bloco(d, lead_en, lead_pt):
     for g in d['grupos']:
         linhas += cartao(g)
     nota = d.get('nota')
-    linhas += ['      </ul>'] + (['      <p class="groups__note" data-pt="%s">%s</p>' % (e(nota['pt']), e(nota['en']))] if nota else []) + [
+    linhas += ['      </ul>']
+    if d.get('comissoes'):
+        linhas += ['      <p class="groups__extra" data-pt="%s">%s</p>' % (e(comissoes(d, 'pt')), e(comissoes(d, 'en')))]
+    linhas += (['      <p class="groups__note" data-pt="%s">%s</p>' % (e(nota['pt']), e(nota['en']))] if nota else []) + [
                '      <p class="groups__when"><span data-pt="Números atualizados em">Numbers updated</span> <time datetime="%s" data-pt="%d %s %d">%s %d, %d</time></p>' % (d['atualizado'], dia, MES['pt'][m - 1], y, MES['en'][m - 1], dia, y),
                '      <!-- grupos: fim -->']
     return '\n'.join(linhas) + '\n'
@@ -156,6 +179,8 @@ def llms_bloco(d, m_en, v_en):
     for g in outros:
         t = g['llms'].replace('{membros}', longo(g['membros'])).replace('{visitas}', longo(g['visitas'])).replace('{jogando}', '{:,}+'.format(g['jogando']))
         linhas.append('    ' + js('- ' + t) + ',')
+    if d.get('comissoes'):
+        linhas += ["    '',", '    ' + js(comissoes(d, 'llms')) + ',']
     if d.get('nota'):
         linhas += ["    '',", '    ' + js(d['nota']['llms']) + ',']
     linhas += ["    '',", '    // grupos: fim']

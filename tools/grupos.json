@@ -6,6 +6,15 @@
     "pt": "Só entram estúdios em que trabalhei por um período, não comissões rápidas. Grupos de UGC ficaram de fora.",
     "llms": "Only studios he worked with over a period are listed, not quick commissions; UGC groups are left out."
   },
+  "comissoes": {
+    "_leia": "As comissões rápidas, sem os nomes dos jogos (os estúdios pedem sigilo): os números somados que o dono manda. Ficam fora da soma de cima. {visitas}, {membros} e {jogando} viram os números por extenso (11 bilhões / 11 billion).",
+    "visitas": 11000000000,
+    "membros": 10000000,
+    "jogando": 100000,
+    "en": "I've also done quick commissions for games that, combined, have over {visitas} visits, {membros} members and {jogando} players at once. Their names stay confidential, at the studios' request.",
+    "pt": "Também fiz comissões rápidas para jogos que, somados, passam de {visitas} de visitas, {membros} de membros e {jogando} jogadores ao mesmo tempo. Os nomes ficam em sigilo, a pedido dos estúdios.",
+    "llms": "He has also done quick commissions for games that, combined, have over {visitas} visits, {membros} members and {jogando} players at once; their names stay confidential, at the studios' request."
+  },
   "grupos": [
     {
       "nome": "Kireon Studios",

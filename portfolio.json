@@ -54,6 +54,62 @@
   "items": [
     {
       "type": "image",
+      "src": "media/1-d4c-jojo-mxj9bfk80.webp",
+      "thumb": "media/1-d4c-jojo-mxj9bfk80-mini.webp",
+      "kind": "model",
+      "date": "2026-05-11",
+      "id": "mxj9bfk80",
+      "orig": {
+        "w": 2000,
+        "h": 2000,
+        "px": "b311c869a63805e00d5d9e84447563a522cf11d29d1a0f9c3cdc8874f1b1063a",
+        "file": "1e2889957468a816377b6e3c8b3a76b8b0eda0b63d47b7c60f061839920dfdf3"
+      },
+      "more": [
+        {
+          "src": "media/1-d4c-jojo-sem-titulo-mxj9bplk1.webp",
+          "thumb": "media/1-d4c-jojo-sem-titulo-mxj9bplk1-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "7208cf33ec061d0832ad710692337b575256d97abaaa95b68aedf5cd92286af1",
+            "file": "b893012707f573374acf828eb0f0d0d9fb906eeee6341c9ca44e15ca0bae5761"
+          }
+        },
+        {
+          "src": "media/2-d4c-close-mxj9btql2.webp",
+          "thumb": "media/2-d4c-close-mxj9btql2-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "9c3c1057aa55878c5b457c414adbb69dd9e8ce12d20c7f854d7a32e664389d0e",
+            "file": "18ec5ea3402fc743bca5a1a07cbb9732accdfbad16406a15e5240cd5d73c77d6"
+          }
+        },
+        {
+          "src": "media/3-d4c-corpo-inteiro-mxj9bxpo3.webp",
+          "thumb": "media/3-d4c-corpo-inteiro-mxj9bxpo3-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "d2d0595b93306c30e23ec6f194418633f4e512d79ad4494f2b1d43b76d581136",
+            "file": "7e70c4d503299a40ef7ebc33614e4542a79afbc0b6fce46cc367d6d06be968b7"
+          }
+        },
+        {
+          "src": "media/4-d4c-prancha-argila-mxj9c1q24.webp",
+          "thumb": "media/4-d4c-prancha-argila-mxj9c1q24-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "8acba1693ba0095ec90069d73853849acfad8262f756906c0d03c7d6902b1a31",
+            "file": "a9fc6fa9141888c4cb740d4ea374281b6c0c0d1c1c2f402a70cf8b2d9371b768"
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
       "src": "media/1-carroca-mxj98lq80.webp",
       "thumb": "media/1-carroca-mxj98lq80-mini.webp",
       "kind": "model",

@@ -187,14 +187,13 @@
 
     <!-- ===================== GRUPOS ===================== -->
     <!-- Os grupos do Roblox em que o Henrique já trabalhou: primeiro, largo, o estúdio principal dele (Kireon Studios, onde é
-         lead manager; um grupo pequeno e privado: sem números e sem link, a pedido dele; ver o README para atualizar a foto); depois, a foto, o nome, os números (membros, visitas e jogadores ao
-         mesmo tempo), o que ele fez e, numa linha à parte, quando; o nome é o link do grupo no Roblox (e o cartão inteiro clica nele). A DragonT tem dois
-         grupos (DragonT Productions e DragonT Gaming): o cartão é do estúdio, com os dois grupos embaixo. Os membros são de
-         11/12/2026 (Thinking Project 4.151.082; DragonT Productions 1.985.682 + DragonT Gaming 207.104), arredondados para
-         baixo; as visitas e os jogadores, os que o dono mandou (os da DragonT, do site da DT Studios). Para atualizar, troque
-         os números (em inglês e no data-pt), a frase de cima, a data embaixo dos cartões e o llms.txt (e o modelo dele, em admin/share.js). As fotos são
-         img/grupo-*.webp (192 x 192, WebP sem perda, baixadas do Roblox). -->
+         lead manager; um grupo pequeno e privado: sem números e sem link, a pedido dele); depois, a foto, o nome, os números
+         (membros, visitas e jogadores ao mesmo tempo), o que ele fez e, numa linha à parte, quando; o nome é o link do grupo
+         no Roblox (e o cartão inteiro clica nele). A DragonT tem dois grupos: o cartão é do estúdio, com os dois embaixo.
+         Os dados ficam em tools/grupos.json, e o que está entre "grupos: começo" e "grupos: fim" é feito por
+         tools/atualizar-grupos.py (que busca no Roblox os membros e as fotos e põe a data de hoje): não mude à mão. -->
     <section class="section groups" id="groups" aria-labelledby="groups-title">
+      <!-- grupos: começo (feito por tools/atualizar-grupos.py, a partir de tools/grupos.json: não mude à mão) -->
       <header class="groups__head">
         <h2 class="groups__title" id="groups-title" data-pt="Grupos em que já trabalhei">Groups I've worked with</h2>
         <p class="groups__lead" data-pt="Juntos: mais de 6 milhões de membros e 1 bilhão de visitas no Roblox.">Together: over 6 million members and 1 billion visits on Roblox.</p>
@@ -215,7 +214,7 @@
             <dl class="group__stats">
               <div><dt data-pt="membros">members</dt><dd data-pt="4,1 mi">4.1M</dd></div>
               <div><dt data-pt="visitas">visits</dt><dd data-pt="417 mi">417M</dd></div>
-              <div><dt data-pt="jogando ao mesmo tempo">playing at once</dt><dd>+300</dd></div>
+              <div><dt data-pt="jogando ao mesmo tempo">playing at once</dt><dd data-pt="+300">300+</dd></div>
             </dl>
             <p class="group__role" data-pt="Modelador 3D no Noob Army Tycoon">3D modeler on Noob Army Tycoon</p>
             <p class="group__period"><time datetime="2026-12" data-pt="dez 2026">Dec 2026</time> – <span data-pt="hoje">present</span></p>
@@ -238,8 +237,8 @@
           <span class="group__out" aria-hidden="true"></span>
         </li>
       </ul>
-      <!-- o dia em que os números acima foram atualizados (troque junto com eles) -->
       <p class="groups__when"><span data-pt="Números atualizados em">Numbers updated</span> <time datetime="2026-12-11" data-pt="11 dez 2026">Dec 11, 2026</time></p>
+      <!-- grupos: fim -->
     </section>
 
     <!-- ===================== TRABALHOS ===================== -->

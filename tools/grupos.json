@@ -1,0 +1,67 @@
+{
+  "_leia": "Os grupos do Roblox da faixa 'Grupos em que já trabalhei' (index.html, #groups) e do llms.txt. Os membros, o selo de verificado, as fotos e a data saem do Roblox com python3 tools/atualizar-grupos.py; as visitas e os jogadores ao mesmo tempo (jogando) são os que o dono manda: troque aqui e rode o script. Ver o README, 'Grupos do Roblox'.",
+  "atualizado": "2026-12-11",
+  "grupos": [
+    {
+      "nome": "Kireon Studios",
+      "ids": [
+        619023111
+      ],
+      "foto": "img/grupo-kireon-studios.webp",
+      "link": false,
+      "principal": true,
+      "papel": {
+        "en": "Lead manager",
+        "pt": "Lead manager"
+      },
+      "de": "2025-08",
+      "ate": null,
+      "numeros": false,
+      "llms": "His main studio is Kireon Studios, where he is the lead manager (since August 2025)."
+    },
+    {
+      "nome": "Thinking Project",
+      "ids": [
+        1235888
+      ],
+      "foto": "img/grupo-thinking-project.webp",
+      "link": true,
+      "papel": {
+        "en": "3D modeler on Noob Army Tycoon",
+        "pt": "Modelador 3D no Noob Army Tycoon"
+      },
+      "de": "2026-12",
+      "ate": null,
+      "membros": 4151077,
+      "visitas": 417000000,
+      "jogando": 300,
+      "verificado": true,
+      "llms": "[Thinking Project](https://www.roblox.com/share/g/1235888), a verified group (the team behind Noob Army Tycoon and SCP Tycoon): over {membros} members, {visitas} visits and {jogando} players at once. Henrique is a 3D modeler on Noob Army Tycoon (since December 2026)."
+    },
+    {
+      "nome": "DragonT Studios",
+      "ids": [
+        34928110,
+        34952375
+      ],
+      "grupos": [
+        "DragonT Productions",
+        "DragonT Gaming"
+      ],
+      "foto": "img/grupo-dragont.webp",
+      "fotoClara": true,
+      "link": true,
+      "papel": {
+        "en": "Led 3D modeling for its games",
+        "pt": "À frente da modelagem 3D dos jogos"
+      },
+      "de": "2026-09",
+      "ate": "2026-11",
+      "membros": 2192909,
+      "visitas": 604100000,
+      "jogando": 10000,
+      "verificado": false,
+      "llms": "DragonT Studios, with two groups, [DragonT Productions](https://www.roblox.com/share/g/34928110) and [DragonT Gaming](https://www.roblox.com/share/g/34952375): over {membros} members, {visitas} visits and {jogando} players at once. Henrique led the 3D modeling of the studio's games (September to November 2026)."
+    }
+  ]
+}

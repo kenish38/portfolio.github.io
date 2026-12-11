@@ -181,6 +181,7 @@
     '- UI/UX: HUDs, menus and shops that read at a glance on phone and desktop.',
     '- AI Engineering: systems architecture and his own AI tools, trained on his quality bar, such as Workstation X.',
     '',
+    // grupos: começo (feito por tools/atualizar-grupos.py, a partir de tools/grupos.json: não mude à mão)
     '## Roblox groups he has worked with',
     '',
     'His main studio is Kireon Studios, where he is the lead manager (since August 2025). He has also worked with these groups, together over 6 million members and over 1 billion visits (numbers updated December 11, 2026):',
@@ -188,6 +189,7 @@
     '- [Thinking Project](https://www.roblox.com/share/g/1235888), a verified group (the team behind Noob Army Tycoon and SCP Tycoon): over 4.1 million members, 417 million visits and 300+ players at once. Henrique is a 3D modeler on Noob Army Tycoon (since December 2026).',
     '- DragonT Studios, with two groups, [DragonT Productions](https://www.roblox.com/share/g/34928110) and [DragonT Gaming](https://www.roblox.com/share/g/34952375): over 2.1 million members, 604.1 million visits and 10,000+ players at once. Henrique led the 3D modeling of the studio\'s games (September to November 2026).',
     '',
+    // grupos: fim
     '## Workstation X',
     '',
     'His own engineering, designed and built from scratch: a 3D studio of AI agents that works inside professional software, judges its own work and learns from his scores. It makes maps, 3D models, materials and effects for Roblox and delivers real work files (meshes, materials and scenes) that can be edited in Blender, Substance 3D Painter, Substance 3D Designer, Photoshop and Roblox Studio, which it reaches through MCP. A single orchestrator coordinates every session, so there are never two in charge; a jury of 10 specialized AI jurors (including a blind one, a skeptic and an advocate) reviews every delivery before Henrique sees it; independent reviewers check every important decision; and a memory of over a thousand lessons keeps what he approved and criticized, so the same critique never has to be made twice. 48 of the system\'s rules came from his own words, and it has 22 specialties of its own. It works for hours and hands off between sessions without losing the thread: 80 orchestrator sessions so far, and in the 3 audited handoffs, zero divergences across 1,319 checked items. Nothing is deleted, saved or published without him. Henrique directs every piece: the direction, the scores and the approval of every delivery are always his.',

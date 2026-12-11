@@ -297,7 +297,14 @@ html:not(.js) .headline--next { display: none; }
 .group__link:focus-visible::after { outline: 2px solid var(--gold); outline-offset: 4px; }
 /* o estúdio principal (Kireon Studios): o cartão na largura toda, em cima dos outros, com a etiqueta ao lado do nome, na
    cor do ícone dele (um grupo pequeno: sem números) */
-.group--main { grid-column: 1 / -1; align-items: center; background: linear-gradient(100deg, rgba(64, 150, 255, 0.09), rgba(255, 255, 255, 0.03) 55%); box-shadow: inset 0 0 0 1px rgba(110, 170, 255, 0.28), 0 24px 40px -30px rgba(0, 0, 0, 0.9); }
+.group--main { grid-column: 1 / -1; align-items: center; }
+/* a cor de cada grupo (tom, em tools/grupos.json; a do ícone dele, mais clara para aparecer no fundo escuro): o fundo puxa
+   para ela e a borda acende nela. Antes só a Kireon tinha (azul); o dono pediu nos outros também: a Thinking Project no
+   carmim do ícone (puxado para o magenta, para não ficar igual ao vermelho da DragonT) e a DragonT no vermelho */
+.group--tom-azul { --g-rgb: 64 150 255; --g-line: 110 170 255; }
+.group--tom-carmim { --g-rgb: 235 60 120; --g-line: 245 115 160; }
+.group--tom-vermelho { --g-rgb: 240 75 60; --g-line: 250 125 105; }
+.group--tinted { background: linear-gradient(100deg, rgb(var(--g-rgb) / 0.09), rgba(255, 255, 255, 0.03) 55%); box-shadow: inset 0 0 0 1px rgb(var(--g-line) / 0.28), 0 24px 40px -30px rgba(0, 0, 0, 0.9); }
 .group--main .group__text { gap: 8px; }
 .group__main { flex: none; padding: 3px 10px 4px; border-radius: 999px; font-family: var(--sans); font-style: normal; font-size: 12.5px; font-weight: 600; line-height: 1.2; letter-spacing: 0; color: #d7e7ff; background: rgba(64, 150, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(110, 170, 255, 0.45); }
 /* o da Kireon não abre nada (o grupo é privado): sem a seta e sem reagir ao mouse */
@@ -319,6 +326,7 @@ html:not(.js) .headline--next { display: none; }
 .group__out { position: absolute; top: 18px; right: 18px; width: 12px; height: 12px; background: var(--muted); -webkit-mask: var(--i-out) center / contain no-repeat; mask: var(--i-out) center / contain no-repeat; transition: translate .35s var(--ease), background .3s; }
 @media (hover: hover) {
   .group:not(.group--static):hover { transform: translateY(-3px); background: rgba(255, 255, 255, 0.055); box-shadow: inset 0 0 0 1px var(--line-strong), 0 28px 44px -30px rgba(0, 0, 0, 0.95); }
+  .group--tinted:not(.group--static):hover { background: linear-gradient(100deg, rgb(var(--g-rgb) / 0.15), rgba(255, 255, 255, 0.045) 60%); box-shadow: inset 0 0 0 1px rgb(var(--g-line) / 0.55), 0 28px 44px -30px rgb(var(--g-rgb) / 0.35); }
   .group:hover .group__out { translate: 2px -2px; background: var(--ink); }
   .group__groups a:hover { text-decoration-color: var(--ink); }
 }
@@ -1061,7 +1069,7 @@ html:not(.js) .wsx__tabs, html:not(.js) .wsx__more-hint { display: none; }
 
 /* Loja: um painel com a marca, a barra de raio no meio e o texto */
 .store__panel {
-  display: grid; grid-template-columns: auto 34px minmax(0, 1fr); gap: clamp(22px, 3.6vw, 56px); align-items: center; padding: clamp(28px, 5vw, 64px);
+  display: grid; grid-template-columns: auto 48px minmax(0, 1fr); gap: clamp(18px, 3.2vw, 50px); align-items: center; padding: clamp(28px, 5vw, 64px);
   border-radius: 16px; background: rgba(255, 255, 255, 0.03); box-shadow: inset 0 0 0 1px var(--line);
 }
 .store__brand { display: flex; align-items: center; gap: 24px; }
@@ -1087,7 +1095,9 @@ html:not(.js) .wsx__tabs, html:not(.js) .wsx__more-hint { display: none; }
 .store__join { margin-top: 24px; }
 /* A barra de raio no meio do painel (o dono pediu "uma barrinha de raio, com uma animação eletrizante"): um trilho fino
    na cor da loja (verde-água), uma faísca que desce por ele e, de vez em quando, um raio que pisca (três desenhos, cada um
-   num ritmo, 4,3, 5,9 e 7,7 s: os clarões não caem sempre no mesmo compasso). Leve: só opacidade e transform, que a placa
+   num ritmo, 4,3, 5,9 e 7,7 s: os clarões não caem sempre no mesmo compasso). Os raios são desenhados por tools/raios.py
+   (deslocamento do ponto médio: o tronco tremido e uns galhos; a primeira versão, um zigue-zague com poucos pontos, o dono
+   achou feia). Leve: só opacidade e transform, que a placa
    de vídeo anima sozinha (cada raio é um <svg> inteiro, não uma parte de um, para a opacidade dele ser da placa de vídeo;
    as linhas e o brilho são desenhados uma vez); fora da tela, tudo pausa (.is-on, js/page.js); para quem pediu menos
    movimento, um raio parado. As pontas esmaecem (a máscara). Em pé no computador; no celular, deitada entre a marca e o
@@ -1103,11 +1113,11 @@ html:not(.js) .wsx__tabs, html:not(.js) .wsx__more-hint { display: none; }
 .bolt__strike--2 { --d: 5.9s; --w: -1.4s; }
 .bolt__strike--3 { --d: 7.7s; --w: -5.2s; }
 .bolt__strike use { fill: none; stroke-linejoin: round; stroke-linecap: round; }
-.bolt__halo { stroke: rgb(110 220 195 / 0.1); stroke-width: 14px; }
-.bolt__glow { stroke: rgb(110 220 195 / 0.45); stroke-width: 4.5px; }
-.bolt__glow--b { stroke-width: 3px; }
-.bolt__core { stroke: #effffb; stroke-width: 1.5px; }
-.bolt__core--b { stroke-width: 1px; opacity: 0.85; }
+.bolt__halo { stroke: rgb(110 220 195 / 0.12); stroke-width: 12px; }
+.bolt__glow { stroke: rgb(110 220 195 / 0.55); stroke-width: 3.5px; }
+.bolt__glow--b { stroke: rgb(110 220 195 / 0.4); stroke-width: 2.5px; }
+.bolt__core { stroke: #f2fffc; stroke-width: 1.3px; }
+.bolt__core--b { stroke: #e8fffa; stroke-width: 0.9px; opacity: 0.8; }
 /* o clarão: apagado quase o tempo todo; no fim da volta, acende e pisca (uns 350 ms) */
 @keyframes bolt-strike {
   0%, 88% { opacity: 0; }
@@ -1122,7 +1132,7 @@ html:not(.js) .wsx__tabs, html:not(.js) .wsx__more-hint { display: none; }
 .bolt--h { display: none; }
 @media (max-width: 860px) {
   .store__panel { grid-template-columns: minmax(0, 1fr); }
-  .store__bolt { align-self: auto; min-height: 0; height: 34px; -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+  .store__bolt { align-self: auto; min-height: 0; height: 44px; -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
   .bolt--v { display: none; }
   .bolt--h { display: block; }
   .bolt__rail { top: 50%; bottom: auto; left: 0; right: 0; width: auto; height: 1px; margin: -0.5px 0 0; background: linear-gradient(90deg, rgb(110 220 195 / 0.12), rgb(150 235 215 / 0.5) 50%, rgb(110 220 195 / 0.12)); }

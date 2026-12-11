@@ -111,7 +111,7 @@ def link(gid):
 def cartao(g):
     out = []
     main = g.get('principal')
-    cls = 'group' + (' group--main' if main else '') + ('' if g.get('link') else ' group--static')
+    cls = 'group' + (' group--main' if main else '') + (' group--tinted group--tom-%s' % g['tom'] if g.get('tom') else '') + ('' if g.get('link') else ' group--static')
     out.append('        <li class="%s">' % cls)
     out.append('          <img class="group__icon%s" src="%s" width="76" height="76" alt="" loading="lazy" decoding="async">' % (' group__icon--clear' if g.get('fotoClara') else '', g['foto']))
     out.append('          <div class="group__text">')

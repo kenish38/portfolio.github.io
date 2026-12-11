@@ -1,6 +1,11 @@
 {
   "_leia": "Os grupos do Roblox da faixa 'Grupos em que já trabalhei' (index.html, #groups) e do llms.txt. Os membros, o selo de verificado, as fotos e a data saem do Roblox com python3 tools/atualizar-grupos.py; as visitas e os jogadores ao mesmo tempo (jogando) são os que o dono manda: troque aqui e rode o script. Ver o README, 'Grupos do Roblox'.",
   "atualizado": "2026-12-11",
+  "nota": {
+    "en": "Only studios I worked with over a period are listed, not quick commissions. UGC groups are left out.",
+    "pt": "Só entram estúdios em que trabalhei por um período, não comissões rápidas. Grupos de UGC ficaram de fora.",
+    "llms": "Only studios he worked with over a period are listed, not quick commissions; UGC groups are left out."
+  },
   "grupos": [
     {
       "nome": "Kireon Studios",

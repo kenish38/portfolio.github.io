@@ -134,7 +134,8 @@ def html_bloco(d, lead_en, lead_pt):
               '      <ul class="groups__list">']
     for g in d['grupos']:
         linhas += cartao(g)
-    linhas += ['      </ul>',
+    nota = d.get('nota')
+    linhas += ['      </ul>'] + (['      <p class="groups__note" data-pt="%s">%s</p>' % (e(nota['pt']), e(nota['en']))] if nota else []) + [
                '      <p class="groups__when"><span data-pt="Números atualizados em">Numbers updated</span> <time datetime="%s" data-pt="%d %s %d">%s %d, %d</time></p>' % (d['atualizado'], dia, MES['pt'][m - 1], y, MES['en'][m - 1], dia, y),
                '      <!-- grupos: fim -->']
     return '\n'.join(linhas) + '\n'
@@ -155,6 +156,8 @@ def llms_bloco(d, m_en, v_en):
     for g in outros:
         t = g['llms'].replace('{membros}', longo(g['membros'])).replace('{visitas}', longo(g['visitas'])).replace('{jogando}', '{:,}+'.format(g['jogando']))
         linhas.append('    ' + js('- ' + t) + ',')
+    if d.get('nota'):
+        linhas += ["    '',", '    ' + js(d['nota']['llms']) + ',']
     linhas += ["    '',", '    // grupos: fim']
     return '\n'.join(linhas) + '\n'
 

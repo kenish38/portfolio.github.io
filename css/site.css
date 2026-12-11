@@ -340,7 +340,10 @@ html:not(.js) .headline--next { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .group, .group__out { transition: none; } }
 /* o dia em que os números foram atualizados, embaixo dos cartões */
+/* embaixo dos cartões, pequeno: quais grupos entram (a nota de tools/grupos.json) e a data dos números */
+.groups__note { max-width: 560px; margin: 18px auto 0; font-size: 13px; line-height: 1.5; color: var(--muted); text-align: center; text-wrap: balance; }
 .groups__when { margin-top: 16px; font-size: 13px; color: var(--muted); text-align: center; }
+.groups__note + .groups__when { margin-top: 4px; }
 /* os trabalhos logo embaixo: um pouco mais perto que entre duas seções (a faixa é curta) */
 .groups + .section { padding-top: clamp(72px, 9vw, 120px); }
 
@@ -452,9 +455,11 @@ main { overflow-x: clip; }
   .work__area-name { display: block; margin: 0 0 4px; font-size: 24px; }
 }
 /* ===== Trabalhos: a parede das áreas (js/page.js, buildWall) =====
-   Nas áreas, uma faixa da largura da tela, cortada reta em cima e embaixo, cheia de faixas de cartões inclinadas (-7°, o
-   TILT do JavaScript) que andam devagar para os lados, uma para cada lado; as de cima e de baixo aparecem cortadas, e as
-   beiras dos lados esmaecem. A altura da faixa (.awall) é a de dois cartões e meio; o plano (.awall__plane), mais largo
+   Nas áreas, uma faixa da largura da tela cheia de faixas de cartões inclinadas (-7°, o TILT do JavaScript) que andam
+   devagar para os lados, uma para cada lado. As beiras esmaecem: as dos lados (--aw-x) e as de cima e de baixo (--aw-y,
+   os cartões surgem do fundo; antes era um corte reto, uma linha dura acima e abaixo da parede). A curva de --aw-y é a
+   do smoothstep em 16% da altura, a mesma que o fogo usa ao queimar os cartões (js/fx.js, FADE), para o fogo esmaecer
+   junto. A altura da faixa (.awall) é a de dois cartões e meio; o plano (.awall__plane), mais largo
    que a tela, é que gira, e o JavaScript põe nele quantas faixas forem precisas para cobrir a faixa inteira já
    inclinadas. Cada faixa (.awall__row) tem uma esteira (.awall__track) com duas voltas iguais de cartões: ela anda meia
    largura (uma volta) e recomeça, sem emenda. --dur (a duração de uma volta), --delay e --i (a ordem da faixa) vêm do
@@ -463,9 +468,11 @@ main { overflow-x: clip; }
 .awall { --aw-w: 212px; --aw-gap: 22px; --aw-tall: 1; --aw-cap: 58px;
   position: relative; z-index: 1; width: 100vw; height: calc((var(--aw-w) * var(--aw-tall) + var(--aw-cap) + var(--aw-gap)) * 2.3); margin-left: calc(50% - 50vw);
   overflow: clip; touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none;
-  -webkit-mask: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+  --aw-x: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  --aw-y: linear-gradient(transparent, rgb(0 0 0 / .16) 4%, rgb(0 0 0 / .5) 8%, rgb(0 0 0 / .84) 12%, #000 16%, #000 84%, rgb(0 0 0 / .84) 88%, rgb(0 0 0 / .5) 92%, rgb(0 0 0 / .16) 96%, transparent);
+  -webkit-mask: var(--aw-x), var(--aw-y); -webkit-mask-composite: source-in; mask: var(--aw-x), var(--aw-y); mask-composite: intersect; }
 @media (max-width: 960px) { .awall { --aw-w: 188px; --aw-gap: 18px; --aw-cap: 54px; } }
-@media (max-width: 600px) { .awall { --aw-w: 150px; --aw-gap: 14px; --aw-cap: 48px; -webkit-mask: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); mask: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); } }
+@media (max-width: 600px) { .awall { --aw-w: 150px; --aw-gap: 14px; --aw-cap: 48px; --aw-x: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); } }
 .awall__plane { position: absolute; left: 50%; top: 50%; display: grid; gap: var(--aw-gap); width: calc(100% + 260px); transform: translate(-50%, -50%) rotate(-7deg); }
 .awall__row { display: flex; }
 .awall__track { display: flex; flex: none; gap: var(--aw-gap); padding-right: var(--aw-gap); animation: awall-run var(--dur, 60s) linear var(--delay, 0s) infinite; }

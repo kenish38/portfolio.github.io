@@ -47,7 +47,7 @@
       // a forma do fogo: a altura das chamas de cima e o quanto as dos lados saem da borda (px), o tamanho e a velocidade
       // do ruído, o quanto ele se torce, a força da base e onde começam o tom do meio e o miolo claro
       // (CR: em quantos px, a partir da borda do lado, as chamas de cima chegam à altura cheia)
-      'const float FH=114.0,SW=16.0,NX=20.0,NY=80.0,SPD=95.0,WARP=1.2,BASE=0.35,B1=0.26,B2=0.6,EB=0.30,CR=14.0,BAND=30.0;',
+      'const float FH=114.0,SW=16.0,NX=20.0,NY=80.0,SPD=95.0,WARP=1.2,BASE=0.35,B1=0.26,B2=0.6,EB=0.30,CR=14.0,BAND=30.0,FADE=0.16;',
       'float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
       'float n(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.0-2.0*f);return mix(mix(h(i),h(i+vec2(1.0,0.0)),u.x),mix(h(i+vec2(0.0,1.0)),h(i+vec2(1.0,1.0)),u.x),u.y);}',
       'float fbm(vec2 p){float v=0.0,a=0.5;for(int i=0;i<4;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=0.5;}return v;}',
@@ -129,7 +129,9 @@
       '  rgb+=K2*sp;al=min(1.0,al+sp);',
       // um pontilhado finíssimo contra faixas no degradê do brilho
       '  rgb+=(h(gl_FragCoord.xy+fract(T))-0.5)/255.0*al;',
-      '  o=vec4(rgb,al);',
+      // na parede das áreas, o fogo esmaece em cima e embaixo junto com os cartões (a máscara --aw-y de .awall, em
+      // css/site.css: o smoothstep em FADE da altura da faixa Q); fora da parede, Q é enorme e nada muda
+      "  float fz=(Q.w-Q.y)*FADE;o=vec4(rgb,al)*smoothstep(0.0,fz,cp.y-Q.y)*smoothstep(0.0,fz,Q.w-cp.y);",
       '}'
     ].join('\n');
     // Um canvas só para todos os fogos, com um contexto WebGL e o programa compilados uma vez: ele cobre os fogos acesos

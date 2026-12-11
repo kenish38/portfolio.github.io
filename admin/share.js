@@ -189,6 +189,8 @@
     '- [Thinking Project](https://www.roblox.com/share/g/1235888), a verified group (the team behind Noob Army Tycoon and SCP Tycoon): over 4.1 million members, 417 million visits and 300+ players at once. Henrique is a 3D modeler on Noob Army Tycoon (since December 2026).',
     '- DragonT Studios, with two groups, [DragonT Productions](https://www.roblox.com/share/g/34928110) and [DragonT Gaming](https://www.roblox.com/share/g/34952375): over 2.1 million members, 604.1 million visits and 10,000+ players at once. Henrique led the 3D modeling of the studio\'s games (September to November 2026).',
     '',
+    'Only studios he worked with over a period are listed, not quick commissions; UGC groups are left out.',
+    '',
     // grupos: fim
     '## Workstation X',
     '',

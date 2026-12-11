@@ -1067,7 +1067,7 @@ html:not(.js) .wsx__tabs, html:not(.js) .wsx__more-hint { display: none; }
 /* os títulos que vão se formar do pó ficam escondidos até aparecer na tela */
 .dust-in { opacity: 0; }
 
-/* Loja: um painel com a marca, a barra de raio no meio e o texto */
+/* Loja: um painel com a marca, a barra no meio e o texto */
 .store__panel {
   display: grid; grid-template-columns: auto 48px minmax(0, 1fr); gap: clamp(18px, 3.2vw, 50px); align-items: center; padding: clamp(28px, 5vw, 64px);
   border-radius: 16px; background: rgba(255, 255, 255, 0.03); box-shadow: inset 0 0 0 1px var(--line);
@@ -1093,56 +1093,13 @@ html:not(.js) .wsx__tabs, html:not(.js) .wsx__more-hint { display: none; }
 .founder__link:hover { color: var(--ink); text-decoration-color: currentColor; }
 @media (max-width: 600px) { .founder { --f-pic: 72px; gap: 14px; } }
 .store__join { margin-top: 24px; }
-/* A barra de raio no meio do painel (o dono pediu "uma barrinha de raio, com uma animação eletrizante"): um trilho fino
-   na cor da loja (verde-água), uma faísca que desce por ele e, de vez em quando, um raio que pisca (três desenhos, cada um
-   num ritmo, 4,3, 5,9 e 7,7 s: os clarões não caem sempre no mesmo compasso). Os raios são desenhados por tools/raios.py
-   (deslocamento do ponto médio: o tronco tremido e uns galhos; a primeira versão, um zigue-zague com poucos pontos, o dono
-   achou feia). Leve: só opacidade e transform, que a placa
-   de vídeo anima sozinha (cada raio é um <svg> inteiro, não uma parte de um, para a opacidade dele ser da placa de vídeo;
-   as linhas e o brilho são desenhados uma vez); fora da tela, tudo pausa (.is-on, js/page.js); para quem pediu menos
-   movimento, um raio parado. As pontas esmaecem (a máscara). Em pé no computador; no celular, deitada entre a marca e o
-   texto. */
-.store__bolt { position: relative; align-self: stretch; min-height: 240px; -webkit-mask: linear-gradient(transparent, #000 16%, #000 84%, transparent); mask: linear-gradient(transparent, #000 16%, #000 84%, transparent); }
-.bolt__rail { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; margin-left: -0.5px; background: linear-gradient(rgb(110 220 195 / 0.12), rgb(150 235 215 / 0.5) 50%, rgb(110 220 195 / 0.12)); }
-.bolt__run { position: absolute; inset: 0; will-change: transform; animation: bolt-run 3.8s cubic-bezier(0.55, 0, 0.35, 1) -0.6s infinite; }
-.bolt__run i { position: absolute; top: -64px; left: 50%; width: 3px; height: 64px; margin-left: -1.5px; border-radius: 2px; background: linear-gradient(rgb(110 220 195 / 0), rgb(110 220 195 / 0.7) 70%, #f0fffb); box-shadow: 0 0 10px 2px rgb(110 220 195 / 0.35); }
-@keyframes bolt-run { 0% { transform: translateY(0); } 55%, 100% { transform: translateY(calc(100% + 64px)); } }
-@keyframes bolt-run-x { 0% { transform: translateX(0); } 55%, 100% { transform: translateX(calc(100% + 64px)); } }
-.bolt__strike { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; will-change: opacity; animation: bolt-strike var(--d, 5s) linear var(--w, 0s) infinite; }
-.bolt__strike--1 { --d: 4.3s; --w: -2.9s; }
-.bolt__strike--2 { --d: 5.9s; --w: -1.4s; }
-.bolt__strike--3 { --d: 7.7s; --w: -5.2s; }
-.bolt__strike use { fill: none; stroke-linejoin: round; stroke-linecap: round; }
-.bolt__halo { stroke: rgb(110 220 195 / 0.12); stroke-width: 12px; }
-.bolt__glow { stroke: rgb(110 220 195 / 0.55); stroke-width: 3.5px; }
-.bolt__glow--b { stroke: rgb(110 220 195 / 0.4); stroke-width: 2.5px; }
-.bolt__core { stroke: #f2fffc; stroke-width: 1.3px; }
-.bolt__core--b { stroke: #e8fffa; stroke-width: 0.9px; opacity: 0.8; }
-/* o clarão: apagado quase o tempo todo; no fim da volta, acende e pisca (uns 350 ms) */
-@keyframes bolt-strike {
-  0%, 88% { opacity: 0; }
-  88.6% { opacity: 1; }
-  89.4% { opacity: 0.25; }
-  90.2% { opacity: 0.95; }
-  91.4% { opacity: 0.15; }
-  92.2% { opacity: 0.7; }
-  95%, 100% { opacity: 0; }
-}
-.store__bolt:not(.is-on) .bolt__run, .store__bolt:not(.is-on) .bolt__strike { animation-play-state: paused; }
-.bolt--h { display: none; }
+/* A barra no meio do painel, entre a marca e o texto: uma linha fina na cor da loja (verde-água), mais forte no meio e
+   sumindo nas pontas; em pé no computador, deitada no celular. Parada: o dono chegou a pedir um raio animado nela e
+   depois preferiu a barra sozinha ("ela já serve bem assim"). */
+.store__line { justify-self: center; align-self: stretch; width: 1px; min-height: 240px; background: linear-gradient(rgb(110 220 195 / 0), rgb(110 220 195 / 0.12) 16%, rgb(150 235 215 / 0.5) 50%, rgb(110 220 195 / 0.12) 84%, rgb(110 220 195 / 0)); }
 @media (max-width: 860px) {
   .store__panel { grid-template-columns: minmax(0, 1fr); }
-  .store__bolt { align-self: auto; min-height: 0; height: 44px; -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
-  .bolt--v { display: none; }
-  .bolt--h { display: block; }
-  .bolt__rail { top: 50%; bottom: auto; left: 0; right: 0; width: auto; height: 1px; margin: -0.5px 0 0; background: linear-gradient(90deg, rgb(110 220 195 / 0.12), rgb(150 235 215 / 0.5) 50%, rgb(110 220 195 / 0.12)); }
-  .bolt__run { animation-name: bolt-run-x; }
-  .bolt__run i { top: 50%; left: -64px; width: 64px; height: 3px; margin: -1.5px 0 0; background: linear-gradient(90deg, rgb(110 220 195 / 0), rgb(110 220 195 / 0.7) 70%, #f0fffb); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .bolt__run { display: none; }
-  .bolt__strike { animation: none; }
-  .bolt__strike--1 { opacity: 0.55; }
+  .store__line { justify-self: stretch; align-self: auto; width: auto; min-height: 0; height: 1px; margin: 21px 0; background: linear-gradient(90deg, rgb(110 220 195 / 0), rgb(110 220 195 / 0.12) 12%, rgb(150 235 215 / 0.5) 50%, rgb(110 220 195 / 0.12) 88%, rgb(110 220 195 / 0)); }
 }
 
 /* ===== Contato e rodapé ===== */

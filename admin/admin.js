@@ -108,7 +108,12 @@
   var tubeForm = $('.tube'), tubeIn = $('#tube'), tubeMsg = $('.msg--tube'), rowTpl = $('#row');
   $('.repo-name').textContent = REPO.split('/')[1];
 
-  var token = null, items = [], cats = [], removed = [], remoteJson = '', busy = false, note = null, serial = 0, goneExtras = 0;
+  // remoteJson: o portfólio publicado do jeito que o painel o mostra (na ordem da data), para saber se há mudança; remoteRaw:
+  // o portfolio.json do jeito que ele está no site (na ordem do arquivo), para conferir antes de publicar se outro aparelho
+  // mexeu. Antes era um só (remoteJson), e com a lista posta na ordem da data ao abrir, a conferência comparava a lista
+  // ordenada com o arquivo na ordem dele: com o arquivo fora da ordem da data, nunca batia, e o painel dizia sempre que outro
+  // aparelho tinha mudado o portfólio e não publicava (nem depois de recarregar).
+  var token = null, items = [], cats = [], removed = [], remoteJson = '', remoteRaw = '', busy = false, note = null, serial = 0, goneExtras = 0;
   var kindsEl = $('.kinds'), kindsList = $('.kinds__list'), kindsSum = $('.kinds__sum'), kindsForm = $('.kinds__add'), kindsPt = $('.kinds__pt'), kindsEn = $('.kinds__en'), kindsMsg = $('.msg--kinds');
   var pending = 0;     // levas de arquivos ainda sendo preparadas: o Publicar espera todas
   var WAIT = 'Aguarde: o painel está publicando ou carregando a lista. Depois, adicione de novo.';
@@ -263,7 +268,7 @@
     return fetchList(BRANCH).then(function (got) {
       items.forEach(revoke);
       items = byDay(got.items); cats = got.cats;
-      removed = []; goneExtras = 0; remoteJson = json(); note = null;
+      removed = []; goneExtras = 0; remoteJson = json(); remoteRaw = toJson(got.items, got.cats); note = null;
       verdict = {};
       dropIcon();
       render();
@@ -278,7 +283,7 @@
       head = ref.object.sha;
       return fetchList(head);        // a lista exatamente nesse commit (não na branch, que pode andar enquanto isso)
     }).then(function (got) {
-      if (toJson(got.items, got.cats) !== remoteJson) { var err = new Error('mudou'); err.changed = true; throw err; }
+      if (toJson(got.items, got.cats) !== remoteRaw) { var err = new Error('mudou'); err.changed = true; throw err; }
       return head;
     });
   }
@@ -1846,7 +1851,7 @@
       // publicado o que estava no clique: só isso deixa de ser novo
       fresh.forEach(function (x) { x._new = false; x._redo = false; x._files = null; });
       removed = removed.filter(function (p) { return was.indexOf(p) < 0; }); goneExtras -= extras;
-      remoteJson = job.body; busy = false;
+      remoteJson = job.body; remoteRaw = job.body; busy = false;
       if (sentIcon) iconSent(sentIcon);
       note = { kind: 'is-ok', text: 'Publicado. O site mostra as mudanças em 1 a 2 minutos.' + (dirty() ? ' O que você mudou durante o envio ainda falta publicar.' : '') };
       render();

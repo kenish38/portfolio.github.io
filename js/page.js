@@ -1374,6 +1374,13 @@
     document.body.appendChild(dev);
   }
 
+  // ---------- Loja: a barra de raio (css/site.css, .store__bolt) só anda com ela na tela ----------
+  var bolt = document.querySelector('.store__bolt');
+  if (bolt) {
+    if (window.IntersectionObserver) new IntersectionObserver(function (es) { bolt.classList.toggle('is-on', es[es.length - 1].isIntersecting); }).observe(bolt);
+    else bolt.classList.add('is-on');
+  }
+
   // ---------- Loja: o convite do Discord vem do arquivo que o bot do Notorious publica ----------
   var join = document.querySelector('.store__join');
   if (join && window.fetch) fetch('/notorious/store.json').then(function (res) { return res.ok ? res.json() : null; }).then(function (d) {

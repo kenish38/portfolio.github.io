@@ -475,12 +475,14 @@ main { overflow-x: clip; }
 @media (max-width: 600px) { .awall { --aw-w: 150px; --aw-gap: 14px; --aw-cap: 48px; --aw-x: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); } }
 .awall__plane { position: absolute; left: 50%; top: 50%; display: grid; gap: var(--aw-gap); width: calc(100% + 260px); transform: translate(-50%, -50%) rotate(-7deg); }
 .awall__row { display: flex; }
-.awall__track { display: flex; flex: none; gap: var(--aw-gap); padding-right: var(--aw-gap); animation: awall-run var(--dur, 60s) linear var(--delay, 0s) infinite; }
+.awall__track { display: flex; flex: none; gap: var(--aw-gap); padding-right: var(--aw-gap); will-change: transform; animation: awall-run var(--dur, 60s) linear var(--delay, 0s) infinite; }
 .awall__row.is-back .awall__track { animation-direction: reverse; }
 @keyframes awall-run { to { transform: translateX(-50%); } }
 /* param: depois do clique (a área abrindo), fora da tela e para quem pediu menos movimento (o mouse por cima e o arrastar
    são com o JavaScript) */
 .awall.is-frozen .awall__track, .awall.is-away .awall__track { animation-play-state: paused; }
+/* segura pelo JavaScript: o mouse por cima (a freada), o arrastar e o embalo (o relógio da faixa é levado quadro a quadro) */
+.awall__row.is-held .awall__track { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .awall__track { animation-play-state: paused; } }
 .awall.is-dragging, .awall.is-dragging .awcard { cursor: grabbing; }
 /* a chegada: as faixas entram deslizando, cada uma do lado de onde vem, uma depois da outra, e os nomes embaixo aparecem

@@ -948,11 +948,29 @@
       picDone[key].then(cb);
     }
     function clearWall() { clearTimeout(loadTimer); wall.hidden = true; pick.hidden = true; wall.textContent = ''; pick.textContent = ''; wall.className = 'awall'; press = null; }
-    // As fotos de uma área, na ordem em que as repetições dela vão usando: só a capa de cada trabalho (a foto que o dono faz
-    // com o título), do mais novo para o mais velho (até 24). Vídeo sem capa não entra (não há imagem). Antes, depois das
-    // capas, entravam as outras fotos dos trabalhos.
+    // As fotos de uma área na parede: só a capa de cada trabalho (a foto que o dono faz com o título). Vídeo sem capa não
+    // entra (não há imagem). Antes, depois das capas, entravam as outras fotos dos trabalhos.
     function wallPicsOf(g) {
-      return g.works.filter(function (it) { return !((it.type === 'video' || it.type === 'youtube') && !it.poster); }).slice(0, 24).map(function (it) { return picsOf(it)[0]; });
+      return g.works.filter(function (it) { return !((it.type === 'video' || it.type === 'youtube') && !it.poster); }).map(function (it) { return picsOf(it)[0]; });
+    }
+    // embaralha (cada visita, e cada volta da parede depois do Voltar, monta outra ordem)
+    function shuffled(a) {
+      a = a.slice();
+      for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+      return a;
+    }
+    // Todas as capas da parede, uma de cada trabalho, numa ordem nova a cada vez: cada área embaralhada, e as áreas
+    // entremeadas (uma de cada, em ordem sorteada), para cartões vizinhos serem de áreas diferentes. Área sem capa: um
+    // cartão sem foto. Até WALL_MAX (com mais, a cada visita entra um sorteio diferente deles).
+    var WALL_MAX = 72;
+    function wallDeck(gs) {
+      var lists = shuffled(gs.map(function (g) { var p = shuffled(wallPicsOf(g)); return (p.length ? p : [null]).map(function (pic) { return [g, pic]; }); })), deck = [];
+      for (var k = 0; deck.length < WALL_MAX; k++) {
+        var any = false;
+        lists.forEach(function (l) { if (k < l.length && deck.length < WALL_MAX) { deck.push(l[k]); any = true; } });
+        if (!any) break;
+      }
+      return deck;
     }
     // um cartão da parede (só para o mouse e o dedo: o teclado e o leitor de tela usam os nomes embaixo)
     function wallCard(g, pic) {
@@ -1018,39 +1036,56 @@
       // quantas faixas: as que cobrem a parede inteira já inclinadas (os cantos mais longe são o de cima à direita e o de
       // baixo à esquerda), com uma folga
       var rows = Math.max(2, Math.ceil((wallW * SIN + wall.clientHeight * COS + gap + 8) / (ch + gap)));
-      // uma volta da faixa: mais larga que o plano (que já é mais largo que a tela), com as áreas inteiras (um múltiplo
-      // delas), para a sequência das áreas continuar igual de uma volta para a outra
-      var n = gs.length, per = n * Math.ceil((Math.ceil(plane.offsetWidth / (cw + gap)) + 1) / n);
-      var pics = gs.map(function (g) { var p = wallPicsOf(g); return p.length ? p : [null]; });
+      // Quais cartões em cada faixa: todos os trabalhos aparecem (antes, cada cartão era uma área, e com muitos trabalhos
+      // numa área só alguns entravam; o mesmo trabalho também aparecia em cima e embaixo). need é o mínimo de cartões de
+      // uma volta da faixa: mais larga que o plano (que já é mais largo que a tela). Com trabalhos para encher todas as
+      // faixas, cada faixa leva um pedaço seguido do baralho (wallDeck), sem repetir; o que falta na última completa com
+      // os primeiros. Com poucos, cada faixa leva todos, cada uma numa ordem sorteada, repetida até encher a volta (a
+      // repetição é inevitável; numa faixa, dois iguais nunca ficam lado a lado).
+      var deck = wallDeck(gs), T = deck.length, need = Math.ceil(plane.offsetWidth / (cw + gap)) + 1, many = T >= rows * need, chunk = Math.ceil(T / rows);
       var speed = [24, 19, 22, 20, 23, 18], lag = [0, 0.5, 0.25, 0.75, 0.4, 0.6];     // px por segundo (cada faixa num ritmo) e o quanto cada uma começa adiantada (em cartões)
       for (var r = 0; r < rows; r++) {
-        var row = document.createElement('div'), track = document.createElement('div'), start = Math.floor(r * n / rows) % n, v = speed[r % speed.length], line = [], seen = gs.map(function () { return 0; });
+        var line = [], order = many ? null : shuffled(deck), per = many ? chunk : T * Math.ceil(need / T);
+        for (var j = 0; j < per; j++) line.push(many ? deck[(r * chunk + j) % T] : order[j % T]);
+        var row = document.createElement('div'), track = document.createElement('div'), v = speed[r % speed.length];
         row.className = 'awall__row' + (r % 2 ? ' is-back' : '');
         track.className = 'awall__track';
         row.style.setProperty('--i', String(r));
         row.style.setProperty('--dur', (per * (cw + gap) / v).toFixed(1) + 's');
         row.style.setProperty('--delay', (-lag[r % lag.length] * (cw + gap) / v).toFixed(2) + 's');
-        // a primeira volta: a área e a foto de cada lugar. Cada repetição de uma área pega outra foto dela, entremeadas
-        // pelas faixas (a 1a vez da área em cada faixa: as fotos 1, 2, 3...; a 2a vez: as seguintes), para as que estão
-        // na tela ao mesmo tempo serem diferentes
-        for (var j = 0; j < per; j++) { var gi = (start + j) % n, P = pics[gi]; line.push([gs[gi], P[(seen[gi]++ * rows + r) % P.length]]); }
-        // e a segunda, igual: a faixa anda uma volta e recomeça sem emenda
+        // a primeira volta e a segunda, igual: a faixa anda uma volta e recomeça sem emenda
         for (var half = 0; half < 2; half++) line.forEach(function (x, k) { var card = wallCard(x[0], x[1]); card.hrX = (half * per + k) * (cw + gap); track.appendChild(card); });
         row.appendChild(track); plane.appendChild(row);
       }
       wallLoad();
     }
     // ----- A mão nas faixas -----
-    // Cada faixa anda pela animação do CSS; aqui só se mexe no relógio dela (playbackRate, a velocidade, e currentTime, onde
-    // ela está). rowOf guarda o estado de uma faixa: rate, a velocidade agora (1 = a normal), goal, a que ela busca, v, o
-    // embalo depois de arrastar (px por ms) e drag, se o dedo (ou o mouse) está nela.
-    function rowOf(row) { return row.hrRow || (row.hrRow = { row: row, track: row.firstChild, back: row.classList.contains('is-back'), rate: 1, goal: 1, v: 0, drag: false, raf: 0, last: 0 }); }
+    // Cada faixa anda sozinha pela animação do CSS, na placa de vídeo. Para frear (o mouse por cima), arrastar e o embalo,
+    // a faixa fica segura (.is-held: a animação pausada pelo CSS) e o JavaScript leva o relógio dela (currentTime) quadro a
+    // quadro; de volta à velocidade normal, ela é solta e a animação segue dali. A velocidade da animação (playbackRate)
+    // não muda nunca: antes, a freada mudava a velocidade a cada quadro, o navegador recomeçava a animação na placa de
+    // vídeo a cada mudança, e ao chegar em zero desenhava um quadro com a faixa num lugar antigo (medido: 97 px fora do
+    // lugar por um quadro, o "pulo sozinho" com o mouse por cima). rowOf guarda o estado de uma faixa: rate, a velocidade
+    // agora (1 = a normal), goal, a que ela busca, v, o embalo depois de arrastar (px por ms), drag, se o dedo (ou o mouse)
+    // está nela, e held, se ela está segura.
+    function rowOf(row) { return row.hrRow || (row.hrRow = { row: row, track: row.firstChild, back: row.classList.contains('is-back'), rate: 1, goal: 1, v: 0, drag: false, held: false, raf: 0, last: 0 }); }
+    // segura a faixa (a animação pausa onde está) ou solta (ela segue do ponto em que o relógio ficou)
+    function hold(c, on) {
+      if (c.held === on) return;
+      c.held = on; c.row.classList.toggle('is-held', on);
+      if (on) getComputedStyle(c.track).animationPlayState;     // a pausa vale já, antes de o relógio ser lido
+    }
     // a animação da esteira, guardada: pedir getAnimations() faz o navegador refazer o estilo na hora, e isso era feito a
     // cada quadro de cada faixa enquanto ela freava (com o mouse por cima, também no meio da rolagem)
     function animOf(c) {
       var a = c.anim;
       if (!a || !a.effect || a.playState === 'idle' || a.effect.target !== c.track) { a = c.track.getAnimations ? c.track.getAnimations()[0] : null; c.anim = a && a.effect ? a : null; }
       return c.anim;
+    }
+    // leva o relógio da faixa ms milissegundos para frente (no ritmo normal dela, é o quanto ela anda nesse tempo)
+    function advance(a, ms) {
+      var dur = a.effect.getComputedTiming().duration;
+      if (dur) a.currentTime = (((Number(a.currentTime) || 0) + ms) % dur + dur) % dur;
     }
     // leva a faixa dx px para o lado na tela (positivo: para a direita)
     function shift(c, a, dx) {
@@ -1059,25 +1094,28 @@
       var t = (Number(a.currentTime) || 0) + (c.back ? 1 : -1) * dx / half * dur;
       a.currentTime = ((t % dur) + dur) % dur;
     }
-    // um quadro por vez, até a faixa chegar na velocidade que busca: freia rápido (o mouse chegou), solta devagar
+    // um quadro por vez, até a faixa chegar na velocidade que busca: freia rápido (o mouse chegou), solta devagar. Segura,
+    // a faixa anda pelo relógio que o JavaScript leva (parada para quem pediu menos movimento, fora da tela e depois do
+    // clique, como pelo CSS); na velocidade normal, ela é solta.
     function steer(c) {
       if (c.raf) return;
+      hold(c, true);
       c.last = performance.now();
       c.raf = requestAnimationFrame(function step(now) {
-        var dt = Math.min(50, Math.max(0, now - c.last)), a = animOf(c), want;
+        var dt = Math.min(50, Math.max(0, now - c.last)), a = animOf(c), still = reduced || wallAway || wall.classList.contains('is-frozen');
         c.last = now; c.raf = 0;
         if (!a || !c.row.isConnected) return;
-        if (c.drag) want = 0;
+        if (c.drag) { /* o dedo leva a faixa (shift, no pointermove) */ }
         else if (c.v) {
-          shift(c, a, c.v * dt); c.v *= Math.exp(-dt / 320); want = 0;
+          shift(c, a, c.v * dt); c.v *= Math.exp(-dt / 320);
           if (Math.abs(c.v) < 0.012) c.v = 0;
         } else {
           c.rate += (c.goal - c.rate) * (1 - Math.exp(-dt / (c.goal > c.rate ? 520 : 170)));
           if (Math.abs(c.goal - c.rate) < 0.01) c.rate = c.goal;
-          want = c.rate;
+          if (c.rate && !still) advance(a, c.rate * dt);
         }
-        if (a.playbackRate !== want) a.playbackRate = want;
         if (c.drag || c.v || c.rate !== c.goal) c.raf = requestAnimationFrame(step);
+        else if (c.rate === 1) hold(c, false);
       });
     }
     function calm() { [].forEach.call(wall.querySelectorAll('.awall__row'), function (r) { var c = r.hrRow; if (c) { cancelAnimationFrame(c.raf); c.raf = 0; c.v = 0; c.drag = false; } }); press = null; }
@@ -1105,7 +1143,7 @@
       if (!press.moved) {
         if (Math.abs(e.clientX - press.x) < 8) return;
         press.moved = true; press.lx = e.clientX; press.lt = e.timeStamp;
-        c.drag = true; c.v = 0; c.rate = 0; wall.classList.add('is-dragging');
+        c.drag = true; c.v = 0; c.rate = 0; hold(c, true); wall.classList.add('is-dragging');
         try { c.row.setPointerCapture(e.pointerId); } catch (err) {}
         steer(c);
         return;
@@ -1135,7 +1173,7 @@
     // somem. O fogo fica dentro da faixa, como os cartões (clip).
     function openArea(g, from, b) {
       if (swapping) return;
-      var wr = wall.getBoundingClientRect(), top = Math.max(wr.top, 0), bottom = Math.min(wr.bottom, window.innerHeight);
+      var wr = wall.getBoundingClientRect(), top = Math.max(wr.top + wr.height * 0.08, 0), bottom = Math.min(wr.bottom - wr.height * 0.08, window.innerHeight);
       var left = wr.left + wr.width * 0.06, right = wr.right - wr.width * 0.06, one = b || wall.querySelector('.awcard');
       var rad = one ? parseFloat(getComputedStyle(one).borderTopLeftRadius) : 4;
       calm(); wall.classList.add('is-frozen');

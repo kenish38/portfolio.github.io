@@ -51,5 +51,73 @@
       "en": "AI Engineering"
     }
   ],
-  "items": []
+  "items": [
+    {
+      "type": "image",
+      "src": "media/1-carroca-mxj98lq80.webp",
+      "thumb": "media/1-carroca-mxj98lq80-mini.webp",
+      "title": "1 carroca",
+      "kind": "model",
+      "date": "2026-01-20",
+      "id": "mxj98lq80",
+      "orig": {
+        "w": 2000,
+        "h": 2000,
+        "px": "a123d66e12900530d36736edb716196403c5a55b652369fc344b01248b3af732",
+        "file": "b585cd8212399137c9dd130f60bb3424fa305a0751f6012ff35bad579b995094"
+      },
+      "more": [
+        {
+          "src": "media/1-carroca-sem-titulo-mxj98rja1.webp",
+          "thumb": "media/1-carroca-sem-titulo-mxj98rja1-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "afce36e793ab9b8a02e86126eddd38af752c679e455ac7b99925c9dc32d56b84",
+            "file": "051baf8546698c3202316e368d75c1d7e9e3c7d50e3a66d38993ce0b76f1d978"
+          }
+        },
+        {
+          "src": "media/2-carroca-traseira-mxj98wlz2.webp",
+          "thumb": "media/2-carroca-traseira-mxj98wlz2-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "19a6fe62ac291cfdb8b35abd5cd9cfaa25b72225208313399dca21936c1b42d8",
+            "file": "2b962c4c699d31024ddaafc54d05792538bb1337de9a35d7f25effe75cafed18"
+          }
+        },
+        {
+          "src": "media/3-close-lanterna-mxj98zpa3.webp",
+          "thumb": "media/3-close-lanterna-mxj98zpa3-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "3b33a32dc18f8925ba6cdc9ec2ba36902e494b72c4a1b4990fcb94ace2c63af6",
+            "file": "d377f9c55b89fa6f7acac36c5b891512d71023038afd1718b2f4a9c6a700bff4"
+          }
+        },
+        {
+          "src": "media/4-close-frente-mxj993g24.webp",
+          "thumb": "media/4-close-frente-mxj993g24-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "7538a9bdd0382fea97722ce9c1c07ac56939c199eb852d64a151d5bf90679e9a",
+            "file": "dc5798c459ba48fc1a10bd5c5c8fa104f2249b0743153e24dec72ce7b8b55d31"
+          }
+        },
+        {
+          "src": "media/5-carroca-clay-mxj99avh5.webp",
+          "thumb": "media/5-carroca-clay-mxj99avh5-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "c5189d3bb3fa14c21ac86199b9ed753056946fefd89c7aad6585c6a7d3d3c5b8",
+            "file": "f852b55ee9655a4776871145e6fe70e126bd36747bb05863014b4c92eea3b83a"
+          }
+        }
+      ]
+    }
+  ]
 }

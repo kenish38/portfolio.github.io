@@ -117,7 +117,11 @@ def conferir(g, visitas, jogando, confirmado):   # número estranho não entra (
 
 
 # ---------- os números, do jeito do site (arredondados para baixo: nunca mais do que é) ----------
-def curto(n, lang):            # 4151082 -> 4.1M / 4,1 mi; 207104 -> 207K / 207 mil
+def curto(n, lang):            # 1606350044 -> 1.6B / 1,6 bi; 4151082 -> 4.1M / 4,1 mi; 207104 -> 207K / 207 mil
+    if n >= 1_000_000_000:
+        v = math.floor(n / 100_000_000) / 10
+        t = ('%.1f' % v).rstrip('0').rstrip('.')
+        return t + 'B' if lang == 'en' else t.replace('.', ',') + ' bi'
     if n >= 1_000_000:
         v = math.floor(n / 100_000) / 10
         t = ('%.1f' % v).rstrip('0').rstrip('.')
@@ -133,7 +137,9 @@ def jogando(n, lang):          # 300 -> 300+ / +300; 10000 -> 10K+ / +10 mil
     return '%d+' % n if lang == 'en' else '+%d' % n
 
 
-def longo(n):                  # para o llms.txt: 4.1 million, 604.1 million, 10,000+
+def longo(n):                  # para o llms.txt: 1.6 billion, 4.1 million, 604.1 million, 10,000+
+    if n >= 1_000_000_000:
+        return ('%.1f' % (math.floor(n / 100_000_000) / 10)).rstrip('0').rstrip('.') + ' billion'
     if n >= 1_000_000:
         return ('%.1f' % (math.floor(n / 100_000) / 10)).rstrip('0').rstrip('.') + ' million'
     return '{:,}'.format(n)

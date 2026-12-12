@@ -35,6 +35,28 @@
       "llms": "His main studio is Kireon Studios, where he is the lead manager (since August 2025)."
     },
     {
+      "nome": "Shadowrise Devs",
+      "tom": "ciano",
+      "ids": [
+        1002185259
+      ],
+      "foto": "img/grupo-shadowrise-devs.webp",
+      "link": true,
+      "fonte": "jogos-do-grupo",
+      "papel": {
+        "en": "3D modeler and environment artist on Sailor Piece",
+        "pt": "Modelador 3D e environment artist no Sailor Piece"
+      },
+      "de": "2026-12",
+      "ate": null,
+      "membros": 5143060,
+      "visitas": 1606350256,
+      "jogando": 1698,
+      "verificado": true,
+      "llms": "[Shadowrise Devs](https://www.roblox.com/share/g/1002185259), a verified group (the team behind Sailor Piece): over {membros} members, {visitas} visits and {jogando} players at once across its games. Henrique is a 3D modeler and environment artist on Sailor Piece (since December 2026).",
+      "jogos": 1
+    },
+    {
       "nome": "Thinking Project",
       "tom": "carmim",
       "ids": [
@@ -87,28 +109,6 @@
       "verificado": false,
       "llms": "[DragonT Studios](https://dtstudios.dev/), whose main Roblox group is DragonT Productions: over {membros} members across its two Roblox groups, {visitas} visits and {jogando} players at once across its games (the studio's own numbers). Henrique led the 3D modeling of the studio's games (September to November 2026).",
       "jogos": 63
-    },
-    {
-      "nome": "Shadowrise Devs",
-      "tom": "ciano",
-      "ids": [
-        1002185259
-      ],
-      "foto": "img/grupo-shadowrise-devs.webp",
-      "link": true,
-      "fonte": "jogos-do-grupo",
-      "papel": {
-        "en": "3D modeler and environment artist on Sailor Piece",
-        "pt": "Modelador 3D e environment artist no Sailor Piece"
-      },
-      "de": "2026-01",
-      "ate": "2026-06",
-      "membros": 5143060,
-      "visitas": 1606350256,
-      "jogando": 1698,
-      "verificado": true,
-      "llms": "[Shadowrise Devs](https://www.roblox.com/share/g/1002185259), a verified group (the team behind Sailor Piece): over {membros} members, {visitas} visits and {jogando} players at once across its games. Henrique was a 3D modeler and environment artist on Sailor Piece (PERIODO).",
-      "jogos": 1
     }
   ]
 }

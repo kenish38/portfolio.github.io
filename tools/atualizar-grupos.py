@@ -131,12 +131,16 @@ def curto(n, lang):            # 1606350044 -> 1.6B / 1,6 bi; 4151082 -> 4.1M / 
     return str(n)
 
 
-def jogando(n, lang):          # arredondado para baixo na centena (o dono pediu): 107 -> 100+; 1790 -> 1,700+ / 1.700+;
-    # 16205 -> 16,200+ / 16.200+; abaixo de 100, na dezena (57 -> 50+); em milhão, como os outros números (1.2M+ / 1,2 mi+).
+def jogando(n, lang, k=True):  # arredondado para baixo na centena (o dono pediu): 107 -> 100+; abaixo de 100, na dezena (57 -> 50+);
+    # acima de mil, em "k" (o dono achou mais bonito que 1.700+): 1790 -> 1.7k+ / 1,7k+; 16205 -> 16.2k+ / 16,2k+; 1000 -> 1k+;
+    # em milhão, como os outros números (1.2M+ / 1,2 mi+). Com k=False (o llms.txt), o número inteiro: 1,700+.
     # Antes, 1K+ / +1 mil, e 1.698 jogando aparecia só como "+1 mil"
     if n >= 1_000_000:
-        return curto(n, lang) + '+'
+        return (curto(n, lang) if k else longo(n)) + '+'
     v = n // 100 * 100 if n >= 100 else n // 10 * 10 if n >= 10 else n
+    if k and v >= 1000:
+        t = ('%.1f' % (v / 1000)).rstrip('0').rstrip('.')
+        return (t if lang == 'en' else t.replace('.', ',')) + 'k+'
     t = '{:,}'.format(v)
     return (t if lang == 'en' else t.replace(',', '.')) + '+'
 
@@ -307,7 +311,7 @@ def llms_bloco(d, m_en, v_en):
     linhas = ["    // grupos: começo (feito por tools/atualizar-grupos.py, a partir de tools/grupos.json: não mude à mão)",
               "    '## Roblox groups he has worked with',", "    '',", '    ' + js(intro) + ',', "    '',"]
     for g in outros:
-        t = g['llms'].replace('{membros}', longo(g['membros'])).replace('{visitas}', longo(g['visitas'])).replace('{jogando}', jogando(g['jogando'], 'en'))
+        t = g['llms'].replace('{membros}', longo(g['membros'])).replace('{visitas}', longo(g['visitas'])).replace('{jogando}', jogando(g['jogando'], 'en', k=False))
         linhas.append('    ' + js('- ' + t) + ',')
     if d.get('comissoes'):
         linhas += ["    '',", '    ' + js(comissoes(d, 'llms')) + ',']

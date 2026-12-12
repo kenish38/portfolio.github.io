@@ -34,20 +34,33 @@ def json_de(url):
 
 
 # ---------- as visitas e os jogadores ao mesmo tempo de cada grupo ----------
-def numeros_jogos(ids):            # a soma dos jogos públicos dos grupos no Roblox
-    jogos = []
-    for gid in ids:
-        cursor = ''
-        while True:
-            d = json_de('https://games.roblox.com/v2/groups/%d/games?accessFilter=Public&limit=100&sortOrder=Asc%s' % (gid, '&cursor=' + cursor if cursor else ''))
-            jogos += [int(x['id']) for x in d.get('data', [])]
-            cursor = d.get('nextPageCursor') or ''
-            if not cursor:
-                break
-    if not jogos:
-        raise RuntimeError('o Roblox não devolveu nenhum jogo do grupo')
-    visitas, jogando = jogos_roblox(jogos)
-    return visitas, jogando, len(jogos)
+def perto(a, b):                    # duas leituras que concordam (diferença de até 3%)
+    return abs(a - b) <= 0.03 * max(a, b, 1)
+
+
+def numeros_jogos(ids, antes):     # a soma dos jogos públicos dos grupos no Roblox
+    def ler():
+        jogos = []
+        for gid in ids:
+            cursor = ''
+            while True:
+                d = json_de('https://games.roblox.com/v2/groups/%d/games?accessFilter=Public&limit=100&sortOrder=Asc%s' % (gid, '&cursor=' + cursor if cursor else ''))
+                jogos += [int(x['id']) for x in d.get('data', [])]
+                cursor = d.get('nextPageCursor') or ''
+                if not cursor:
+                    break
+        if not jogos:
+            raise RuntimeError('o Roblox não devolveu nenhum jogo do grupo')
+        return jogos_roblox(jogos) + (len(jogos),)
+    v, j, n = ler()
+    if v >= (antes or 0) * 0.8:
+        return v, j, n, False
+    # caiu mais de 20% (um jogo saiu do grupo ou ficou privado?): lê de novo daqui a pouco; se as duas leituras concordam,
+    # a queda é de verdade
+    print('  as visitas caíram para %s: lendo de novo' % v)
+    time.sleep(30)
+    v2, j2, n2 = ler()
+    return v2, j2, n2, perto(v, v2)
 
 
 def jogos_roblox(ids):              # a soma das visitas e dos jogadores de uma lista de jogos (universeIds), direto no Roblox
@@ -59,36 +72,46 @@ def jogos_roblox(ids):              # a soma das visitas e dos jogadores de uma 
     return visitas, jogando
 
 
+_sites = {}
+def scripts_do_site(site):          # os scripts do site do estúdio, onde estão a lista de jogos e a logo (baixados uma vez por rodada)
+    if site not in _sites:
+        pagina = baixar(site).decode('utf-8', 'replace')
+        _sites[site] = ''.join(baixar(urljoin(site, src)).decode('utf-8', 'replace') for src in re.findall(r'<script[^>]+src="([^"]+\.js)"', pagina))
+    return _sites[site]
+
+
 def numeros_site(site, antes):      # o que o site da DT Studios mostra: a soma dos jogos da lista dele, pela função dele
-    pagina = baixar(site).decode('utf-8', 'replace')
-    js = ''
-    for src in re.findall(r'<script[^>]+src="([^"]+\.js)"', pagina):
-        js += baixar(urljoin(site, src)).decode('utf-8', 'replace')
-    ids = list(dict.fromkeys(re.findall(r'universeId:(\d+)', js)))     # sem repetir (o site soma cada jogo uma vez)
+    # a lista de jogos é lida do site a cada rodada: jogo que entra ou sai da lista dele entra ou sai da conta sozinho
+    ids = list(dict.fromkeys(re.findall(r'universeId:(\d+)', scripts_do_site(site))))    # sem repetir (o site soma cada jogo uma vez)
     if len(ids) < 5:
         raise RuntimeError('não achei a lista de jogos no site (%d)' % len(ids))
     # a função do site às vezes responde pela metade (no ensaio, uma vez, 49 milhões em vez de 607): tenta de novo e, se
     # continuar estranho, faz a mesma conta direto no Roblox, com a mesma lista de jogos (dá o mesmo número)
+    ultimo = None
     for tentativa in range(3):
         try:
             stats = json.loads(baixar(urljoin(site, '/.netlify/functions/game-stats?ids=' + ','.join(ids))))
             visitas = sum(int(v.get('visits') or 0) for v in stats.values())
             jogando = sum(int(v.get('playing') or 0) for v in stats.values())
             if visitas >= (antes or 0) * 0.8 and jogando > 0:
-                return visitas, jogando, len(ids)
+                return visitas, jogando, len(ids), False
+            ultimo = visitas
             print('  a função do site respondeu %s visitas e %s jogando: tentando de novo' % (visitas, jogando))
         except (subprocess.CalledProcessError, ValueError, AttributeError) as err:
             print('  a função do site falhou (%s): tentando de novo' % type(err).__name__)
         time.sleep(20)
     visitas, jogando = jogos_roblox(ids)
-    print('  conta feita direto no Roblox, com os %d jogos da lista do site' % len(ids))
-    return visitas, jogando, len(ids)
+    print('  conta feita direto no Roblox, com os %d jogos da lista do site: %s visitas' % (len(ids), visitas))
+    # a função do site e o Roblox concordam num número menor: a lista do site mudou (saiu um jogo), e a queda é de verdade
+    return visitas, jogando, len(ids), ultimo is not None and perto(visitas, ultimo)
 
 
-def conferir(g, visitas, jogando):  # número estranho não entra (o site fica com o da última vez)
+def conferir(g, visitas, jogando, confirmado):   # número estranho não entra (o site fica com o da última vez)
     antes = g.get('visitas') or 0
     if visitas < antes * 0.8:
-        raise RuntimeError('%s: as visitas caíram de %s para %s' % (g['nome'], antes, visitas))
+        if not confirmado:
+            raise RuntimeError('%s: as visitas caíram de %s para %s' % (g['nome'], antes, visitas))
+        print('  %s: as visitas caíram de %s para %s, e duas leituras confirmam (a lista de jogos mudou)' % (g['nome'], antes, visitas))
     if jogando <= 0:
         raise RuntimeError('%s: ninguém jogando (%s)' % (g['nome'], jogando))
 
@@ -229,9 +252,8 @@ def cartao(g):
     out.append('            <p class="group__role"%s>%s</p>' % ('' if pp['pt'] == pp['en'] else ' data-pt="%s"' % e(pp['pt']), e(pp['en'])))
     out.append('            <p class="group__period">%s</p>' % periodo(g, 'pt'))
     if len(g['ids']) > 1:            # os grupos de onde saem os membros: só o nome, quando o cartão leva ao site do estúdio
-        if g.get('site'):
-            ls = [e(n) for n in g['grupos']]
-            out.append('            <p class="group__groups"><span data-pt="Grupos no Roblox:">Roblox groups:</span> %s <span data-pt="e">and</span> %s</p>' % (', '.join(ls[:-1]), ls[-1]))
+        if g.get('site'):            # só o grupo principal (o dono pediu); os membros continuam sendo os dos dois
+            out.append('            <p class="group__groups"><span data-pt="Grupo no Roblox:">Roblox group:</span> %s</p>' % e(g['grupos'][0]))
         else:
             ls = ['<a href="%s" target="_blank" rel="noopener">%s</a>' % (link(i), e(n)) for i, n in zip(g['ids'], g['grupos'])]
             out.append('            <p class="group__groups"><span data-pt="Grupos:">Groups:</span> %s <span data-pt="e">and</span> %s</p>' % (', '.join(ls[:-1]), ls[-1]))
@@ -297,10 +319,24 @@ def trocar(texto, ini, fim, novo, nome):
 # ---------- a foto ----------
 def foto(g):
     from PIL import Image
-    gid = g['ids'][0]
-    url = json_de('https://thumbnails.roblox.com/v1/groups/icons?groupIds=%d&size=420x420&format=Png&isCircular=false' % gid)['data'][0]['imageUrl']
-    im = Image.open(io.BytesIO(baixar(url)))
-    im.load()
+    logo = g.get('logo')
+    if logo:                       # a logo do site do estúdio (o nome do arquivo muda a cada versão do site: acha pelo começo)
+        m = re.search(r'["\'](/assets/%s-[\w-]+\.(?:png|webp))["\']' % re.escape(logo['arquivo']), scripts_do_site(logo['site']))
+        if not m:
+            print('  %s: não achei a logo no site; fica a de antes' % g['nome'])
+            return False
+        im = Image.open(io.BytesIO(baixar(urljoin(logo['site'], m.group(1)))))
+        im.load()
+        im = im.convert('RGBA')
+        im = im.crop(im.getchannel('A').getbbox())          # sem a sobra transparente em volta
+        q = Image.new('RGBA', (max(im.size),) * 2, (0, 0, 0, 0))
+        q.paste(im, ((q.width - im.width) // 2, (q.height - im.height) // 2))
+        im = q
+    else:
+        gid = g['ids'][0]
+        url = json_de('https://thumbnails.roblox.com/v1/groups/icons?groupIds=%d&size=420x420&format=Png&isCircular=false' % gid)['data'][0]['imageUrl']
+        im = Image.open(io.BytesIO(baixar(url)))
+        im.load()
     a = im.getchannel('A') if 'A' in im.getbands() else None
     im = im.convert('RGB' if a is None or a.getextrema()[0] == 255 else 'RGBA').resize((192, 192), Image.LANCZOS)
     alvo = os.path.join(ROOT, g['foto'])
@@ -331,10 +367,12 @@ def main():
                     print('%s: %s membros (antes %s)' % (g['nome'], br(g['membros']), br(antes)))
                     fonte = g.get('fonte')
                     if fonte:
-                        v, j, n = numeros_jogos(g['ids']) if fonte == 'jogos-do-grupo' else numeros_site(fonte, g.get('visitas'))
-                        conferir(g, v, j)
+                        v, j, n, ok2 = numeros_jogos(g['ids'], g.get('visitas')) if fonte == 'jogos-do-grupo' else numeros_site(fonte, g.get('visitas'))
+                        conferir(g, v, j, ok2)
                         print('%s: %s visitas e %s jogando, em %d jogos (antes %s e %s; fonte: %s)' % (g['nome'], br(v), br(j), n, br(g.get('visitas')), br(g.get('jogando')), fonte))
-                        g['visitas'], g['jogando'] = v, j
+                        if g.get('jogos') and g['jogos'] != n:
+                            print('  a lista de jogos mudou: %d -> %d' % (g['jogos'], n))
+                        g['visitas'], g['jogando'], g['jogos'] = v, j, n
                 print('%s: foto %s' % (g['nome'], 'nova' if foto(g) else 'igual'))
         except (subprocess.CalledProcessError, RuntimeError, ValueError, KeyError, TypeError) as err:
             motivo = 'não consegui baixar %s' % err.cmd[-1] if isinstance(err, subprocess.CalledProcessError) else err

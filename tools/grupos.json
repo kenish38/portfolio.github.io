@@ -1,5 +1,5 @@
 {
-  "_leia": "Os grupos do Roblox da faixa 'Grupos em que já trabalhei' (index.html, #groups) e do llms.txt. Tudo se atualiza sozinho todo dia (python3 tools/atualizar-grupos.py, pelo GitHub Actions): os membros, o selo de verificado e as fotos saem do Roblox; as visitas e os jogadores ao mesmo tempo (jogando) saem da 'fonte' de cada grupo: 'jogos-do-grupo' (a soma dos jogos públicos do grupo no Roblox) ou o endereço do site do estúdio (a DT Studios: a mesma soma que o site dela mostra). Sem 'fonte', valem os números escritos aqui. 'site': o cartão leva a ele, e não ao grupo no Roblox. Ver o README, 'Grupos do Roblox'.",
+  "_leia": "Os grupos do Roblox da faixa 'Grupos em que já trabalhei' (index.html, #groups) e do llms.txt. Tudo se atualiza sozinho todo dia (python3 tools/atualizar-grupos.py, pelo GitHub Actions): os membros, o selo de verificado e as fotos saem do Roblox; as visitas e os jogadores ao mesmo tempo (jogando) saem da 'fonte' de cada grupo: 'jogos-do-grupo' (a soma dos jogos públicos do grupo no Roblox) ou o endereço do site do estúdio (a DT Studios: a mesma soma que o site dela mostra). Sem 'fonte', valem os números escritos aqui. 'site': o cartão leva a ele, e não ao grupo no Roblox, e mostra só o primeiro grupo de 'grupos' (o principal; os membros continuam sendo os de todos os 'ids'). 'logo': a foto do cartão sai do site do estúdio (o arquivo de 'assets' que começa por 'arquivo'), e não do grupo no Roblox. 'jogos': quantos jogos entraram na conta da última vez. Ver o README, 'Grupos do Roblox'.",
   "atualizado": "2026-12-12",
   "nota": {
     "en": "Only studios I worked with over a period are listed, not quick commissions. UGC groups are left out.",
@@ -49,15 +49,16 @@
       },
       "de": "2026-12",
       "ate": null,
-      "membros": 4151047,
-      "visitas": 463244295,
-      "jogando": 364,
+      "membros": 4151045,
+      "visitas": 463245040,
+      "jogando": 391,
       "verificado": true,
-      "llms": "[Thinking Project](https://www.roblox.com/share/g/1235888), a verified group (the team behind Noob Army Tycoon and SCP Tycoon): over {membros} members, {visitas} visits and {jogando} players at once across its games. Henrique is a 3D modeler on Noob Army Tycoon (since December 2026)."
+      "llms": "[Thinking Project](https://www.roblox.com/share/g/1235888), a verified group (the team behind Noob Army Tycoon and SCP Tycoon): over {membros} members, {visitas} visits and {jogando} players at once across its games. Henrique is a 3D modeler on Noob Army Tycoon (since December 2026).",
+      "jogos": 2
     },
     {
       "nome": "DragonT Studios",
-      "tom": "vermelho",
+      "tom": "verde",
       "ids": [
         34928110,
         34952375
@@ -67,7 +68,10 @@
         "DragonT Gaming"
       ],
       "foto": "img/grupo-dragont.webp",
-      "fotoClara": true,
+      "logo": {
+        "site": "https://dtstudios.dev/",
+        "arquivo": "JustLogo"
+      },
       "link": true,
       "site": "https://dtstudios.dev/",
       "fonte": "https://dtstudios.dev/",
@@ -77,11 +81,12 @@
       },
       "de": "2026-09",
       "ate": "2026-11",
-      "membros": 2193652,
-      "visitas": 607498197,
-      "jogando": 20272,
+      "membros": 2193668,
+      "visitas": 607552756,
+      "jogando": 18577,
       "verificado": false,
-      "llms": "[DragonT Studios](https://dtstudios.dev/), the studio behind the Roblox groups DragonT Productions and DragonT Gaming: over {membros} members in the two groups, {visitas} visits and {jogando} players at once across its games (the studio's own numbers). Henrique led the 3D modeling of the studio's games (September to November 2026)."
+      "llms": "[DragonT Studios](https://dtstudios.dev/), whose main Roblox group is DragonT Productions: over {membros} members across its two Roblox groups, {visitas} visits and {jogando} players at once across its games (the studio's own numbers). Henrique led the 3D modeling of the studio's games (September to November 2026).",
+      "jogos": 63
     }
   ]
 }

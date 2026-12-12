@@ -54,72 +54,6 @@
   "items": [
     {
       "type": "image",
-      "src": "media/1-taverna-mxl2h5x05.webp",
-      "thumb": "media/1-taverna-mxl2h5x05-mini.webp",
-      "wall": "media/1-taverna-mxl2h5x05-parede.webp",
-      "date": "2026-01-23",
-      "id": "mxl2h5x05",
-      "orig": {
-        "w": 2000,
-        "h": 2000,
-        "px": "a5c0926b1053ac69e009f28bf8c3936e2a4fad6c77cb2e4a996f95b6e3b1c64b",
-        "file": "9214d7b850719d2db933a3256e20c6116e5abe9dce238a9abf03dd3c7f62caad"
-      },
-      "more": [
-        {
-          "src": "media/1-taverna-sem-titulo-mxl2he0i6.webp",
-          "thumb": "media/1-taverna-sem-titulo-mxl2he0i6-mini.webp",
-          "orig": {
-            "w": 2000,
-            "h": 2000,
-            "px": "828fdf865c9730f53398e33428402e8823f0265ca16f773b63bf7cac67296627",
-            "file": "66aa8401711abdef1ff51b226313bfabb188d2635e34ba4524f87e4b33c115a5"
-          }
-        },
-        {
-          "src": "media/2-taverna-traseira-mxl2hjrf7.webp",
-          "thumb": "media/2-taverna-traseira-mxl2hjrf7-mini.webp",
-          "orig": {
-            "w": 2000,
-            "h": 2000,
-            "px": "1428b0312f7ab2b5ca6363eaedd51f5323c8e5dc2b2886b299a0572dcbad39e0",
-            "file": "38c46b427dba7b67bf3515194445820d39180eefe0c9cc301fe7f766c164c1e6"
-          }
-        },
-        {
-          "src": "media/3-taverna-traseira-direita-mxl2hmud8.webp",
-          "thumb": "media/3-taverna-traseira-direita-mxl2hmud8-mini.webp",
-          "orig": {
-            "w": 2000,
-            "h": 2000,
-            "px": "9e4f60db6fddb3775e42c223175940430b8fc267cdd99b449ef66f106a063e79",
-            "file": "0ad07c0eac68eda1ab7ab222f29560568b76a59159fc10944124c5164e80b8c9"
-          }
-        },
-        {
-          "src": "media/4-taverna-lado-chamine-mxl2hq6a9.webp",
-          "thumb": "media/4-taverna-lado-chamine-mxl2hq6a9-mini.webp",
-          "orig": {
-            "w": 2000,
-            "h": 2000,
-            "px": "f906eb75c47852e2a247d0c5e9e01aa17e5144b1f941215895ebb635544a60e8",
-            "file": "36f81a7ff244c0c7226ffefeb33d5563c961f3804e2ab0dea133cd51f0b532b4"
-          }
-        },
-        {
-          "src": "media/5-taverna-clay-mxl2nrz81.webp",
-          "thumb": "media/5-taverna-clay-mxl2nrz81-mini.webp",
-          "orig": {
-            "w": 2000,
-            "h": 2000,
-            "px": "2728981edfe435208ffe1d328d85096a04ce53cc336c79ef618d06632916e7c6",
-            "file": "c5b210226b41f2fce4b2b68b31a820402dc1c1b1b5290f255e5ca58ab93f59bb"
-          }
-        }
-      ]
-    },
-    {
-      "type": "image",
       "src": "media/1-galeao-nascer-do-sol-mxl2oba82.webp",
       "thumb": "media/1-galeao-nascer-do-sol-mxl2oba82-mini.webp",
       "wall": "media/1-galeao-nascer-do-sol-mxl2oba82-parede.webp",
@@ -248,6 +182,73 @@
             "h": 2000,
             "px": "8acba1693ba0095ec90069d73853849acfad8262f756906c0d03c7d6902b1a31",
             "file": "a9fc6fa9141888c4cb740d4ea374281b6c0c0d1c1c2f402a70cf8b2d9371b768"
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "media/1-taverna-mxl2h5x05.webp",
+      "thumb": "media/1-taverna-mxl2h5x05-mini.webp",
+      "wall": "media/1-taverna-mxl2h5x05-parede.webp",
+      "kind": "model",
+      "date": "2026-01-23",
+      "id": "mxl2h5x05",
+      "orig": {
+        "w": 2000,
+        "h": 2000,
+        "px": "a5c0926b1053ac69e009f28bf8c3936e2a4fad6c77cb2e4a996f95b6e3b1c64b",
+        "file": "9214d7b850719d2db933a3256e20c6116e5abe9dce238a9abf03dd3c7f62caad"
+      },
+      "more": [
+        {
+          "src": "media/1-taverna-sem-titulo-mxl2he0i6.webp",
+          "thumb": "media/1-taverna-sem-titulo-mxl2he0i6-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "828fdf865c9730f53398e33428402e8823f0265ca16f773b63bf7cac67296627",
+            "file": "66aa8401711abdef1ff51b226313bfabb188d2635e34ba4524f87e4b33c115a5"
+          }
+        },
+        {
+          "src": "media/2-taverna-traseira-mxl2hjrf7.webp",
+          "thumb": "media/2-taverna-traseira-mxl2hjrf7-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "1428b0312f7ab2b5ca6363eaedd51f5323c8e5dc2b2886b299a0572dcbad39e0",
+            "file": "38c46b427dba7b67bf3515194445820d39180eefe0c9cc301fe7f766c164c1e6"
+          }
+        },
+        {
+          "src": "media/3-taverna-traseira-direita-mxl2hmud8.webp",
+          "thumb": "media/3-taverna-traseira-direita-mxl2hmud8-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "9e4f60db6fddb3775e42c223175940430b8fc267cdd99b449ef66f106a063e79",
+            "file": "0ad07c0eac68eda1ab7ab222f29560568b76a59159fc10944124c5164e80b8c9"
+          }
+        },
+        {
+          "src": "media/4-taverna-lado-chamine-mxl2hq6a9.webp",
+          "thumb": "media/4-taverna-lado-chamine-mxl2hq6a9-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "f906eb75c47852e2a247d0c5e9e01aa17e5144b1f941215895ebb635544a60e8",
+            "file": "36f81a7ff244c0c7226ffefeb33d5563c961f3804e2ab0dea133cd51f0b532b4"
+          }
+        },
+        {
+          "src": "media/5-taverna-clay-mxl2nrz81.webp",
+          "thumb": "media/5-taverna-clay-mxl2nrz81-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "2728981edfe435208ffe1d328d85096a04ce53cc336c79ef618d06632916e7c6",
+            "file": "c5b210226b41f2fce4b2b68b31a820402dc1c1b1b5290f255e5ca58ab93f59bb"
           }
         }
       ]

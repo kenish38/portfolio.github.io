@@ -206,22 +206,21 @@ def pagina(h):
     a('      <h2 class="agree__title" id="agree-title" data-pt="Concordar com estes termos">Agree to these terms</h2>')
     L.extend(par(
         [P + '  <p>Fill in your name and username and press <strong>I agree</strong>. Your email opens with the message ready and addressed to me, with the version and date of these terms: just send it. It stays in your sent mail and in my inbox, so we both keep a record.</p>',
-         P + '  <p class="agree__small">The message identifies you, the date and time, and the exact version you accepted: the link to the <a href="%s">permanent copy of this version</a> and its SHA-256 fingerprint, which proves the exact text. A document number is optional, but it makes the record stronger.</p>' % txt['en']],
+         P + '  <p class="agree__small">The message identifies you, the date and time, and the exact version you accepted: the link to the <a href="%s">permanent copy of this version</a> and its SHA-256 fingerprint, which proves the exact text.</p>' % txt['en']],
         [P + '  <p>Preencha o seu nome e o seu usuário e toque em <strong>Concordo</strong>. O seu e-mail abre com a mensagem pronta e endereçada a mim, com a versão e a data destes termos: é só enviar. Ela fica nos seus enviados e na minha caixa de entrada, então nós dois ficamos com o registro.</p>',
-         P + '  <p class="agree__small">A mensagem identifica você, a data e a hora e a versão exata que você aceitou: o link da <a href="%s">cópia permanente desta versão</a> e a impressão digital SHA-256 dela, que comprova exatamente o texto. O documento é opcional, mas deixa o registro mais forte.</p>' % txt['pt']], P))
+         P + '  <p class="agree__small">A mensagem identifica você, a data e a hora e a versão exata que você aceitou: o link da <a href="%s">cópia permanente desta versão</a> e a impressão digital SHA-256 dela, que comprova exatamente o texto.</p>' % txt['pt']], P))
     a('      <form class="agree__form" hidden data-email="%s" data-versao="%s" data-data-en="%s" data-data-pt="%s" data-pagina="%s/termos/" data-txt-en="%s" data-txt-pt="%s" data-hash-en="%s" data-hash-pt="%s" data-aceite="%d">'
       % (e(MAIL), e(V), e(T['data_en']), e(T['data_pt']), SITE, txt['en'], txt['pt'], h['en'], h['pt'], len(T['clausulas'])))
     a('        <div class="agree__fields">')
     a('          <label class="agree__field"><span data-pt="Nome completo">Full name</span><input name="nome" type="text" required minlength="3" maxlength="60" autocomplete="name"></label>')
     a('          <label class="agree__field"><span data-pt="Usuário no Discord ou no Roblox">Discord or Roblox username</span><input name="usuario" type="text" required maxlength="32" autocomplete="nickname" autocapitalize="none" spellcheck="false"></label>')
-    a('          <label class="agree__field agree__field--opt"><span data-pt="CPF, CNPJ ou outro documento (opcional)">ID or tax number (optional)</span><input name="documento" type="text" maxlength="20" autocomplete="off" spellcheck="false"></label>')
     a('        </div>')
     a('        <button type="submit" class="agree__btn" data-pt="Concordo">I agree</button>')
     a('      </form>')
     a('      <!-- depois do clique: outros jeitos de enviar, para quem não tem um aplicativo de e-mail no computador, e a mensagem -->')
     a('      <div class="agree__done" hidden>')
     a('        <p class="agree__note" role="status" data-pt="O seu e-mail deve abrir com a mensagem. Se não abriu, envie por aqui:">Your email should open with the message. If it didn\'t, send it from here:</p>')
-    a('        <!-- só com nome, usuário e documento enormes e cheios de acentos: o link passa de 2.048 caracteres e o Chrome do Windows não abre -->')
+    a('        <!-- só com nome e usuário enormes e cheios de acentos: o link passa de 2.048 caracteres e o Chrome do Windows não abre -->')
     a('        <p class="agree__long" hidden data-pt="Esta mensagem ficou longa demais para alguns computadores: se nada abriu, use o Gmail, o Outlook ou o Copiar.">This message is too long for some computers: if nothing opened, use Gmail, Outlook or Copy.</p>')
     a('        <div class="agree__ways">')
     a('          <a class="agree__way" data-k="gmail" target="_blank" rel="noopener noreferrer" data-pt="Abrir no Gmail">Open in Gmail</a>')

@@ -36,8 +36,8 @@
     return s + ' (' + (zone ? zone + ', ' : '') + utc + ')';
   }
   // curto: sem o nome no assunto (só quando o link passaria de 2.000 caracteres, com um nome enorme e cheio de acentos)
-  // O que faz o e-mail valer como registro do aceite: a declaração expressa; quem aceitou (nome, usuário, documento se
-  // houver, e o próprio endereço de quem envia); o texto exato (versão, cópia permanente e impressão digital SHA-256); a
+  // O que faz o e-mail valer como registro do aceite: a declaração expressa; quem aceitou (nome, usuário e o próprio
+  // endereço de quem envia; o pagamento, pelo Pix, ainda mostra o nome e parte do CPF de quem pagou); o texto exato (versão, cópia permanente e impressão digital SHA-256); a
   // data e a hora com o fuso (o servidor de e-mail ainda carimba a dele); a declaração de maioridade ou de autorização do
   // responsável; e o reconhecimento do e-mail como meio válido de aceite (art. 10, § 2º, da MP 2.200-2/2001).
   function compose(v, t, curto) {
@@ -47,7 +47,6 @@
         '',
         'Nome completo: ' + v.nome,
         'Usuário no Discord ou no Roblox: ' + v.usuario]
-        .concat(v.documento ? ['Documento (CPF, CNPJ ou outro): ' + v.documento] : [])
         .concat(['Data e hora do aceite: ' + when(t, true),
         'Idioma em que li os termos: português',
         '',
@@ -63,7 +62,6 @@
       '',
       'Full name: ' + v.nome,
       'Discord or Roblox username: ' + v.usuario]
-      .concat(v.documento ? ['ID or tax number: ' + v.documento] : [])
       .concat(['Date and time of acceptance: ' + when(t, false),
       'Language I read the terms in: English',
       '',
@@ -95,43 +93,12 @@
     return ln;
   }
 
-  // CPF e CNPJ: confere os dígitos verificadores. Isso pega número inventado ou digitado errado, mas NÃO diz de quem é o
-  // documento (não existe consulta pública e gratuita de CPF por nome; quem confirma o dono é o comprovante do Pix, que
-  // mostra o nome e parte do CPF de quem pagou, ou uma assinatura pelo gov.br: ver o README). O CNPJ vale também no
-  // formato novo, com letras (desde julho de 2026): cada caractere vale o código dele menos 48 (A = 17), e a conta é a
-  // mesma. Outro documento (de fora do Brasil) passa sem conferência.
-  var DOC_MSG = {
-    cpf: { en: "This CPF number doesn't check out: please verify the digits.", pt: 'Este CPF não confere: verifique os números.' },
-    cnpj: { en: "This CNPJ number doesn't check out: please verify it.", pt: 'Este CNPJ não confere: verifique os números e as letras.' }
-  };
-  function dv(vals, weights) {
-    var s = 0;
-    for (var i = 0; i < weights.length; i++) s += vals[i] * weights[i];
-    var r = s % 11;
-    return r < 2 ? 0 : 11 - r;
-  }
-  function docProblem(raw) {
-    var x = String(raw || '').toUpperCase().replace(/[\s.\/-]/g, ''), c;
-    if (/^\d{11}$/.test(x)) {                                   // CPF
-      c = x.split('').map(Number);
-      return /^(\d)\1{10}$/.test(x) || dv(c, [10, 9, 8, 7, 6, 5, 4, 3, 2]) !== c[9] || dv(c, [11, 10, 9, 8, 7, 6, 5, 4, 3, 2]) !== c[10] ? 'cpf' : '';
-    }
-    if (/^[0-9A-Z]{12}\d{2}$/.test(x)) {                        // CNPJ (só números ou com letras)
-      c = x.split('').map(function (ch) { return ch.charCodeAt(0) - 48; });
-      return /^(.)\1{13}$/.test(x) || dv(c, [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]) !== c[12] || dv(c, [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]) !== c[13] ? 'cnpj' : '';
-    }
-    return '';
-  }
-  form.elements.documento.addEventListener('input', function () { form.elements.documento.setCustomValidity(''); });
-
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
     var v = { t: new Date() };
-    ['nome', 'usuario', 'documento'].forEach(function (k) {   // sem quebras de linha e no tamanho máximo do campo (mesmo colado)
+    ['nome', 'usuario'].forEach(function (k) {   // sem quebras de linha e no tamanho máximo do campo (mesmo colado)
       var el = form.elements[k]; v[k] = clean(el.value).slice(0, el.maxLength > 0 ? el.maxLength : 80).trim(); el.value = v[k];
     });
-    var prob = docProblem(v.documento);
-    form.elements.documento.setCustomValidity(prob ? DOC_MSG[prob][pt() ? 'pt' : 'en'] : '');
     if (!form.reportValidity()) return;
     last = v;
     var ln = render();

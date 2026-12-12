@@ -48,7 +48,14 @@ jobs:
           done
           if [ -z "$publicado" ]; then echo "Não consegui publicar depois de 3 tentativas."; exit 1; fi
           git log -1 --stat --format='%h %s'
-          # pede a publicação do site: um commit feito com a chave temporária do GitHub pode não disparar a do Pages sozinho
-          curl -fsS -o /dev/null -X POST -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/pages/builds" \
-            || echo "Aviso: não consegui pedir a publicação do site (ela pode já ter começado sozinha)."
+          # a publicação do site começa sozinha com o commit (visto na primeira rodada, em 12/12/2026); se em 1 minuto ela
+          # não tiver começado, pede (sem isso, pedir sempre criava uma segunda publicação, que o GitHub cancelava)
+          novo=$(git rev-parse HEAD)
+          api="https://api.github.com/repos/${GITHUB_REPOSITORY}/pages/builds"
+          sleep 60
+          ultimo=$(curl -fsS -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "$api/latest" | python3 -c "import json,sys; print(json.load(sys.stdin).get('commit') or '')" || true)
+          if [ "$ultimo" = "$novo" ]; then echo "A publicação do site já começou sozinha."
+          else
+            curl -fsS -o /dev/null -X POST -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "$api" \
+              && echo "Publicação do site pedida." || echo "Aviso: não consegui pedir a publicação do site."
+          fi

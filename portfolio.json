@@ -54,6 +54,73 @@
   "items": [
     {
       "type": "image",
+      "src": "media/1-castelo-mxl2iszua.webp",
+      "thumb": "media/1-castelo-mxl2iszua-mini.webp",
+      "wall": "media/1-castelo-mxl2iszua-parede.webp",
+      "kind": "model",
+      "date": "2026-01-17",
+      "id": "mxl2iszua",
+      "orig": {
+        "w": 2000,
+        "h": 2000,
+        "px": "cece79fa3297ec22cc617cfa8c0543b79dece6602dcd1c1b234ef09589215f35",
+        "file": "61b2775adc075df19adbb3ce8093218a363cb1c49e5e73da31d30dd50b3b9f9e"
+      },
+      "more": [
+        {
+          "src": "media/1-castelo-sem-titulo-mxl2iyclb.webp",
+          "thumb": "media/1-castelo-sem-titulo-mxl2iyclb-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "d732252b6b170925e70c0d70b8a68646db1cc49560d17fe2158bfcf830516366",
+            "file": "1d767f623b4fa42de652571fad8462306da010b7dd2c4a57520018bd40f7cfb3"
+          }
+        },
+        {
+          "src": "media/2-castelo-tres-quartos-mxl2j31xc.webp",
+          "thumb": "media/2-castelo-tres-quartos-mxl2j31xc-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "4cae7424ce81520aa6e5d3a5c14a5324bf0479472f47d25792e8fabb7a5b4fd1",
+            "file": "fa73f435628bfc5ac946da4a1a74cb1e3b62009d4d45868e547db5785510f5c7"
+          }
+        },
+        {
+          "src": "media/3-castelo-frente-mxl2j5w1d.webp",
+          "thumb": "media/3-castelo-frente-mxl2j5w1d-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "e095e4bb534d4eefc23a78da20c636397da8b7d9f8f71004651709a71b31c943",
+            "file": "12619723089e9d9f1e0f9a7b056a0fdc8a60648b7b6c0f378b010c8b22f1d8d7"
+          }
+        },
+        {
+          "src": "media/4-castelo-entrada-mxl2j8vee.webp",
+          "thumb": "media/4-castelo-entrada-mxl2j8vee-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "bd85dec3b370dd44576e63ca6d9d024dee8c21bb7b7fec49da2af424060ff48d",
+            "file": "f4e2129780b00e725276d8b344f2e5265d3e0c80ca2ca48c40419c7abc0c96d1"
+          }
+        },
+        {
+          "src": "media/2-castelo-clay-mxl2jdpuf.webp",
+          "thumb": "media/2-castelo-clay-mxl2jdpuf-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "67787c86af3316047a1063a8fe3810c1ccfa84c0aedce1962803e4e68ea29a01",
+            "file": "b6a13bb61be7ed779b174e9c53f4f931ba29959d56648461a81ec9a4dc5978d6"
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
       "src": "media/1-taverna-mxl2h5x05.webp",
       "thumb": "media/1-taverna-mxl2h5x05-mini.webp",
       "wall": "media/1-taverna-mxl2h5x05-parede.webp",

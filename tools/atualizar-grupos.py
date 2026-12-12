@@ -131,10 +131,14 @@ def curto(n, lang):            # 1606350044 -> 1.6B / 1,6 bi; 4151082 -> 4.1M / 
     return str(n)
 
 
-def jogando(n, lang):          # 300 -> 300+ / +300; 10000 -> 10K+ / +10 mil
-    if n >= 1000:
-        return '%dK+' % (n // 1000) if lang == 'en' else '+%d mil' % (n // 1000)
-    return '%d+' % n if lang == 'en' else '+%d' % n
+def jogando(n, lang):          # arredondado para baixo na centena (o dono pediu): 107 -> 100+; 1790 -> 1,700+ / 1.700+;
+    # 16205 -> 16,200+ / 16.200+; abaixo de 100, na dezena (57 -> 50+); em milhão, como os outros números (1.2M+ / 1,2 mi+).
+    # Antes, 1K+ / +1 mil, e 1.698 jogando aparecia só como "+1 mil"
+    if n >= 1_000_000:
+        return curto(n, lang) + '+'
+    v = n // 100 * 100 if n >= 100 else n // 10 * 10 if n >= 10 else n
+    t = '{:,}'.format(v)
+    return (t if lang == 'en' else t.replace(',', '.')) + '+'
 
 
 def longo(n):                  # para o llms.txt: 1.6 billion, 4.1 million, 604.1 million, 10,000+
@@ -303,7 +307,7 @@ def llms_bloco(d, m_en, v_en):
     linhas = ["    // grupos: começo (feito por tools/atualizar-grupos.py, a partir de tools/grupos.json: não mude à mão)",
               "    '## Roblox groups he has worked with',", "    '',", '    ' + js(intro) + ',', "    '',"]
     for g in outros:
-        t = g['llms'].replace('{membros}', longo(g['membros'])).replace('{visitas}', longo(g['visitas'])).replace('{jogando}', '{:,}+'.format(g['jogando']))
+        t = g['llms'].replace('{membros}', longo(g['membros'])).replace('{visitas}', longo(g['visitas'])).replace('{jogando}', jogando(g['jogando'], 'en'))
         linhas.append('    ' + js('- ' + t) + ',')
     if d.get('comissoes'):
         linhas += ["    '',", '    ' + js(comissoes(d, 'llms')) + ',']

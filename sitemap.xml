@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- A lista de páginas para os buscadores, refeita pelo painel a cada Publicar (admin/share.js): o site tem uma página só
-     (o português abre pelo mesmo endereço), a data da última mudança e as imagens dos trabalhos (para a busca de imagens). -->
+<!-- A lista de páginas para os buscadores, refeita pelo painel a cada Publicar (admin/share.js): a página do site (o
+     português abre pelo mesmo endereço), com a data da última mudança e as imagens dos trabalhos (para a busca de imagens),
+     e a dos termos de serviço. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://henriquerocha.dev.br/</loc>
@@ -16,5 +17,8 @@
     <image:image><image:loc>https://henriquerocha.dev.br/media/3-close-lanterna-mxj98zpa3.webp</image:loc></image:image>
     <image:image><image:loc>https://henriquerocha.dev.br/media/4-close-frente-mxj993g24.webp</image:loc></image:image>
     <image:image><image:loc>https://henriquerocha.dev.br/media/5-carroca-clay-mxj99avh5.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://henriquerocha.dev.br/termos/</loc>
   </url>
 </urlset>

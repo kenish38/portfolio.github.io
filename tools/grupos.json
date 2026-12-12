@@ -7,13 +7,13 @@
     "llms": "Only studios he worked with over a period are listed, not quick commissions; UGC groups are left out."
   },
   "comissoes": {
-    "_leia": "As comissões rápidas, sem os nomes dos jogos (os estúdios pedem sigilo): os números somados que o dono manda. Ficam fora da soma de cima. {visitas}, {membros} e {jogando} viram os números por extenso (11 bilhões / 11 billion).",
+    "_leia": "As comissões rápidas, sem os nomes dos jogos (o dono preferiu não listar: foram comissões rápidas, não um período no estúdio; não foi pedido de sigilo): os números somados que o dono manda. Ficam fora da soma de cima. {visitas}, {membros} e {jogando} viram os números por extenso (11 bilhões / 11 billion), em negrito no site; o resto da frase precisa ter um espaço antes e depois de cada um.",
     "visitas": 11000000000,
     "membros": 10000000,
     "jogando": 100000,
-    "en": "I've also done quick commissions for games that, combined, have over {visitas} visits, {membros} members and {jogando} players at once. Their names stay confidential, at the studios' request.",
-    "pt": "Também fiz comissões rápidas para jogos que, somados, passam de {visitas} de visitas, {membros} de membros e {jogando} jogadores ao mesmo tempo. Os nomes ficam em sigilo, a pedido dos estúdios.",
-    "llms": "He has also done quick commissions for games that, combined, have over {visitas} visits, {membros} members and {jogando} players at once; their names stay confidential, at the studios' request."
+    "en": "I've also done quick commissions for other games, which combined have over {visitas} visits, {membros} members and {jogando} players at once.",
+    "pt": "Também fiz comissões rápidas para outros jogos, que somados passam de {visitas} de visitas, {membros} de membros e {jogando} jogadores ao mesmo tempo.",
+    "llms": "He has also done quick commissions for other games, which combined have over {visitas} visits, {membros} members and {jogando} players at once."
   },
   "grupos": [
     {

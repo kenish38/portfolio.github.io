@@ -1,0 +1,385 @@
+{
+ "_leia": "O texto dos Termos de Prestação de Serviços (termos/), em inglês e português, lado a lado. Depois de mudar, rode: python3 tools/termos.py. Ele refaz termos/index.html e grava a cópia permanente da versão (termos/<versao>/en.txt e pt.txt), cuja impressão digital (SHA-256) vai no e-mail de aceite. Uma versão publicada não muda nunca: para mudar o texto, suba a versao (1.0 -> 1.1) e a data. [[7]] vira o link para a cláusula 7; {\"lista\": [...]} é uma lista.",
+ "versao": "1.0",
+ "data": "2026-12-12",
+ "data_en": "December 12, 2026",
+ "data_pt": "12 de dezembro de 2026",
+ "email": "henriquerocha3838@gmail.com",
+ "discord": "https://discord.com/users/992401997309415424",
+ "intro": {
+  "en": [
+   "These terms apply to every service I provide: commissions, projects and custom work. They exist so that, before hiring me, the client knows how I work, what the price covers and what happens in each situation. If anything is unclear, ask before closing the deal."
+  ],
+  "pt": [
+   "Estes termos valem para todos os serviços que eu presto: comissões, projetos e trabalhos sob encomenda. Eles existem para que o cliente saiba, antes de contratar, como eu trabalho, o que o preço cobre e o que acontece em cada situação. Se algo não estiver claro, pergunte antes de fechar."
+  ]
+ },
+ "definicoes": {
+  "en": [
+   [
+    "Client",
+    "the person or company that hires the service."
+   ],
+   [
+    "Proposal",
+    "the quote for each project, with its scope, price, deadline and delivery formats, accepted by both parties."
+   ],
+   [
+    "In writing",
+    "recorded in text that both parties can look up later, such as Discord messages, emails or documents."
+   ]
+  ],
+  "pt": [
+   [
+    "Cliente",
+    "a pessoa ou empresa que contrata o serviço."
+   ],
+   [
+    "Proposta",
+    "o orçamento de cada projeto, com escopo, valor, prazo e formatos de entrega, aceito pelas duas partes."
+   ],
+   [
+    "Por escrito",
+    "registrado em texto que as duas partes possam consultar depois, como mensagens no Discord, e-mails ou documentos."
+   ]
+  ]
+ },
+ "resumo": {
+  "en": [
+   "I may use artificial intelligence, automation and my own tools at any stage of production, with full freedom, unless the client states in writing, before the project starts, what they don't want ([[2]]).",
+   "The price is for the agreed result, not for the hours spent or the tools used ([[3]]).",
+   "Payment is agreed in the proposal: 100% upfront, 50% + 50%, or per task ([[4]]).",
+   "Progress updates every 2 days; calls and meetings only if agreed beforehand ([[7]]).",
+   "Two rounds of revisions are included; changes to the scope are quoted separately ([[8]]).",
+   "Final files are sent after full payment ([[9]]).",
+   "After half of the project's time has passed, the client can still cancel, but without a refund ([[10]]).",
+   "15 days of support after delivery, for issues within the original scope ([[13]]).",
+   "I may show all work in my portfolio unless the client asks in writing that I don't; then we agree on a period ([[15]])."
+  ],
+  "pt": [
+   "Posso usar inteligência artificial, automações e ferramentas próprias em qualquer etapa da produção, com liberdade total, a menos que o cliente diga por escrito, antes do início, o que não quer ([[2]]).",
+   "O preço é pelo resultado combinado, não pelas horas gastas nem pelas ferramentas usadas ([[3]]).",
+   "O pagamento é combinado na proposta: 100% adiantado, 50% + 50% ou por tarefa ([[4]]).",
+   "Atualizações do andamento a cada 2 dias; chamadas e reuniões só se combinadas antes ([[7]]).",
+   "Duas rodadas de revisão estão incluídas; mudanças de escopo são orçadas à parte ([[8]]).",
+   "Os arquivos finais são enviados depois do pagamento completo ([[9]]).",
+   "Depois de passada a metade do prazo do projeto, o cliente ainda pode cancelar, mas sem reembolso ([[10]]).",
+   "15 dias de suporte depois da entrega, para problemas do escopo original ([[13]]).",
+   "Posso mostrar todos os trabalhos no meu portfólio, a menos que o cliente peça por escrito que não; aí combinamos um prazo ([[15]])."
+  ]
+ },
+ "resumo_nota": {
+  "en": "This summary makes the terms easier to read, but it does not replace the clauses below.",
+  "pt": "O resumo ajuda na leitura, mas não substitui as cláusulas abaixo."
+ },
+ "clausulas": [
+  {
+   "en": "Services",
+   "pt": "Serviços",
+   "texto_en": [
+    "I offer 3D modeling, environment art, map building, game development, programming, visual effects, texturing, automation and other digital production services.",
+    "Each project's scope, technical requirements, price, deadline and delivery formats are set in the proposal, before work starts."
+   ],
+   "texto_pt": [
+    "Ofereço modelagem 3D, environment art, construção de mapas, desenvolvimento de jogos, programação, efeitos visuais, texturização, automação e outras soluções de produção digital.",
+    "O escopo, os requisitos técnicos, o valor, o prazo e os formatos de entrega de cada projeto são definidos na proposta, antes do início."
+   ]
+  },
+  {
+   "en": "Production methods and artificial intelligence",
+   "pt": "Metodologia de produção e inteligência artificial",
+   "texto_en": [
+    "My production process may use, at any stage, traditional tools, my own systems, artificial intelligence, autonomous agents, automation, assisted generation and procedural techniques. These technologies are part of my professional workflow.",
+    "All work is done under my direction: I define, review and approve every delivery before it reaches the client.",
+    "If the client does not state any restrictions before the project starts, I have full freedom to use artificial intelligence and the other tools as I see fit, in any part of the work.",
+    "It is up to the client to take the initiative to tell me what they do not want, specifically and in writing, before the project starts. For example: “don't use AI to generate this element” or “don't use AI to generate references”. Each restriction applies only to what was stated.",
+    "A restriction requested after the start is treated as a change in requirements ([[8]]) and may change the price and the deadline.",
+    "By accepting these terms, the client acknowledges that these methods may be used in the project.",
+    "Using a method allowed by these terms or by the proposal is not, by itself, a reason to reduce the agreed price or to refuse payment. What matters is whether the delivery meets the agreed scope and requirements."
+   ],
+   "texto_pt": [
+    "Meu processo de produção pode usar, em qualquer etapa, ferramentas tradicionais, sistemas próprios, inteligência artificial, agentes autônomos, automações, geração assistida e técnicas procedurais. Essas tecnologias fazem parte do meu fluxo de trabalho profissional.",
+    "Todo o trabalho é feito sob a minha direção: sou eu quem define, revisa e aprova cada entrega antes de ela chegar ao cliente.",
+    "Se o cliente não informar restrições antes do início do projeto, tenho liberdade total para usar inteligência artificial e as outras ferramentas da forma que eu julgar melhor, em qualquer parte do trabalho.",
+    "Cabe ao cliente tomar a iniciativa de me dizer o que não quer, de forma específica e por escrito, antes do início do projeto. Por exemplo: “não use IA para gerar tal elemento” ou “não use IA para gerar referências”. Cada restrição vale só para o que foi dito.",
+    "Uma restrição pedida depois do início é tratada como mudança de requisitos ([[8]]) e pode mudar o valor e o prazo.",
+    "Ao aceitar estes termos, o cliente declara estar ciente de que esses métodos podem ser usados no projeto.",
+    "O uso de um método permitido por estes termos ou pela proposta não é, por si só, motivo para reduzir o valor combinado nem para recusar o pagamento. O que conta é se a entrega cumpre o escopo e os requisitos acordados."
+   ]
+  },
+  {
+   "en": "Pricing",
+   "pt": "Precificação",
+   "texto_en": [
+    "The price is based on the project's scope, complexity, expected quality, technical requirements, usage rights and the responsibility involved.",
+    "Unless the work is expressly hired by the hour, the price does not depend on how long the work takes, how much of it is done by hand or what the tools cost.",
+    "Finishing the project early does not reduce the agreed price."
+   ],
+   "texto_pt": [
+    "O valor é definido pelo escopo, pela complexidade, pela qualidade esperada, pelos requisitos técnicos, pelos direitos de uso e pela responsabilidade envolvida no projeto.",
+    "Salvo quando a contratação for expressamente por hora, o preço não depende do tempo de execução, da quantidade de trabalho manual nem do custo das ferramentas usadas.",
+    "Terminar o projeto antes do prazo não reduz o valor combinado."
+   ]
+  },
+  {
+   "en": "Payments",
+   "pt": "Pagamentos",
+   "texto_en": [
+    "The payment method is agreed with the client in the proposal, as one of these three:",
+    {
+     "lista": [
+      "100% upfront, before production starts;",
+      "50% before production starts and 50% before the final files are delivered;",
+      "per task: the project is split into tasks, and each task is paid separately, as agreed in the proposal."
+     ]
+    },
+    "Small commissions may require 100% upfront payment.",
+    "The amount, currency, payment method, fees (and who pays them) and due dates are set before work starts.",
+    "Payment in Robux is only accepted when specifically agreed and made through the means Roblox allows."
+   ],
+   "texto_pt": [
+    "A forma de pagamento é combinada com o cliente na proposta, entre estas três:",
+    {
+     "lista": [
+      "100% adiantado, antes do início da produção;",
+      "50% antes do início da produção e 50% antes da entrega dos arquivos finais;",
+      "por tarefa: o projeto é dividido em tarefas, e cada uma é paga separadamente, como combinado na proposta."
+     ]
+    },
+    "Comissões pequenas podem exigir pagamento 100% adiantado.",
+    "O valor, a moeda, o meio de pagamento, as taxas (e quem as paga) e as datas são definidos antes do início.",
+    "Pagamento em Robux só é aceito quando combinado especificamente e feito pelos meios que o Roblox permite."
+   ]
+  },
+  {
+   "en": "Financial responsibility",
+   "pt": "Responsabilidade financeira",
+   "texto_en": [
+    "Before work starts, the client states which person or company is responsible for payment.",
+    "When the deal involves intermediaries, teams, partners or investors, each one's responsibility for payment must be set in writing.",
+    "Internal disagreements or changes in the client's budget do not, on their own, change the commitments made by whoever is responsible for payment.",
+    "If the client is under 18, the agreement requires their legal guardian's permission."
+   ],
+   "texto_pt": [
+    "Antes do início, o cliente informa qual pessoa ou empresa é responsável pelo pagamento.",
+    "Quando a contratação envolver intermediários, equipes, sócios ou investidores, a responsabilidade de cada um pelo pagamento precisa ser definida por escrito.",
+    "Desentendimentos internos ou mudanças no orçamento do cliente não alteram, sozinhos, os compromissos assumidos por quem é responsável pelo pagamento.",
+    "Se o cliente for menor de 18 anos, a contratação precisa da autorização do seu responsável legal."
+   ]
+  },
+  {
+   "en": "Deadlines",
+   "pt": "Prazos",
+   "texto_en": [
+    "Deadlines are set before production starts, based on both parties' availability and the project's complexity.",
+    "Delays in sending references, payments, approvals or required information may push the schedule back by a proportional amount; the client is told about each adjustment.",
+    "Unexpected issues are reported as soon as they are found."
+   ],
+   "texto_pt": [
+    "Os prazos são definidos antes do início da produção, de acordo com a disponibilidade das partes e a complexidade do projeto.",
+    "Atrasos no envio de referências, pagamentos, aprovações ou informações necessárias podem ajustar o cronograma na mesma proporção; o cliente é avisado de cada ajuste.",
+    "Imprevistos são comunicados assim que identificados."
+   ]
+  },
+  {
+   "en": "Progress updates and meetings",
+   "pt": "Atualizações e reuniões",
+   "texto_en": [
+    "By default, I send progress updates every 2 days.",
+    "If the client wants a different frequency (daily or another interval), they must agree it with me beforehand.",
+    "Taking part in calls, meetings and similar sessions must be agreed with me before the project starts.",
+    "Alignment meetings during the week must be scheduled with me in advance."
+   ],
+   "texto_pt": [
+    "Por padrão, envio atualizações do andamento do projeto a cada 2 dias.",
+    "Se o cliente quiser outra frequência (todo dia ou outro intervalo), precisa combinar isso comigo antes.",
+    "Participação em chamadas, reuniões e encontros parecidos precisa ser combinada comigo antes do início do projeto.",
+    "Reuniões de alinhamento durante a semana precisam ser marcadas comigo com antecedência."
+   ]
+  },
+  {
+   "en": "Changes and revisions",
+   "pt": "Alterações e revisões",
+   "texto_en": [
+    "Unless agreed otherwise, each project includes two rounds of revisions within the hired scope. A round is a set of changes requested at once, on the same version.",
+    "Fixing errors, or anything that does not meet the agreed requirements, does not count as a revision round.",
+    "Changing the art direction, adding new elements or changing requirements may require an additional quote and a new deadline.",
+    "No extra cost is charged without notice and the client's prior approval."
+   ],
+   "texto_pt": [
+    "Salvo acordo diferente, cada projeto inclui duas rodadas de revisão dentro do escopo contratado. Uma rodada é um conjunto de ajustes pedidos de uma vez, sobre a mesma versão.",
+    "Corrigir erros, ou pontos que não atendem aos requisitos combinados, não conta como rodada de revisão.",
+    "Mudar a direção artística, incluir elementos novos ou alterar requisitos pode exigir um orçamento complementar e um novo prazo.",
+    "Nenhum valor extra é cobrado sem aviso e aprovação prévia do cliente."
+   ]
+  },
+  {
+   "en": "Approval and delivery",
+   "pt": "Aprovação e entrega",
+   "texto_en": [
+    "During the project, I may send images, videos, demos or preview versions so the client can follow the progress.",
+    "If something does not match the hired scope, the client should say so.",
+    "The approval of each stage is recorded in writing. Approving a stage does not prevent defects found later from being fixed.",
+    "Final files are delivered after full payment is confirmed, unless agreed otherwise.",
+    "Preview materials may not be used commercially, such as in a published game, without permission."
+   ],
+   "texto_pt": [
+    "Durante o projeto, posso enviar imagens, vídeos, demonstrações ou versões de avaliação para o cliente acompanhar o andamento.",
+    "Se algo não estiver de acordo com o escopo contratado, o cliente deve avisar.",
+    "A aprovação de cada etapa é registrada por escrito. Aprovar uma etapa não impede a correção de defeitos encontrados depois.",
+    "Os arquivos finais são entregues depois da confirmação do pagamento completo, salvo acordo diferente.",
+    "Materiais de avaliação não podem ser usados comercialmente, como em um jogo publicado, sem autorização."
+   ]
+  },
+  {
+   "en": "Cancellation and refunds",
+   "pt": "Cancelamento e reembolsos",
+   "texto_en": [
+    "The client may cancel the project at any time.",
+    "Until half (50%) of the completion time stated in the proposal has passed, counted from the start of production, a refund takes into account the stage the project is in, the work already done and any costs already authorized; amounts for stages not yet carried out are assessed for a refund.",
+    "Once half of that time has passed, the client may still cancel, but is no longer entitled to a refund.",
+    "If the cancellation is my responsibility, I refund the amounts for the work not done, at any point.",
+    "This policy does not limit withdrawal or refund rights, or any other protection provided by law."
+   ],
+   "texto_pt": [
+    "O cliente pode cancelar o projeto a qualquer momento.",
+    "Até passar a metade (50%) do prazo de conclusão informado na proposta, contado do início da produção, o reembolso considera a etapa em que o projeto está, o trabalho já feito e os custos já autorizados; os valores de etapas que ainda não foram feitas são avaliados para reembolso.",
+    "Depois de passada a metade desse prazo, o cliente ainda pode cancelar, mas não tem mais direito a reembolso.",
+    "Se o cancelamento for de minha responsabilidade, devolvo os valores correspondentes ao trabalho não realizado, em qualquer momento.",
+    "Esta política não limita os direitos de arrependimento, de reembolso ou outras garantias previstas em lei."
+   ]
+  },
+  {
+   "en": "Intellectual property and exclusivity",
+   "pt": "Propriedade intelectual e exclusividade",
+   "texto_en": [
+    "After full payment, the client receives the usage rights to the delivered materials, as set in the proposal.",
+    "Original assets made exclusively for one client are not resold or reused in other projects without that client's express permission.",
+    "The following remain mine: my own tools and systems, pre-existing code, knowledge bases, artificial intelligence agents, production methods and reusable processes. Hiring a service does not include buying the technologies used to produce it.",
+    "Third-party components remain subject to their own licenses.",
+    "Any assignment of economic rights is made expressly and in writing, within the rights the law allows to be transferred."
+   ],
+   "texto_pt": [
+    "Depois do pagamento completo, o cliente recebe os direitos de uso dos materiais entregues, conforme a proposta.",
+    "Assets originais feitos exclusivamente para um cliente não são revendidos nem reaproveitados em outros projetos sem autorização expressa dele.",
+    "Continuam sendo meus: ferramentas e sistemas próprios, códigos que já existiam, bancos de conhecimento, agentes de inteligência artificial, métodos de produção e processos reutilizáveis. Contratar um serviço não inclui a compra das tecnologias usadas para produzi-lo.",
+    "Componentes de terceiros continuam sujeitos às suas próprias licenças.",
+    "Qualquer cessão de direitos patrimoniais é feita expressamente e por escrito, dentro dos direitos que a lei permite transferir."
+   ]
+  },
+  {
+   "en": "Production files",
+   "pt": "Arquivos de produção",
+   "texto_en": [
+    "Delivery includes the files and formats set in the proposal.",
+    "Not automatically included: intermediate files, development history, internal systems, databases, prompts, my own libraries and other resources used during production.",
+    "Additional source files can be negotiated before work starts."
+   ],
+   "texto_pt": [
+    "A entrega inclui os arquivos e formatos definidos na proposta.",
+    "Não estão incluídos automaticamente: arquivos intermediários, históricos de desenvolvimento, sistemas internos, bancos de dados, prompts, bibliotecas próprias e outros recursos usados durante a produção.",
+    "Arquivos-fonte adicionais podem ser negociados antes do início."
+   ]
+  },
+  {
+   "en": "Post-delivery support",
+   "pt": "Suporte pós-entrega",
+   "texto_en": [
+    "Unless agreed otherwise, I provide 15 days of technical support after delivery to fix issues related to the original scope.",
+    "New features, changes requested later, modifications made by third parties and incompatibilities caused by external updates (to Roblox, plugins or other software) may require a new contract.",
+    "This period does not limit any warranty provided by law."
+   ],
+   "texto_pt": [
+    "Salvo acordo diferente, ofereço suporte técnico por 15 dias depois da entrega, para corrigir problemas ligados ao escopo original.",
+    "Funcionalidades novas, alterações pedidas depois, modificações feitas por terceiros e incompatibilidades causadas por atualizações externas (do Roblox, de plugins ou de outros programas) podem exigir uma nova contratação.",
+    "Este prazo não limita as garantias previstas em lei."
+   ]
+  },
+  {
+   "en": "Confidentiality",
+   "pt": "Confidencialidade",
+   "texto_en": [
+    "Confidential information, internal documents and materials covered by a non-disclosure agreement (NDA) are handled as agreed between the parties.",
+    "Any use of external artificial intelligence services with confidential materials follows the permissions and restrictions agreed upon.",
+    "Projects under an NDA are not disclosed without permission."
+   ],
+   "texto_pt": [
+    "Informações confidenciais, documentos internos e materiais protegidos por acordo de confidencialidade (NDA) são tratados conforme o que foi combinado entre as partes.",
+    "O uso de serviços externos de inteligência artificial com materiais confidenciais respeita as autorizações e restrições combinadas.",
+    "Projetos protegidos por NDA não são divulgados sem autorização."
+   ]
+  },
+  {
+   "en": "Portfolio",
+   "pt": "Portfólio",
+   "texto_en": [
+    "I may publish images, videos and demos of all the work I do in my portfolio.",
+    "If the client does not want a piece of work published, they must say so explicitly and in writing. In that case, we agree on a period, after which publishing is allowed.",
+    "Projects under a non-disclosure agreement follow what that agreement sets ([[14]])."
+   ],
+   "texto_pt": [
+    "Posso publicar no meu portfólio imagens, vídeos e demonstrações de todos os trabalhos que faço.",
+    "Se o cliente não quiser que um trabalho seja publicado, precisa dizer isso de forma explícita e por escrito. Nesse caso, combinamos um prazo, e depois dele a publicação fica liberada.",
+    "Projetos protegidos por acordo de confidencialidade seguem o que esse acordo determinar ([[14]])."
+   ]
+  },
+  {
+   "en": "Late payment",
+   "pt": "Inadimplência",
+   "texto_en": [
+    "If a payment is late, upcoming stages, pending deliveries and additional services may be suspended, with notice to the client and in accordance with the law.",
+    "A suspension never allows deleting, altering or sabotaging materials and projects already delivered.",
+    "Outstanding amounts may be collected out of court or in court, through the legal means available."
+   ],
+   "texto_pt": [
+    "Se um pagamento atrasar, as próximas etapas, as entregas pendentes e os serviços adicionais podem ser suspensos, com aviso ao cliente e respeitando a lei.",
+    "A suspensão não autoriza apagar, alterar ou sabotar materiais e projetos já entregues.",
+    "Valores em aberto podem ser cobrados de forma extrajudicial ou judicial, pelos meios legais disponíveis."
+   ]
+  },
+  {
+   "en": "Communication and records",
+   "pt": "Comunicação e registros",
+   "texto_en": [
+    "Proposals, approvals, scope changes, financial commitments and other important decisions must be recorded in writing.",
+    "Business conversations, documents, receipts and delivery records may be kept to follow up on the agreement and exercise rights, respecting both parties' privacy."
+   ],
+   "texto_pt": [
+    "Propostas, aprovações, mudanças de escopo, compromissos financeiros e outras decisões importantes devem ser registrados por escrito.",
+    "Conversas comerciais, documentos, comprovantes e registros de entrega podem ser guardados para acompanhar o contrato e exercer direitos, respeitando a privacidade das partes."
+   ]
+  },
+  {
+   "en": "Dispute resolution",
+   "pt": "Resolução de conflitos",
+   "texto_en": [
+    "Disagreements should preferably be resolved through direct, good-faith conversation.",
+    "If an agreement cannot be reached, the appropriate legal means may be used, under the applicable law and jurisdiction."
+   ],
+   "texto_pt": [
+    "Divergências devem ser resolvidas, de preferência, por conversa direta e de boa-fé.",
+    "Se não for possível chegar a um acordo, podem ser usados os meios legais cabíveis, conforme a legislação e a jurisdição aplicáveis."
+   ]
+  },
+  {
+   "en": "Acceptance of terms",
+   "pt": "Aceitação dos termos",
+   "texto_en": [
+    "Before production starts, the client expressly confirms in writing that they agree to these terms and to the project's proposal. This can be done with the I agree button at the end of this page, which prepares an acceptance email with the client's identification, the accepted version and the date.",
+    "Both parties recognize that email, and any other written confirmation, as a valid way of expressing agreement to these terms.",
+    "Specific conditions agreed in writing take priority over these general terms where they differ.",
+    "Future changes to these terms do not alter agreements already made without both parties' consent: each project follows the version accepted when it started. The version and date are at the top of this page.",
+    "Nothing in these terms excludes mandatory rights guaranteed by law.",
+    "These terms are also available in Portuguese. If the two versions differ, the Portuguese version prevails."
+   ],
+   "texto_pt": [
+    "Antes do início da produção, o cliente confirma expressamente, por escrito, que concorda com estes termos e com a proposta do projeto. Isso pode ser feito pelo botão Concordo, no fim desta página, que prepara um e-mail de aceite com a identificação do cliente, a versão aceita e a data.",
+    "As partes reconhecem esse e-mail, e as demais confirmações por escrito, como meio válido de manifestar a concordância com estes termos.",
+    "Condições específicas combinadas por escrito valem mais do que estes termos gerais, quando forem diferentes.",
+    "Mudanças futuras nestes termos não alteram contratos já fechados sem a concordância das duas partes: cada projeto segue a versão aceita no início dele. A versão e a data estão no topo desta página.",
+    "Nada nestes termos exclui direitos obrigatórios garantidos pela lei.",
+    "Estes termos também estão disponíveis em inglês. Se as duas versões forem diferentes, vale a versão em português."
+   ]
+  }
+ ]
+}

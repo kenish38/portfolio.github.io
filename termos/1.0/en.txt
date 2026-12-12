@@ -1,0 +1,136 @@
+TERMS OF SERVICE
+Henrique Rocha (kenish38), development and digital production
+Version 1.0, in effect since December 12, 2026
+https://henriquerocha.dev.br/termos/
+This is the permanent copy of this version's text: it does not change after publication.
+
+These terms apply to every service I provide: commissions, projects and custom work. They exist so that, before hiring me, the client knows how I work, what the price covers and what happens in each situation. If anything is unclear, ask before closing the deal.
+
+In these terms:
+- Client: the person or company that hires the service.
+- Proposal: the quote for each project, with its scope, price, deadline and delivery formats, accepted by both parties.
+- In writing: recorded in text that both parties can look up later, such as Discord messages, emails or documents.
+
+IN SHORT
+- I may use artificial intelligence, automation and my own tools at any stage of production, with full freedom, unless the client states in writing, before the project starts, what they don't want (clause 2).
+- The price is for the agreed result, not for the hours spent or the tools used (clause 3).
+- Payment is agreed in the proposal: 100% upfront, 50% + 50%, or per task (clause 4).
+- Progress updates every 2 days; calls and meetings only if agreed beforehand (clause 7).
+- Two rounds of revisions are included; changes to the scope are quoted separately (clause 8).
+- Final files are sent after full payment (clause 9).
+- After half of the project's time has passed, the client can still cancel, but without a refund (clause 10).
+- 15 days of support after delivery, for issues within the original scope (clause 13).
+- I may show all work in my portfolio unless the client asks in writing that I don't; then we agree on a period (clause 15).
+This summary makes the terms easier to read, but it does not replace the clauses below.
+
+01. SERVICES
+I offer 3D modeling, environment art, map building, game development, programming, visual effects, texturing, automation and other digital production services.
+Each project's scope, technical requirements, price, deadline and delivery formats are set in the proposal, before work starts.
+
+02. PRODUCTION METHODS AND ARTIFICIAL INTELLIGENCE
+My production process may use, at any stage, traditional tools, my own systems, artificial intelligence, autonomous agents, automation, assisted generation and procedural techniques. These technologies are part of my professional workflow.
+All work is done under my direction: I define, review and approve every delivery before it reaches the client.
+If the client does not state any restrictions before the project starts, I have full freedom to use artificial intelligence and the other tools as I see fit, in any part of the work.
+It is up to the client to take the initiative to tell me what they do not want, specifically and in writing, before the project starts. For example: “don't use AI to generate this element” or “don't use AI to generate references”. Each restriction applies only to what was stated.
+A restriction requested after the start is treated as a change in requirements (clause 8) and may change the price and the deadline.
+By accepting these terms, the client acknowledges that these methods may be used in the project.
+Using a method allowed by these terms or by the proposal is not, by itself, a reason to reduce the agreed price or to refuse payment. What matters is whether the delivery meets the agreed scope and requirements.
+
+03. PRICING
+The price is based on the project's scope, complexity, expected quality, technical requirements, usage rights and the responsibility involved.
+Unless the work is expressly hired by the hour, the price does not depend on how long the work takes, how much of it is done by hand or what the tools cost.
+Finishing the project early does not reduce the agreed price.
+
+04. PAYMENTS
+The payment method is agreed with the client in the proposal, as one of these three:
+  - 100% upfront, before production starts;
+  - 50% before production starts and 50% before the final files are delivered;
+  - per task: the project is split into tasks, and each task is paid separately, as agreed in the proposal.
+Small commissions may require 100% upfront payment.
+The amount, currency, payment method, fees (and who pays them) and due dates are set before work starts.
+Payment in Robux is only accepted when specifically agreed and made through the means Roblox allows.
+
+05. FINANCIAL RESPONSIBILITY
+Before work starts, the client states which person or company is responsible for payment.
+When the deal involves intermediaries, teams, partners or investors, each one's responsibility for payment must be set in writing.
+Internal disagreements or changes in the client's budget do not, on their own, change the commitments made by whoever is responsible for payment.
+If the client is under 18, the agreement requires their legal guardian's permission.
+
+06. DEADLINES
+Deadlines are set before production starts, based on both parties' availability and the project's complexity.
+Delays in sending references, payments, approvals or required information may push the schedule back by a proportional amount; the client is told about each adjustment.
+Unexpected issues are reported as soon as they are found.
+
+07. PROGRESS UPDATES AND MEETINGS
+By default, I send progress updates every 2 days.
+If the client wants a different frequency (daily or another interval), they must agree it with me beforehand.
+Taking part in calls, meetings and similar sessions must be agreed with me before the project starts.
+Alignment meetings during the week must be scheduled with me in advance.
+
+08. CHANGES AND REVISIONS
+Unless agreed otherwise, each project includes two rounds of revisions within the hired scope. A round is a set of changes requested at once, on the same version.
+Fixing errors, or anything that does not meet the agreed requirements, does not count as a revision round.
+Changing the art direction, adding new elements or changing requirements may require an additional quote and a new deadline.
+No extra cost is charged without notice and the client's prior approval.
+
+09. APPROVAL AND DELIVERY
+During the project, I may send images, videos, demos or preview versions so the client can follow the progress.
+If something does not match the hired scope, the client should say so.
+The approval of each stage is recorded in writing. Approving a stage does not prevent defects found later from being fixed.
+Final files are delivered after full payment is confirmed, unless agreed otherwise.
+Preview materials may not be used commercially, such as in a published game, without permission.
+
+10. CANCELLATION AND REFUNDS
+The client may cancel the project at any time.
+Until half (50%) of the completion time stated in the proposal has passed, counted from the start of production, a refund takes into account the stage the project is in, the work already done and any costs already authorized; amounts for stages not yet carried out are assessed for a refund.
+Once half of that time has passed, the client may still cancel, but is no longer entitled to a refund.
+If the cancellation is my responsibility, I refund the amounts for the work not done, at any point.
+This policy does not limit withdrawal or refund rights, or any other protection provided by law.
+
+11. INTELLECTUAL PROPERTY AND EXCLUSIVITY
+After full payment, the client receives the usage rights to the delivered materials, as set in the proposal.
+Original assets made exclusively for one client are not resold or reused in other projects without that client's express permission.
+The following remain mine: my own tools and systems, pre-existing code, knowledge bases, artificial intelligence agents, production methods and reusable processes. Hiring a service does not include buying the technologies used to produce it.
+Third-party components remain subject to their own licenses.
+Any assignment of economic rights is made expressly and in writing, within the rights the law allows to be transferred.
+
+12. PRODUCTION FILES
+Delivery includes the files and formats set in the proposal.
+Not automatically included: intermediate files, development history, internal systems, databases, prompts, my own libraries and other resources used during production.
+Additional source files can be negotiated before work starts.
+
+13. POST-DELIVERY SUPPORT
+Unless agreed otherwise, I provide 15 days of technical support after delivery to fix issues related to the original scope.
+New features, changes requested later, modifications made by third parties and incompatibilities caused by external updates (to Roblox, plugins or other software) may require a new contract.
+This period does not limit any warranty provided by law.
+
+14. CONFIDENTIALITY
+Confidential information, internal documents and materials covered by a non-disclosure agreement (NDA) are handled as agreed between the parties.
+Any use of external artificial intelligence services with confidential materials follows the permissions and restrictions agreed upon.
+Projects under an NDA are not disclosed without permission.
+
+15. PORTFOLIO
+I may publish images, videos and demos of all the work I do in my portfolio.
+If the client does not want a piece of work published, they must say so explicitly and in writing. In that case, we agree on a period, after which publishing is allowed.
+Projects under a non-disclosure agreement follow what that agreement sets (clause 14).
+
+16. LATE PAYMENT
+If a payment is late, upcoming stages, pending deliveries and additional services may be suspended, with notice to the client and in accordance with the law.
+A suspension never allows deleting, altering or sabotaging materials and projects already delivered.
+Outstanding amounts may be collected out of court or in court, through the legal means available.
+
+17. COMMUNICATION AND RECORDS
+Proposals, approvals, scope changes, financial commitments and other important decisions must be recorded in writing.
+Business conversations, documents, receipts and delivery records may be kept to follow up on the agreement and exercise rights, respecting both parties' privacy.
+
+18. DISPUTE RESOLUTION
+Disagreements should preferably be resolved through direct, good-faith conversation.
+If an agreement cannot be reached, the appropriate legal means may be used, under the applicable law and jurisdiction.
+
+19. ACCEPTANCE OF TERMS
+Before production starts, the client expressly confirms in writing that they agree to these terms and to the project's proposal. This can be done with the I agree button at the end of this page, which prepares an acceptance email with the client's identification, the accepted version and the date.
+Both parties recognize that email, and any other written confirmation, as a valid way of expressing agreement to these terms.
+Specific conditions agreed in writing take priority over these general terms where they differ.
+Future changes to these terms do not alter agreements already made without both parties' consent: each project follows the version accepted when it started. The version and date are at the top of this page.
+Nothing in these terms excludes mandatory rights guaranteed by law.
+These terms are also available in Portuguese. If the two versions differ, the Portuguese version prevails.

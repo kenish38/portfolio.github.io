@@ -354,6 +354,8 @@ html:not(.js) .headline--next { display: none; }
    achou "muito apertadas"). Tudo de tools/grupos.json. */
 .groups__extra, .groups__note, .groups__when { max-width: 1200px; margin: 6px auto 0; font-size: 13px; line-height: 1.6; color: #858480; text-align: center; text-wrap: pretty; }
 .groups__list + * { margin-top: 30px; }
+/* os números das comissões rápidas (11 bilhões...): em negrito e mais claros que a frase, para se destacarem na linha cinza */
+.groups__extra strong { font-weight: 650; color: var(--soft); }
 /* os trabalhos logo embaixo: um pouco mais perto que entre duas seções (a faixa é curta) */
 .groups + .section { padding-top: clamp(72px, 9vw, 120px); }
 
@@ -1114,6 +1116,10 @@ html:not(.js) .wsx__tabs, html:not(.js) .wsx__more-hint { display: none; }
 .mail__copy { flex: none; min-height: 38px; padding: 0 clamp(12px, 3.6vw, 16px); border-radius: 999px; background: rgba(255, 255, 255, 0.07); font-size: 14px; font-weight: 600; color: var(--soft); transition: background .2s, color .2s; }
 .mail__copy:hover { background: rgba(255, 255, 255, 0.14); color: var(--ink); }
 .mail__copy.is-done { background: var(--ink); color: var(--bg); }
+/* o link dos termos de serviço, embaixo do Discord e do e-mail: pequeno e discreto (a página dos termos é termos/) */
+.contact__terms { margin-top: 26px; font-size: 14px; color: var(--muted); }
+.contact__terms a { display: inline-block; padding: 10px 0; text-decoration: underline; text-decoration-color: var(--line-strong); text-decoration-thickness: 1px; text-underline-offset: 4px; transition: color .2s; }
+.contact__terms a:hover { color: var(--ink); text-decoration-color: currentColor; }
 .foot {
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; max-width: var(--page); margin: clamp(112px, 12vw, 168px) auto 0;
   padding: 24px 0 max(28px, env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); text-align: left;

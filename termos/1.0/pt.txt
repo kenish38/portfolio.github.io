@@ -1,0 +1,136 @@
+TERMOS DE PRESTAÇÃO DE SERVIÇOS
+Henrique Rocha (kenish38), desenvolvimento e produção digital
+Versão 1.0, em vigor desde 12 de dezembro de 2026
+https://henriquerocha.dev.br/termos/
+Esta é a cópia permanente do texto desta versão: ela não muda depois de publicada.
+
+Estes termos valem para todos os serviços que eu presto: comissões, projetos e trabalhos sob encomenda. Eles existem para que o cliente saiba, antes de contratar, como eu trabalho, o que o preço cobre e o que acontece em cada situação. Se algo não estiver claro, pergunte antes de fechar.
+
+Nestes termos:
+- Cliente: a pessoa ou empresa que contrata o serviço.
+- Proposta: o orçamento de cada projeto, com escopo, valor, prazo e formatos de entrega, aceito pelas duas partes.
+- Por escrito: registrado em texto que as duas partes possam consultar depois, como mensagens no Discord, e-mails ou documentos.
+
+EM RESUMO
+- Posso usar inteligência artificial, automações e ferramentas próprias em qualquer etapa da produção, com liberdade total, a menos que o cliente diga por escrito, antes do início, o que não quer (cláusula 2).
+- O preço é pelo resultado combinado, não pelas horas gastas nem pelas ferramentas usadas (cláusula 3).
+- O pagamento é combinado na proposta: 100% adiantado, 50% + 50% ou por tarefa (cláusula 4).
+- Atualizações do andamento a cada 2 dias; chamadas e reuniões só se combinadas antes (cláusula 7).
+- Duas rodadas de revisão estão incluídas; mudanças de escopo são orçadas à parte (cláusula 8).
+- Os arquivos finais são enviados depois do pagamento completo (cláusula 9).
+- Depois de passada a metade do prazo do projeto, o cliente ainda pode cancelar, mas sem reembolso (cláusula 10).
+- 15 dias de suporte depois da entrega, para problemas do escopo original (cláusula 13).
+- Posso mostrar todos os trabalhos no meu portfólio, a menos que o cliente peça por escrito que não; aí combinamos um prazo (cláusula 15).
+O resumo ajuda na leitura, mas não substitui as cláusulas abaixo.
+
+01. SERVIÇOS
+Ofereço modelagem 3D, environment art, construção de mapas, desenvolvimento de jogos, programação, efeitos visuais, texturização, automação e outras soluções de produção digital.
+O escopo, os requisitos técnicos, o valor, o prazo e os formatos de entrega de cada projeto são definidos na proposta, antes do início.
+
+02. METODOLOGIA DE PRODUÇÃO E INTELIGÊNCIA ARTIFICIAL
+Meu processo de produção pode usar, em qualquer etapa, ferramentas tradicionais, sistemas próprios, inteligência artificial, agentes autônomos, automações, geração assistida e técnicas procedurais. Essas tecnologias fazem parte do meu fluxo de trabalho profissional.
+Todo o trabalho é feito sob a minha direção: sou eu quem define, revisa e aprova cada entrega antes de ela chegar ao cliente.
+Se o cliente não informar restrições antes do início do projeto, tenho liberdade total para usar inteligência artificial e as outras ferramentas da forma que eu julgar melhor, em qualquer parte do trabalho.
+Cabe ao cliente tomar a iniciativa de me dizer o que não quer, de forma específica e por escrito, antes do início do projeto. Por exemplo: “não use IA para gerar tal elemento” ou “não use IA para gerar referências”. Cada restrição vale só para o que foi dito.
+Uma restrição pedida depois do início é tratada como mudança de requisitos (cláusula 8) e pode mudar o valor e o prazo.
+Ao aceitar estes termos, o cliente declara estar ciente de que esses métodos podem ser usados no projeto.
+O uso de um método permitido por estes termos ou pela proposta não é, por si só, motivo para reduzir o valor combinado nem para recusar o pagamento. O que conta é se a entrega cumpre o escopo e os requisitos acordados.
+
+03. PRECIFICAÇÃO
+O valor é definido pelo escopo, pela complexidade, pela qualidade esperada, pelos requisitos técnicos, pelos direitos de uso e pela responsabilidade envolvida no projeto.
+Salvo quando a contratação for expressamente por hora, o preço não depende do tempo de execução, da quantidade de trabalho manual nem do custo das ferramentas usadas.
+Terminar o projeto antes do prazo não reduz o valor combinado.
+
+04. PAGAMENTOS
+A forma de pagamento é combinada com o cliente na proposta, entre estas três:
+  - 100% adiantado, antes do início da produção;
+  - 50% antes do início da produção e 50% antes da entrega dos arquivos finais;
+  - por tarefa: o projeto é dividido em tarefas, e cada uma é paga separadamente, como combinado na proposta.
+Comissões pequenas podem exigir pagamento 100% adiantado.
+O valor, a moeda, o meio de pagamento, as taxas (e quem as paga) e as datas são definidos antes do início.
+Pagamento em Robux só é aceito quando combinado especificamente e feito pelos meios que o Roblox permite.
+
+05. RESPONSABILIDADE FINANCEIRA
+Antes do início, o cliente informa qual pessoa ou empresa é responsável pelo pagamento.
+Quando a contratação envolver intermediários, equipes, sócios ou investidores, a responsabilidade de cada um pelo pagamento precisa ser definida por escrito.
+Desentendimentos internos ou mudanças no orçamento do cliente não alteram, sozinhos, os compromissos assumidos por quem é responsável pelo pagamento.
+Se o cliente for menor de 18 anos, a contratação precisa da autorização do seu responsável legal.
+
+06. PRAZOS
+Os prazos são definidos antes do início da produção, de acordo com a disponibilidade das partes e a complexidade do projeto.
+Atrasos no envio de referências, pagamentos, aprovações ou informações necessárias podem ajustar o cronograma na mesma proporção; o cliente é avisado de cada ajuste.
+Imprevistos são comunicados assim que identificados.
+
+07. ATUALIZAÇÕES E REUNIÕES
+Por padrão, envio atualizações do andamento do projeto a cada 2 dias.
+Se o cliente quiser outra frequência (todo dia ou outro intervalo), precisa combinar isso comigo antes.
+Participação em chamadas, reuniões e encontros parecidos precisa ser combinada comigo antes do início do projeto.
+Reuniões de alinhamento durante a semana precisam ser marcadas comigo com antecedência.
+
+08. ALTERAÇÕES E REVISÕES
+Salvo acordo diferente, cada projeto inclui duas rodadas de revisão dentro do escopo contratado. Uma rodada é um conjunto de ajustes pedidos de uma vez, sobre a mesma versão.
+Corrigir erros, ou pontos que não atendem aos requisitos combinados, não conta como rodada de revisão.
+Mudar a direção artística, incluir elementos novos ou alterar requisitos pode exigir um orçamento complementar e um novo prazo.
+Nenhum valor extra é cobrado sem aviso e aprovação prévia do cliente.
+
+09. APROVAÇÃO E ENTREGA
+Durante o projeto, posso enviar imagens, vídeos, demonstrações ou versões de avaliação para o cliente acompanhar o andamento.
+Se algo não estiver de acordo com o escopo contratado, o cliente deve avisar.
+A aprovação de cada etapa é registrada por escrito. Aprovar uma etapa não impede a correção de defeitos encontrados depois.
+Os arquivos finais são entregues depois da confirmação do pagamento completo, salvo acordo diferente.
+Materiais de avaliação não podem ser usados comercialmente, como em um jogo publicado, sem autorização.
+
+10. CANCELAMENTO E REEMBOLSOS
+O cliente pode cancelar o projeto a qualquer momento.
+Até passar a metade (50%) do prazo de conclusão informado na proposta, contado do início da produção, o reembolso considera a etapa em que o projeto está, o trabalho já feito e os custos já autorizados; os valores de etapas que ainda não foram feitas são avaliados para reembolso.
+Depois de passada a metade desse prazo, o cliente ainda pode cancelar, mas não tem mais direito a reembolso.
+Se o cancelamento for de minha responsabilidade, devolvo os valores correspondentes ao trabalho não realizado, em qualquer momento.
+Esta política não limita os direitos de arrependimento, de reembolso ou outras garantias previstas em lei.
+
+11. PROPRIEDADE INTELECTUAL E EXCLUSIVIDADE
+Depois do pagamento completo, o cliente recebe os direitos de uso dos materiais entregues, conforme a proposta.
+Assets originais feitos exclusivamente para um cliente não são revendidos nem reaproveitados em outros projetos sem autorização expressa dele.
+Continuam sendo meus: ferramentas e sistemas próprios, códigos que já existiam, bancos de conhecimento, agentes de inteligência artificial, métodos de produção e processos reutilizáveis. Contratar um serviço não inclui a compra das tecnologias usadas para produzi-lo.
+Componentes de terceiros continuam sujeitos às suas próprias licenças.
+Qualquer cessão de direitos patrimoniais é feita expressamente e por escrito, dentro dos direitos que a lei permite transferir.
+
+12. ARQUIVOS DE PRODUÇÃO
+A entrega inclui os arquivos e formatos definidos na proposta.
+Não estão incluídos automaticamente: arquivos intermediários, históricos de desenvolvimento, sistemas internos, bancos de dados, prompts, bibliotecas próprias e outros recursos usados durante a produção.
+Arquivos-fonte adicionais podem ser negociados antes do início.
+
+13. SUPORTE PÓS-ENTREGA
+Salvo acordo diferente, ofereço suporte técnico por 15 dias depois da entrega, para corrigir problemas ligados ao escopo original.
+Funcionalidades novas, alterações pedidas depois, modificações feitas por terceiros e incompatibilidades causadas por atualizações externas (do Roblox, de plugins ou de outros programas) podem exigir uma nova contratação.
+Este prazo não limita as garantias previstas em lei.
+
+14. CONFIDENCIALIDADE
+Informações confidenciais, documentos internos e materiais protegidos por acordo de confidencialidade (NDA) são tratados conforme o que foi combinado entre as partes.
+O uso de serviços externos de inteligência artificial com materiais confidenciais respeita as autorizações e restrições combinadas.
+Projetos protegidos por NDA não são divulgados sem autorização.
+
+15. PORTFÓLIO
+Posso publicar no meu portfólio imagens, vídeos e demonstrações de todos os trabalhos que faço.
+Se o cliente não quiser que um trabalho seja publicado, precisa dizer isso de forma explícita e por escrito. Nesse caso, combinamos um prazo, e depois dele a publicação fica liberada.
+Projetos protegidos por acordo de confidencialidade seguem o que esse acordo determinar (cláusula 14).
+
+16. INADIMPLÊNCIA
+Se um pagamento atrasar, as próximas etapas, as entregas pendentes e os serviços adicionais podem ser suspensos, com aviso ao cliente e respeitando a lei.
+A suspensão não autoriza apagar, alterar ou sabotar materiais e projetos já entregues.
+Valores em aberto podem ser cobrados de forma extrajudicial ou judicial, pelos meios legais disponíveis.
+
+17. COMUNICAÇÃO E REGISTROS
+Propostas, aprovações, mudanças de escopo, compromissos financeiros e outras decisões importantes devem ser registrados por escrito.
+Conversas comerciais, documentos, comprovantes e registros de entrega podem ser guardados para acompanhar o contrato e exercer direitos, respeitando a privacidade das partes.
+
+18. RESOLUÇÃO DE CONFLITOS
+Divergências devem ser resolvidas, de preferência, por conversa direta e de boa-fé.
+Se não for possível chegar a um acordo, podem ser usados os meios legais cabíveis, conforme a legislação e a jurisdição aplicáveis.
+
+19. ACEITAÇÃO DOS TERMOS
+Antes do início da produção, o cliente confirma expressamente, por escrito, que concorda com estes termos e com a proposta do projeto. Isso pode ser feito pelo botão Concordo, no fim desta página, que prepara um e-mail de aceite com a identificação do cliente, a versão aceita e a data.
+As partes reconhecem esse e-mail, e as demais confirmações por escrito, como meio válido de manifestar a concordância com estes termos.
+Condições específicas combinadas por escrito valem mais do que estes termos gerais, quando forem diferentes.
+Mudanças futuras nestes termos não alteram contratos já fechados sem a concordância das duas partes: cada projeto segue a versão aceita no início dele. A versão e a data estão no topo desta página.
+Nada nestes termos exclui direitos obrigatórios garantidos pela lei.
+Estes termos também estão disponíveis em inglês. Se as duas versões forem diferentes, vale a versão em português.

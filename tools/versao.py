@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Carimba o endereço do CSS, dos scripts e do ícone nas páginas (index.html e admin/index.html) com um código que muda quando o
+# Carimba o endereço do CSS, dos scripts e do ícone nas páginas (index.html, admin/index.html e termos/index.html) com um código que muda quando o
 # arquivo muda: css/site.css?v=1a2b3c4d. Sem o carimbo, o navegador de quem já visitou o site guarda o CSS e os scripts
 # antigos por até 10 minutos depois de uma publicação e mostra a página nova com o visual velho (ou tudo velho).
 # Com ele, basta recarregar a página (F5) para ver a versão publicada.
@@ -9,7 +9,7 @@
 import hashlib, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAGES = ['index.html', 'admin/index.html']
+PAGES = ['index.html', 'admin/index.html', 'termos/index.html']
 ASSET = re.compile(r'((?:href|src)=")((?:\.\./)?(?:css/|js/)?[\w./-]+\.(?:css|js))(?:\?v=[0-9a-f]+)?(")')
 # o ícone do site (a aba do navegador): o painel troca os três arquivos e carimba os endereços do mesmo jeito (admin.js)
 ICON = re.compile(r'(href=")((?:\.\.)?/img/(?:favicon\.svg|favicon-32\.png|apple-touch-icon\.png))(?:\?v=[0-9a-f]+)?(")')

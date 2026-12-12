@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- TERMOS DE PRESTAÇÃO DE SERVIÇOS: uma página à parte, séria, com cara de contrato (sem efeitos).
+       FEITA POR tools/termos.py, a partir de tools/termos.json: não mude à mão, mude o texto lá e rode o script.
+       Os dois idiomas ficam lado a lado, cláusula por cláusula (<div lang="en"> e <div lang="pt-BR">), e o css/termos.css
+       mostra só o da vez (o mesmo botão EN/PT e a mesma escolha guardada do site, js/i18n.js). Cada cláusula tem o
+       número como endereço: henriquerocha.dev.br/termos/#7 abre direto na 7. No fim, o botão Concordo (js/termos.js).
+       Segurança: só arquivos deste site, nenhum script de fora, nada de estilo no próprio HTML; o formulário não é
+       enviado a lugar nenhum (form-action none): o botão só abre o e-mail da própria pessoa. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title data-pt="Termos de Prestação de Serviços — Henrique Rocha (kenish38)">Terms of Service — Henrique Rocha (kenish38)</title>
+  <meta name="description" content="How Henrique Rocha (kenish38) works on commissions and projects: use of AI in production, pricing, payments, revisions, delivery and rights." data-pt-content="Como Henrique Rocha (kenish38) trabalha em comissões e projetos: uso de IA na produção, preço, pagamentos, revisões, entrega e direitos.">
+  <meta name="author" content="Henrique Rocha">
+  <meta name="theme-color" content="#141414">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://henriquerocha.dev.br/termos/">
+  <!-- a prévia do link (Discord, WhatsApp): nos dois idiomas, porque quem recebe o link pode ser daqui ou de fora -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Henrique Rocha">
+  <meta property="og:title" content="Termos de Serviço / Terms of Service — Henrique Rocha (kenish38)">
+  <meta property="og:description" content="Como eu trabalho: uso de IA, preço, pagamentos, revisões e direitos. How I work: AI use, pricing, payments, revisions and rights.">
+  <meta property="og:url" content="https://henriquerocha.dev.br/termos/">
+  <meta property="og:image" content="https://henriquerocha.dev.br/img/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="pt_BR">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg?v=e27b727f">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=43eb8344">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=7cc9348f">
+  <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/termos.css?v=fe533f68">
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="/">
+      <span class="brand__name">Henrique Rocha</span>
+      <span class="brand__role" data-pt="Voltar ao portfólio">Back to the portfolio</span>
+    </a>
+    <div class="lang" role="group" aria-label="Language" data-pt-aria-label="Idioma">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="pt" aria-pressed="false">PT</button>
+    </div>
+  </header>
+
+  <main class="terms">
+    <header class="terms__head">
+      <h1 class="terms__title" data-pt="Termos de Prestação de Serviços">Terms of Service</h1>
+      <p class="terms__by" data-pt="Henrique Rocha (kenish38), desenvolvimento e produção digital">Henrique Rocha (kenish38), development and digital production</p>
+      <div class="terms__meta">
+        <p class="terms__version"><span data-pt="Versão 1.0, em vigor desde">Version 1.0, in effect since</span> <time datetime="2026-12-12" data-pt="12 de dezembro de 2026">December 12, 2026</time></p>
+        <!-- aparece com JavaScript (js/termos.js): abre a janela de imprimir do navegador, onde dá para salvar em PDF -->
+        <button type="button" class="terms__print" hidden data-pt="Imprimir ou salvar em PDF">Print or save as PDF</button>
+      </div>
+    </header>
+
+    <section class="terms__intro" aria-label="Introduction" data-pt-aria-label="Introdução">
+      <div lang="en">
+        <p>These terms apply to every service I provide: commissions, projects and custom work. They exist so that, before hiring me, the client knows how I work, what the price covers and what happens in each situation. If anything is unclear, ask before closing the deal.</p>
+        <p class="terms__deflead">In these terms:</p>
+        <dl class="terms__defs">
+          <div><dt>Client</dt><dd>the person or company that hires the service.</dd></div>
+          <div><dt>Proposal</dt><dd>the quote for each project, with its scope, price, deadline and delivery formats, accepted by both parties.</dd></div>
+          <div><dt>In writing</dt><dd>recorded in text that both parties can look up later, such as Discord messages, emails or documents.</dd></div>
+        </dl>
+      </div>
+      <div lang="pt-BR">
+        <p>Estes termos valem para todos os serviços que eu presto: comissões, projetos e trabalhos sob encomenda. Eles existem para que o cliente saiba, antes de contratar, como eu trabalho, o que o preço cobre e o que acontece em cada situação. Se algo não estiver claro, pergunte antes de fechar.</p>
+        <p class="terms__deflead">Nestes termos:</p>
+        <dl class="terms__defs">
+          <div><dt>Cliente</dt><dd>a pessoa ou empresa que contrata o serviço.</dd></div>
+          <div><dt>Proposta</dt><dd>o orçamento de cada projeto, com escopo, valor, prazo e formatos de entrega, aceito pelas duas partes.</dd></div>
+          <div><dt>Por escrito</dt><dd>registrado em texto que as duas partes possam consultar depois, como mensagens no Discord, e-mails ou documentos.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- o resumo: o que mais dá problema, em seis linhas, com o número da cláusula de cada uma -->
+    <section class="terms__sum" aria-labelledby="resumo">
+      <h2 class="terms__sumtitle" id="resumo" data-pt="Em resumo">In short</h2>
+      <div lang="en">
+        <ul>
+          <li>I may use artificial intelligence, automation and my own tools at any stage of production, with full freedom, unless the client states in writing, before the project starts, what they don&#x27;t want (<a href="#2">clause&nbsp;2</a>).</li>
+          <li>The price is for the agreed result, not for the hours spent or the tools used (<a href="#3">clause&nbsp;3</a>).</li>
+          <li>Payment is agreed in the proposal: 100% upfront, 50% + 50%, or per task (<a href="#4">clause&nbsp;4</a>).</li>
+          <li>Progress updates every 2 days; calls and meetings only if agreed beforehand (<a href="#7">clause&nbsp;7</a>).</li>
+          <li>Two rounds of revisions are included; changes to the scope are quoted separately (<a href="#8">clause&nbsp;8</a>).</li>
+          <li>Final files are sent after full payment (<a href="#9">clause&nbsp;9</a>).</li>
+          <li>After half of the project&#x27;s time has passed, the client can still cancel, but without a refund (<a href="#10">clause&nbsp;10</a>).</li>
+          <li>15 days of support after delivery, for issues within the original scope (<a href="#13">clause&nbsp;13</a>).</li>
+          <li>I may show all work in my portfolio unless the client asks in writing that I don&#x27;t; then we agree on a period (<a href="#15">clause&nbsp;15</a>).</li>
+        </ul>
+        <p class="terms__sumnote">This summary makes the terms easier to read, but it does not replace the clauses below.</p>
+      </div>
+      <div lang="pt-BR">
+        <ul>
+          <li>Posso usar inteligência artificial, automações e ferramentas próprias em qualquer etapa da produção, com liberdade total, a menos que o cliente diga por escrito, antes do início, o que não quer (<a href="#2">cláusula&nbsp;2</a>).</li>
+          <li>O preço é pelo resultado combinado, não pelas horas gastas nem pelas ferramentas usadas (<a href="#3">cláusula&nbsp;3</a>).</li>
+          <li>O pagamento é combinado na proposta: 100% adiantado, 50% + 50% ou por tarefa (<a href="#4">cláusula&nbsp;4</a>).</li>
+          <li>Atualizações do andamento a cada 2 dias; chamadas e reuniões só se combinadas antes (<a href="#7">cláusula&nbsp;7</a>).</li>
+          <li>Duas rodadas de revisão estão incluídas; mudanças de escopo são orçadas à parte (<a href="#8">cláusula&nbsp;8</a>).</li>
+          <li>Os arquivos finais são enviados depois do pagamento completo (<a href="#9">cláusula&nbsp;9</a>).</li>
+          <li>Depois de passada a metade do prazo do projeto, o cliente ainda pode cancelar, mas sem reembolso (<a href="#10">cláusula&nbsp;10</a>).</li>
+          <li>15 dias de suporte depois da entrega, para problemas do escopo original (<a href="#13">cláusula&nbsp;13</a>).</li>
+          <li>Posso mostrar todos os trabalhos no meu portfólio, a menos que o cliente peça por escrito que não; aí combinamos um prazo (<a href="#15">cláusula&nbsp;15</a>).</li>
+        </ul>
+        <p class="terms__sumnote">O resumo ajuda na leitura, mas não substitui as cláusulas abaixo.</p>
+      </div>
+    </section>
+
+    <nav class="terms__toc" aria-labelledby="indice">
+      <h2 class="terms__toctitle" id="indice" data-pt="Cláusulas">Clauses</h2>
+      <ol>
+        <li><a href="#1"><span class="terms__n">01</span> <span data-pt="Serviços">Services</span></a></li>
+        <li><a href="#2"><span class="terms__n">02</span> <span data-pt="Metodologia de produção e inteligência artificial">Production methods and artificial intelligence</span></a></li>
+        <li><a href="#3"><span class="terms__n">03</span> <span data-pt="Precificação">Pricing</span></a></li>
+        <li><a href="#4"><span class="terms__n">04</span> <span data-pt="Pagamentos">Payments</span></a></li>
+        <li><a href="#5"><span class="terms__n">05</span> <span data-pt="Responsabilidade financeira">Financial responsibility</span></a></li>
+        <li><a href="#6"><span class="terms__n">06</span> <span data-pt="Prazos">Deadlines</span></a></li>
+        <li><a href="#7"><span class="terms__n">07</span> <span data-pt="Atualizações e reuniões">Progress updates and meetings</span></a></li>
+        <li><a href="#8"><span class="terms__n">08</span> <span data-pt="Alterações e revisões">Changes and revisions</span></a></li>
+        <li><a href="#9"><span class="terms__n">09</span> <span data-pt="Aprovação e entrega">Approval and delivery</span></a></li>
+        <li><a href="#10"><span class="terms__n">10</span> <span data-pt="Cancelamento e reembolsos">Cancellation and refunds</span></a></li>
+        <li><a href="#11"><span class="terms__n">11</span> <span data-pt="Propriedade intelectual e exclusividade">Intellectual property and exclusivity</span></a></li>
+        <li><a href="#12"><span class="terms__n">12</span> <span data-pt="Arquivos de produção">Production files</span></a></li>
+        <li><a href="#13"><span class="terms__n">13</span> <span data-pt="Suporte pós-entrega">Post-delivery support</span></a></li>
+        <li><a href="#14"><span class="terms__n">14</span> <span data-pt="Confidencialidade">Confidentiality</span></a></li>
+        <li><a href="#15"><span class="terms__n">15</span> <span data-pt="Portfólio">Portfolio</span></a></li>
+        <li><a href="#16"><span class="terms__n">16</span> <span data-pt="Inadimplência">Late payment</span></a></li>
+        <li><a href="#17"><span class="terms__n">17</span> <span data-pt="Comunicação e registros">Communication and records</span></a></li>
+        <li><a href="#18"><span class="terms__n">18</span> <span data-pt="Resolução de conflitos">Dispute resolution</span></a></li>
+        <li><a href="#19"><span class="terms__n">19</span> <span data-pt="Aceitação dos termos">Acceptance of terms</span></a></li>
+      </ol>
+    </nav>
+
+    <div class="terms__body">
+      <section class="clause" id="1" aria-labelledby="c1">
+        <a class="clause__n" href="#1" aria-hidden="true" tabindex="-1">01</a>
+        <h2 class="clause__title" id="c1"><span class="visually-hidden">1. </span><span data-pt="Serviços">Services</span></h2>
+        <div class="clause__text" lang="en">
+          <p>I offer 3D modeling, environment art, map building, game development, programming, visual effects, texturing, automation and other digital production services.</p>
+          <p>Each project&#x27;s scope, technical requirements, price, deadline and delivery formats are set in the proposal, before work starts.</p>
+        </div>
+        <div class="clause__text" lang="pt-BR">
+          <p>Ofereço modelagem 3D, environment art, construção de mapas, desenvolvimento de jogos, programação, efeitos visuais, texturização, automação e outras soluções de produção digital.</p>
+          <p>O escopo, os requisitos técnicos, o valor, o prazo e os formatos de entrega de cada projeto são definidos na proposta, antes do início.</p>
+        </div>
+      </section>
+      <section class="clause" id="2" aria-labelledby="c2">
+        <a class="clause__n" href="#2" aria-hidden="true" tabindex="-1">02</a>
+        <h2 class="clause__title" id="c2"><span class="visually-hidden">2. </span><span data-pt="Metodologia de produção e inteligência artificial">Production methods and artificial intelligence</span></h2>
+        <div class="clause__text" lang="en">
+          <p>My production process may use, at any stage, traditional tools, my own systems, artificial intelligence, autonomous agents, automation, assisted generation and procedural techniques. These technologies are part of my professional workflow.</p>
+          <p>All work is done under my direction: I define, review and approve every delivery before it reaches the client.</p>
+          <p>If the client does not state any restrictions before the project starts, I have full freedom to use artificial intelligence and the other tools as I see fit, in any part of the work.</p>
+          <p>It is up to the client to take the initiative to tell me what they do not want, specifically and in writing, before the project starts. For example: “don&#x27;t use AI to generate this element” or “don&#x27;t use AI to generate references”. Each restriction applies only to what was stated.</p>
+          <p>A restriction requested after the start is treated as a change in requirements (<a href="#8">clause&nbsp;8</a>) and may change the price and the deadline.</p>
+          <p>By accepting these terms, the client acknowledges that these methods may be used in the project.</p>
+          <p>Using a method allowed by these terms or by the proposal is not, by itself, a reason to reduce the agreed price or to refuse payment. What matters is whether the delivery meets the agreed scope and requirements.</p>
+        </div>
+        <div class="clause__text" lang="pt-BR">
+          <p>Meu processo de produção pode usar, em qualquer etapa, ferramentas tradicionais, sistemas próprios, inteligência artificial, agentes autônomos, automações, geração assistida e técnicas procedurais. Essas tecnologias fazem parte do meu fluxo de trabalho profissional.</p>
+          <p>Todo o trabalho é feito sob a minha direção: sou eu quem define, revisa e aprova cada entrega antes de ela chegar ao cliente.</p>
+          <p>Se o cliente não informar restrições antes do início do projeto, tenho liberdade total para usar inteligência artificial e as outras ferramentas da forma que eu julgar melhor, em qualquer parte do trabalho.</p>
+          <p>Cabe ao cliente tomar a iniciativa de me dizer o que não quer, de forma específica e por escrito, antes do início do projeto. Por exemplo: “não use IA para gerar tal elemento” ou “não use IA para gerar referências”. Cada restrição vale só para o que foi dito.</p>
+          <p>Uma restrição pedida depois do início é tratada como mudança de requisitos (<a href="#8">cláusula&nbsp;8</a>) e pode mudar o valor e o prazo.</p>
+          <p>Ao aceitar estes termos, o cliente declara estar ciente de que esses métodos podem ser usados no projeto.</p>
+          <p>O uso de um método permitido por estes termos ou pela proposta não é, por si só, motivo para reduzir o valor combinado nem para recusar o pagamento. O que conta é se a entrega cumpre o escopo e os requisitos acordados.</p>
+        </div>
+      </section>
+      <section class="clause" id="3" aria-labelledby="c3">
+        <a class="clause__n" href="#3" aria-hidden="true" tabindex="-1">03</a>
+        <h2 class="clause__title" id="c3"><span class="visually-hidden">3. </span><span data-pt="Precificação">Pricing</span></h2>
+        <div class="clause__text" lang="en">
+          <p>The price is based on the project&#x27;s scope, complexity, expected quality, technical requirements, usage rights and the responsibility involved.</p>
+          <p>Unless the work is expressly hired by the hour, the price does not depend on how long the work takes, how much of it is done by hand or what the tools cost.</p>
+          <p>Finishing the project early does not reduce the agreed price.</p>
+        </div>
+        <div class="clause__text" lang="pt-BR">
+          <p>O valor é definido pelo escopo, pela complexidade, pela qualidade esperada, pelos requisitos técnicos, pelos direitos de uso e pela responsabilidade envolvida no projeto.</p>
+          <p>Salvo quando a contratação for expressamente por hora, o preço não depende do tempo de execução, da quantidade de trabalho manual nem do custo das ferramentas usadas.</p>
+          <p>Terminar o projeto antes do prazo não reduz o valor combinado.</p>
+        </div>
+      </section>
+      <section class="clause" id="4" aria-labelledby="c4">
+        <a class="clause__n" href="#4" aria-hidden="true" tabindex="-1">04</a>
+        <h2 class="clause__title" id="c4"><span class="visually-hidden">4. </span><span data-pt="Pagamentos">Payments</span></h2>
+        <div class="clause__text" lang="en">
+          <p>The payment method is agreed with the client in the proposal, as one of these three:</p>
+          <ul>
+            <li>100% upfront, before production starts;</li>
+            <li>50% before production starts and 50% before the final files are delivered;</li>
+            <li>per task: the project is split into tasks, and each task is paid separately, as agreed in the proposal.</li>
+          </ul>
+          <p>Small commissions may require 100% upfront payment.</p>
+          <p>The amount, currency, payment method, fees (and who pays them) and due dates are set before work starts.</p>
+          <p>Payment in Robux is only accepted when specifically agreed and made through the means Roblox allows.</p>
+        </div>
+        <div class="clause__text" lang="pt-BR">
+          <p>A forma de pagamento é combinada com o cliente na proposta, entre estas três:</p>
+          <ul>
+            <li>100% adiantado, antes do início da produção;</li>
+            <li>50% antes do início da produção e 50% antes da entrega dos arquivos finais;</li>
+            <li>por tarefa: o projeto é dividido em tarefas, e cada uma é paga separadamente, como combinado na proposta.</li>
+          </ul>
+          <p>Comissões pequenas podem exigir pagamento 100% adiantado.</p>
+          <p>O valor, a moeda, o meio de pagamento, as taxas (e quem as paga) e as datas são definidos antes do início.</p>
+          <p>Pagamento em Robux só é aceito quando combinado especificamente e feito pelos meios que o Roblox permite.</p>
+        </div>
+      </section>
+      <section class="clause" id="5" aria-labelledby="c5">
+        <a class="clause__n" href="#5" aria-hidden="true" tabindex="-1">05</a>
+        <h2 class="clause__title" id="c5"><span class="visually-hidden">5. </span><span data-pt="Responsabilidade financeira">Financial responsibility</span></h2>
+        <div class="clause__text" lang="en">
+          <p>Before work starts, the client states which person or company is responsible for payment.</p>
+          <p>When the deal involves intermediaries, teams, partners or investors, each one&#x27;s responsibility for payment must be set in writing.</p>
+          <p>Internal disagreements or changes in the client&#x27;s budget do not, on their own, change the commitments made by whoever is responsible for payment.</p>
+          <p>If the client is under 18, the agreement requires their legal guardian&#x27;s permission.</p>
+        </div>
+        <div class="clause__text" lang="pt-BR">
+          <p>Antes do início, o cliente informa qual pessoa ou empresa é responsável pelo pagamento.</p>
+          <p>Quando a contratação envolver intermediários, equipes, sócios ou investidores, a responsabilidade de cada um pelo pagamento precisa ser definida por escrito.</p>
+          <p>Desentendimentos internos ou mudanças no orçamento do cliente não alteram, sozinhos, os compromissos assumidos por quem é responsável pelo pagamento.</p>
+          <p>Se o cliente for menor de 18 anos, a contratação precisa da autorização do seu responsável legal.</p>
+        </div>
+      </section>
+      <section class="clause" id="6" aria-labelledby="c6">
+        <a class="clause__n" href="#6" aria-hidden="true" tabindex="-1">06</a>
+        <h2 class="clause__title" id="c6"><span class="visually-hidden">6. </span><span data-pt="Prazos">Deadlines</span></h2>
+        <div class="clause__text" lang="en">
+          <p>Deadlines are set before production starts, based on both parties&#x27; availability and the project&#x27;s complexity.</p>
+          <p>Delays in sending references, payments, approvals or required information may push the schedule back by a proportional amount; the client is told about each adjustment.</p>
+          <p>Unexpected issues are reported as soon as they are found.</p>
+        </div>
+        <div class="clause__text" lang="pt-BR">
+          <p>Os prazos são definidos antes do início da produção, de acordo com a disponibilidade das partes e a complexidade do projeto.</p>
+          <p>Atrasos no envio de referências, pagamentos, aprovações ou informações necessárias podem ajustar o cronograma na mesma proporção; o cliente é avisado de cada ajuste.</p>
+          <p>Imprevistos são comunicados assim que identificados.</p>
+        </div>
+      </section>
+      <section class="clause" id="7" aria-labelledby="c7">
+        <a class="clause__n" href="#7" aria-hidden="true" tabindex="-1">07</a>
+        <h2 class="clause__title" id="c7"><span class="visually-hidden">7. </span><span data-pt="Atualizações e reuniões">Progress updates and meetings</span></h2>
+        <div class="clause__text" lang="en">
+          <p>By default, I send progress updates every 2 days.</p>
+          <p>If the client wants a different frequency (daily or another interval), they must agree it with me beforehand.</p>
+          <p>Taking part in calls, meetings and similar sessions must be agreed with me before the project starts.</p>
+          <p>Alignment meetings during the week must be scheduled with me in advance.</p>
+        </div>
+        <div class="clause__text" lang="pt-BR">
+          <p>Por padrão, envio atualizações do andamento do projeto a cada 2 dias.</p>
+          <p>Se o cliente quiser outra frequência (todo dia ou outro intervalo), precisa combinar isso comigo antes.</p>
+          <p>Participação em chamadas, reuniões e encontros parecidos precisa ser combinada comigo antes do início do projeto.</p>
+          <p>Reuniões de alinhamento durante a semana precisam ser marcadas comigo com antecedência.</p>
+        </div>
+      </section>
+      <section class="clause" id="8" aria-labelledby="c8">
+        <a class="clause__n" href="#8" aria-hidden="true" tabindex="-1">08</a>
+        <h2 class="clause__title" id="c8"><span class="visually-hidden">8. </span><span data-pt="Alterações e revisões">Changes and revisions</span></h2>
+        <div class="clause__text" lang="en">
+          <p>Unless agreed otherwise, each project includes two rounds of revisions within the hired scope. A round is a set of changes requested at once, on the same version.</p>
+          <p>Fixing errors, or anything that does not meet the agreed requirements, does not count as a revision round.</p>
+          <p>Changing the art direction, adding new elements or changing requirements may require an additional quote and a new deadline.</p>
+          <p>No extra cost is charged without notice and the client&#x27;s prior approval.</p>
+        </div>
+        <div class="clause__text" lang="pt-BR">
+          <p>Salvo acordo diferente, cada projeto inclui duas rodadas de revisão dentro do escopo contratado. Uma rodada é um conjunto de ajustes pedidos de uma vez, sobre a mesma versão.</p>
+          <p>Corrigir erros, ou pontos que não atendem aos requisitos combinados, não conta como rodada de revisão.</p>
+          <p>Mudar a direção artística, incluir elementos novos ou alterar requisitos pode exigir um orçamento complementar e um novo prazo.</p>
+          <p>Nenhum valor extra é cobrado sem aviso e aprovação prévia do cliente.</p>
+        </div>
+      </section>
+      <section class="clause" id="9" aria-labelledby="c9">
+        <a class="clause__n" href="#9" aria-hidden="true" tabindex="-1">09</a>
+        <h2 class="clause__title" id="c9"><span class="visually-hidden">9. </span><span data-pt="Aprovação e entrega">Approval and delivery</span></h2>
+        <div class="clause__text" lang="en">
+          <p>During the project, I may send images, videos, demos or preview versions so the client can follow the progress.</p>
+          <p>If something does not match the hired scope, the client should say so.</p>
+          <p>The approval of each stage is recorded in writing. Approving a stage does not prevent defects found later from being fixed.</p>
+          <p>Final files are delivered after full payment is confirmed, unless agreed otherwise.</p>
+          <p>Preview materials may not be used commercially, such as in a published game, without permission.</p>
+        </div>
+        <div class="clause__text" lang="pt-BR">
+          <p>Durante o projeto, posso enviar imagens, vídeos, demonstrações ou versões de avaliação para o cliente acompanhar o andamento.</p>
+          <p>Se algo não estiver de acordo com o escopo contratado, o cliente deve avisar.</p>
+          <p>A aprovação de cada etapa é registrada por escrito. Aprovar uma etapa não impede a correção de defeitos encontrados depois.</p>
+          <p>Os arquivos finais são entregues depois da confirmação do pagamento completo, salvo acordo diferente.</p>
+          <p>Materiais de avaliação não podem ser usados comercialmente, como em um jogo publicado, sem autorização.</p>
+        </div>
+      </section>
+      <section class="clause" id="10" aria-labelledby="c10">
+        <a class="clause__n" href="#10" aria-hidden="true" tabindex="-1">10</a>
+        <h2 class="clause__title" id="c10"><span class="visually-hidden">10. </span><span data-pt="Cancelamento e reembolsos">Cancellation and refunds</span></h2>
+        <div class="clause__text" lang="en">
+          <p>The client may cancel the project at any time.</p>
+          <p>Until half (50%) of the completion time stated in the proposal has passed, counted from the start of production, a refund takes into account the stage the project is in, the work already done and any costs already authorized; amounts for stages not yet carried out are assessed for a refund.</p>
+          <p>Once half of that time has passed, the client may still cancel, but is no longer entitled to a refund.</p>
+          <p>If the cancellation is my responsibility, I refund the amounts for the work not done, at any point.</p>
+          <p>This policy does not limit withdrawal or refund rights, or any other protection provided by law.</p>
+        </div>
+        <div class="clause__text" lang="pt-BR">
+          <p>O cliente pode cancelar o projeto a qualquer momento.</p>
+          <p>Até passar a metade (50%) do prazo de conclusão informado na proposta, contado do início da produção, o reembolso considera a etapa em que o projeto está, o trabalho já feito e os custos já autorizados; os valores de etapas que ainda não foram feitas são avaliados para reembolso.</p>
+          <p>Depois de passada a metade desse prazo, o cliente ainda pode cancelar, mas não tem mais direito a reembolso.</p>
+          <p>Se o cancelamento for de minha responsabilidade, devolvo os valores correspondentes ao trabalho não realizado, em qualquer momento.</p>
+          <p>Esta política não limita os direitos de arrependimento, de reembolso ou outras garantias previstas em lei.</p>
+        </div>
+      </section>
+      <section class="clause" id="11" aria-labelledby="c11">
+        <a class="clause__n" href="#11" aria-hidden="true" tabindex="-1">11</a>
+        <h2 class="clause__title" id="c11"><span class="visually-hidden">11. </span><span data-pt="Propriedade intelectual e exclusividade">Intellectual property and exclusivity</span></h2>
+        <div class="clause__text" lang="en">
+          <p>After full payment, the client receives the usage rights to the delivered materials, as set in the proposal.</p>
+          <p>Original assets made exclusively for one client are not resold or reused in other projects without that client&#x27;s express permission.</p>
+          <p>The following remain mine: my own tools and systems, pre-existing code, knowledge bases, artificial intelligence agents, production methods and reusable processes. Hiring a service does not include buying the technologies used to produce it.</p>
+          <p>Third-party components remain subject to their own licenses.</p>
+          <p>Any assignment of economic rights is made expressly and in writing, within the rights the law allows to be transferred.</p>
+        </div>
+        <div class="clause__text" lang="pt-BR">
+          <p>Depois do pagamento completo, o cliente recebe os direitos de uso dos materiais entregues, conforme a proposta.</p>
+          <p>Assets originais feitos exclusivamente para um cliente não são revendidos nem reaproveitados em outros projetos sem autorização expressa dele.</p>
+          <p>Continuam sendo meus: ferramentas e sistemas próprios, códigos que já existiam, bancos de conhecimento, agentes de inteligência artificial, métodos de produção e processos reutilizáveis. Contratar um serviço não inclui a compra das tecnologias usadas para produzi-lo.</p>
+          <p>Componentes de terceiros continuam sujeitos às suas próprias licenças.</p>
+          <p>Qualquer cessão de direitos patrimoniais é feita expressamente e por escrito, dentro dos direitos que a lei permite transferir.</p>
+        </div>
+      </section>
+      <section class="clause" id="12" aria-labelledby="c12">
+        <a class="clause__n" href="#12" aria-hidden="true" tabindex="-1">12</a>
+        <h2 class="clause__title" id="c12"><span class="visually-hidden">12. </span><span data-pt="Arquivos de produção">Production files</span></h2>
+        <div class="clause__text" lang="en">
+          <p>Delivery includes the files and formats set in the proposal.</p>
+          <p>Not automatically included: intermediate files, development history, internal systems, databases, prompts, my own libraries and other resources used during production.</p>
+          <p>Additional source files can be negotiated before work starts.</p>
+        </div>
+        <div class="clause__text" lang="pt-BR">
+          <p>A entrega inclui os arquivos e formatos definidos na proposta.</p>
+          <p>Não estão incluídos automaticamente: arquivos intermediários, históricos de desenvolvimento, sistemas internos, bancos de dados, prompts, bibliotecas próprias e outros recursos usados durante a produção.</p>
+          <p>Arquivos-fonte adicionais podem ser negociados antes do início.</p>
+        </div>
+      </section>
+      <section class="clause" id="13" aria-labelledby="c13">
+        <a class="clause__n" href="#13" aria-hidden="true" tabindex="-1">13</a>
+        <h2 class="clause__title" id="c13"><span class="visually-hidden">13. </span><span data-pt="Suporte pós-entrega">Post-delivery support</span></h2>
+        <div class="clause__text" lang="en">
+          <p>Unless agreed otherwise, I provide 15 days of technical support after delivery to fix issues related to the original scope.</p>
+          <p>New features, changes requested later, modifications made by third parties and incompatibilities caused by external updates (to Roblox, plugins or other software) may require a new contract.</p>
+          <p>This period does not limit any warranty provided by law.</p>
+        </div>
+        <div class="clause__text" lang="pt-BR">
+          <p>Salvo acordo diferente, ofereço suporte técnico por 15 dias depois da entrega, para corrigir problemas ligados ao escopo original.</p>
+          <p>Funcionalidades novas, alterações pedidas depois, modificações feitas por terceiros e incompatibilidades causadas por atualizações externas (do Roblox, de plugins ou de outros programas) podem exigir uma nova contratação.</p>
+          <p>Este prazo não limita as garantias previstas em lei.</p>
+        </div>
+      </section>
+      <section class="clause" id="14" aria-labelledby="c14">
+        <a class="clause__n" href="#14" aria-hidden="true" tabindex="-1">14</a>
+        <h2 class="clause__title" id="c14"><span class="visually-hidden">14. </span><span data-pt="Confidencialidade">Confidentiality</span></h2>
+        <div class="clause__text" lang="en">
+          <p>Confidential information, internal documents and materials covered by a non-disclosure agreement (NDA) are handled as agreed between the parties.</p>
+          <p>Any use of external artificial intelligence services with confidential materials follows the permissions and restrictions agreed upon.</p>
+          <p>Projects under an NDA are not disclosed without permission.</p>
+        </div>
+        <div class="clause__text" lang="pt-BR">
+          <p>Informações confidenciais, documentos internos e materiais protegidos por acordo de confidencialidade (NDA) são tratados conforme o que foi combinado entre as partes.</p>
+          <p>O uso de serviços externos de inteligência artificial com materiais confidenciais respeita as autorizações e restrições combinadas.</p>
+          <p>Projetos protegidos por NDA não são divulgados sem autorização.</p>
+        </div>
+      </section>
+      <section class="clause" id="15" aria-labelledby="c15">
+        <a class="clause__n" href="#15" aria-hidden="true" tabindex="-1">15</a>
+        <h2 class="clause__title" id="c15"><span class="visually-hidden">15. </span><span data-pt="Portfólio">Portfolio</span></h2>
+        <div class="clause__text" lang="en">
+          <p>I may publish images, videos and demos of all the work I do in my portfolio.</p>
+          <p>If the client does not want a piece of work published, they must say so explicitly and in writing. In that case, we agree on a period, after which publishing is allowed.</p>
+          <p>Projects under a non-disclosure agreement follow what that agreement sets (<a href="#14">clause&nbsp;14</a>).</p>
+        </div>
+        <div class="clause__text" lang="pt-BR">
+          <p>Posso publicar no meu portfólio imagens, vídeos e demonstrações de todos os trabalhos que faço.</p>
+          <p>Se o cliente não quiser que um trabalho seja publicado, precisa dizer isso de forma explícita e por escrito. Nesse caso, combinamos um prazo, e depois dele a publicação fica liberada.</p>
+          <p>Projetos protegidos por acordo de confidencialidade seguem o que esse acordo determinar (<a href="#14">cláusula&nbsp;14</a>).</p>
+        </div>
+      </section>
+      <section class="clause" id="16" aria-labelledby="c16">
+        <a class="clause__n" href="#16" aria-hidden="true" tabindex="-1">16</a>
+        <h2 class="clause__title" id="c16"><span class="visually-hidden">16. </span><span data-pt="Inadimplência">Late payment</span></h2>
+        <div class="clause__text" lang="en">
+          <p>If a payment is late, upcoming stages, pending deliveries and additional services may be suspended, with notice to the client and in accordance with the law.</p>
+          <p>A suspension never allows deleting, altering or sabotaging materials and projects already delivered.</p>
+          <p>Outstanding amounts may be collected out of court or in court, through the legal means available.</p>
+        </div>
+        <div class="clause__text" lang="pt-BR">
+          <p>Se um pagamento atrasar, as próximas etapas, as entregas pendentes e os serviços adicionais podem ser suspensos, com aviso ao cliente e respeitando a lei.</p>
+          <p>A suspensão não autoriza apagar, alterar ou sabotar materiais e projetos já entregues.</p>
+          <p>Valores em aberto podem ser cobrados de forma extrajudicial ou judicial, pelos meios legais disponíveis.</p>
+        </div>
+      </section>
+      <section class="clause" id="17" aria-labelledby="c17">
+        <a class="clause__n" href="#17" aria-hidden="true" tabindex="-1">17</a>
+        <h2 class="clause__title" id="c17"><span class="visually-hidden">17. </span><span data-pt="Comunicação e registros">Communication and records</span></h2>
+        <div class="clause__text" lang="en">
+          <p>Proposals, approvals, scope changes, financial commitments and other important decisions must be recorded in writing.</p>
+          <p>Business conversations, documents, receipts and delivery records may be kept to follow up on the agreement and exercise rights, respecting both parties&#x27; privacy.</p>
+        </div>
+        <div class="clause__text" lang="pt-BR">
+          <p>Propostas, aprovações, mudanças de escopo, compromissos financeiros e outras decisões importantes devem ser registrados por escrito.</p>
+          <p>Conversas comerciais, documentos, comprovantes e registros de entrega podem ser guardados para acompanhar o contrato e exercer direitos, respeitando a privacidade das partes.</p>
+        </div>
+      </section>
+      <section class="clause" id="18" aria-labelledby="c18">
+        <a class="clause__n" href="#18" aria-hidden="true" tabindex="-1">18</a>
+        <h2 class="clause__title" id="c18"><span class="visually-hidden">18. </span><span data-pt="Resolução de conflitos">Dispute resolution</span></h2>
+        <div class="clause__text" lang="en">
+          <p>Disagreements should preferably be resolved through direct, good-faith conversation.</p>
+          <p>If an agreement cannot be reached, the appropriate legal means may be used, under the applicable law and jurisdiction.</p>
+        </div>
+        <div class="clause__text" lang="pt-BR">
+          <p>Divergências devem ser resolvidas, de preferência, por conversa direta e de boa-fé.</p>
+          <p>Se não for possível chegar a um acordo, podem ser usados os meios legais cabíveis, conforme a legislação e a jurisdição aplicáveis.</p>
+        </div>
+      </section>
+      <section class="clause" id="19" aria-labelledby="c19">
+        <a class="clause__n" href="#19" aria-hidden="true" tabindex="-1">19</a>
+        <h2 class="clause__title" id="c19"><span class="visually-hidden">19. </span><span data-pt="Aceitação dos termos">Acceptance of terms</span></h2>
+        <div class="clause__text" lang="en">
+          <p>Before production starts, the client expressly confirms in writing that they agree to these terms and to the project&#x27;s proposal. This can be done with the I agree button at the end of this page, which prepares an acceptance email with the client&#x27;s identification, the accepted version and the date.</p>
+          <p>Both parties recognize that email, and any other written confirmation, as a valid way of expressing agreement to these terms.</p>
+          <p>Specific conditions agreed in writing take priority over these general terms where they differ.</p>
+          <p>Future changes to these terms do not alter agreements already made without both parties&#x27; consent: each project follows the version accepted when it started. The version and date are at the top of this page.</p>
+          <p>Nothing in these terms excludes mandatory rights guaranteed by law.</p>
+          <p>These terms are also available in Portuguese. If the two versions differ, the Portuguese version prevails.</p>
+        </div>
+        <div class="clause__text" lang="pt-BR">
+          <p>Antes do início da produção, o cliente confirma expressamente, por escrito, que concorda com estes termos e com a proposta do projeto. Isso pode ser feito pelo botão Concordo, no fim desta página, que prepara um e-mail de aceite com a identificação do cliente, a versão aceita e a data.</p>
+          <p>As partes reconhecem esse e-mail, e as demais confirmações por escrito, como meio válido de manifestar a concordância com estes termos.</p>
+          <p>Condições específicas combinadas por escrito valem mais do que estes termos gerais, quando forem diferentes.</p>
+          <p>Mudanças futuras nestes termos não alteram contratos já fechados sem a concordância das duas partes: cada projeto segue a versão aceita no início dele. A versão e a data estão no topo desta página.</p>
+          <p>Nada nestes termos exclui direitos obrigatórios garantidos pela lei.</p>
+          <p>Estes termos também estão disponíveis em inglês. Se as duas versões forem diferentes, vale a versão em português.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- CONCORDO: a pessoa preenche o nome e o usuário, e o botão abre o e-mail dela com a mensagem de aceite pronta,
+         endereçada ao dono, no idioma em que ela está lendo (js/termos.js). A mensagem leva a versão, a data e a hora,
+         o endereço da cópia permanente da versão (termos/<versao>/en.txt ou pt.txt) e a impressão digital SHA-256 dela
+         (os data-* do formulário, que o tools/termos.py calcula). O texto inteiro não cabe: o Chrome e o Edge do Windows
+         não abrem um link de e-mail com mais de 2.048 caracteres, e os termos têm mais de 15 mil. Nada é guardado nem
+         enviado pelo site: o e-mail sai da conta da própria pessoa, e ela fica com ele nos enviados. -->
+    <section class="agree" id="concordo" aria-labelledby="agree-title">
+      <h2 class="agree__title" id="agree-title" data-pt="Concordar com estes termos">Agree to these terms</h2>
+      <div lang="en">
+        <p>Fill in your name and username and press <strong>I agree</strong>. Your email opens with the message ready and addressed to me, with the version and date of these terms: just send it. It stays in your sent mail and in my inbox, so we both keep a record.</p>
+        <p class="agree__small">The message identifies you, the date and time, and the exact version you accepted: the link to the <a href="https://henriquerocha.dev.br/termos/1.0/en.txt">permanent copy of this version</a> and its SHA-256 fingerprint, which proves the exact text. A document number is optional, but it makes the record stronger.</p>
+      </div>
+      <div lang="pt-BR">
+        <p>Preencha o seu nome e o seu usuário e toque em <strong>Concordo</strong>. O seu e-mail abre com a mensagem pronta e endereçada a mim, com a versão e a data destes termos: é só enviar. Ela fica nos seus enviados e na minha caixa de entrada, então nós dois ficamos com o registro.</p>
+        <p class="agree__small">A mensagem identifica você, a data e a hora e a versão exata que você aceitou: o link da <a href="https://henriquerocha.dev.br/termos/1.0/pt.txt">cópia permanente desta versão</a> e a impressão digital SHA-256 dela, que comprova exatamente o texto. O documento é opcional, mas deixa o registro mais forte.</p>
+      </div>
+      <form class="agree__form" hidden data-email="henriquerocha3838@gmail.com" data-versao="1.0" data-data-en="December 12, 2026" data-data-pt="12 de dezembro de 2026" data-pagina="https://henriquerocha.dev.br/termos/" data-txt-en="https://henriquerocha.dev.br/termos/1.0/en.txt" data-txt-pt="https://henriquerocha.dev.br/termos/1.0/pt.txt" data-hash-en="dda3e68adbc09017f203d19658f2e2de5a52685975b3614b36c84d7d8f3d5c4f" data-hash-pt="f6cb490024ac50e20b7b3bb43e1d13c19341dde8392995454ead639a6fac50e3" data-aceite="19">
+        <div class="agree__fields">
+          <label class="agree__field"><span data-pt="Nome completo">Full name</span><input name="nome" type="text" required minlength="3" maxlength="60" autocomplete="name"></label>
+          <label class="agree__field"><span data-pt="Usuário no Discord ou no Roblox">Discord or Roblox username</span><input name="usuario" type="text" required maxlength="32" autocomplete="nickname" autocapitalize="none" spellcheck="false"></label>
+          <label class="agree__field agree__field--opt"><span data-pt="CPF, CNPJ ou outro documento (opcional)">ID or tax number (optional)</span><input name="documento" type="text" maxlength="20" autocomplete="off" spellcheck="false"></label>
+        </div>
+        <button type="submit" class="agree__btn" data-pt="Concordo">I agree</button>
+      </form>
+      <!-- depois do clique: outros jeitos de enviar, para quem não tem um aplicativo de e-mail no computador, e a mensagem -->
+      <div class="agree__done" hidden>
+        <p class="agree__note" role="status" data-pt="O seu e-mail deve abrir com a mensagem. Se não abriu, envie por aqui:">Your email should open with the message. If it didn't, send it from here:</p>
+        <!-- só com nome, usuário e documento enormes e cheios de acentos: o link passa de 2.048 caracteres e o Chrome do Windows não abre -->
+        <p class="agree__long" hidden data-pt="Esta mensagem ficou longa demais para alguns computadores: se nada abriu, use o Gmail, o Outlook ou o Copiar.">This message is too long for some computers: if nothing opened, use Gmail, Outlook or Copy.</p>
+        <div class="agree__ways">
+          <a class="agree__way" data-k="gmail" target="_blank" rel="noopener noreferrer" data-pt="Abrir no Gmail">Open in Gmail</a>
+          <a class="agree__way" data-k="outlook" target="_blank" rel="noopener noreferrer" data-pt="Abrir no Outlook">Open in Outlook</a>
+          <a class="agree__way" data-k="mailto" data-pt="Abrir o aplicativo de e-mail">Open my email app</a>
+          <button type="button" class="agree__way agree__copy" data-pt="Copiar a mensagem" data-done="Message copied" data-pt-done="Mensagem copiada">Copy the message</button>
+        </div>
+        <p class="agree__label" data-pt="A mensagem">The message</p>
+        <pre class="agree__msg"></pre>
+      </div>
+      <noscript>
+        <div lang="en">
+          <p>To agree, email <a href="mailto:henriquerocha3838@gmail.com">henriquerocha3838@gmail.com</a> saying that you have read and agree to version 1.0 of these terms, with your full name and your Discord or Roblox username.</p>
+        </div>
+        <div lang="pt-BR">
+          <p>Para concordar, mande um e-mail para <a href="mailto:henriquerocha3838@gmail.com">henriquerocha3838@gmail.com</a> dizendo que leu e concorda com a versão 1.0 destes termos, com o seu nome completo e o seu usuário no Discord ou no Roblox.</p>
+        </div>
+      </noscript>
+    </section>
+
+    <footer class="terms__end">
+      <div lang="en">
+        <p>Questions about these terms? Ask before closing the deal: <a href="https://discord.com/users/992401997309415424" target="_blank" rel="noopener">Discord</a> or <a href="mailto:henriquerocha3838@gmail.com">henriquerocha3838@gmail.com</a>.</p>
+      </div>
+      <div lang="pt-BR">
+        <p>Dúvidas sobre estes termos? Pergunte antes de fechar: <a href="https://discord.com/users/992401997309415424" target="_blank" rel="noopener">Discord</a> ou <a href="mailto:henriquerocha3838@gmail.com">henriquerocha3838@gmail.com</a>.</p>
+      </div>
+      <p class="terms__print-url">henriquerocha.dev.br/termos</p>
+    </footer>
+  </main>
+
+  <footer class="foot">
+    <p>© 2026 Henrique Rocha</p>
+    <a href="/" data-pt="Voltar ao portfólio">Back to the portfolio</a>
+  </footer>
+
+  <script src="/js/i18n.js?v=e141ec0f"></script>
+  <script src="/js/termos.js?v=57aa735e"></script>
+</body>
+</html>

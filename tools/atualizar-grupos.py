@@ -70,6 +70,30 @@ def comissoes(d, chave):       # a frase das comissões rápidas (en, pt ou llms
     return t
 
 
+def comissoes_html(d):         # a mesma frase no site: os números em negrito (<strong>) e o resto em pedaços com data-pt
+    # (o js/i18n.js troca o texto de cada elemento inteiro, então o negrito não pode ficar dentro de um texto traduzido)
+    import re
+    c = d['comissoes']
+    partes = {lang: re.split(r'\{(visitas|membros|jogando)\}', c[lang]) for lang in ('en', 'pt')}
+    en, pt = partes['en'], partes['pt']
+    if len(en) != len(pt) or en[1::2] != pt[1::2]:
+        sys.exit('grupos.json: as frases das comissões em inglês e em português precisam ter os mesmos números, na mesma ordem')
+    out = ''
+    for i, (a, b) in enumerate(zip(en, pt)):
+        if i % 2:              # um número: 11 billion / 11 bilhões
+            out += '<strong data-pt="%s">%s</strong>' % (e(extenso(c[a], 'pt')), e(extenso(c[a], 'en')))
+            continue
+        if not a.strip() and not b.strip():
+            out += a
+            continue
+        ea, eb = a[:len(a) - len(a.lstrip())], a[len(a.rstrip()):]
+        pa, pb = b[:len(b) - len(b.lstrip())], b[len(b.rstrip()):]
+        if (ea, eb) != (pa, pb):
+            sys.exit('grupos.json: nas frases das comissões, os espaços em volta de cada número precisam ser iguais em inglês e em português')
+        out += ea + '<span data-pt="%s">%s</span>' % (e(b.strip()), e(a.strip())) + eb
+    return out
+
+
 def periodo(g, lang):          # ago 2025 – hoje / set – nov 2026 / Sep – Nov 2026
     def parte(s):
         y, m = s.split('-')
@@ -157,7 +181,7 @@ def html_bloco(d, lead_en, lead_pt):
     nota = d.get('nota')
     linhas += ['      </ul>']
     if d.get('comissoes'):
-        linhas += ['      <p class="groups__extra" data-pt="%s">%s</p>' % (e(comissoes(d, 'pt')), e(comissoes(d, 'en')))]
+        linhas += ['      <p class="groups__extra">%s</p>' % comissoes_html(d)]
     linhas += (['      <p class="groups__note" data-pt="%s">%s</p>' % (e(nota['pt']), e(nota['en']))] if nota else []) + [
                '      <p class="groups__when"><span data-pt="Números atualizados em">Numbers updated</span> <time datetime="%s" data-pt="%d %s %d">%s %d, %d</time></p>' % (d['atualizado'], dia, MES['pt'][m - 1], y, MES['en'][m - 1], dia, y),
                '      <!-- grupos: fim -->']

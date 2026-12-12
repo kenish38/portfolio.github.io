@@ -170,6 +170,7 @@
     '- [Roblox profile](' + ROBLOX + '): kenish38',
     '- [Discord](' + DISCORD + '): commissions and questions (the main way to reach him)',
     '- [X](' + XCOM + '): @kenish38',
+    '- [Terms of service](' + SITE + '/termos/): how he works on commissions and projects (including the use of AI in production), pricing, payments, revisions, delivery and rights, in English and Portuguese',
     '',
     '## What he does',
     '',
@@ -189,7 +190,7 @@
     '- [Thinking Project](https://www.roblox.com/share/g/1235888), a verified group (the team behind Noob Army Tycoon and SCP Tycoon): over 4.1 million members, 417 million visits and 300+ players at once. Henrique is a 3D modeler on Noob Army Tycoon (since December 2026).',
     '- DragonT Studios, with two groups, [DragonT Productions](https://www.roblox.com/share/g/34928110) and [DragonT Gaming](https://www.roblox.com/share/g/34952375): over 2.1 million members, 604.1 million visits and 10,000+ players at once. Henrique led the 3D modeling of the studio\'s games (September to November 2026).',
     '',
-    'He has also done quick commissions for games that, combined, have over 11 billion visits, 10 million members and 100,000 players at once; their names stay confidential, at the studios\' request.',
+    'He has also done quick commissions for other games, which combined have over 11 billion visits, 10 million members and 100,000 players at once.',
     '',
     'Only studios he worked with over a period are listed, not quick commissions; UGC groups are left out.',
     '',
@@ -230,15 +231,16 @@
   function sitemap(data, day) {
     var L = [
       '<?xml version="1.0" encoding="UTF-8"?>',
-      '<!-- A lista de páginas para os buscadores, refeita pelo painel a cada Publicar (admin/share.js): o site tem uma página só',
-      '     (o português abre pelo mesmo endereço), a data da última mudança e as imagens dos trabalhos (para a busca de imagens). -->',
+      '<!-- A lista de páginas para os buscadores, refeita pelo painel a cada Publicar (admin/share.js): a página do site (o',
+      '     português abre pelo mesmo endereço), com a data da última mudança e as imagens dos trabalhos (para a busca de imagens),',
+      '     e a dos termos de serviço. -->',
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
       '  <url>',
       '    <loc>' + SITE + '/</loc>'
     ];
     if (/^\d{4}-\d{2}-\d{2}$/.test(day || '')) L.push('    <lastmod>' + day + '</lastmod>');
     (data.items || []).forEach(function (it) { imagesOf(it).forEach(function (p) { L.push('    <image:image><image:loc>' + xml(abs(p)) + '</image:loc></image:image>'); }); });
-    L.push('  </url>', '</urlset>', '');
+    L.push('  </url>', '  <url>', '    <loc>' + SITE + '/termos/</loc>', '  </url>', '</urlset>', '');
     return L.join('\n');
   }
   root.HRShare = { idOf: idOf, linkOf: linkOf, page: page, ytId: ytId, inPage: inPage, llms: llms, sitemap: sitemap };

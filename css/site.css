@@ -303,7 +303,7 @@ html:not(.js) .headline--next { display: none; }
    carmim do ícone (puxado para o magenta, para não ficar igual ao vermelho da DragonT) e a DragonT no vermelho */
 .group--tom-azul { --g-rgb: 64 150 255; --g-line: 110 170 255; }
 .group--tom-carmim { --g-rgb: 235 60 120; --g-line: 245 115 160; }
-.group--tom-vermelho { --g-rgb: 240 75 60; --g-line: 250 125 105; }
+.group--tom-verde { --g-rgb: 54 160 128; --g-line: 110 205 170; }        /* a DragonT: o verde da logo do site da DT Studios (antes, vermelho, da logo do grupo) */
 .group--tinted { background: linear-gradient(100deg, rgb(var(--g-rgb) / 0.09), rgba(255, 255, 255, 0.03) 55%); box-shadow: inset 0 0 0 1px rgb(var(--g-line) / 0.28), 0 24px 40px -30px rgba(0, 0, 0, 0.9); }
 .group--main .group__text { gap: 8px; }
 .group__main { flex: none; padding: 3px 10px 4px; border-radius: 999px; font-family: var(--sans); font-style: normal; font-size: 12.5px; font-weight: 600; line-height: 1.2; letter-spacing: 0; color: #d7e7ff; background: rgba(64, 150, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(110, 170, 255, 0.45); }

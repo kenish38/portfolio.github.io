@@ -26,6 +26,15 @@
   // maior: numa foto larga, a miniatura ficava com uns 500 px de altura e borrava no cartão.
   // (js/page.js repete esta conta, em thumbSize, para saber antes de baixar se a miniatura basta: mudou aqui, mude lá)
   var THUMB_SHORT = 900, THUMB_LONG = 2000;
+  // A versão da parede (a capa nos cartões inclinados de "Trabalhos selecionados", que têm uns 212 px): 640 px no lado menor,
+  // também SEM PERDA, com metade do peso da miniatura. Ela vai em "wall" no portfolio.json (media/<nome>-parede.webp), só
+  // da capa, e só quando a imagem é maior que isso (senão a miniatura já é pequena). O site (wallPic, em js/page.js) usa
+  // ela e, se ela não abrir, a miniatura. Os trabalhos de antes dela ganham a sua no próximo Publicar (ver publish).
+  var WALL_SHORT = 640;
+  function wallSide(src) {
+    var w = src.videoWidth || src.naturalWidth || src.width, h = src.videoHeight || src.naturalHeight || src.height;
+    return Math.min(w, h) > WALL_SHORT * 1.15 ? Math.round(Math.max(w, h) * WALL_SHORT / Math.min(w, h)) : 0;
+  }
   // A imagem 360° (equirretangular: a volta inteira na largura, do céu ao chão na altura; ver tools/360/TUTORIAL.md): é a que
   // tem exatamente 2 por 1 e pelo menos PANO_MIN px de largura (com a caixa "Imagens 2 por 1 são vistas 360°" marcada). Ela
   // vai inteira até PANO_FULL px (3840 dão a volta inteira e o meio fica mole; 8192 é o que a vista 360° do site usa no
@@ -172,7 +181,7 @@
   function text(v, max) { return String(v || '').replace(/\s+/g, ' ').trim().slice(0, max); }
   function clean(it, ids) {    // só os campos públicos de um item, na ordem em que aparecem no arquivo (ids: as categorias que existem)
     var o = { type: it.type === 'video' || it.type === 'youtube' ? it.type : 'image', src: it.src };
-    ['thumb', 'poster'].forEach(function (k) { if (mine(it[k])) o[k] = it[k]; });
+    ['thumb', 'poster', 'wall'].forEach(function (k) { if (mine(it[k])) o[k] = it[k]; });
     [['title', MAX_TITLE], ['title_pt', MAX_TITLE], ['desc', MAX_DESC], ['desc_pt', MAX_DESC], ['alt', MAX_ALT], ['alt_pt', MAX_ALT]].forEach(function (f) {
       var v = (/^desc/.test(f[0]) ? para : text)(it[f[0]], f[1]); if (v) o[f[0]] = v;      // a descrição guarda as quebras de linha
     });
@@ -520,6 +529,17 @@
       im.src = url;
     });
   }
+  // a versão da parede de um trabalho de antes dela (ver WALL_SHORT): sai da miniatura que já está no site; null quando a
+  // miniatura já é pequena
+  function wallFrom(url) {
+    return new Promise(function (ok, no) {
+      var im = new Image();
+      im.crossOrigin = 'anonymous';           // como em ogFrom
+      im.onload = function () { var ws = wallSide(im); if (!ws) return ok(null); shrink(im, ws).then(ok, no); };
+      im.onerror = no;
+      im.src = url;
+    });
+  }
   // Abre a imagem (de um GIF animado, o primeiro quadro)
   function openImage(file) {
     function viaTag() {
@@ -533,7 +553,7 @@
     return createImageBitmap(file, { imageOrientation: 'from-image' }).catch(function () { return createImageBitmap(file); }).catch(viaTag);
   }
   // Um quadro do começo do vídeo, para servir de capa (se o navegador não conseguir abrir o vídeo, fica sem capa)
-  function frame(file) {
+  function frame(file, cover) {
     return new Promise(function (ok) {
       var v = document.createElement('video'), url = URL.createObjectURL(file), over = false;
       function end(blob) { if (over) return; over = true; URL.revokeObjectURL(url); ok(blob || null); }
@@ -541,7 +561,8 @@
       v.onloadeddata = function () { try { v.currentTime = Math.min(1, (v.duration || 2) * 0.15); } catch (e) { end(null); } };
       v.onseeked = function () {
         if (!v.videoWidth) return end(null);
-        Promise.all([shrink(v, thumbSide(v)), ogShot(v)]).then(function (r) { end({ poster: r[0], og: r[1] }); }, function () { end(null); });
+        var ws = cover ? wallSide(v) : 0;
+        Promise.all([shrink(v, thumbSide(v)), ogShot(v), ws ? shrink(v, ws) : null]).then(function (r) { end({ poster: r[0], og: r[1], wall: r[2] }); }, function () { end(null); });
       };
       v.onerror = function () { end(null); };
       setTimeout(function () { end(null); }, 9000);
@@ -623,8 +644,9 @@
       it.type = 'video'; it.src = base + (file.type === 'video/webm' ? '.webm' : '.mp4');
       return scrub(file).then(function (video) {
         it._files.push({ path: it.src, blob: video });
-        return frame(video).then(function (shot) {
+        return frame(video, opts.cover).then(function (shot) {
           if (shot) { it.poster = base + '-capa' + ext(shot.poster); it._files.push({ path: it.poster, blob: shot.poster }); it._url = URL.createObjectURL(shot.poster); og(shot.og); }
+          if (shot && shot.wall) { it.wall = base + '-parede' + ext(shot.wall); it._files.push({ path: it.wall, blob: shot.wall }); }
           else it._url = URL.createObjectURL(video);     // sem capa: o cartão mostra o próprio vídeo (ver picture)
           return it;
         });
@@ -653,10 +675,12 @@
           if (pano) it.pano = true;
           // a impressão do arquivo que vai para o site, só quando ele tem os pixels do original; numa imagem 360°, a miniatura
           // e a prévia do link saem da vista da frente
-          return Promise.all([front ? shrink(front, PANO_W) : shrink(img, thumbSide(img)), opts.cover ? ogShot(front || img) : null, got.check === 'ok' ? bytes(full).then(digest) : null]).then(function (r) {
+          var ws = opts.cover ? wallSide(front || img) : 0;
+          return Promise.all([front ? shrink(front, PANO_W) : shrink(img, thumbSide(img)), opts.cover ? ogShot(front || img) : null, got.check === 'ok' ? bytes(full).then(digest) : null, ws ? shrink(front || img, ws) : null]).then(function (r) {
             var small = r[0];
             it.src = base + ext(full); it.thumb = base + '-mini' + ext(small);
             it._files.push({ path: it.src, blob: full }, { path: it.thumb, blob: small });
+            if (r[3]) { it.wall = base + '-parede' + ext(r[3]); it._files.push({ path: it.wall, blob: r[3] }); }
             og(r[1]);
             it._url = URL.createObjectURL(small);
             it.orig = { w: orig.w, h: orig.h, px: orig.px }; if (r[2]) it.orig.file = r[2]; it._check = got.check;
@@ -1476,7 +1500,7 @@
     if (!it._new && !window.confirm('Apagar este trabalho do portfólio? Ele sai do site quando você publicar.')) return;
     items.splice(i, 1);
     revoke(it);
-    if (!it._new) [it.src, it.thumb, it.poster].forEach(gone);
+    if (!it._new) [it.src, it.thumb, it.poster, it.wall].forEach(gone);
     (it.more || []).forEach(function (m) { if (!m._new) [m.src, m.thumb].forEach(gone); });
     (Array.isArray(it.blocks) ? it.blocks : []).forEach(goneBlock);
     if (!it._new) { var w = 'w/' + HRShare.idOf(it); removed.push(w + '.html', w + '.jpg'); }
@@ -1494,9 +1518,9 @@
     batch(files, function () { return ''; }, function (x) { made.push(x); }, function (file, i) { return prepare(file, i ? {} : { cover: true, id: id }); }).then(function () {
       if (made.length !== files.length || items.indexOf(it) < 0) { made.forEach(revoke); return; }     // alguma não deu (o recado está na tela)
       var cover = made[0];
-      if (!it._new && !it._redo) { [it.src, it.thumb, it.poster].forEach(gone); (it.more || []).forEach(function (m) { if (!m._new) [m.src, m.thumb].forEach(gone); }); }
+      if (!it._new && !it._redo) { [it.src, it.thumb, it.poster, it.wall].forEach(gone); (it.more || []).forEach(function (m) { if (!m._new) [m.src, m.thumb].forEach(gone); }); }
       revoke(it);
-      it.type = cover.type; it.src = cover.src; it.thumb = cover.thumb; it.poster = cover.poster; it.id = id; it.pano = !!cover.pano;
+      it.type = cover.type; it.src = cover.src; it.thumb = cover.thumb; it.poster = cover.poster; it.wall = cover.wall; it.id = id; it.pano = !!cover.pano;
       it.orig = cover.orig; it._check = cover._check;
       it._files = cover._files; it._url = cover._url;
       it.more = made.slice(1).map(function (x) { return { src: x.src, thumb: x.thumb, orig: x.orig, pano: !!x.pano, _check: x._check, _files: x._files, _url: x._url, _new: true }; });
@@ -1798,7 +1822,7 @@
       job.pages.push({ path: ICON.svg, content: sentIcon.svg });
       job.stamps = sentIcon.stamps;
     }
-    var was = removed.slice(), extras = goneExtras, sent = 0, chain;
+    var was = removed.slice(), extras = goneExtras, sent = 0, chain, walled = [];
     items.forEach(function (it) {
       if (it._new || it._redo) fresh.push(it);
       (it._files || []).forEach(function (f) { job.files.push(f); });
@@ -1809,7 +1833,7 @@
     });
     // só apaga o arquivo que nenhum trabalho da lista nova usa (o mesmo arquivo pode estar em dois trabalhos, se a lista foi editada à mão)
     list.forEach(function (it) {
-      [it.src, it.thumb, it.poster].forEach(function (p) { keep[p] = 1; });
+      [it.src, it.thumb, it.poster, it.wall].forEach(function (p) { keep[p] = 1; });
       (it.more || []).forEach(function (m) { keep[m.src] = keep[m.thumb] = 1; });
       (it.blocks || []).forEach(function (b) { (b.pics || []).forEach(function (m) { keep[m.src] = keep[m.thumb] = 1; }); if (b.t === 'video') keep[b.src] = keep[b.poster] = 1; });
     });
@@ -1833,6 +1857,32 @@
         });
       }, Promise.resolve());
     });
+    // 1c. a versão da parede (ver WALL_SHORT) dos trabalhos de antes dela: sai da miniatura (ou da capa do vídeo) que já está
+    //     no site e entra neste mesmo Publicar (o portfolio.json é refeito com ela). Se o Publicar falhar, ela fica guardada no
+    //     trabalho (_files) e vai na próxima tentativa; se a miniatura já é pequena, nada (e não tenta de novo nesta sessão).
+    chain = chain.then(function () {
+      var need = [];
+      list.forEach(function (it, n) {
+        var live = items[n], from = it.type === 'image' ? it.thumb : it.type === 'video' ? it.poster : '';
+        if (!it.wall && mine(from) && live && !live._wallTried) need.push({ n: n, live: live, from: from });
+      });
+      return need.reduce(function (c, x, n) {
+        return c.then(function () {
+          progress('Preparando a versão da parede ' + (n + 1) + ' de ' + need.length + '...', 0.045);
+          return wallFrom(RAW + x.from).then(function (blob) {
+            x.live._wallTried = true;
+            if (!blob) return;
+            var f = { path: x.from.replace(/(-mini|-capa)?\.[a-z0-9]+$/i, '') + '-parede' + ext(blob), blob: blob };
+            // no lugar em que clean() põe o campo (depois da miniatura e da capa do vídeo): o portfolio.json publicado tem de
+            // ser igual ao que o painel monta, senão ele acha que ainda falta publicar
+            var o = list[x.n], w = {}; Object.keys(o).forEach(function (k) { w[k] = o[k]; if (k === (o.poster ? 'poster' : 'thumb')) w.wall = f.path; });
+            list[x.n] = w; x.live.wall = f.path; keep[f.path] = 1;
+            x.live._files = (x.live._files || []).concat(f); walled.push(x.live);
+            job.files.push(f);
+          }, function () { x.live._wallTried = true; });       // sem ela, a parede usa a miniatura, como antes
+        });
+      }, Promise.resolve()).then(function () { if (walled.length) job.body = toJson(list, catList); });
+    });
     // 2. envia cada arquivo novo (o que já subiu numa tentativa anterior não sobe de novo)
     chain = chain.then(function () {
       return job.files.reduce(function (c, f, i) {
@@ -1850,6 +1900,7 @@
     }).then(function () {
       // publicado o que estava no clique: só isso deixa de ser novo
       fresh.forEach(function (x) { x._new = false; x._redo = false; x._files = null; });
+      walled.forEach(function (x) { if (!x._new && !x._redo) x._files = null; });
       removed = removed.filter(function (p) { return was.indexOf(p) < 0; }); goneExtras -= extras;
       remoteJson = job.body; remoteRaw = job.body; busy = false;
       if (sentIcon) iconSent(sentIcon);

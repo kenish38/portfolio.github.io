@@ -6,19 +6,21 @@
   // Recebe { id, url, w, tall }: baixa a foto, recorta o meio na proporção do cartão (altura = largura x tall, o mesmo
   // recorte do object-fit: cover) e reduz para w pixels de largura, em passos de metade (cada passo junta 2 x 2 pixels:
   // a redução mais limpa, igual em todos os navegadores; uma redução grande de uma vez perde detalhe ou serrilha).
-  // Devolve a cópia sem perda (PNG; o WebP com perda guarda a cor em resolução menor) ou null (sem cópia: a parede usa a
-  // foto como ela é). No máximo 3 de uma vez (cada foto aberta ocupa uns 6 MB até ser reduzida).
+  // Devolve a cópia sem perda (PNG; o WebP com perda guarda a cor em resolução menor) ou, quando a foto já é quase do
+  // tamanho do cartão, a própria foto baixada (same: a parede usa ela como é, sem baixar de novo); fail: não deu para baixar
+  // a foto (a parede tenta a miniatura). No máximo 3 de uma vez (cada foto aberta ocupa uns 6 MB até ser reduzida).
   if (typeof document === 'undefined') {
     var queue = [], busy = 0;
     var shrink = function (m) {
       busy++;
+      var got = null;
       fetch(m.url).then(function (r) { return r.ok ? r.blob() : Promise.reject(new Error('http')); })
-        .then(function (b) { return createImageBitmap(b); })
+        .then(function (b) { got = b; return createImageBitmap(b); })
         .then(function (big) {
           var w = big.width, h = big.height, k = m.tall, sw = w, sh = Math.round(w * k);
           if (sh > h) { sh = h; sw = Math.round(h / k); }
           var tw = Math.min(m.w, sw), th = Math.max(1, Math.round(tw * k));
-          if (tw >= sw * 0.85) { big.close(); return null; }            // já é quase do tamanho do cartão: fica a foto
+          if (tw >= sw * 0.85) { big.close(); return { same: got }; }   // já é quase do tamanho do cartão: fica a foto
           var src = big, x = Math.round((w - sw) / 2), y = Math.round((h - sh) / 2), cw = sw, ch = sh, c, g;
           // willReadFrequently: o canvas fica no processador, e não na placa de vídeo; a redução sai igual em qualquer placa
           // (e a cópia é lida de volta sem passar por ela)
@@ -33,7 +35,7 @@
           big.close();
           return c.convertToBlob({ type: 'image/png' });
         })
-        .then(function (blob) { self.postMessage({ id: m.id, blob: blob || null }); }, function () { self.postMessage({ id: m.id, blob: null }); })
+        .then(function (blob) { self.postMessage(blob && blob.same ? { id: m.id, blob: blob.same, same: true } : { id: m.id, blob: blob || null }); }, function () { self.postMessage({ id: m.id, blob: null, fail: true }); })
         .then(function () { busy--; pump(); });
     };
     var pump = function () { while (busy < 3 && queue.length) shrink(queue.shift()); };
@@ -109,7 +111,7 @@
     // "media/x.webp" vira "/media/x.webp" (um endereço completo ou que já começa na raiz fica como está)
     function rooted(p) { return typeof p === 'string' && p && !/^([a-z][a-z0-9+.-]*:|\/)/i.test(p) ? '/' + p : p; }
     function fromRoot(it) {
-      ['src', 'thumb', 'poster'].forEach(function (k) { if (typeof it[k] === 'string') it[k] = rooted(it[k]); });
+      ['src', 'thumb', 'poster', 'wall'].forEach(function (k) { if (typeof it[k] === 'string') it[k] = rooted(it[k]); });
       if (Array.isArray(it.more)) it.more.forEach(function (m) { if (m && typeof m === 'object') { m.src = rooted(m.src); if (m.thumb) m.thumb = rooted(m.thumb); } });
       if (Array.isArray(it.blocks)) it.blocks.forEach(function (b) {
         if (!b || typeof b !== 'object') return;
@@ -894,7 +896,8 @@
     function wallLoad() {
       clearTimeout(loadTimer);
       if (wall.hidden || !wallNear) return;
-      if (wallAway) { loadTimer = setTimeout(wallLoad, 1600); return; }      // fora da tela, as faixas param: nada muda
+      // fora da tela, as faixas param: nada muda (menos no adiantamento, ver warmWall: as faixas paradas, as capas da frente carregam)
+      if (wallAway && !wallWarm) { loadTimer = setTimeout(wallLoad, 1600); return; }
       var plane = wall.firstChild, pw = plane ? plane.offsetWidth : 0, near = wallCw * 1.5, left = 0;
       [].forEach.call(wall.querySelectorAll('.awall__row'), function (row) {
         var ims = row.querySelectorAll('img[data-src]');
@@ -906,12 +909,25 @@
         }
         [].forEach.call(ims, function (im) {
           var l = im.closest('.awcard').hrX + x;
-          if (l + wallCw > -near && l < pw + near) { var u = im.dataset.src; im.removeAttribute('data-src'); im.dataset.pic = u; wallPic(u, function (src) { im.src = src; }); }
+          if (l + wallCw > -near && l < pw + near) { var u = im.dataset.src; im.removeAttribute('data-src'); im.dataset.pic = u; wallPic(u, function (src) { im.src = src; }, im.dataset.fb); }
           else left++;
         });
       });
-      if (left) loadTimer = setTimeout(wallLoad, 800);
+      if (left) loadTimer = setTimeout(wallLoad, wallAway ? 1600 : 800);
     }
+    // Adiantamento: logo depois que a página termina de abrir (e o navegador fica livre), a parede já carrega as capas que vão
+    // aparecer primeiro, sem esperar o visitante chegar perto dela. Antes, quem clicava em Trabalhos lá no topo chegava com
+    // metade dos cartões vazios por um ou dois segundos (medido no ar). Com a economia de dados ligada, espera chegar perto.
+    var wallWarm = false;
+    // (o "perto" de antes, a 900 px, não bastava: as fotos só baixavam com a parede já na tela)
+    function warmWall() {
+      var c = navigator.connection;
+      if (wallWarm || (c && c.saveData)) return;
+      wallWarm = true; wallNear = true; wallLoad();
+    }
+    function whenIdle(f) { if (window.requestIdleCallback) requestIdleCallback(f, { timeout: 3000 }); else setTimeout(f, 1200); }
+    if (document.readyState === 'complete') whenIdle(warmWall);
+    else window.addEventListener('load', function () { whenIdle(warmWall); }, { once: true });
     if (window.IntersectionObserver) {
       new IntersectionObserver(function (es) { if (es[es.length - 1].isIntersecting) { wallNear = true; wallLoad(); } }, { rootMargin: '900px 0px' }).observe(wall);
       // fora da tela, as faixas param; na primeira vez que a parede aparece, as faixas chegam deslizando
@@ -928,7 +944,8 @@
     // densidade (2 pixels por ponto ou mais), o dobro já passa da miniatura: fica ela. Sem Worker (ou se ele falhar), a
     // foto como ela é.
     var picWorker = null, picSeq = 0, picWait = {}, picDone = {};
-    function wallPic(url, cb) {
+    // fb: a reserva (a miniatura), se a foto pedida (a versão da parede) não puder ser baixada
+    function wallPic(url, cb, fb) {
       var k = Math.min(window.devicePixelRatio || 1, 3), w = Math.ceil(wallCw * k * 2), key = url + '|' + w;
       if (picDone[key]) { picDone[key].then(cb); return; }
       if (picWorker === null) {
@@ -936,14 +953,18 @@
         if (me && window.Worker && window.OffscreenCanvas && window.createImageBitmap) {
           try {
             picWorker = new Worker(me);
-            picWorker.onmessage = function (e) { var ok = picWait[e.data.id]; delete picWait[e.data.id]; if (ok) ok(e.data.blob); };
+            picWorker.onmessage = function (e) { var ok = picWait[e.data.id]; delete picWait[e.data.id]; if (ok) ok(e.data); };
             picWorker.onerror = function (e) { if (e && e.preventDefault) e.preventDefault(); picWorker = false; Object.keys(picWait).forEach(function (id) { var ok = picWait[id]; delete picWait[id]; ok(null); }); };
           } catch (err) { picWorker = false; }
         }
       }
       if (!picWorker) { cb(url); return; }
       var id = ++picSeq, tall = parseFloat(getComputedStyle(wall).getPropertyValue('--aw-tall')) || 1;
-      picDone[key] = new Promise(function (ok) { picWait[id] = ok; }).then(function (blob) { return blob ? URL.createObjectURL(blob) : url; });
+      picDone[key] = new Promise(function (ok) { picWait[id] = ok; }).then(function (d) {
+        if (d && d.blob) return URL.createObjectURL(d.blob);
+        if (d && d.fail && fb) return new Promise(function (ok) { wallPic(fb, ok); });     // sem a versão da parede: a miniatura
+        return url;
+      });
       picWorker.postMessage({ id: id, url: new URL(url, location.href).href, w: w, tall: tall });
       picDone[key].then(cb);
     }
@@ -951,7 +972,11 @@
     // As fotos de uma área na parede: só a capa de cada trabalho (a foto que o dono faz com o título). Vídeo sem capa não
     // entra (não há imagem). Antes, depois das capas, entravam as outras fotos dos trabalhos.
     function wallPicsOf(g) {
-      return g.works.filter(function (it) { return !((it.type === 'video' || it.type === 'youtube') && !it.poster); }).map(function (it) { return picsOf(it)[0]; });
+      return g.works.filter(function (it) { return !((it.type === 'video' || it.type === 'youtube') && !it.poster); }).map(function (it) {
+        var p = picsOf(it)[0];
+        if (typeof it.wall === 'string' && /^\/media\//.test(it.wall)) p.w = it.wall;      // a versão da parede (ver "A parede", no README)
+        return p;
+      });
     }
     // embaralha (cada visita, e cada volta da parede depois do Voltar, monta outra ordem)
     function shuffled(a) {
@@ -983,8 +1008,11 @@
       box.className = 'awcard__pic';
       if (pic) {
         var im = document.createElement('img');
-        im.alt = ''; im.decoding = 'async'; im.draggable = false; im.dataset.src = pic.t;
+        im.alt = ''; im.decoding = 'async'; im.draggable = false; im.dataset.src = pic.w || pic.t;
+        if (pic.w) im.dataset.fb = pic.t;
         im.addEventListener('load', function () { im.classList.add('is-in'); }, { once: true });
+        // sem o Worker, a foto vai direto: se a versão da parede não abrir, fica a miniatura
+        im.addEventListener('error', function () { var fb = im.dataset.fb; if (fb) { delete im.dataset.fb; im.src = fb; } });
         box.appendChild(im);
       }
       b.appendChild(box);

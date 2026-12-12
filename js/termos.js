@@ -95,12 +95,43 @@
     return ln;
   }
 
+  // CPF e CNPJ: confere os dígitos verificadores. Isso pega número inventado ou digitado errado, mas NÃO diz de quem é o
+  // documento (não existe consulta pública e gratuita de CPF por nome; quem confirma o dono é o comprovante do Pix, que
+  // mostra o nome e parte do CPF de quem pagou, ou uma assinatura pelo gov.br: ver o README). O CNPJ vale também no
+  // formato novo, com letras (desde julho de 2026): cada caractere vale o código dele menos 48 (A = 17), e a conta é a
+  // mesma. Outro documento (de fora do Brasil) passa sem conferência.
+  var DOC_MSG = {
+    cpf: { en: "This CPF number doesn't check out: please verify the digits.", pt: 'Este CPF não confere: verifique os números.' },
+    cnpj: { en: "This CNPJ number doesn't check out: please verify it.", pt: 'Este CNPJ não confere: verifique os números e as letras.' }
+  };
+  function dv(vals, weights) {
+    var s = 0;
+    for (var i = 0; i < weights.length; i++) s += vals[i] * weights[i];
+    var r = s % 11;
+    return r < 2 ? 0 : 11 - r;
+  }
+  function docProblem(raw) {
+    var x = String(raw || '').toUpperCase().replace(/[\s.\/-]/g, ''), c;
+    if (/^\d{11}$/.test(x)) {                                   // CPF
+      c = x.split('').map(Number);
+      return /^(\d)\1{10}$/.test(x) || dv(c, [10, 9, 8, 7, 6, 5, 4, 3, 2]) !== c[9] || dv(c, [11, 10, 9, 8, 7, 6, 5, 4, 3, 2]) !== c[10] ? 'cpf' : '';
+    }
+    if (/^[0-9A-Z]{12}\d{2}$/.test(x)) {                        // CNPJ (só números ou com letras)
+      c = x.split('').map(function (ch) { return ch.charCodeAt(0) - 48; });
+      return /^(.)\1{13}$/.test(x) || dv(c, [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]) !== c[12] || dv(c, [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]) !== c[13] ? 'cnpj' : '';
+    }
+    return '';
+  }
+  form.elements.documento.addEventListener('input', function () { form.elements.documento.setCustomValidity(''); });
+
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
     var v = { t: new Date() };
     ['nome', 'usuario', 'documento'].forEach(function (k) {   // sem quebras de linha e no tamanho máximo do campo (mesmo colado)
       var el = form.elements[k]; v[k] = clean(el.value).slice(0, el.maxLength > 0 ? el.maxLength : 80).trim(); el.value = v[k];
     });
+    var prob = docProblem(v.documento);
+    form.elements.documento.setCustomValidity(prob ? DOC_MSG[prob][pt() ? 'pt' : 'en'] : '');
     if (!form.reportValidity()) return;
     last = v;
     var ln = render();

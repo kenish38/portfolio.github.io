@@ -1,0 +1,54 @@
+# A atualização diária dos grupos do Roblox: a faixa "Grupos em que já trabalhei" do site e o llms.txt (o que ela busca e
+# de onde está em tools/atualizar-grupos.py e tools/grupos.json). Roda sozinha todo dia e também pelo botão "Run workflow",
+# na aba Actions do repositório. Busca os membros, as visitas e os jogadores ao mesmo tempo (no Roblox e no site da DT
+# Studios), refaz os textos e publica no main, num commit do github-actions. Se uma busca falhar ou trouxer um número
+# estranho, não publica nada (o site fica com os números e a data da última vez) e o GitHub avisa o dono por e-mail.
+# Se o main andar no meio (o painel publicou), refaz em cima da versão nova.
+# Segurança: nenhuma ação de terceiros (o repositório é baixado com o git); a chave temporária que o GitHub dá a esta
+# atualização só grava no repositório (o commit) e pede a publicação do site (Pages). Nenhum segredo é usado.
+name: Atualizar os números dos grupos
+on:
+  schedule:
+    - cron: '17 21 * * *'     # todo dia às 18h17 de Brasília (21h17 UTC)
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: atualizar-grupos
+  cancel-in-progress: false
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Preparar o Pillow (as fotos dos grupos)
+        run: python3 -m pip install --quiet --user pillow
+      - name: Atualizar e publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git clone --quiet --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" site
+          cd site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          publicado=""
+          for tentativa in 1 2 3; do
+            python3 tools/atualizar-grupos.py
+            python3 tools/versao.py
+            git add -A index.html llms.txt admin/share.js admin/index.html tools/grupos.json img/grupo-*.webp
+            if git diff --cached --quiet; then echo "Nada mudou."; exit 0; fi
+            git commit --quiet -m "Grupos: números do dia ($(date -u +%F))"
+            if git push --quiet origin HEAD:main; then publicado=1; break; fi
+            echo "O main andou no meio (outra publicação): refazendo em cima da versão nova."
+            git fetch --quiet --depth 1 origin main
+            git reset --quiet --hard FETCH_HEAD
+            sleep 15
+          done
+          if [ -z "$publicado" ]; then echo "Não consegui publicar depois de 3 tentativas."; exit 1; fi
+          git log -1 --stat --format='%h %s'
+          # pede a publicação do site: um commit feito com a chave temporária do GitHub pode não disparar a do Pages sozinho
+          curl -fsS -o /dev/null -X POST -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/pages/builds" \
+            || echo "Aviso: não consegui pedir a publicação do site (ela pode já ter começado sozinha)."

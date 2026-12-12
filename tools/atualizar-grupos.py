@@ -2,15 +2,21 @@
 # Atualiza a faixa "Grupos em que já trabalhei" (index.html, #groups) e o llms.txt a partir de tools/grupos.json:
 #   - busca no Roblox os membros de cada grupo (somando, quando o cartão tem mais de um grupo), o selo de verificado e a
 #     foto de cada um (192 x 192, WebP sem perda, em img/; só troca a que mudou);
+#   - busca as visitas e os jogadores ao mesmo tempo de cada grupo pela "fonte" dele no grupos.json: "jogos-do-grupo" (a
+#     soma dos jogos públicos do grupo no Roblox) ou o endereço de um site de estúdio (hoje, o da DT Studios: a mesma soma que
+#     o site dele mostra em "Total Visits" e "Current Active"); sem fonte, valem os números escritos no grupos.json;
+#   - não troca nada se uma busca falhar ou trouxer número estranho (visitas caindo mais de 20%, ninguém jogando): sai com
+#     erro e o site continua com os números e a data da última vez (o GitHub avisa o dono por e-mail);
 #   - põe a data de hoje como "Números atualizados em";
 #   - refaz os cartões e a soma de cima no index.html (entre <!-- grupos: começo --> e <!-- grupos: fim -->), o trecho dos
 #     grupos no modelo do llms.txt (admin/share.js, entre // grupos: começo e // grupos: fim) e o próprio llms.txt.
-# As visitas e os jogadores ao mesmo tempo (jogando) não saem do Roblox (os da DragonT vêm do site da DT Studios): são os
-# do grupos.json; para trocar, mude lá e rode de novo. Uso, da pasta do repositório:
+# Roda sozinho todo dia pelo GitHub Actions (.github/workflows/atualizar-grupos.yml), que publica o resultado no main.
+# Uso, da pasta do repositório:
 #   python3 tools/atualizar-grupos.py               busca no Roblox e refaz tudo
 #   python3 tools/atualizar-grupos.py --sem-rede    só refaz os textos com o que está no grupos.json (a data não muda)
 # Precisa do curl, do Pillow (pip install pillow) e, para o llms.txt, do node.
-import datetime, html, io, json, math, os, subprocess, sys
+import datetime, html, io, json, math, os, re, subprocess, sys, time
+from urllib.parse import urljoin
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'tools', 'grupos.json')
@@ -20,11 +26,71 @@ MES_LONGO = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'Au
 
 
 def baixar(url):
-    return subprocess.run(['curl', '-sf', '--max-time', '40', url], check=True, capture_output=True).stdout
+    return subprocess.run(['curl', '-sfL', '--retry', '3', '--retry-delay', '10', '--retry-all-errors', '--max-time', '40', url], check=True, capture_output=True).stdout
 
 
 def json_de(url):
     return json.loads(baixar(url))
+
+
+# ---------- as visitas e os jogadores ao mesmo tempo de cada grupo ----------
+def numeros_jogos(ids):            # a soma dos jogos públicos dos grupos no Roblox
+    jogos = []
+    for gid in ids:
+        cursor = ''
+        while True:
+            d = json_de('https://games.roblox.com/v2/groups/%d/games?accessFilter=Public&limit=100&sortOrder=Asc%s' % (gid, '&cursor=' + cursor if cursor else ''))
+            jogos += [int(x['id']) for x in d.get('data', [])]
+            cursor = d.get('nextPageCursor') or ''
+            if not cursor:
+                break
+    if not jogos:
+        raise RuntimeError('o Roblox não devolveu nenhum jogo do grupo')
+    visitas, jogando = jogos_roblox(jogos)
+    return visitas, jogando, len(jogos)
+
+
+def jogos_roblox(ids):              # a soma das visitas e dos jogadores de uma lista de jogos (universeIds), direto no Roblox
+    visitas = jogando = 0
+    for i in range(0, len(ids), 50):
+        for x in json_de('https://games.roblox.com/v1/games?universeIds=' + ','.join(map(str, ids[i:i + 50])))['data']:
+            visitas += int(x.get('visits') or 0)
+            jogando += int(x.get('playing') or 0)
+    return visitas, jogando
+
+
+def numeros_site(site, antes):      # o que o site da DT Studios mostra: a soma dos jogos da lista dele, pela função dele
+    pagina = baixar(site).decode('utf-8', 'replace')
+    js = ''
+    for src in re.findall(r'<script[^>]+src="([^"]+\.js)"', pagina):
+        js += baixar(urljoin(site, src)).decode('utf-8', 'replace')
+    ids = list(dict.fromkeys(re.findall(r'universeId:(\d+)', js)))     # sem repetir (o site soma cada jogo uma vez)
+    if len(ids) < 5:
+        raise RuntimeError('não achei a lista de jogos no site (%d)' % len(ids))
+    # a função do site às vezes responde pela metade (no ensaio, uma vez, 49 milhões em vez de 607): tenta de novo e, se
+    # continuar estranho, faz a mesma conta direto no Roblox, com a mesma lista de jogos (dá o mesmo número)
+    for tentativa in range(3):
+        try:
+            stats = json.loads(baixar(urljoin(site, '/.netlify/functions/game-stats?ids=' + ','.join(ids))))
+            visitas = sum(int(v.get('visits') or 0) for v in stats.values())
+            jogando = sum(int(v.get('playing') or 0) for v in stats.values())
+            if visitas >= (antes or 0) * 0.8 and jogando > 0:
+                return visitas, jogando, len(ids)
+            print('  a função do site respondeu %s visitas e %s jogando: tentando de novo' % (visitas, jogando))
+        except (subprocess.CalledProcessError, ValueError, AttributeError) as err:
+            print('  a função do site falhou (%s): tentando de novo' % type(err).__name__)
+        time.sleep(20)
+    visitas, jogando = jogos_roblox(ids)
+    print('  conta feita direto no Roblox, com os %d jogos da lista do site' % len(ids))
+    return visitas, jogando, len(ids)
+
+
+def conferir(g, visitas, jogando):  # número estranho não entra (o site fica com o da última vez)
+    antes = g.get('visitas') or 0
+    if visitas < antes * 0.8:
+        raise RuntimeError('%s: as visitas caíram de %s para %s' % (g['nome'], antes, visitas))
+    if jogando <= 0:
+        raise RuntimeError('%s: ninguém jogando (%s)' % (g['nome'], jogando))
 
 
 # ---------- os números, do jeito do site (arredondados para baixo: nunca mais do que é) ----------
@@ -141,9 +207,13 @@ def cartao(g):
     out.append('          <div class="group__text">')
     nome = e(g['nome'])
     if g.get('link'):
-        extra_en = ' (opens the %s group on Roblox)' % e(g['grupos'][0]) if len(g['ids']) > 1 else ' (opens the group on Roblox)'
-        extra_pt = ' (abre o grupo %s no Roblox)' % e(g['grupos'][0]) if len(g['ids']) > 1 else ' (abre o grupo no Roblox)'
-        nome = '<a class="group__link" href="%s" target="_blank" rel="noopener">%s<span class="visually-hidden" data-pt="%s">%s</span></a>' % (link(g['ids'][0]), nome, extra_pt, extra_en)
+        if g.get('site'):            # o cartão leva ao site do estúdio, não aos grupos (o dono pediu)
+            alvo, extra_en, extra_pt = g['site'], " (opens the studio's website)", ' (abre o site do estúdio)'
+        else:
+            alvo = link(g['ids'][0])
+            extra_en = ' (opens the %s group on Roblox)' % e(g['grupos'][0]) if len(g['ids']) > 1 else ' (opens the group on Roblox)'
+            extra_pt = ' (abre o grupo %s no Roblox)' % e(g['grupos'][0]) if len(g['ids']) > 1 else ' (abre o grupo no Roblox)'
+        nome = '<a class="group__link" href="%s" target="_blank" rel="noopener">%s<span class="visually-hidden" data-pt="%s">%s</span></a>' % (e(alvo), nome, extra_pt, extra_en)
     if g.get('verificado'):
         nome += '<span class="group__verified" role="img" aria-label="(verified)" data-pt-aria-label="(verificado)"></span>'
     if main:
@@ -158,9 +228,13 @@ def cartao(g):
     pp = g['papel']
     out.append('            <p class="group__role"%s>%s</p>' % ('' if pp['pt'] == pp['en'] else ' data-pt="%s"' % e(pp['pt']), e(pp['en'])))
     out.append('            <p class="group__period">%s</p>' % periodo(g, 'pt'))
-    if len(g['ids']) > 1:
-        ls = ['<a href="%s" target="_blank" rel="noopener">%s</a>' % (link(i), e(n)) for i, n in zip(g['ids'], g['grupos'])]
-        out.append('            <p class="group__groups"><span data-pt="Grupos:">Groups:</span> %s <span data-pt="e">and</span> %s</p>' % (', '.join(ls[:-1]), ls[-1]))
+    if len(g['ids']) > 1:            # os grupos de onde saem os membros: só o nome, quando o cartão leva ao site do estúdio
+        if g.get('site'):
+            ls = [e(n) for n in g['grupos']]
+            out.append('            <p class="group__groups"><span data-pt="Grupos no Roblox:">Roblox groups:</span> %s <span data-pt="e">and</span> %s</p>' % (', '.join(ls[:-1]), ls[-1]))
+        else:
+            ls = ['<a href="%s" target="_blank" rel="noopener">%s</a>' % (link(i), e(n)) for i, n in zip(g['ids'], g['grupos'])]
+            out.append('            <p class="group__groups"><span data-pt="Grupos:">Groups:</span> %s <span data-pt="e">and</span> %s</p>' % (', '.join(ls[:-1]), ls[-1]))
     out.append('          </div>')
     if g.get('link'):
         out.append('          <span class="group__out" aria-hidden="true"></span>')
@@ -183,7 +257,7 @@ def html_bloco(d, lead_en, lead_pt):
     if d.get('comissoes'):
         linhas += ['      <p class="groups__extra">%s</p>' % comissoes_html(d)]
     linhas += (['      <p class="groups__note" data-pt="%s">%s</p>' % (e(nota['pt']), e(nota['en']))] if nota else []) + [
-               '      <p class="groups__when"><span data-pt="Números atualizados em">Numbers updated</span> <time datetime="%s" data-pt="%d %s %d">%s %d, %d</time></p>' % (d['atualizado'], dia, MES['pt'][m - 1], y, MES['en'][m - 1], dia, y),
+               '      <p class="groups__when"><span data-pt="Números atualizados todo dia, o último em">Numbers updated every day, last on</span> <time datetime="%s" data-pt="%d %s %d">%s %d, %d</time></p>' % (d['atualizado'], dia, MES['pt'][m - 1], y, MES['en'][m - 1], dia, y),
                '      <!-- grupos: fim -->']
     return '\n'.join(linhas) + '\n'
 
@@ -245,14 +319,26 @@ def foto(g):
 def main():
     d = json.load(open(DATA, encoding='utf-8'))
     if '--sem-rede' not in sys.argv:
-        for g in d['grupos']:
-            infos = [json_de('https://groups.roblox.com/v1/groups/%d' % i) for i in g['ids']]
-            if g.get('numeros', True):
-                antes = g.get('membros')
-                g['membros'] = sum(int(x['memberCount']) for x in infos)
-                g['verificado'] = bool(infos[0].get('hasVerifiedBadge'))
-                print('%s: %s membros (antes %s)' % (g['nome'], '{:,}'.format(g['membros']).replace(',', '.'), '{:,}'.format(antes).replace(',', '.') if antes else '-'))
-            print('%s: foto %s' % (g['nome'], 'nova' if foto(g) else 'igual'))
+        def br(n):
+            return '{:,}'.format(n).replace(',', '.') if n else '-'
+        try:
+            for g in d['grupos']:
+                infos = [json_de('https://groups.roblox.com/v1/groups/%d' % i) for i in g['ids']]
+                if g.get('numeros', True):
+                    antes = g.get('membros')
+                    g['membros'] = sum(int(x['memberCount']) for x in infos)
+                    g['verificado'] = bool(infos[0].get('hasVerifiedBadge'))
+                    print('%s: %s membros (antes %s)' % (g['nome'], br(g['membros']), br(antes)))
+                    fonte = g.get('fonte')
+                    if fonte:
+                        v, j, n = numeros_jogos(g['ids']) if fonte == 'jogos-do-grupo' else numeros_site(fonte, g.get('visitas'))
+                        conferir(g, v, j)
+                        print('%s: %s visitas e %s jogando, em %d jogos (antes %s e %s; fonte: %s)' % (g['nome'], br(v), br(j), n, br(g.get('visitas')), br(g.get('jogando')), fonte))
+                        g['visitas'], g['jogando'] = v, j
+                print('%s: foto %s' % (g['nome'], 'nova' if foto(g) else 'igual'))
+        except (subprocess.CalledProcessError, RuntimeError, ValueError, KeyError, TypeError) as err:
+            motivo = 'não consegui baixar %s' % err.cmd[-1] if isinstance(err, subprocess.CalledProcessError) else err
+            sys.exit('Nada mudou (%s). O site continua com os números e a data da última vez.' % motivo)
         data = next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--data=')), None)
         d['atualizado'] = data or datetime.date.today().isoformat()
         json.dump(d, open(DATA, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)

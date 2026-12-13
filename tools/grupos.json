@@ -1,6 +1,6 @@
 {
   "_leia": "Os grupos do Roblox da faixa 'Grupos em que já trabalhei' (index.html, #groups) e do llms.txt. Tudo se atualiza sozinho todo dia (python3 tools/atualizar-grupos.py, pelo GitHub Actions): os membros, o selo de verificado e as fotos saem do Roblox; as visitas e os jogadores ao mesmo tempo (jogando) saem da 'fonte' de cada grupo: 'jogos-do-grupo' (a soma dos jogos públicos do grupo no Roblox) ou o endereço do site do estúdio (a DT Studios: a mesma soma que o site dela mostra). Sem 'fonte', valem os números escritos aqui. 'site': o cartão leva a ele, e não ao grupo no Roblox, e mostra só o primeiro grupo de 'grupos' (o principal; os membros continuam sendo os de todos os 'ids'). 'logo': a foto do cartão sai do site do estúdio (o arquivo de 'assets' que começa por 'arquivo'), e não do grupo no Roblox. 'jogos': quantos jogos entraram na conta da última vez. Ver o README, 'Grupos do Roblox'.",
-  "atualizado": "2026-12-12",
+  "atualizado": "2026-12-13",
   "nota": {
     "en": "Only studios I worked with over a period are listed, not quick commissions. UGC groups are left out.",
     "pt": "Só entram estúdios em que trabalhei por um período, não comissões rápidas. Grupos de UGC ficaram de fora.",
@@ -49,9 +49,9 @@
       },
       "de": "2026-12",
       "ate": null,
-      "membros": 5143060,
-      "visitas": 1606350256,
-      "jogando": 1698,
+      "membros": 5143129,
+      "visitas": 1606422462,
+      "jogando": 1921,
       "verificado": true,
       "llms": "[Shadowrise Devs](https://www.roblox.com/share/g/1002185259), a verified group (the team behind Sailor Piece): over {membros} members, {visitas} visits and {jogando} players at once across its games. Henrique is a 3D modeler and environment artist on Sailor Piece (since December 2026).",
       "jogos": 1
@@ -71,9 +71,9 @@
       },
       "de": "2026-12",
       "ate": null,
-      "membros": 4151018,
-      "visitas": 463252949,
-      "jogando": 337,
+      "membros": 4151012,
+      "visitas": 463265717,
+      "jogando": 333,
       "verificado": true,
       "llms": "[Thinking Project](https://www.roblox.com/share/g/1235888), a verified group (the team behind Noob Army Tycoon and SCP Tycoon): over {membros} members, {visitas} visits and {jogando} players at once across its games. Henrique is a 3D modeler on Noob Army Tycoon (since December 2026).",
       "jogos": 2
@@ -103,12 +103,12 @@
       },
       "de": "2026-09",
       "ate": "2026-11",
-      "membros": 2193865,
-      "visitas": 608076218,
-      "jogando": 16205,
+      "membros": 2194124,
+      "visitas": 609175313,
+      "jogando": 17806,
       "verificado": false,
       "llms": "[DragonT Studios](https://dtstudios.dev/), whose main Roblox group is DragonT Productions: over {membros} members across its two Roblox groups, {visitas} visits and {jogando} players at once across its games (the studio's own numbers). Henrique led the 3D modeling of the studio's games (September to November 2026).",
-      "jogos": 63
+      "jogos": 64
     }
   ]
 }

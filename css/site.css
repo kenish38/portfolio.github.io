@@ -285,9 +285,11 @@ html:not(.js) .headline--next { display: none; }
 .groups__title { font-weight: 400; font-size: clamp(26px, 2.8vw, 36px); line-height: 1.1; letter-spacing: -0.025em; color: var(--ink); text-wrap: balance; }
 .groups__lead { margin-top: 10px; color: var(--muted); text-wrap: balance; }
 .groups__list { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; max-width: 1100px; margin: 0 auto; padding: 0; list-style: none; }
-.group { position: relative; flex: 0 1 calc((100% - 36px) / 3); min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 18px; padding: 20px 46px 20px 20px; border-radius: 20px;
+.group { position: relative; isolation: isolate; flex: 0 1 calc((100% - 36px) / 3); min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 16px; padding: 20px 46px 20px 20px; border-radius: 20px;
   background: rgba(255, 255, 255, 0.035); box-shadow: inset 0 0 0 1px var(--line), 0 24px 40px -30px rgba(0, 0, 0, 0.9); transition: transform .4s var(--ease), background .3s, box-shadow .3s; }
-.group__icon { width: 76px; height: 76px; border-radius: 18px; object-fit: cover; background: #1b1b1b; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12); }
+/* a foto do grupo pequena (56 px no principal, 46 nos outros; antes 76 e 60: o dono pediu menores), com um anel e uma
+   sombra na cor do grupo, que acendem com o mouse */
+.group__icon { width: 56px; height: 56px; border-radius: 15px; object-fit: cover; background: #1b1b1b; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12); transition: transform .4s var(--ease), box-shadow .3s; }
 /* a foto de fundo transparente (a da DragonT) num quadro cinza, como o Roblox mostra */
 .group__icon--clear { background: radial-gradient(90% 90% at 50% 40%, #3a3a3a, #202020); }
 .group__text { display: grid; gap: 12px; min-width: 0; }
@@ -299,47 +301,64 @@ html:not(.js) .headline--next { display: none; }
 .group__link:focus-visible::after { outline: 2px solid var(--gold); outline-offset: 4px; }
 /* o estúdio principal (Kireon Studios): o cartão na largura toda, em cima dos outros, com a etiqueta ao lado do nome, na
    cor do ícone dele (um grupo pequeno: sem números) */
-.group--main { flex-basis: 100%; align-items: center; }
-/* os estúdios: a foto e o nome numa linha; embaixo, na largura do cartão, os números (separados por um fio) e o período */
-.group:not(.group--main) { gap: 16px 14px; padding: 18px 44px 18px 18px; align-content: start; }
+.group--main { flex-basis: 100%; align-items: center; gap: 18px; }
+/* nele, o cargo e o período numa linha, embaixo do nome */
+.group--main .group__text { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.group--main .group__name { flex-basis: 100%; }
+/* os estúdios: a foto e o nome numa linha (o grupo do Roblox, quando o cartão é de um estúdio, embaixo do nome); embaixo,
+   na largura do cartão, os números (dois quadrinhos) e o período. O espaço da seta fica só ao lado do nome. */
+.group:not(.group--main) { gap: 16px 12px; padding: 18px; align-content: start; }
+.group:not(.group--static) .group__name { padding-right: 24px; }
 .group:not(.group--main) .group__text { display: contents; }
-.group:not(.group--main) .group__icon { grid-row: 1; width: 60px; height: 60px; border-radius: 15px; }
+.group:not(.group--main) .group__icon { grid-row: 1; width: 46px; height: 46px; border-radius: 13px; }
 .group:not(.group--main) .group__name { grid-column: 2; grid-row: 1; align-self: center; flex-wrap: wrap; row-gap: 6px; }
-.group:not(.group--main) .group__stats, .group:not(.group--main) .group__period, .group:not(.group--main) .group__groups { grid-column: 1 / -1; }
-.group:not(.group--main) .group__stats { padding-top: 14px; border-top: 1px solid var(--line); }
-.group:not(.group--main) .group__period { margin-top: -4px; }
-.group:not(.group--main) .group__groups { margin-top: -8px; }
+.group:not(.group--main) .group__stats, .group:not(.group--main) .group__period { grid-column: 1 / -1; }
+.group:not(.group--main) .group__period { margin-top: -2px; }
+.group:not(.group--main) .group__groups { grid-column: 2; grid-row: 2; margin-top: -16px; padding-right: 24px; font-size: 12.5px; line-height: 1.4; }
+.group:not(.group--main):has(.group__groups) .group__icon { grid-row: 1 / span 2; align-self: center; }
+.group:not(.group--main):has(.group__groups) .group__name { align-self: end; }
 @media (min-width: 761px) and (max-width: 1040px) { .group:not(.group--main) { flex-basis: calc((100% - 18px) / 2); } }
-/* a cor de cada grupo (tom, em tools/grupos.json; a do ícone dele, mais clara para aparecer no fundo escuro): o fundo puxa
-   para ela e a borda acende nela. Antes só a Kireon tinha (azul); o dono pediu nos outros também: a Thinking Project no
-   carmim do ícone (puxado para o magenta, para não ficar igual ao vermelho da DragonT) e a DragonT no vermelho */
+/* a cor de cada grupo (tom, em tools/grupos.json; a do ícone dele, mais clara para aparecer no fundo escuro). Antes só a
+   Kireon tinha (azul); o dono pediu nos outros também: a Thinking Project no carmim do ícone (puxado para o magenta, para
+   não ficar igual ao vermelho da DragonT) e a DragonT no vermelho */
 .group--tom-azul, .game--tom-azul { --g-rgb: 64 150 255; --g-line: 110 170 255; }
 .group--tom-carmim, .game--tom-carmim { --g-rgb: 235 60 120; --g-line: 245 115 160; }
 .group--tom-verde, .game--tom-verde { --g-rgb: 54 160 128; --g-line: 110 205 170; }        /* a DragonT: o verde da logo do site da DT Studios (antes, vermelho, da logo do grupo) */
 .group--tom-ciano, .game--tom-ciano { --g-rgb: 20 180 220; --g-line: 95 210 240; }         /* a Shadowrise Devs: o ciano das chamas do ícone do grupo (o azul da Kireon fica mais para o anil) */
-.group--tinted { background: linear-gradient(100deg, rgb(var(--g-rgb) / 0.09), rgba(255, 255, 255, 0.03) 55%); box-shadow: inset 0 0 0 1px rgb(var(--g-line) / 0.28), 0 24px 40px -30px rgba(0, 0, 0, 0.9); }
-.group--main .group__text { gap: 8px; }
+/* o cartão na cor do grupo: o fundo puxa para ela, a borda acende nela, e por cima (::before, atrás do conteúdo) uma luz
+   saindo do canto da foto e um fio de luz na beira de cima, que ficam mais fortes com o mouse (só a opacidade muda) */
+.group--tinted { background: linear-gradient(160deg, rgb(var(--g-rgb) / 0.075), rgba(255, 255, 255, 0.02) 62%); box-shadow: inset 0 0 0 1px rgb(var(--g-line) / 0.22), 0 24px 40px -30px rgba(0, 0, 0, 0.9); }
+.group--tinted::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: .75; transition: opacity .4s var(--ease);
+  background: linear-gradient(90deg, transparent 4%, rgb(var(--g-line) / 0.75) 26%, rgb(var(--g-line) / 0.2) 58%, transparent 82%) top / 100% 1px no-repeat,
+    radial-gradient(260px 200px at 40px 30px, rgb(var(--g-rgb) / 0.2), transparent 70%); }
+.group--main.group--tinted::before { background: linear-gradient(90deg, transparent 2%, rgb(var(--g-line) / 0.75) 16%, rgb(var(--g-line) / 0.2) 40%, transparent 64%) top / 100% 1px no-repeat,
+    radial-gradient(420px 220px at 48px 50%, rgb(var(--g-rgb) / 0.2), transparent 70%); }
+.group--tinted .group__icon { box-shadow: 0 0 0 1px rgb(var(--g-line) / 0.35), 0 10px 22px -10px rgb(var(--g-rgb) / 0.75); }
 .group__main { flex: none; padding: 3px 10px 4px; border-radius: 999px; font-family: var(--sans); font-style: normal; font-size: 12.5px; font-weight: 600; line-height: 1.2; letter-spacing: 0; color: #d7e7ff; background: rgba(64, 150, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(110, 170, 255, 0.45); }
 /* o da Kireon não abre nada (o grupo é privado): sem a seta e sem reagir ao mouse */
 .group--static { padding-right: 20px; }
 /* o selo de verificado do Roblox: azul, com o visto branco */
 .group__verified { flex: none; width: 17px; height: 17px; margin-top: 1px; border-radius: 50%; background: #1d9bf0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.4 8.3l2.4 2.4 4.8-5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat; }
-/* os números: o valor em destaque e o que ele é embaixo, dois lado a lado (membros e visitas) */
-.group__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
-.group__stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 3px; min-width: 0; }
-.group__stats dd { margin: 0; white-space: nowrap; font-size: clamp(19px, 1.7vw, 23px); font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; color: var(--ink); font-variant-numeric: tabular-nums; }
-.group__stats dt { font-size: 13px; line-height: 1.3; color: var(--muted); }
+/* os números (membros e visitas): dois quadrinhos lado a lado, como os dos cartões dos jogos (o que ele é em cima, em
+   versalete, e o valor embaixo), na cor do grupo. Antes, soltos no cartão, embaixo de um fio. */
+.group__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.group__stats > div { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 10px 12px 11px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.group--tinted .group__stats > div { background: linear-gradient(180deg, rgb(var(--g-rgb) / 0.09), rgb(var(--g-rgb) / 0.04)); box-shadow: inset 0 0 0 1px rgb(var(--g-line) / 0.13); }
+.group__stats dd { margin: 0; white-space: nowrap; font-size: clamp(19px, 1.7vw, 22px); font-weight: 650; line-height: 1.1; letter-spacing: -0.01em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.group__stats dt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; font-weight: 650; line-height: 1.2; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
 .group__role { font-size: 14.5px; line-height: 1.45; color: var(--soft); text-wrap: pretty; }
-/* quando: numa linha à parte, embaixo do que ele fez, menor, com um calendário (o que ele fez e o período não se misturam) */
-.group__period { margin-top: -6px; font-size: 13px; line-height: 1.3; color: var(--muted); font-variant-numeric: tabular-nums; }
-.group__period::before { content: ""; display: inline-block; width: 13px; height: 13px; margin-right: 7px; vertical-align: -2px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='3' width='12' height='11' rx='2' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M2 6.5h12M5.5 1.5v3M10.5 1.5v3' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='3' width='12' height='11' rx='2' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M2 6.5h12M5.5 1.5v3M10.5 1.5v3' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") center / contain no-repeat; }
-.group__groups { position: relative; z-index: 2; margin-top: -4px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+/* quando: numa etiqueta à parte, embaixo, com um calendário (o que ele fez e o período não se misturam) */
+.group__period { justify-self: start; padding: 4px 11px 5px 9px; border-radius: 999px; font-size: 12.5px; line-height: 1.3; color: var(--soft); background: rgba(255, 255, 255, 0.045); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07); font-variant-numeric: tabular-nums; }
+.group__period::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 7px; vertical-align: -1px; background: currentColor; opacity: .8; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='3' width='12' height='11' rx='2' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M2 6.5h12M5.5 1.5v3M10.5 1.5v3' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='3' width='12' height='11' rx='2' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M2 6.5h12M5.5 1.5v3M10.5 1.5v3' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+.group__groups { position: relative; z-index: 2; margin-top: -4px; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .group__groups a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; transition: text-decoration-color .2s; }
 .group__groups a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 3px; }
 .group__out { position: absolute; top: 18px; right: 18px; width: 12px; height: 12px; background: var(--muted); -webkit-mask: var(--i-out) center / contain no-repeat; mask: var(--i-out) center / contain no-repeat; transition: translate .35s var(--ease), background .3s; }
 @media (hover: hover) {
   .group:not(.group--static):hover { transform: translateY(-3px); background: rgba(255, 255, 255, 0.055); box-shadow: inset 0 0 0 1px var(--line-strong), 0 28px 44px -30px rgba(0, 0, 0, 0.95); }
-  .group--tinted:not(.group--static):hover { background: linear-gradient(100deg, rgb(var(--g-rgb) / 0.15), rgba(255, 255, 255, 0.045) 60%); box-shadow: inset 0 0 0 1px rgb(var(--g-line) / 0.55), 0 28px 44px -30px rgb(var(--g-rgb) / 0.35); }
+  .group--tinted:not(.group--static):hover { background: linear-gradient(160deg, rgb(var(--g-rgb) / 0.11), rgba(255, 255, 255, 0.03) 62%); box-shadow: inset 0 0 0 1px rgb(var(--g-line) / 0.5), 0 28px 44px -30px rgb(var(--g-rgb) / 0.4); }
+  .group--tinted:not(.group--static):hover::before { opacity: 1; }
+  .group--tinted:not(.group--static):hover .group__icon { transform: scale(1.06); box-shadow: 0 0 0 1px rgb(var(--g-line) / 0.6), 0 12px 26px -10px rgb(var(--g-rgb) / 0.9); }
   .group:hover .group__out { translate: 2px -2px; background: var(--ink); }
   .group__groups a:hover { text-decoration-color: var(--ink); }
 }
@@ -347,19 +366,17 @@ html:not(.js) .headline--next { display: none; }
    da foto, os números ficavam espremidos e quebravam: "604,1 / mi") */
 @media (max-width: 760px) {
   .groups__list { gap: 12px; }
-  .group, .group:not(.group--main) { flex-basis: 100%; gap: 14px; padding: 16px; border-radius: 18px; }
+  .group, .group:not(.group--main) { flex-basis: 100%; gap: 14px 12px; padding: 16px; border-radius: 18px; }
   .group__text { display: contents; }
-  .group__icon { grid-row: 1; width: 60px; height: 60px; border-radius: 14px; }
+  .group__icon, .group:not(.group--main) .group__icon { grid-row: 1; width: 46px; height: 46px; border-radius: 13px; }
   .group__name { grid-column: 2; grid-row: 1; align-self: center; flex-wrap: wrap; row-gap: 6px; padding-right: 22px; }
   .group__stats, .group__role, .group__period, .group__groups { grid-column: 1 / -1; }
   .group__groups { margin-top: -6px; }
-  .group__period { margin-top: -8px; }
+  .group__period { margin-top: -4px; }
   .group__link::after { border-radius: 18px; }
   .group__out { top: 16px; right: 16px; }
-  .group__stats { gap: 8px; }
-  .group__stats dt { font-size: 12.5px; }
 }
-@media (prefers-reduced-motion: reduce) { .group, .group__out { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .group, .group__out, .group__icon, .group--tinted::before { transition: none; } }
 /* o dia em que os números foram atualizados, embaixo dos cartões */
 /* embaixo dos cartões, bem discretas, três linhas no mesmo cinza escuro (4,9:1 no fundo, ainda legível): as comissões
    rápidas, sem os nomes (texto, não um cartão: os cartões são o que dá para conferir), quais grupos entram e a data dos

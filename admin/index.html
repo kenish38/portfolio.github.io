@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="../img/favicon.svg?v=e27b727f">
   <link rel="preload" href="../fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../fonts/bodoni-moda-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="admin.css?v=bdb100ec">
+  <link rel="stylesheet" href="admin.css?v=a3594dcf">
 </head>
 <body>
   <!--
@@ -68,7 +68,7 @@
         <h1>Portfólio</h1>
         <!-- todo dia 1º: o aviso de conferir o pico dos jogos (admin.js: "Os jogos", dueChanged) -->
         <p class="due-top" hidden><span class="due-top__text"></span> <button type="button" class="due-top__go btn btn--line">Ir para os jogos</button></p>
-        <p class="lead">Envie imagens (ou cole com <strong>Ctrl+V</strong>), cole links de vídeos do YouTube e dê um título, uma categoria e uma descrição a cada trabalho. Cada trabalho pode ter até 12 imagens e, no <strong>Editar</strong>, um devlog: textos, fotos do progresso, vista 360° e vídeo, que aparecem na página dele, embaixo das fotos. A ordem é a da data de cada trabalho, a mais nova primeiro, aqui e no site (trabalho novo entra no topo, com a data do envio): para mudar o lugar de um trabalho, mude a data dele no <strong>Editar</strong>; arrastar pelo <strong>⠿</strong> ou usar as setas muda a ordem só entre trabalhos do mesmo dia. Nada vai para o site até você clicar em <strong>Publicar</strong>.</p>
+        <p class="lead">Envie imagens (ou cole com <strong>Ctrl+V</strong>), cole links de vídeos do YouTube e dê um título, uma categoria e uma descrição a cada trabalho. Cada trabalho pode ter até 12 imagens e, no <strong>Editar</strong>, um devlog: textos, fotos do progresso, vista 360° e vídeo, que aparecem na página dele, embaixo das fotos. A ordem é a da data de cada trabalho, a mais nova primeiro, aqui e no site (trabalho novo entra no topo, com a data do envio): para mudar o lugar de um trabalho, mude o mês e o ano dele no <strong>Editar</strong>; arrastar pelo <strong>⠿</strong> ou usar as setas muda a ordem só entre trabalhos do mesmo mês. Nada vai para o site até você clicar em <strong>Publicar</strong>.</p>
       </div>
 
       <label class="drop" for="files">
@@ -185,8 +185,11 @@
           <label class="row__title-field">Título <span>(em inglês: o site é só em inglês)</span> <input type="text" class="row__title" maxlength="90" placeholder="Forest map: modeling and lighting"></label>
           <label class="row__desc-field">Descrição <span>(opcional, em inglês, até 2000 letras: aparece embaixo do título, na página do trabalho)</span> <textarea class="row__desc" maxlength="2000" rows="3" placeholder="What it is, what I did, the tools."></textarea></label>
           <label class="row__kind-field">Categoria <select class="row__kind"></select></label>
-          <!-- a data do trabalho (para um antigo, a de quando foi feito): ao trocar, ele vai para o lugar dela na lista -->
-          <label class="row__date-field">Data do trabalho <span>(no site aparece só o mês e o ano; o dia ordena os do mesmo mês)</span> <input type="date" class="row__date" min="2000-01-01"></label>
+          <!-- o mês e o ano do trabalho (para um antigo, os de quando foi feito): ao trocar, ele vai para o lugar deles na lista -->
+          <div class="row__date-field" role="group" aria-label="Mês e ano do trabalho">
+            <span>Mês e ano <span>(no site: “Dec 2026”)</span></span>
+            <div class="row__date-pick"><select class="row__date" aria-label="Mês"></select><select class="row__year" aria-label="Ano"></select></div>
+          </div>
           <!-- as tags: escreva e aperte Enter (ou vírgula); as que já existem aparecem como sugestão -->
           <div class="row__tags-field">
             <span>Tags <span>(opcional: low poly, cartoon...)</span></span>
@@ -219,6 +222,6 @@
   </template>
 
   <script src="share.js?v=6f558ffd"></script>
-  <script src="admin.js?v=1ac27771"></script>
+  <script src="admin.js?v=49c74bc8"></script>
 </body>
 </html>

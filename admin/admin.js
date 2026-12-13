@@ -56,6 +56,10 @@
     return t > Date.UTC(2024, 0, 1) && t < Date.now() + 864e5 ? day(new Date(t)) : '';
   }
   function dateOf(it) { return /^\d{4}-\d{2}-\d{2}$/.test(it.date || '') ? it.date : it.type === 'youtube' ? '' : fileDay(it.src); }
+  // O site mostra só o mês e o ano ("Dec 2026"), e a ordem é a do mês (no mesmo mês, a da lista). O arquivo continua com o
+  // dia (AAAA-MM-DD, o formato de sempre do portfolio.json): o do envio, ou o dia 1 quando o mês é trocado aqui.
+  function monthOf(it) { var d = dateOf(it); return d ? d.slice(0, 7) : ''; }
+  var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   var MAX_VIDEO = 50 * 1024 * 1024;                                     // vídeos maiores que isso pesam demais para o visitante
   // tamanho máximo dos títulos, das descrições (o texto do trabalho, com as quebras de linha: aparece embaixo do título,
   // na página dele) e da descrição da imagem para quem não vê (alt)
@@ -992,7 +996,7 @@
   // Redesenhar a lista recria todos os campos. Para quem está digitando ou usando o teclado não se perder, o foco volta
   // ao mesmo campo do mesmo trabalho, com o cursor no mesmo ponto (ou ao lugar mais perto, se aquilo saiu da lista).
   var drawn = [];      // o trabalho de cada cartão desenhado, na ordem
-  var FIELDS = ['row__edit', 'row__title', 'row__desc', 'row__kind', 'row__date', 'row__tags', 'row__files', 'row__up', 'row__down', 'row__del'];
+  var FIELDS = ['row__edit', 'row__title', 'row__desc', 'row__kind', 'row__date', 'row__year', 'row__tags', 'row__files', 'row__up', 'row__down', 'row__del'];
   function spot() {    // onde está o foco dentro da lista
     var a = document.activeElement, row = a && a.closest && listEl.contains(a) ? a.closest('.row') : null, s, box;
     if (!row) return null;
@@ -1063,20 +1067,21 @@
     document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
   }
   document.addEventListener('pointerup', function () { setTimeout(function () { pressing = false; }, 0); }, true);
-  // A ordem da lista é a do site: pela data, do mais novo para o mais velho (no mesmo dia, a ordem em que estavam; sem data,
+  // A ordem da lista é a do site: pelo mês, do mais novo para o mais velho (no mesmo mês, a ordem em que estavam; sem data,
   // na frente). O site (js/page.js, byDate) faz a mesma conta, então a lista mostra o que vai aparecer. Arrastar ou usar
-  // as setas só muda a ordem entre trabalhos do mesmo dia; para mudar o lugar de um trabalho, muda-se a data dele.
+  // as setas só muda a ordem entre trabalhos do mesmo mês; para mudar o lugar de um trabalho, muda-se o mês dele. (Até
+  // 13/12/2026, a ordem e a data eram pelo dia.)
   function byDay(list) {
-    return list.map(function (it, i) { return { it: it, i: i, d: dateOf(it) || '9999-12-31' }; })
+    return list.map(function (it, i) { return { it: it, i: i, d: monthOf(it) || '9999-12' }; })
       .sort(function (a, b) { return a.d === b.d ? a.i - b.i : a.d < b.d ? 1 : -1; }).map(function (x) { return x.it; });
   }
   function settle(it) {
     it._dated = false;
-    var i = items.indexOf(it), d = dateOf(it);
+    var i = items.indexOf(it), d = monthOf(it);
     if (i < 0 || !d || busy) return;
     items.splice(i, 1);
-    var at = 0;
-    while (at < items.length && (dateOf(items[at]) || '9999-12-31') > d) at++;
+    var at = 0;                                                            // o primeiro do mês dele
+    while (at < items.length && (monthOf(items[at]) || '9999-12') > d) at++;
     items.splice(at, 0, it);
     if (at !== i) render();
   }
@@ -1100,7 +1105,7 @@
       if (i === 0) tag('Destaque');
       if (panos) tag(panos > 1 ? panos + ' vistas 360°' : 'Vista 360°');
       else if (panoLog) tag('Vista 360° no devlog');
-      var sent = dateOf(it); if (sent) bit(sent.split('-').reverse().join('/'));
+      var sent = monthOf(it); if (sent) bit(MESES[+sent.slice(5) - 1].slice(0, 3) + ' ' + sent.slice(0, 4));       // "dez 2026", como no site
       var tagBit = document.createElement('span'); meta.appendChild(tagBit);       // as tags (atualizadas ao mexer nelas, ver drawTags)
       if (it._new) { tag('Novo'); it._files.forEach(function (f) { size += f.blob.size; }); if (size) bit(mb(size)); }
       // a conferência das imagens (ver "A conferência das imagens publicadas"): o selo na linha, e cada imagem no trabalho aberto
@@ -1132,21 +1137,29 @@
       en.addEventListener('input', function () { it.title = en.value; note = null; preview(); refresh(); });
       den.addEventListener('input', function () { it.desc = den.value; note = null; refresh(); });
       kind.addEventListener('change', function () { it.kind = kind.value; note = null; drawKinds(); refresh(); });
-      // A data do trabalho (para um antigo, a de quando ele foi feito). Ao deixar o campo, o trabalho vai para o lugar da
-      // data na lista (o site mostra na ordem da data: os mais recentes primeiro; ver byDay). Data pela metade ou apagada: volta a
-      // que estava.
-      var dt = $('.row__date', row);
-      dt.max = today(); dt.value = dateOf(it) || '';
-      function goodDay(v) { return /^\d{4}-\d{2}-\d{2}$/.test(v) && v >= '2000-01-01' && v <= today(); }
-      dt.addEventListener('change', function () {
-        if (!goodDay(dt.value) || dt.value === dateOf(it)) return;        // ainda digitando o ano (0002, 0020...) ou igual
-        it.date = dt.value; it._dated = true; note = null; refresh();
-        if (document.activeElement !== dt) settle(it);                    // escolhida no calendário, com o foco já fora
-      });
-      dt.addEventListener('blur', function () {
-        if (!goodDay(dt.value)) dt.value = dateOf(it) || '';
-        if (it._dated) afterPress(function () { if (it._dated) settle(it); });
-      });
+      // O mês e o ano do trabalho (para um antigo, os de quando ele foi feito), em dois menus. Ao sair deles, o trabalho vai
+      // para o lugar do mês na lista, o primeiro do mês (o site mostra na ordem do mês: os mais recentes primeiro; ver byDay).
+      // Um mês que ainda não chegou não aparece no ano de hoje. Trocar o mês grava o dia 1 (o dia não aparece em lugar nenhum).
+      var dm = $('.row__date', row), dy = $('.row__year', row), now = today().slice(0, 7), cur = monthOf(it);
+      function opt(sel, v, text) { var o = document.createElement('option'); o.value = v; o.textContent = text; sel.appendChild(o); }
+      if (!cur) { opt(dm, '', '—'); opt(dy, '', '—'); }
+      for (var yy = +now.slice(0, 4); yy >= 2000; yy--) opt(dy, String(yy), String(yy));
+      function months() {
+        var keep = dm.value || (cur ? cur.slice(5) : ''), last = dy.value === now.slice(0, 4) ? +now.slice(5) : 12;
+        dm.textContent = ''; if (!dy.value) opt(dm, '', '—');
+        for (var mm = 1; mm <= last; mm++) opt(dm, ('0' + mm).slice(-2), MESES[mm - 1]);
+        dm.value = keep && +keep <= last ? keep : dy.value ? ('0' + last).slice(-2) : '';
+      }
+      dy.value = cur ? cur.slice(0, 4) : ''; months();
+      function picked() {
+        months();                                                          // o ano pode ter mudado: os meses dele
+        var v = dy.value && dm.value ? dy.value + '-' + dm.value : '';
+        if (!v || v === monthOf(it)) return;
+        it.date = v + '-01'; it._dated = true; note = null; refresh();
+        if (document.activeElement !== dm && document.activeElement !== dy) settle(it);
+      }
+      function left() { if (it._dated) afterPress(function () { if (it._dated && document.activeElement !== dm && document.activeElement !== dy) settle(it); }); }
+      [dm, dy].forEach(function (s) { s.addEventListener('change', picked); s.addEventListener('blur', left); });
       // As tags: escreva e aperte Enter ou vírgula (colar "low poly, cartoon" põe as duas); Backspace no campo vazio tira a
       // última; o × de cada uma tira ela. As que já existem em algum trabalho aparecem como sugestão.
       var tagList = $('.tags__list', row), tagIn = $('.row__tags', row);

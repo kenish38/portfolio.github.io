@@ -263,7 +263,11 @@ input::placeholder, textarea::placeholder { color: #5f5e5a; }
 .row__grid label span { font-weight: 400; color: var(--muted); }
 .row__grid input, .row__grid textarea, .row__grid select { margin-top: 5px; font-weight: 400; }
 /* a categoria e a data lado a lado; as tags embaixo, na largura toda */
-.row__date-field input { min-width: 0; }
+/* o mês e o ano: dois menus lado a lado (funcionam em qualquer navegador; o campo de mês do HTML não existe em todos) */
+.row__date-field { font-size: 13px; font-weight: 600; }
+.row__date-field > span > span { font-weight: 400; color: var(--muted); }
+.row__date-pick { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; margin-top: 5px; }
+.row__date-pick select { margin-top: 0; font-weight: 400; }
 .row__title-field, .row__desc-field { grid-column: 1 / -1; }      /* a descrição pede a largura toda: com um texto longo, lado a lado ficava estreita */
 .row__tags-field { grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: var(--soft); }
 .row__tags-field > span > span { font-weight: 400; color: var(--muted); }

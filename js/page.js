@@ -151,8 +151,9 @@
       return (pt() ? MONTHS.pt : MONTHS.en)[mo - 1] + ' ' + m[1];
     }
     function monthOf(item) { return dateText(item) ? item.date.slice(0, 7) : ''; }
-    // A ordem do site é a da data de cada trabalho, do mais novo para o mais velho (no mesmo dia, a ordem do painel), em
-    // todo lugar: a grade de cada área, a parede, o visualizador e o próximo trabalho. Sem data no arquivo, vale a do código
+    // A ordem do site é a do mês de cada trabalho, do mais novo para o mais velho (no mesmo mês, a ordem do painel), em
+    // todo lugar: a grade de cada área, a parede, o visualizador e o próximo trabalho. (Até 13/12/2026, pelo dia: o dono
+    // tirou o dia dos trabalhos, e o painel escolhe só o mês e o ano.) Sem data no arquivo, vale a do código
     // no nome do arquivo (a hora do envio em base 36: o painel faz a mesma conta, em fileDay); sem nenhuma, fica na frente,
     // como no painel. Antes valia a ordem da lista do painel, que é a do envio.
     function dayOf(item) {
@@ -163,7 +164,7 @@
       var d = new Date(t); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);     // no dia de quem vê, como o painel
     }
     function byDate(list) {
-      return list.map(function (it, i) { return { it: it, i: i, d: dayOf(it) || '9999-12-31' }; })
+      return list.map(function (it, i) { return { it: it, i: i, d: (dayOf(it) || '9999-12-31').slice(0, 7) }; })
         .sort(function (a, b) { return a.d === b.d ? a.i - b.i : a.d < b.d ? 1 : -1; }).map(function (x) { return x.it; });
     }
     // As tags de cada trabalho ("low poly", "cartoon"...): o dono escreve no painel, do jeito que quiser (até 6, de até 24

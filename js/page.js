@@ -141,13 +141,16 @@
     }
     // A data de cada trabalho (o campo "date" de portfolio.json, AAAA-MM-DD): o dono escolhe no painel (para um trabalho
     // antigo, a data em que ele foi feito; para um novo, o painel põe o dia do envio). Aparece no cartão do trabalho e no
-    // visualizador: "2 dez 2026" em português, "Dec 2, 2026" em inglês.
+    // visualizador só com o mês e o ano: "dez 2026" em português, "Dec 2026" em inglês (o dono pediu; antes, com o dia,
+    // "Dec 2, 2026"). O dia continua no arquivo, só para a ordem dos trabalhos do mesmo mês. monthOf dá o "AAAA-MM" do
+    // datetime, a mesma precisão do texto.
     var MONTHS = { pt: ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };
     function dateText(item) {
       var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(item.date || ''), mo = m ? +m[2] : 0, d = m ? +m[3] : 0;
       if (!m || mo < 1 || mo > 12 || d < 1 || d > 31) return '';
-      return pt() ? d + ' ' + MONTHS.pt[mo - 1] + ' ' + m[1] : MONTHS.en[mo - 1] + ' ' + d + ', ' + m[1];
+      return (pt() ? MONTHS.pt : MONTHS.en)[mo - 1] + ' ' + m[1];
     }
+    function monthOf(item) { return dateText(item) ? item.date.slice(0, 7) : ''; }
     // A ordem do site é a da data de cada trabalho, do mais novo para o mais velho (no mesmo dia, a ordem do painel), em
     // todo lugar: a grade de cada área, a parede, o visualizador e o próximo trabalho. Sem data no arquivo, vale a do código
     // no nome do arquivo (a hora do envio em base 36: o painel faz a mesma conta, em fileDay); sem nenhuma, fica na frente,
@@ -392,7 +395,7 @@
       if (shownItems.length > 1) where.push(two(sl.n + 1) + ' / ' + two(shownItems.length));
       if (sl.of > 1) where.push((pt() ? 'foto ' : 'photo ') + (sl.k + 1) + '/' + sl.of);
       boxCount.textContent = where.join('  ·  ');
-      if (boxDate) { boxDate.textContent = dateText(item); if (item.date) boxDate.dateTime = item.date; else boxDate.removeAttribute('datetime'); }
+      if (boxDate) { boxDate.textContent = dateText(item); if (monthOf(item)) boxDate.dateTime = monthOf(item); else boxDate.removeAttribute('datetime'); }
       if (boxTags) {
         boxTags.textContent = '';
         tagsOf(item).forEach(function (t) { var x = document.createElement('span'); x.textContent = t; boxTags.appendChild(x); });
@@ -1237,7 +1240,7 @@
       if (t) { var tt = document.createElement('h3'); tt.className = 'acard__title'; tt.textContent = t; head.appendChild(tt); }
       meta.className = 'acard__meta';
       var when = dateText(item);
-      if (when) { var tm = document.createElement('time'); tm.className = 'acard__date'; tm.dateTime = item.date; tm.textContent = when; meta.appendChild(tm); }
+      if (when) { var tm = document.createElement('time'); tm.className = 'acard__date'; tm.dateTime = monthOf(item); tm.textContent = when; meta.appendChild(tm); }
       if (pics.length > 1) { count = document.createElement('span'); count.className = 'acard__count'; count.textContent = pics.length + (pt() ? ' fotos' : ' photos'); meta.appendChild(count); }
       if (has3d(item)) { var tag3 = document.createElement('span'); tag3.className = 'acard__3d'; tag3.setAttribute('aria-hidden', 'true'); tag3.textContent = '3D'; meta.appendChild(tag3); }
       if (meta.childNodes.length) head.appendChild(meta);

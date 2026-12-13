@@ -79,11 +79,12 @@
   // O texto sobre o Henrique fica aqui embaixo (ABOUT): mudou o site, mude aqui também. tools/textos.js refaz os três
   // arquivos fora do painel, com a mesma conta.
   var ROBLOX = 'https://www.roblox.com/users/3749374809/profile', DISCORD = 'https://discord.com/users/992401997309415424', XCOM = 'https://x.com/kenish38';
-  // a data do trabalho em inglês ("Dec 2, 2026"; vazia se não houver) e as tags dele (as mesmas regras de js/page.js)
+  // a data do trabalho em inglês, só o mês e o ano, como no site ("Dec 2026"; vazia se não houver) e as tags dele (as
+  // mesmas regras de js/page.js)
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function dayOf(it) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(it.date || ''), mo = m ? +m[2] : 0;
-    return m && mo >= 1 && mo <= 12 ? MONTHS[mo - 1] + ' ' + (+m[3]) + ', ' + m[1] : '';
+    return m && mo >= 1 && mo <= 12 ? MONTHS[mo - 1] + ' ' + m[1] : '';
   }
   function tagsOf(it) {
     var seen = {};

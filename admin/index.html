@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="../img/favicon.svg?v=e27b727f">
   <link rel="preload" href="../fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../fonts/bodoni-moda-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="admin.css?v=c51a737f">
+  <link rel="stylesheet" href="admin.css?v=bdb100ec">
 </head>
 <body>
   <!--
@@ -66,6 +66,8 @@
     <section class="panel" id="panel" hidden>
       <div class="panel__head">
         <h1>Portfólio</h1>
+        <!-- todo dia 1º: o aviso de conferir o pico dos jogos (admin.js: "Os jogos", dueChanged) -->
+        <p class="due-top" hidden><span class="due-top__text"></span> <button type="button" class="due-top__go btn btn--line">Ir para os jogos</button></p>
         <p class="lead">Envie imagens (ou cole com <strong>Ctrl+V</strong>), cole links de vídeos do YouTube e dê um título, uma categoria e uma descrição a cada trabalho. Cada trabalho pode ter até 12 imagens e, no <strong>Editar</strong>, um devlog: textos, fotos do progresso, vista 360° e vídeo, que aparecem na página dele, embaixo das fotos. A ordem é a da data de cada trabalho, a mais nova primeiro, aqui e no site (trabalho novo entra no topo, com a data do envio): para mudar o lugar de um trabalho, mude a data dele no <strong>Editar</strong>; arrastar pelo <strong>⠿</strong> ou usar as setas muda a ordem só entre trabalhos do mesmo dia. Nada vai para o site até você clicar em <strong>Publicar</strong>.</p>
       </div>
 
@@ -102,6 +104,7 @@
       <details class="games">
         <summary><span class="games__title">Jogos em que contribuí</span> <span class="games__sum"></span></summary>
         <p class="games__hint">No site, cada jogo vira um cartão com a capa, as visitas, os favoritos e quantos estão jogando, que vêm do Roblox todo dia, e um selo: Contribuidor ou Dono (no site, em inglês: Contributor ou Owner). Cole o link da página do jogo no Roblox (roblox.com/games/...) e escolha o selo. No site, os jogos vão na ordem de quem tem mais gente jogando, e o cartão inteiro abre o jogo no Roblox. <strong>Nome no site</strong> troca o nome que vem do Roblox (que já chega sem as etiquetas como [UPD] e sem os emojis). <strong>Pico histórico</strong> é o maior número de jogadores ao mesmo tempo que o jogo já teve: o Roblox não informa, então escreva você (veja no RoMonitor ou no Rolimons); sem ele, o cartão fica sem o pico.</p>
+        <p class="games__due" role="status" hidden></p>
         <ol class="games__list"></ol>
         <form class="games__add" novalidate>
           <input type="text" class="games__link" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Link do jogo: https://www.roblox.com/games/..." aria-label="Link do jogo no Roblox">
@@ -216,6 +219,6 @@
   </template>
 
   <script src="share.js?v=ded0fd59"></script>
-  <script src="admin.js?v=3eac4a85"></script>
+  <script src="admin.js?v=1ac27771"></script>
 </body>
 </html>

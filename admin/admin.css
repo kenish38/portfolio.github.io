@@ -152,6 +152,20 @@ input::placeholder, textarea::placeholder { color: #5f5e5a; }
 .gm__del:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--bad) !important; color: var(--bad); }
 .games__add { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, auto) auto; gap: 8px; margin-top: 14px; padding: 14px 18px 0; border-top: 1px solid var(--line); }
 .msg--games { padding: 0 18px 12px; }
+/* a conferência do pico, todo dia 1º: o aviso (no bloco e no alto do painel) e o jogo que falta conferir, em dourado */
+.games__due, .due-top { margin: 14px 18px 0; padding: 12px 14px; border-radius: 12px; font-size: 14px; color: var(--ink); background: rgba(240, 178, 74, 0.1); box-shadow: inset 0 0 0 1px rgba(240, 178, 74, 0.45); }
+.due-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 16px 0 0; }
+.due-top__text { flex: 1 1 260px; }
+.gm.is-due { box-shadow: inset 0 0 0 1px rgba(240, 178, 74, 0.6); }
+.gm__check { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+.gm__links { flex: 1 1 100%; margin: 0; }
+.gm__links a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.gm__links a:hover { text-decoration-color: var(--ink); }
+.gm__when { margin: 0; }
+.gm.is-due .gm__when { color: var(--gold); }
+.gm__ok { min-height: 38px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 600; box-shadow: inset 0 0 0 1px rgba(240, 178, 74, 0.7); transition: box-shadow .2s, background .2s; }
+.gm__ok:hover:not(:disabled) { background: rgba(240, 178, 74, 0.15); }
+.gm__ok:disabled { opacity: 0.4; cursor: default; }
 @media (max-width: 760px) {
   .gm { grid-template-columns: 96px minmax(0, 1fr); }
   .gm__pic { width: 96px; }

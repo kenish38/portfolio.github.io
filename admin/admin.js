@@ -1613,11 +1613,18 @@
   // atualização busca os números: no Publicar, o painel pede essa atualização na hora, se a chave tiver a permissão Actions
   // (askNumbers); senão, ela vem sozinha às 18h17. Tirar ou editar um jogo vale assim que o site atualiza. A ordem no site é
   // a de quem tem mais gente jogando (js/games.js), então aqui não há setas: a lista fica na ordem em que os jogos entraram.
+  // A conferência do pico, todo mês (o dono pediu): cada jogo guarda o dia em que o pico foi conferido ("conferido"). A partir
+  // do dia 1º, o jogo que não foi conferido no mês aparece marcado, com os links dos sites de estatística (RoMonitor,
+  // Rolimons, a página do jogo e o Creator Hub), e um aviso no alto do painel leva até eles. Escrever o pico novo, ou clicar
+  // em "Continua igual", marca o jogo como conferido hoje; vai para o site no Publicar.
   var GAMES = 'tools/jogos.json', MAX_GAMES = 24, MAX_GNAME = 60, MAX_PEAK = 1e9;
   var CARGOS = [['contribuidor', 'Contribuidor'], ['dono', 'Dono']];   // o selo do cartão (no site, em inglês: Contributor e Owner)
-  var GAMES_NOTE = "Os jogos da seção 'Jogos em que contribuí' do site (index.html, #games; os cartões são montados por js/games.js). Quem grava é o painel (admin/, 'Jogos em que contribuí'). Cada jogo: 'lugar' (o número do link do jogo no Roblox: roblox.com/games/<lugar>/...), 'cargo' ('contribuidor' ou 'dono': o selo no cartão), 'nome' (opcional: o nome no site; sem ele, vale o do Roblox sem as etiquetas e os emojis) e 'pico' (opcional: o pico histórico, o maior número de jogadores ao mesmo tempo que o jogo já teve, quando ele souber; o Roblox não informa, e sem ele o cartão fica sem o pico; se a atualização diária um dia vir mais gente que isso, vale o dela). No site, os jogos vão na ordem de quem tem mais gente jogando. Os números saem do Roblox todo dia (tools/atualizar-grupos.py) e ficam em 'jogos', no tools/grupos.json. Ver o README, 'Jogos em que contribuí'.";
+  var GAMES_NOTE = "Os jogos da seção 'Jogos em que contribuí' do site (index.html, #games; os cartões são montados por js/games.js). Quem grava é o painel (admin/, 'Jogos em que contribuí'). Cada jogo: 'lugar' (o número do link do jogo no Roblox: roblox.com/games/<lugar>/...), 'cargo' ('contribuidor' ou 'dono': o selo no cartão), 'nome' (opcional: o nome no site; sem ele, vale o do Roblox sem as etiquetas e os emojis) e 'pico' (opcional: o pico histórico, o maior número de jogadores ao mesmo tempo que o jogo já teve, quando ele souber; o Roblox não informa, e sem ele o cartão fica sem o pico; se a atualização diária um dia vir mais gente que isso, vale o dela) e 'conferido' (o dia em que ele conferiu o pico pela última vez: todo dia 1º, o painel pede para conferir de novo). No site, os jogos vão na ordem de quem tem mais gente jogando. Os números saem do Roblox todo dia (tools/atualizar-grupos.py) e ficam em 'jogos', no tools/grupos.json. Ver o README, 'Jogos em que contribuí'.";
   var games = [], gamesNote = GAMES_NOTE, remoteGames = '', gameStats = {}, gamesBefore = [];
-  var gamesList = $('.games__list'), gamesSum = $('.games__sum'), gamesForm = $('.games__add'), gamesLink = $('.games__link'), gamesCargo = $('.games__cargo'), gamesMsg = $('.msg--games');
+  var gamesEl = $('.games'), gamesList = $('.games__list'), gamesSum = $('.games__sum'), gamesForm = $('.games__add'), gamesLink = $('.games__link'), gamesCargo = $('.games__cargo'), gamesMsg = $('.msg--games');
+  var gamesDue = $('.games__due'), dueTop = $('.due-top'), dueTopText = $('.due-top__text'), dueTopGo = $('.due-top__go');
+  function monthStart() { return today().slice(0, 8) + '01'; }
+  function dueOf(g) { return !g.conferido || g.conferido < monthStart(); }      // o pico ainda não foi conferido neste mês
   function capaOf(id) { return 'img/grupo-jogo-' + id + '.webp'; }
   function cleanGames(list) {        // só o que vale: lugar positivo e sem repetir, os textos aparados, no máximo MAX_GAMES
     var seen = {}, out = [];
@@ -1628,6 +1635,7 @@
       var o = { lugar: lugar, cargo: g.cargo === 'dono' ? 'dono' : 'contribuidor' }, nome = text(g.nome, MAX_GNAME), pico = parseInt(g.pico, 10);
       if (nome) o.nome = nome;
       if (pico > 0) o.pico = Math.min(pico, MAX_PEAK);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(g.conferido || '')) o.conferido = g.conferido;
       out.push(o);
     });
     return out;
@@ -1675,7 +1683,7 @@
     }
     gamesList.textContent = '';
     games.forEach(function (g, i) {
-      var s = gameStats[g.lugar] || null, li = gel('li', 'gm'), pic = gel('div', 'gm__pic'), main = gel('div', 'gm__main'), grid = gel('div', 'gm__grid'), tools = gel('div', 'gm__tools');
+      var s = gameStats[g.lugar] || null, due = dueOf(g), li = gel('li', 'gm' + (due ? ' is-due' : '')), pic = gel('div', 'gm__pic'), main = gel('div', 'gm__main'), grid = gel('div', 'gm__grid'), tools = gel('div', 'gm__tools');
       if (s && s.capa) { var im = gel('img'); im.src = '../' + s.capa; im.alt = ''; im.width = 128; im.height = 72; im.loading = 'lazy'; pic.appendChild(im); }
       var nm = gel('a', 'gm__name', gameName(g)); nm.href = 'https://www.roblox.com/games/' + g.lugar; nm.target = '_blank'; nm.rel = 'noopener noreferrer';
       var meta = gel('p', 'gm__meta');
@@ -1698,22 +1706,60 @@
       field('Nome no site', 'gm__nm', g.nome, MAX_GNAME, s && s.nome || '', '(opcional)', function (v) { g.nome = v; nm.textContent = gameName(g); gamesSum.textContent = gamesLine(); });
       field('Pico histórico de jogadores', 'gm__pk', g.pico ? String(g.pico) : '', 11, 'Ex.: 38700', '(opcional)', function (v) {
         var n = parseInt(String(v).replace(/\D/g, ''), 10); g.pico = n > 0 ? Math.min(n, MAX_PEAK) : 0;
+        g.conferido = today(); dueChanged();          // escrever o pico conta como conferido hoje (a linha muda na hora,
+        li.classList.remove('is-due'); when.textContent = 'Pico conferido em ' + gday(g.conferido) + '.';   // sem redesenhar: o cursor fica no campo)
+        if (ok && ok.parentNode) ok.parentNode.removeChild(ok);
       }, true);
+      // os sites onde ver o pico e, no mês em que ainda não foi conferido, o "Continua igual"
+      var chk = gel('div', 'gm__check'), lk = gel('p', 'gm__links', 'Ver o pico: ');
+      [['RoMonitor', 'https://romonitorstats.com/experience/' + g.lugar + '/'], ['Rolimons', 'https://www.rolimons.com/game/' + g.lugar], ['Roblox', 'https://www.roblox.com/games/' + g.lugar]]
+        .concat(s && s.universo ? [['Creator Hub', 'https://create.roblox.com/dashboard/creations/experiences/' + s.universo + '/overview']] : [])
+        .forEach(function (x, n) { var a = gel('a', null, x[0]); a.href = x[1]; a.target = '_blank'; a.rel = 'noopener noreferrer'; if (n) lk.appendChild(document.createTextNode(' · ')); lk.appendChild(a); });
+      chk.appendChild(lk);
+      var when = gel('p', 'gm__when', due ? (g.conferido ? 'Pico conferido pela última vez em ' + gday(g.conferido) + ': confira de novo este mês.' : 'Pico ainda não conferido.') : 'Pico conferido em ' + gday(g.conferido) + '.');
+      chk.appendChild(when);
+      var ok = null;
+      if (due) {
+        ok = gel('button', 'gm__ok', 'Continua igual'); ok.type = 'button'; ok.disabled = busy;
+        ok.setAttribute('aria-label', 'O pico de ' + gameName(g) + ' continua igual');
+        ok.addEventListener('click', function () { g.conferido = today(); note = null; drawGames({ i: i, sel: '.gm__pk' }); refresh(); });
+        chk.appendChild(ok);
+      }
       // sem setas de ordem: no site, os jogos vão na ordem de quem tem mais gente jogando (o dono pediu)
       [['gm__del', 'Apagar', 'Tirar o jogo da lista', false, function () { dropGame(i); }]].forEach(function (b) {
         var x = gel('button', b[0], b[1]); x.type = 'button'; x.setAttribute('aria-label', b[2] + ' ' + gameName(g)); x.disabled = busy || b[3]; x.addEventListener('click', b[4]); tools.appendChild(x);
       });
-      main.appendChild(nm); main.appendChild(meta); main.appendChild(grid);
+      main.appendChild(nm); main.appendChild(meta); main.appendChild(grid); main.appendChild(chk);
       li.appendChild(pic); li.appendChild(main); li.appendChild(tools);
       gamesList.appendChild(li);
     });
     gamesSum.textContent = gamesLine();
     gamesForm.querySelector('button').disabled = games.length >= MAX_GAMES;
+    dueChanged();
     var f = focus || keep, row = f && gamesList.children[Math.max(0, Math.min(f.i, games.length - 1))], el = row && row.querySelector(f.sel);
     if (row && (!el || el.disabled)) el = row.querySelector('.gm__del');
     if (el) { el.focus({ preventScroll: true }); if (keep && keep.from !== undefined && el.setSelectionRange) { try { el.setSelectionRange(keep.from, keep.to); } catch (e) {} } }
     else if (f) gamesLink.focus();
   }
+  // o aviso da conferência do mês: no bloco dos jogos e no alto do painel (que abre o bloco e vai até ele)
+  function dueChanged() {
+    var n = games.filter(dueOf).length;
+    gamesDue.hidden = !n; dueTop.hidden = !n;
+    if (n) {
+      var txt = (n > 1 ? n + ' jogos' : '1 jogo') + ' com o pico histórico para conferir este mês.';
+      gamesDue.textContent = 'Dia de conferir o pico (todo dia 1º): ' + txt + ' Em cada um, abra o RoMonitor ou o Rolimons, veja o pico e escreva no campo; se continua igual, clique em “Continua igual”. Depois, Publicar.';
+      dueTopText.textContent = 'Dia de conferir o pico dos jogos: ' + txt;
+      gamesSum.textContent = gamesLine() + ' · ' + n + ' para conferir';
+      if (!gamesEl.open && !gamesEl._auto) { gamesEl.open = true; gamesEl._auto = true; }      // abre sozinho uma vez
+    } else gamesSum.textContent = gamesLine();
+    var v = dueTop.querySelector('.due-top__go'); if (v) v.disabled = !n;
+  }
+  dueTopGo.addEventListener('click', function () {
+    gamesEl.open = true;
+    var first = gamesList.querySelector('.gm.is-due') || gamesEl;
+    first.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var f = first.querySelector && first.querySelector('.gm__pk'); if (f) setTimeout(function () { f.focus({ preventScroll: true }); }, 400);
+  });
   function dropGame(i) {
     if (busy || !window.confirm('Tirar "' + gameName(games[i]) + '" da lista de jogos? Ele sai do site no próximo Publicar.')) return;
     games.splice(i, 1); note = null; drawGames({ i: i, sel: '.gm__del' }); refresh();
@@ -1893,7 +1939,12 @@
     var gIn = gNow.filter(function (x) { return gamesBefore.indexOf(x) < 0; }).length, gOut = gamesBefore.filter(function (x) { return gNow.indexOf(x) < 0; }).length;
     if (gIn) parts.push(gIn + (gIn > 1 ? ' jogos novos' : ' jogo novo'));
     if (gOut) parts.push(gOut + (gOut > 1 ? ' jogos tirados' : ' jogo tirado'));
-    if (!gIn && !gOut && gamesJson() !== remoteGames) parts.push('jogos alterados');
+    var gWas = {}; try { JSON.parse(remoteGames).jogos.forEach(function (g) { gWas[g.lugar] = g; }); } catch (e) {}
+    var gPeak = 0, gChk = 0;
+    cleanGames(games).forEach(function (g) { var w = gWas[g.lugar]; if (!w) return; if ((w.pico || 0) !== (g.pico || 0)) gPeak++; else if ((w.conferido || '') !== (g.conferido || '')) gChk++; });
+    if (gPeak) parts.push('pico alterado em ' + gPeak + (gPeak > 1 ? ' jogos' : ' jogo'));
+    if (gChk) parts.push('pico conferido em ' + gChk + (gChk > 1 ? ' jogos' : ' jogo'));
+    if (!gIn && !gOut && !gPeak && !gChk && gamesJson() !== remoteGames) parts.push('jogos alterados');
     if (icon) parts.push('ícone do site novo');
     if (!parts.length) parts.push('textos, categorias, fotos ou ordem alterados');
     return parts.join(', ');

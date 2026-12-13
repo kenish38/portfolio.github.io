@@ -276,14 +276,16 @@ html:not(.js) .headline--next { display: none; }
 /* ===== Os grupos do Roblox em que ele já trabalhou (logo depois da abertura) =====
    Um título curto e a soma (membros e visitas), e um cartão por grupo (o da DragonT é do estúdio, com os dois grupos
    embaixo): a foto do grupo (o quadrado de cantos redondos do Roblox), o nome no itálico dos títulos (com o selo azul de
-   verificado, quando o grupo tem), os números (membros, visitas e jogadores ao mesmo tempo) e o que ele fez; a seta no
-   canto diz que o cartão abre o grupo no Roblox (o cartão inteiro clica no link do nome; os links dos grupos, embaixo,
-   ficam por cima dele). Dois lado a lado; no celular, um embaixo do outro. */
+   verificado, quando o grupo tem), os números (membros e visitas) e o período; a seta no canto diz que o cartão abre o
+   grupo no Roblox (o cartão inteiro clica no link do nome; os links dos grupos, embaixo, ficam por cima dele). O principal
+   na largura toda, com o cargo; os estúdios, três lado a lado no computador (dois no tablet, um no celular), e a fileira
+   que não fecha fica no meio. (Antes, dois lado a lado, com os jogadores ao mesmo tempo e o que ele fez em cada um: isso foi
+   para os cartões dos jogos, na seção de baixo, a pedido do dono.) */
 .groups__head { max-width: 680px; margin: 0 auto clamp(24px, 3vw, 34px); text-align: center; }
 .groups__title { font-weight: 400; font-size: clamp(26px, 2.8vw, 36px); line-height: 1.1; letter-spacing: -0.025em; color: var(--ink); text-wrap: balance; }
 .groups__lead { margin-top: 10px; color: var(--muted); text-wrap: balance; }
-.groups__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 980px; margin: 0 auto; padding: 0; list-style: none; }
-.group { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 18px; padding: 20px 46px 20px 20px; border-radius: 20px;
+.groups__list { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; max-width: 1100px; margin: 0 auto; padding: 0; list-style: none; }
+.group { position: relative; flex: 0 1 calc((100% - 36px) / 3); min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 18px; padding: 20px 46px 20px 20px; border-radius: 20px;
   background: rgba(255, 255, 255, 0.035); box-shadow: inset 0 0 0 1px var(--line), 0 24px 40px -30px rgba(0, 0, 0, 0.9); transition: transform .4s var(--ease), background .3s, box-shadow .3s; }
 .group__icon { width: 76px; height: 76px; border-radius: 18px; object-fit: cover; background: #1b1b1b; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12); }
 /* a foto de fundo transparente (a da DragonT) num quadro cinza, como o Roblox mostra */
@@ -297,19 +299,24 @@ html:not(.js) .headline--next { display: none; }
 .group__link:focus-visible::after { outline: 2px solid var(--gold); outline-offset: 4px; }
 /* o estúdio principal (Kireon Studios): o cartão na largura toda, em cima dos outros, com a etiqueta ao lado do nome, na
    cor do ícone dele (um grupo pequeno: sem números) */
-.group--main { grid-column: 1 / -1; align-items: center; }
-/* com um número ímpar de cartões embaixo do principal, o último fica no meio, na largura de um (sozinho à esquerda, sobrava
-   um buraco do lado); só com duas colunas (no celular, um embaixo do outro) */
-@media (min-width: 761px) {
-  .groups__list > .group--main:first-child ~ .group:last-child:nth-child(even) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 9px); }
-}
+.group--main { flex-basis: 100%; align-items: center; }
+/* os estúdios: a foto e o nome numa linha; embaixo, na largura do cartão, os números (separados por um fio) e o período */
+.group:not(.group--main) { gap: 16px 14px; padding: 18px 44px 18px 18px; align-content: start; }
+.group:not(.group--main) .group__text { display: contents; }
+.group:not(.group--main) .group__icon { grid-row: 1; width: 60px; height: 60px; border-radius: 15px; }
+.group:not(.group--main) .group__name { grid-column: 2; grid-row: 1; align-self: center; flex-wrap: wrap; row-gap: 6px; }
+.group:not(.group--main) .group__stats, .group:not(.group--main) .group__period, .group:not(.group--main) .group__groups { grid-column: 1 / -1; }
+.group:not(.group--main) .group__stats { padding-top: 14px; border-top: 1px solid var(--line); }
+.group:not(.group--main) .group__period { margin-top: -4px; }
+.group:not(.group--main) .group__groups { margin-top: -8px; }
+@media (min-width: 761px) and (max-width: 1040px) { .group:not(.group--main) { flex-basis: calc((100% - 18px) / 2); } }
 /* a cor de cada grupo (tom, em tools/grupos.json; a do ícone dele, mais clara para aparecer no fundo escuro): o fundo puxa
    para ela e a borda acende nela. Antes só a Kireon tinha (azul); o dono pediu nos outros também: a Thinking Project no
    carmim do ícone (puxado para o magenta, para não ficar igual ao vermelho da DragonT) e a DragonT no vermelho */
-.group--tom-azul { --g-rgb: 64 150 255; --g-line: 110 170 255; }
-.group--tom-carmim { --g-rgb: 235 60 120; --g-line: 245 115 160; }
-.group--tom-verde { --g-rgb: 54 160 128; --g-line: 110 205 170; }        /* a DragonT: o verde da logo do site da DT Studios (antes, vermelho, da logo do grupo) */
-.group--tom-ciano { --g-rgb: 20 180 220; --g-line: 95 210 240; }         /* a Shadowrise Devs: o ciano das chamas do ícone do grupo (o azul da Kireon fica mais para o anil) */
+.group--tom-azul, .game--tom-azul { --g-rgb: 64 150 255; --g-line: 110 170 255; }
+.group--tom-carmim, .game--tom-carmim { --g-rgb: 235 60 120; --g-line: 245 115 160; }
+.group--tom-verde, .game--tom-verde { --g-rgb: 54 160 128; --g-line: 110 205 170; }        /* a DragonT: o verde da logo do site da DT Studios (antes, vermelho, da logo do grupo) */
+.group--tom-ciano, .game--tom-ciano { --g-rgb: 20 180 220; --g-line: 95 210 240; }         /* a Shadowrise Devs: o ciano das chamas do ícone do grupo (o azul da Kireon fica mais para o anil) */
 .group--tinted { background: linear-gradient(100deg, rgb(var(--g-rgb) / 0.09), rgba(255, 255, 255, 0.03) 55%); box-shadow: inset 0 0 0 1px rgb(var(--g-line) / 0.28), 0 24px 40px -30px rgba(0, 0, 0, 0.9); }
 .group--main .group__text { gap: 8px; }
 .group__main { flex: none; padding: 3px 10px 4px; border-radius: 999px; font-family: var(--sans); font-style: normal; font-size: 12.5px; font-weight: 600; line-height: 1.2; letter-spacing: 0; color: #d7e7ff; background: rgba(64, 150, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(110, 170, 255, 0.45); }
@@ -317,8 +324,8 @@ html:not(.js) .headline--next { display: none; }
 .group--static { padding-right: 20px; }
 /* o selo de verificado do Roblox: azul, com o visto branco */
 .group__verified { flex: none; width: 17px; height: 17px; margin-top: 1px; border-radius: 50%; background: #1d9bf0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.4 8.3l2.4 2.4 4.8-5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat; }
-/* os números: o valor em destaque e o que ele é embaixo, três lado a lado */
-.group__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
+/* os números: o valor em destaque e o que ele é embaixo, dois lado a lado (membros e visitas) */
+.group__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
 .group__stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 3px; min-width: 0; }
 .group__stats dd { margin: 0; white-space: nowrap; font-size: clamp(19px, 1.7vw, 23px); font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; color: var(--ink); font-variant-numeric: tabular-nums; }
 .group__stats dt { font-size: 13px; line-height: 1.3; color: var(--muted); }
@@ -339,8 +346,8 @@ html:not(.js) .headline--next { display: none; }
 /* no celular: a foto e o nome numa linha, e os números, o que ele fez e os grupos embaixo, na largura do cartão (ao lado
    da foto, os números ficavam espremidos e quebravam: "604,1 / mi") */
 @media (max-width: 760px) {
-  .groups__list { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .group { gap: 14px; padding: 16px; border-radius: 18px; }
+  .groups__list { gap: 12px; }
+  .group, .group:not(.group--main) { flex-basis: 100%; gap: 14px; padding: 16px; border-radius: 18px; }
   .group__text { display: contents; }
   .group__icon { grid-row: 1; width: 60px; height: 60px; border-radius: 14px; }
   .group__name { grid-column: 2; grid-row: 1; align-self: center; flex-wrap: wrap; row-gap: 6px; padding-right: 22px; }
@@ -363,7 +370,76 @@ html:not(.js) .headline--next { display: none; }
 /* os números das comissões rápidas (11 bilhões...): em negrito e mais claros que a frase, para se destacarem na linha cinza */
 .groups__extra strong { font-weight: 650; color: var(--soft); }
 /* os trabalhos logo embaixo: um pouco mais perto que entre duas seções (a faixa é curta) */
-.groups + .section { padding-top: clamp(72px, 9vw, 120px); }
+.groups + .section, .games + .section { padding-top: clamp(72px, 9vw, 120px); }
+
+/* ===== Jogos em que contribuí (logo depois dos grupos; js/games.js monta os cartões) =====
+   Um cartão por jogo, como o cartão de jogo de um portfólio do Roblox (o dono mandou o modelo): a capa larga do jogo, com
+   o selo dele num canto (Contribuidor ou Dono, que o dono escolhe no painel) e os jogadores agora no outro; o nome no
+   itálico dos títulos, quem fez (com o selo de verificado) e os números em quadrinhos, numa linha (visitas, favoritos e
+   jogando; o pico histórico, quando o dono informou no painel, numa faixa embaixo). O cartão inteiro abre o jogo no Roblox
+   (o link do nome cobre o cartão; a seta no canto avisa). Antes havia o que ele fez em cada jogo e um botão "Jogar no
+   Roblox": os dois saíram, a pedido do dono. (A aprovação, numa barra com os votos, saiu: o dono
+   pediu.) O cartão pega a cor do estúdio que fez o jogo, quando ele está nos grupos (o mesmo tom do cartão
+   dele). Três lado a lado no computador, dois no tablet e um no celular; a fileira que não fecha fica no meio, e os
+   cartões de uma fileira ficam da mesma altura, com o botão no pé. */
+.groups + .games { padding-top: clamp(64px, 8vw, 104px); }
+.games__head { max-width: 680px; margin: 0 auto clamp(24px, 3vw, 34px); text-align: center; }
+.games__title { font-weight: 400; font-size: clamp(26px, 2.8vw, 36px); line-height: 1.1; letter-spacing: -0.025em; color: var(--ink); text-wrap: balance; }
+.games__lead { margin-top: 10px; color: var(--muted); text-wrap: balance; }
+.games__list { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; max-width: 1100px; margin: 0 auto; padding: 0; list-style: none; }
+/* mais de duas fileiras: a lista mostra duas e o começo da terceira, apagando (js/games.js calcula a altura, em fit), e o
+   resto aparece rolando a própria lista. A máscara apaga embaixo (até o fim da lista) e, depois de rolar, um pouco em cima.
+   O respiro em volta (padding) é para o cartão subir com o mouse sem ser cortado pela beira da lista. */
+.games.is-scroll .games__list { --fade: 120px; --top: 28px; overflow-y: auto; overscroll-behavior-y: auto; padding: 6px 6px 0; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.22) transparent; scrollbar-gutter: stable both-edges;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--top), #000 calc(100% - var(--fade)), rgb(0 0 0 / 0.16) calc(100% - 18px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--top), #000 calc(100% - var(--fade)), rgb(0 0 0 / 0.16) calc(100% - 18px), transparent); }
+.games.is-scroll.is-top .games__list { --top: 0px; }
+.games.is-scroll.is-end .games__list { --fade: 0px; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--top)); mask-image: linear-gradient(to bottom, transparent, #000 var(--top)); }
+.games.is-scroll.is-top.is-end .games__list { -webkit-mask-image: none; mask-image: none; }
+.games.is-scroll .games__list:focus-visible { outline: 2px solid var(--gold); outline-offset: 6px; border-radius: 6px; }
+.game { position: relative; flex: 0 1 calc((100% - 36px) / 3); min-width: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 18px;
+  background: rgba(255, 255, 255, 0.035); box-shadow: inset 0 0 0 1px var(--line), 0 24px 40px -30px rgba(0, 0, 0, 0.9); transition: transform .4s var(--ease), box-shadow .3s; }
+.game--tinted { background: linear-gradient(180deg, rgb(var(--g-rgb) / 0.08), rgba(255, 255, 255, 0.025) 55%); box-shadow: inset 0 0 0 1px rgb(var(--g-line) / 0.26), 0 24px 40px -30px rgba(0, 0, 0, 0.9); }
+.game__pic { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #202020; }
+.game__pic img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
+/* os jogadores agora, no canto da capa: o ponto verde e o número (o mesmo do quadrinho "Jogando") */
+.game__live { position: absolute; top: 10px; right: 10px; display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px 4px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 650; line-height: 1.3; color: #fff; background: rgba(12, 12, 12, 0.74); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); font-variant-numeric: tabular-nums; }
+.game__live i { width: 7px; height: 7px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 0 3px rgb(61 220 132 / 0.25); }
+.game__body { flex: 1; display: flex; flex-direction: column; gap: 9px; padding: 14px 15px 15px; }
+/* o selo: Contribuidor (claro) ou Dono (dourado), no canto de cima da capa */
+.game__tag { position: absolute; top: 10px; left: 10px; padding: 4px 10px 5px; border-radius: 999px; font-size: 12.5px; font-weight: 650; line-height: 1.2; color: #fff; background: rgba(12, 12, 12, 0.74); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
+.game__tag.is-owner { color: #1c1406; background: #f0c060; box-shadow: none; }
+.game__link { color: inherit; text-decoration: none; }
+.game__link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.game__link:focus-visible { outline: none; }
+.game:focus-within { outline: 2px solid var(--gold); outline-offset: 4px; }
+.game:has(.game__link:focus:not(:focus-visible)) { outline: none; }
+.game__out { flex: none; width: 12px; height: 12px; margin-top: 4px; background: var(--muted); -webkit-mask: var(--i-out) center / contain no-repeat; mask: var(--i-out) center / contain no-repeat; transition: translate .35s var(--ease), background .3s; }
+.game__name { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(21px, 1.9vw, 24px); line-height: 1.15; color: var(--ink); font-optical-sizing: none; font-variation-settings: var(--serif-text); text-wrap: balance; }
+.game__by { display: flex; align-items: center; gap: 6px; margin-top: -6px; font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+.game__verified { flex: none; width: 14px; height: 14px; border-radius: 50%; background: #1d9bf0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.4 8.3l2.4 2.4 4.8-5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat; }
+/* os números numa linha só (visitas, favoritos e jogando: o cartão fica baixo e cabem duas fileiras na tela); o pico
+   histórico, quando o dono informou, numa faixa embaixo deles */
+.game__stats { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; }
+.game__stat { border-radius: 12px; background: rgba(255, 255, 255, 0.045); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.game__stat { flex: 1 1 0; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 9px 10px; }
+.game__stat dt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; font-weight: 650; line-height: 1.2; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+.game__stat dd { margin: 0; white-space: nowrap; font-size: 18px; font-weight: 650; line-height: 1.1; letter-spacing: -0.01em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.game__stat.is-peak { flex-basis: 100%; flex-direction: row; align-items: baseline; justify-content: space-between; gap: 10px; }
+.game__stat.is-live dd { color: #5fe39a; }
+@media (hover: hover) {
+  .game:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px var(--line-strong), 0 28px 44px -30px rgba(0, 0, 0, 0.95); }
+  .game--tinted:hover { box-shadow: inset 0 0 0 1px rgb(var(--g-line) / 0.55), 0 28px 44px -30px rgb(var(--g-rgb) / 0.35); }
+  .game:hover .game__pic img { transform: scale(1.03); }
+  .game:hover .game__out { translate: 2px -2px; background: var(--ink); }
+}
+.games__when { max-width: 1200px; margin: 30px auto 0; font-size: 13px; line-height: 1.6; color: #858480; text-align: center; text-wrap: pretty; }
+@media (min-width: 761px) and (max-width: 1040px) { .game { flex-basis: calc((100% - 18px) / 2); } }
+@media (max-width: 760px) {
+  .games__list { gap: 12px; }
+  .game { flex-basis: 100%; max-width: 480px; border-radius: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .game, .game__pic img, .game__out { transition: none; } }
 
 /* Os trabalhos de uma área aberta (nas áreas, quem aparece é a parede: ver .awall), numa grade de cartões-foto quadrados,
    como os de um portfólio do ArtStation (js/page.js, wcard e squares; as fotos do site são quadradas, e as 360° aparecem

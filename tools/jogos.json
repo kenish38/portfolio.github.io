@@ -1,0 +1,37 @@
+{
+  "_leia": "Os jogos da seção 'Jogos em que contribuí' do site (index.html, #games; os cartões são montados por js/games.js). Quem grava é o painel (admin/, 'Jogos em que contribuí'). Cada jogo: 'lugar' (o número do link do jogo no Roblox: roblox.com/games/<lugar>/...), 'cargo' ('contribuidor' ou 'dono': o selo no cartão), 'nome' (opcional: o nome no site; sem ele, vale o do Roblox sem as etiquetas e os emojis) e 'pico' (opcional: o pico histórico, o maior número de jogadores ao mesmo tempo que o jogo já teve, quando ele souber; o Roblox não informa, e sem ele o cartão fica sem o pico; se a atualização diária um dia vir mais gente que isso, vale o dela). No site, os jogos vão na ordem de quem tem mais gente jogando. Os números saem do Roblox todo dia (tools/atualizar-grupos.py) e ficam em 'jogos', no tools/grupos.json. Ver o README, 'Jogos em que contribuí'.",
+  "jogos": [
+    {
+      "lugar": 77747658251236,
+      "cargo": "contribuidor"
+    },
+    {
+      "lugar": 6610021055,
+      "cargo": "contribuidor"
+    },
+    {
+      "lugar": 139186643787547,
+      "cargo": "contribuidor"
+    },
+    {
+      "lugar": 75561686090072,
+      "cargo": "contribuidor"
+    },
+    {
+      "lugar": 78933302895115,
+      "cargo": "contribuidor"
+    },
+    {
+      "lugar": 131683977882464,
+      "cargo": "contribuidor"
+    },
+    {
+      "lugar": 74781744378322,
+      "cargo": "contribuidor"
+    },
+    {
+      "lugar": 78842730158876,
+      "cargo": "contribuidor"
+    }
+  ]
+}

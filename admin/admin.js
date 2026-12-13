@@ -7,7 +7,8 @@
 //   - grava os arquivos novos em media/ (imagens já reduzidas, com miniatura; GIFs como estão, com uma miniatura parada;
 //     vídeos sem o lugar da gravação, com um quadro de capa);
 //   - reescreve portfolio.json com a lista na ordem e com os títulos do painel;
-//   - apaga de media/ os arquivos dos trabalhos removidos (menos os que outro trabalho ainda usa).
+//   - apaga de media/ os arquivos dos trabalhos removidos (menos os que outro trabalho ainda usa);
+//   - grava a lista dos jogos em que ele contribuiu (tools/jogos.json; ver "Os jogos"), quando ela mudou.
 // O site lê portfolio.json (ver "Portfólio" em js/page.js). O GitHub Pages republica em 1 a 2 minutos.
 //
 // IMPORTANTE para quem mexer no repositório: media/ e portfolio.json pertencem ao dono do site. Nenhuma atualização
@@ -255,7 +256,7 @@
   // o texto de portfolio.json para uma versão já limpa
   function toJson(list, catList) { return JSON.stringify({ categories: catList, items: list }, null, 2) + '\n'; }
   function json() { var c = cleanCats(cats); return toJson(items.map(function (it) { return clean(it, ids(c)); }), c); }
-  function dirty() { return json() !== remoteJson || !!icon; }      // icon: o ícone do site novo (ver "O ícone do site")
+  function dirty() { return json() !== remoteJson || !!icon || gamesJson() !== remoteGames; }      // icon: o ícone do site novo (ver "O ícone do site"); os jogos: ver "Os jogos"
   function mine(path) { return typeof path === 'string' && path.indexOf(DIR) === 0 && path.indexOf('..') < 0; }   // o painel só apaga o que está em media/
   function revoke(it) {        // solta as prévias guardadas na memória do navegador
     if (it._url) URL.revokeObjectURL(it._url);
@@ -275,7 +276,9 @@
     }, function (err) { if (err.status === 404) return read(null); throw err; });
   }
   function load() {
-    return fetchList(BRANCH).then(function (got) {
+    return Promise.all([fetchList(BRANCH), fetchGames(BRANCH), fetchStats()]).then(function (all) {
+      var got = all[0];
+      gamesNote = all[1].note; games = all[1].list; remoteGames = gamesJson(); gamesBefore = games.map(function (g) { return g.lugar; }); gameStats = all[2];
       items.forEach(revoke);
       items = byDay(got.items); cats = got.cats;
       removed = []; goneExtras = 0; remoteJson = json(); remoteRaw = toJson(got.items, got.cats); note = null;
@@ -294,6 +297,9 @@
       return fetchList(head);        // a lista exatamente nesse commit (não na branch, que pode andar enquanto isso)
     }).then(function (got) {
       if (toJson(got.items, got.cats) !== remoteRaw) { var err = new Error('mudou'); err.changed = true; throw err; }
+      return fetchGames(head);       // e a lista dos jogos (ver "Os jogos"), do mesmo jeito
+    }).then(function (g) {
+      if (gamesText(g.note, g.list) !== remoteGames) { var err = new Error('mudou'); err.changed = true; throw err; }
       return head;
     });
   }
@@ -1232,6 +1238,7 @@
     fillTags();
     noneEl.hidden = items.length > 0;
     drawKinds();
+    drawGames();
     refresh();
     entries().forEach(function (x) { if (x.e._new && !verdict[x.e.src]) checkOne(x); });     // as novas: o que a preparação conferiu
     paintChips(); drawCheck();
@@ -1602,6 +1609,145 @@
     note = null; render(); kindsPt.focus();
   });
 
+  // ---------- Os jogos ----------
+  // A seção "Jogos em que contribuí" do site (js/games.js): um cartão por jogo. Daqui vem a lista, tools/jogos.json: o link
+  // de cada jogo (o número dele no Roblox, "lugar"), o selo do cartão ("cargo": contribuidor ou dono), um nome opcional (sem ele,
+  // vale o do Roblox, sem as etiquetas e os emojis) e o pico histórico de jogadores ao mesmo tempo, quando ele souber (o
+  // Roblox não informa o pico de um jogo; sem ele, o cartão fica sem esse quadrinho). Os números (visitas, favoritos, jogando,
+  // a capa) a atualização diária busca no Roblox (tools/atualizar-grupos.py) e guarda em "jogos", no tools/grupos.json: o
+  // painel só lê, para mostrar. O Roblox não deixa o navegador ler os números dele, então um jogo novo aparece no site quando a
+  // atualização busca os números: no Publicar, o painel pede essa atualização na hora, se a chave tiver a permissão Actions
+  // (askNumbers); senão, ela vem sozinha às 18h17. Tirar ou editar um jogo vale assim que o site atualiza. A ordem no site é
+  // a de quem tem mais gente jogando (js/games.js), então aqui não há setas: a lista fica na ordem em que os jogos entraram.
+  var GAMES = 'tools/jogos.json', MAX_GAMES = 24, MAX_GNAME = 60, MAX_PEAK = 1e9;
+  var CARGOS = [['contribuidor', 'Contribuidor'], ['dono', 'Dono']];   // o selo do cartão (no site, em inglês: Contributor e Owner)
+  var GAMES_NOTE = "Os jogos da seção 'Jogos em que contribuí' do site (index.html, #games; os cartões são montados por js/games.js). Quem grava é o painel (admin/, 'Jogos em que contribuí'). Cada jogo: 'lugar' (o número do link do jogo no Roblox: roblox.com/games/<lugar>/...), 'cargo' ('contribuidor' ou 'dono': o selo no cartão), 'nome' (opcional: o nome no site; sem ele, vale o do Roblox sem as etiquetas e os emojis) e 'pico' (opcional: o pico histórico, o maior número de jogadores ao mesmo tempo que o jogo já teve, quando ele souber; o Roblox não informa, e sem ele o cartão fica sem o pico; se a atualização diária um dia vir mais gente que isso, vale o dela). No site, os jogos vão na ordem de quem tem mais gente jogando. Os números saem do Roblox todo dia (tools/atualizar-grupos.py) e ficam em 'jogos', no tools/grupos.json. Ver o README, 'Jogos em que contribuí'.";
+  var games = [], gamesNote = GAMES_NOTE, remoteGames = '', gameStats = {}, gamesBefore = [];
+  var gamesList = $('.games__list'), gamesSum = $('.games__sum'), gamesForm = $('.games__add'), gamesLink = $('.games__link'), gamesCargo = $('.games__cargo'), gamesMsg = $('.msg--games');
+  function capaOf(id) { return 'img/grupo-jogo-' + id + '.webp'; }
+  function cleanGames(list) {        // só o que vale: lugar positivo e sem repetir, os textos aparados, no máximo MAX_GAMES
+    var seen = {}, out = [];
+    (Array.isArray(list) ? list : []).forEach(function (g) {
+      var lugar = parseInt(g && g.lugar, 10);
+      if (!(lugar > 0) || seen[lugar] || out.length >= MAX_GAMES) return;
+      seen[lugar] = 1;
+      var o = { lugar: lugar, cargo: g.cargo === 'dono' ? 'dono' : 'contribuidor' }, nome = text(g.nome, MAX_GNAME), pico = parseInt(g.pico, 10);
+      if (nome) o.nome = nome;
+      if (pico > 0) o.pico = Math.min(pico, MAX_PEAK);
+      out.push(o);
+    });
+    return out;
+  }
+  function gamesText(note, list) { return JSON.stringify({ _leia: note, jogos: cleanGames(list) }, null, 2) + '\n'; }
+  function gamesJson() { return gamesText(gamesNote, games); }
+  function fetchGames(ref) {         // a lista numa versão do site (a branch ou um commit); sem o arquivo, vazia
+    return gh('GET', '/contents/' + GAMES + '?ref=' + ref).then(function (file) {
+      var data = null; try { data = JSON.parse(b64text(file.content)); } catch (e) {}
+      return { note: data && typeof data._leia === 'string' ? data._leia : GAMES_NOTE, list: cleanGames(data && data.jogos) };
+    }, function (err) { if (err.status === 404) return { note: GAMES_NOTE, list: [] }; throw err; });
+  }
+  function fetchStats() {            // os números de cada jogo, só para mostrar aqui (sem eles, a lista funciona igual)
+    return gh('GET', '/contents/tools/grupos.json?ref=' + BRANCH).then(function (file) {
+      var data = null; try { data = JSON.parse(b64text(file.content)); } catch (e) {}
+      return data && data.jogos && typeof data.jogos === 'object' ? data.jogos : {};
+    }, function () { return {}; });
+  }
+  // pede a atualização dos números agora (o mesmo botão "Run workflow" da aba Actions do GitHub); precisa da permissão Actions
+  function askNumbers(n, more) {
+    var tail = more ? ' O que você mudou durante o envio ainda falta publicar.' : '';
+    gh('POST', '/actions/workflows/atualizar-grupos.yml/dispatches', { ref: BRANCH }).then(function () {
+      note = { kind: 'is-ok', text: 'Publicado. ' + (n > 1 ? 'Os números dos jogos novos já estão sendo buscados no Roblox: em uns 3 minutos eles aparecem' : 'Os números do jogo novo já estão sendo buscados no Roblox: em uns 3 minutos ele aparece') + ' no site.' + tail };
+      refresh();
+    }, function () {
+      note = { kind: 'is-ok', text: 'Publicado. ' + (n > 1 ? 'Os jogos novos aparecem' : 'O jogo novo aparece') + ' no site quando a atualização de todo dia (às 18h17) buscar os números no Roblox. Para aparecer na hora do Publicar, crie a chave do painel com a permissão Actions em "Read and write" também (ver "Como criar a chave", na entrada do painel).' + tail };
+      refresh();
+    });
+  }
+  function gel(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function gameName(g) { var s = gameStats[g.lugar] || {}; return text(g.nome, MAX_GNAME) || s.nome || 'Jogo ' + g.lugar; }
+  function gamesLine() { return games.length ? games.length + (games.length > 1 ? ' jogos: ' : ' jogo: ') + games.map(gameName).join(', ') : 'nenhum ainda'; }
+  function gamesChanged() { note = null; gamesSum.textContent = gamesLine(); refresh(); }
+  function gnum(n) {                 // 1606350044 -> 1,6 bi; 846749 -> 846 mil (como no site)
+    function d(v) { return v.toFixed(1).replace(/\.0$/, '').replace('.', ','); }
+    return n >= 1e9 ? d(Math.floor(n / 1e8) / 10) + ' bi' : n >= 1e6 ? d(Math.floor(n / 1e5) / 10) + ' mi' : n >= 1e3 ? Math.floor(n / 1e3) + ' mil' : String(n || 0);
+  }
+  function gday(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? +m[3] + ' ' + ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][+m[2] - 1] + ' ' + m[1] : ''; }
+  function drawGames(focus) {
+    // quem está digitando num campo de um jogo continua no mesmo campo, com o cursor no mesmo ponto
+    var a = document.activeElement, keep = null;
+    if (!focus && a && gamesList.contains(a)) {
+      keep = { i: [].indexOf.call(gamesList.children, a.closest('.gm')), sel: '.' + a.className.split(' ')[0] };
+      try { if (typeof a.selectionStart === 'number') { keep.from = a.selectionStart; keep.to = a.selectionEnd; } } catch (e) {}
+    }
+    gamesList.textContent = '';
+    games.forEach(function (g, i) {
+      var s = gameStats[g.lugar] || null, li = gel('li', 'gm'), pic = gel('div', 'gm__pic'), main = gel('div', 'gm__main'), grid = gel('div', 'gm__grid'), tools = gel('div', 'gm__tools');
+      if (s && s.capa) { var im = gel('img'); im.src = '../' + s.capa; im.alt = ''; im.width = 128; im.height = 72; im.loading = 'lazy'; pic.appendChild(im); }
+      var nm = gel('a', 'gm__name', gameName(g)); nm.href = 'https://www.roblox.com/games/' + g.lugar; nm.target = '_blank'; nm.rel = 'noopener noreferrer';
+      var meta = gel('p', 'gm__meta');
+      if (s && s.erro) { meta.className = 'gm__meta is-bad'; meta.textContent = s.erro.charAt(0).toUpperCase() + s.erro.slice(1) + '. Confira o link: apague este jogo e adicione de novo.'; }
+      else if (s && s.visitas > 0) meta.textContent = [s.criador && s.criador.nome ? 'por ' + s.criador.nome : '', gnum(s.visitas) + ' visitas', gnum(s.favoritos || 0) + ' favoritos', (s.jogando || 0).toLocaleString('pt-BR') + ' jogando', s.atualizado ? 'números de ' + gday(s.atualizado) : ''].filter(Boolean).join(' · ');
+      else meta.textContent = 'Ainda sem os números do Roblox: ele aparece no site quando a atualização buscar os números (no Publicar, se a chave tiver a permissão Actions; senão, às 18h17).';
+      function field(label, cls, value, max, ph, hint, set, numeric) {
+        var l = gel('label', null, label + ' '), inp = gel('input');
+        if (hint) l.appendChild(gel('span', null, hint));
+        inp.type = 'text'; inp.className = cls; inp.value = value || ''; inp.maxLength = max; inp.autocomplete = 'off'; if (ph) inp.placeholder = ph;
+        if (numeric) inp.inputMode = 'numeric';
+        inp.addEventListener('input', function () { set(inp.value); gamesChanged(); });
+        l.appendChild(inp); grid.appendChild(l);
+      }
+      var cl = gel('label', null, 'Selo no cartão '), cs = gel('select', 'gm__cargo');      // contribuidor ou dono
+      CARGOS.forEach(function (c) { var o = gel('option', null, c[1]); o.value = c[0]; cs.appendChild(o); });
+      cs.value = g.cargo === 'dono' ? 'dono' : 'contribuidor';
+      cs.addEventListener('change', function () { g.cargo = cs.value; gamesChanged(); });
+      cl.appendChild(cs); grid.appendChild(cl);
+      field('Nome no site', 'gm__nm', g.nome, MAX_GNAME, s && s.nome || '', '(opcional)', function (v) { g.nome = v; nm.textContent = gameName(g); gamesSum.textContent = gamesLine(); });
+      field('Pico histórico de jogadores', 'gm__pk', g.pico ? String(g.pico) : '', 11, 'Ex.: 38700', '(opcional)', function (v) {
+        var n = parseInt(String(v).replace(/\D/g, ''), 10); g.pico = n > 0 ? Math.min(n, MAX_PEAK) : 0;
+      }, true);
+      // sem setas de ordem: no site, os jogos vão na ordem de quem tem mais gente jogando (o dono pediu)
+      [['gm__del', 'Apagar', 'Tirar o jogo da lista', false, function () { dropGame(i); }]].forEach(function (b) {
+        var x = gel('button', b[0], b[1]); x.type = 'button'; x.setAttribute('aria-label', b[2] + ' ' + gameName(g)); x.disabled = busy || b[3]; x.addEventListener('click', b[4]); tools.appendChild(x);
+      });
+      main.appendChild(nm); main.appendChild(meta); main.appendChild(grid);
+      li.appendChild(pic); li.appendChild(main); li.appendChild(tools);
+      gamesList.appendChild(li);
+    });
+    gamesSum.textContent = gamesLine();
+    gamesForm.querySelector('button').disabled = games.length >= MAX_GAMES;
+    var f = focus || keep, row = f && gamesList.children[Math.max(0, Math.min(f.i, games.length - 1))], el = row && row.querySelector(f.sel);
+    if (row && (!el || el.disabled)) el = row.querySelector('.gm__del');
+    if (el) { el.focus({ preventScroll: true }); if (keep && keep.from !== undefined && el.setSelectionRange) { try { el.setSelectionRange(keep.from, keep.to); } catch (e) {} } }
+    else if (f) gamesLink.focus();
+  }
+  function dropGame(i) {
+    if (busy || !window.confirm('Tirar "' + gameName(games[i]) + '" da lista de jogos? Ele sai do site no próximo Publicar.')) return;
+    games.splice(i, 1); note = null; drawGames({ i: i, sel: '.gm__del' }); refresh();
+  }
+  // o número do jogo no link: roblox.com/games/123/Nome (com ou sem o idioma: /pt/games/...), ...?placeId=123 ou só o número
+  function placeOf(v) {
+    var m = /[?&]placeId=(\d+)/i.exec(v) || /roblox\.com\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?games\/(\d+)/i.exec(v) || /^\s*(\d{3,20})\s*$/.exec(v);
+    return m ? parseInt(m[1], 10) : 0;
+  }
+  gamesForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    gamesMsg.className = 'msg msg--games';
+    if (busy) { gamesMsg.textContent = WAIT; return; }
+    var raw = gamesLink.value.trim(), lugar = placeOf(raw);
+    if (!raw) { gamesMsg.textContent = 'Cole o link do jogo no Roblox.'; gamesLink.focus(); return; }
+    if (!lugar) {
+      gamesMsg.textContent = /share|code=|ro\.blox/i.test(raw) ? 'Esse é um link de compartilhar, que o painel não consegue abrir. Abra o jogo no Roblox e copie o endereço da página dele (roblox.com/games/...).' : 'Não achei o jogo nesse link. Cole o endereço da página do jogo no Roblox (roblox.com/games/...).';
+      gamesLink.focus(); return;
+    }
+    if (games.some(function (g) { return g.lugar === lugar; })) { gamesMsg.textContent = 'Esse jogo já está na lista.'; return; }
+    if (games.length >= MAX_GAMES) { gamesMsg.textContent = 'O limite é de ' + MAX_GAMES + ' jogos. Tire um para pôr outro.'; return; }
+    games.push({ lugar: lugar, cargo: gamesCargo.value === 'dono' ? 'dono' : 'contribuidor' });
+    gamesLink.value = ''; gamesCargo.value = 'contribuidor';
+    gamesMsg.className = 'msg msg--games is-ok';
+    gamesMsg.textContent = gameStats[lugar] && gameStats[lugar].visitas > 0 ? 'Jogo adicionado. Clique em Publicar para ele ir ao site.' : 'Jogo adicionado. Clique em Publicar: os números dele vêm do Roblox na atualização seguinte (na hora, se a chave tiver a permissão Actions).';
+    note = null; drawGames(); refresh(); gamesLink.focus();
+  });
+
   // ---------- O ícone do site ----------
   // A imagem pequena da aba do navegador, dos favoritos e do atalho na tela inicial do celular. São três arquivos, sempre
   // nos mesmos caminhos (o index.html aponta para eles): img/favicon.svg (o que o Chrome, o Edge e o Firefox usam),
@@ -1749,6 +1895,11 @@
     var origBefore = {}; try { JSON.parse(remoteJson).items.forEach(function (it) { origBefore[it.src] = JSON.stringify(it.orig || null); (it.more || []).forEach(function (m) { origBefore[m.src] = JSON.stringify(m.orig || null); }); (it.blocks || []).forEach(function (b) { (b.pics || []).forEach(function (m) { origBefore[m.src] = JSON.stringify(m.orig || null); }); }); }); } catch (e) {}
     var reg = 0; entries().forEach(function (x) { if (!x.e._new && origBefore[x.e.src] !== undefined && origBefore[x.e.src] !== JSON.stringify(origOf(x.e.orig))) reg++; });
     if (reg) parts.push('registro do original em ' + reg + (reg > 1 ? ' imagens' : ' imagem'));
+    var gNow = cleanGames(games).map(function (g) { return g.lugar; });
+    var gIn = gNow.filter(function (x) { return gamesBefore.indexOf(x) < 0; }).length, gOut = gamesBefore.filter(function (x) { return gNow.indexOf(x) < 0; }).length;
+    if (gIn) parts.push(gIn + (gIn > 1 ? ' jogos novos' : ' jogo novo'));
+    if (gOut) parts.push(gOut + (gOut > 1 ? ' jogos tirados' : ' jogo tirado'));
+    if (!gIn && !gOut && gamesJson() !== remoteGames) parts.push('jogos alterados');
     if (icon) parts.push('ícone do site novo');
     if (!parts.length) parts.push('textos, categorias, fotos ou ordem alterados');
     return parts.join(', ');
@@ -1839,6 +1990,12 @@
       (it.blocks || []).forEach(function (b) { (b.pics || []).forEach(function (m) { keep[m.src] = keep[m.thumb] = 1; }); if (b.t === 'video') keep[b.src] = keep[b.poster] = 1; });
     });
     job.gone = removed.filter(function (p) { return !keep[p]; });
+    // os jogos (ver "Os jogos"): a lista nova, quando mudou, e a capa de cada jogo que saiu dela
+    var gamesBody = gamesJson(), gamesSent = gamesBody !== remoteGames, gamesNow = cleanGames(games), gamesIds = gamesNow.map(function (g) { return g.lugar; }), capasOut = [];
+    if (gamesSent) {
+      job.pages.push({ path: GAMES, content: gamesBody });
+      gamesBefore.forEach(function (id) { if (gamesIds.indexOf(id) < 0) capasOut.push(capaOf(id)); });
+    }
     busy = true; note = null; refresh();
     progress('Conferindo a versão que está no site...', 0.03);
     // 1. alguém mudou o portfólio por outro aparelho depois que este painel abriu? Então nem envia os arquivos (o commit confere de novo)
@@ -1857,6 +2014,14 @@
           return ogFrom(RAW + (it.type === 'video' ? it.poster : it.src)).then(function (blob) { if (blob) job.files.push({ path: 'w/' + HRShare.idOf(it) + '.jpg', blob: blob }); }, function () {});   // sem a imagem, a prévia sai só com o texto
         });
       }, Promise.resolve());
+    });
+    // 1b'. as capas dos jogos que saíram da lista: só as que existem (apagar um arquivo que não está lá faria o commit falhar)
+    chain = chain.then(function () {
+      if (!capasOut.length) return;
+      return gh('GET', '/contents/img?ref=' + BRANCH).then(function (list) {
+        var have = {}; (Array.isArray(list) ? list : []).forEach(function (f) { have[f.path] = 1; });
+        capasOut.forEach(function (p) { if (have[p]) job.gone.push(p); });
+      }, function () {});        // sem a lista da pasta, a capa fica (o site não mostra jogo que saiu da lista)
     });
     // 1c. a versão da parede (ver WALL_SHORT) dos trabalhos de antes dela: sai da miniatura (ou da capa do vídeo) que já está
     //     no site e entra neste mesmo Publicar (o portfolio.json é refeito com ela). Se o Publicar falhar, ela fica guardada no
@@ -1904,9 +2069,13 @@
       walled.forEach(function (x) { if (!x._new && !x._redo) x._files = null; });
       removed = removed.filter(function (p) { return was.indexOf(p) < 0; }); goneExtras -= extras;
       remoteJson = job.body; remoteRaw = job.body; busy = false;
+      if (gamesSent) { remoteGames = gamesBody; gamesBefore = gamesIds; }
       if (sentIcon) iconSent(sentIcon);
       note = { kind: 'is-ok', text: 'Publicado. O site mostra as mudanças em 1 a 2 minutos.' + (dirty() ? ' O que você mudou durante o envio ainda falta publicar.' : '') };
       render();
+      // um jogo novo só aparece no site quando a atualização busca os números dele no Roblox: pede ela agora (ver "Os jogos")
+      var waiting = gamesSent ? gamesNow.filter(function (g) { var s = gameStats[g.lugar]; return !s || !(s.visitas > 0); }) : [];
+      if (waiting.length) askNumbers(waiting.length, !!note && /falta publicar/.test(note.text));
       if (fresh.length) setTimeout(function () { checkAll(); }, 100000);     // as imagens novas, já no site
 
     }, function (err) {

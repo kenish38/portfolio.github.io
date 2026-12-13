@@ -49,9 +49,9 @@
       },
       "de": "2026-12",
       "ate": null,
-      "membros": 5143129,
-      "visitas": 1606422462,
-      "jogando": 1921,
+      "membros": 5143188,
+      "visitas": 1606470067,
+      "jogando": 2050,
       "verificado": true,
       "llms": "[Shadowrise Devs](https://www.roblox.com/share/g/1002185259), a verified group (the team behind Sailor Piece): over {membros} members, {visitas} visits and {jogando} players at once across its games. Henrique is a 3D modeler and environment artist on Sailor Piece (since December 2026).",
       "jogos": 1
@@ -71,9 +71,9 @@
       },
       "de": "2026-12",
       "ate": null,
-      "membros": 4151012,
-      "visitas": 463265717,
-      "jogando": 333,
+      "membros": 4151008,
+      "visitas": 463274531,
+      "jogando": 393,
       "verificado": true,
       "llms": "[Thinking Project](https://www.roblox.com/share/g/1235888), a verified group (the team behind Noob Army Tycoon and SCP Tycoon): over {membros} members, {visitas} visits and {jogando} players at once across its games. Henrique is a 3D modeler on Noob Army Tycoon (since December 2026).",
       "jogos": 2
@@ -103,12 +103,174 @@
       },
       "de": "2026-09",
       "ate": "2026-11",
-      "membros": 2194124,
-      "visitas": 609175313,
-      "jogando": 17806,
+      "membros": 2194360,
+      "visitas": 609793992,
+      "jogando": 19966,
       "verificado": false,
       "llms": "[DragonT Studios](https://dtstudios.dev/), whose main Roblox group is DragonT Productions: over {membros} members across its two Roblox groups, {visitas} visits and {jogando} players at once across its games (the studio's own numbers). Henrique led the 3D modeling of the studio's games (September to November 2026).",
       "jogos": 64
     }
-  ]
+  ],
+  "jogos": {
+    "77747658251236": {
+      "universo": 9186719164,
+      "nome": "Sailor Piece",
+      "nomeRoblox": "[NOW! ] Sailor Piece",
+      "lugarRaiz": 77747658251236,
+      "criador": {
+        "nome": "Shadowrise Devs",
+        "tipo": "Group",
+        "id": 1002185259,
+        "verificado": true
+      },
+      "visitas": 1606470067,
+      "favoritos": 846748,
+      "jogando": 2050,
+      "picoVisto": 2114,
+      "capa": "img/grupo-jogo-77747658251236.webp",
+      "capaUrl": "https://tr.rbxcdn.com/180DAY-844f83cec3a99263da36a74584e67800/768/432/Image/Png/noFilter",
+      "atualizado": "2026-12-13",
+      "estudio": "Shadowrise Devs"
+    },
+    "6610021055": {
+      "universo": 2492481398,
+      "nome": "Noob Army Tycoon",
+      "nomeRoblox": "Noob Army Tycoon ⚔️",
+      "lugarRaiz": 6610021055,
+      "criador": {
+        "nome": "Thinking Project",
+        "tipo": "Group",
+        "id": 1235888,
+        "verificado": true
+      },
+      "visitas": 416786233,
+      "favoritos": 1307458,
+      "jogando": 382,
+      "picoVisto": 386,
+      "capa": "img/grupo-jogo-6610021055.webp",
+      "capaUrl": "https://tr.rbxcdn.com/180DAY-698d624e5cfebf29631f7b1a3a882978/768/432/Image/Png/noFilter",
+      "atualizado": "2026-12-13",
+      "estudio": "Thinking Project"
+    },
+    "139186643787547": {
+      "universo": 10666108087,
+      "nome": "Dropshipping Tycoon",
+      "nomeRoblox": "Dropshipping Tycoon",
+      "lugarRaiz": 139186643787547,
+      "criador": {
+        "nome": "DragonT Gaming",
+        "tipo": "Group",
+        "id": 34952375,
+        "verificado": false
+      },
+      "visitas": 7289221,
+      "favoritos": 48864,
+      "jogando": 11,
+      "picoVisto": 11,
+      "capa": "img/grupo-jogo-139186643787547.webp",
+      "capaUrl": "https://tr.rbxcdn.com/180DAY-80a39306ada72cfd71b4f69616edd1a1/768/432/Image/Png/noFilter",
+      "atualizado": "2026-12-13",
+      "estudio": "DragonT Studios"
+    },
+    "75561686090072": {
+      "universo": 10559253584,
+      "nome": "Hospital Keyboard Escape",
+      "nomeRoblox": "[💊] Hospital Keyboard Escape (NEW)",
+      "lugarRaiz": 75561686090072,
+      "criador": {
+        "nome": "DragonT Productions",
+        "tipo": "Group",
+        "id": 34928110,
+        "verificado": false
+      },
+      "visitas": 13943262,
+      "favoritos": 23696,
+      "jogando": 29,
+      "picoVisto": 29,
+      "capa": "img/grupo-jogo-75561686090072.webp",
+      "capaUrl": "https://tr.rbxcdn.com/180DAY-6f1f4dba4541b460d202af4daaa9f8c6/768/432/Image/Png/noFilter",
+      "atualizado": "2026-12-13",
+      "estudio": "DragonT Studios"
+    },
+    "78933302895115": {
+      "universo": 10757498504,
+      "nome": "Steal An Anime Egg",
+      "nomeRoblox": "Steal An Anime Egg",
+      "lugarRaiz": 78933302895115,
+      "criador": {
+        "nome": "Steal An",
+        "tipo": "Group",
+        "id": 279611000,
+        "verificado": false
+      },
+      "visitas": 25380101,
+      "favoritos": 68251,
+      "jogando": 856,
+      "picoVisto": 856,
+      "capa": "img/grupo-jogo-78933302895115.webp",
+      "capaUrl": "https://tr.rbxcdn.com/180DAY-aba528b1dde2bd5bc2e08a79f4aee351/768/432/Image/Png/noFilter",
+      "atualizado": "2026-12-13",
+      "estudio": "DragonT Studios"
+    },
+    "131683977882464": {
+      "universo": 10764613327,
+      "nome": "GUESS THE SONG!",
+      "nomeRoblox": "🎧 GUESS THE SONG!",
+      "lugarRaiz": 131683977882464,
+      "criador": {
+        "nome": "First Note",
+        "tipo": "Group",
+        "id": 194804267,
+        "verificado": false
+      },
+      "visitas": 10299724,
+      "favoritos": 61179,
+      "jogando": 13,
+      "picoVisto": 13,
+      "capa": "img/grupo-jogo-131683977882464.webp",
+      "capaUrl": "https://tr.rbxcdn.com/180DAY-7a6a20d8e86f2a8e6465d11d6d7e9221/768/432/Image/Png/noFilter",
+      "atualizado": "2026-12-13",
+      "estudio": "DragonT Studios"
+    },
+    "74781744378322": {
+      "universo": 10767841885,
+      "nome": "Steal Eggs on a Dino!",
+      "nomeRoblox": "🦖 Steal Eggs on a Dino!",
+      "lugarRaiz": 74781744378322,
+      "criador": {
+        "nome": "Neon Legion08",
+        "tipo": "Group",
+        "id": 383537994,
+        "verificado": false
+      },
+      "visitas": 2240132,
+      "favoritos": 5164,
+      "jogando": 9,
+      "picoVisto": 11,
+      "capa": "img/grupo-jogo-74781744378322.webp",
+      "capaUrl": "https://tr.rbxcdn.com/180DAY-0defd8df7e05a08a4149ea72539cb454/768/432/Image/Png/noFilter",
+      "atualizado": "2026-12-13",
+      "estudio": "DragonT Studios"
+    },
+    "78842730158876": {
+      "universo": 10767717500,
+      "nome": "Collect Cat Cards!",
+      "nomeRoblox": "[❄️ NEW!] Collect Cat Cards!",
+      "lugarRaiz": 78842730158876,
+      "criador": {
+        "nome": "cat card collector (CCC)",
+        "tipo": "Group",
+        "id": 180763525,
+        "verificado": false
+      },
+      "visitas": 4497398,
+      "favoritos": 0,
+      "jogando": 347,
+      "picoVisto": 347,
+      "capa": "img/grupo-jogo-78842730158876.webp",
+      "capaUrl": "https://tr.rbxcdn.com/180DAY-b449c91ee14387c2648b1bcf93b8e9ce/768/432/Image/Png/noFilter",
+      "atualizado": "2026-12-13",
+      "estudio": "DragonT Studios"
+    }
+  }
 }

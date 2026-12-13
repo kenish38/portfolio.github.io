@@ -9,7 +9,13 @@
 #     erro e o site continua com os números e a data da última vez (o GitHub avisa o dono por e-mail);
 #   - põe a data de hoje como "Números atualizados em";
 #   - refaz os cartões e a soma de cima no index.html (entre <!-- grupos: começo --> e <!-- grupos: fim -->), o trecho dos
-#     grupos no modelo do llms.txt (admin/share.js, entre // grupos: começo e // grupos: fim) e o próprio llms.txt.
+#     grupos no modelo do llms.txt (admin/share.js, entre // grupos: começo e // grupos: fim) e o próprio llms.txt;
+#   - busca os jogos em que ele contribuiu (a lista é tools/jogos.json, que o painel grava): o nome, quem fez, as visitas, os
+#     favoritos, os jogadores agora e a capa (768 x 432, em img/grupo-jogo-<lugar>.webp), e guarda tudo em "jogos", no
+#     tools/grupos.json, com o maior número de jogadores ao mesmo tempo que ele já viu ("picoVisto": se um dia passar do pico
+#     histórico que o dono informou no painel, vale ele); o site (js/games.js)
+#     monta os cartões com os dois arquivos. Também refaz o trecho dos jogos no modelo do llms.txt (// jogos: começo e fim).
+#     (Os jogos moram no grupos.json e as capas em img/grupo-*: é o que a atualização diária já envia, sem mudar a automação.)
 # Roda sozinho todo dia pelo GitHub Actions (.github/workflows/atualizar-grupos.yml), que publica o resultado no main.
 # Uso, da pasta do repositório:
 #   python3 tools/atualizar-grupos.py               busca no Roblox e refaz tudo
@@ -20,6 +26,7 @@ from urllib.parse import urljoin
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'tools', 'grupos.json')
+LISTA = os.path.join(ROOT, 'tools', 'jogos.json')     # os jogos em que ele contribuiu: o painel grava (link, o que fez, nome, pico)
 MES = {'pt': ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'],
        'en': ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']}
 MES_LONGO = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -256,14 +263,16 @@ def cartao(g):
     if main:
         nome += '<span class="group__main" data-pt="Estúdio principal">Main studio</span>'
     out.append('            <h3 class="group__name">%s</h3>' % nome)
+    # os estúdios: só os membros e as visitas (o dono pediu: os jogadores agora e o que ele fez em cada jogo ficam nos cartões
+    # da seção dos jogos); o estúdio principal, sem números, continua com o cargo dele
     if g.get('numeros', True):
         out.append('            <dl class="group__stats">')
         out.append('              <div><dt data-pt="membros">members</dt><dd data-pt="%s">%s</dd></div>' % (curto(g['membros'], 'pt'), curto(g['membros'], 'en')))
         out.append('              <div><dt data-pt="visitas">visits</dt><dd data-pt="%s">%s</dd></div>' % (curto(g['visitas'], 'pt'), curto(g['visitas'], 'en')))
-        out.append('              <div><dt data-pt="jogando ao mesmo tempo">playing at once</dt><dd data-pt="%s">%s</dd></div>' % (jogando(g['jogando'], 'pt'), jogando(g['jogando'], 'en')))
         out.append('            </dl>')
-    pp = g['papel']
-    out.append('            <p class="group__role"%s>%s</p>' % ('' if pp['pt'] == pp['en'] else ' data-pt="%s"' % e(pp['pt']), e(pp['en'])))
+    if main:
+        pp = g['papel']
+        out.append('            <p class="group__role"%s>%s</p>' % ('' if pp['pt'] == pp['en'] else ' data-pt="%s"' % e(pp['pt']), e(pp['en'])))
     out.append('            <p class="group__period">%s</p>' % periodo(g, 'pt'))
     if len(g['ids']) > 1:            # os grupos de onde saem os membros: só o nome, quando o cartão leva ao site do estúdio
         if g.get('site'):            # só o grupo principal (o dono pediu); os membros continuam sendo os dos dois
@@ -330,6 +339,148 @@ def trocar(texto, ini, fim, novo, nome):
     return texto[:i] + novo + texto[j:]
 
 
+# ---------- os jogos em que ele contribuiu (tools/jogos.json) ----------
+def nome_limpo(s):            # "[NOW! ] Sailor Piece" -> Sailor Piece; "Noob Army Tycoon ⚔️" -> Noob Army Tycoon
+    emoji = '[\U0001F000-\U0001FFFF\u2190-\u21FF\u2300-\u23FF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]'
+    t = re.sub(emoji, '', str(s or ''))   # os emojis primeiro: um emoji na beira esconderia a etiqueta ("🔥 [UPD 5] ...")
+    tag = r'(\[[^\]]*\]|\([^)]*\)|【[^】]*】|\{[^}]*\})'
+    while True:               # as etiquetas do começo e do fim ([UPD], (NEW), 【EVENT】...), quantas houver
+        u = re.sub(r'\s*' + tag + r'\s*$', '', re.sub(r'^\s*' + tag + r'\s*', '', t))
+        if u == t:
+            break
+        t = u
+    t = re.sub(r'\s+', ' ', t).strip(' -|·•:')
+    return t or str(s or '').strip()
+
+
+def lista_jogos():            # a lista do painel, na ordem dele, sem lugar repetido nem inválido
+    try:
+        d = json.load(open(LISTA, encoding='utf-8'))
+    except FileNotFoundError:
+        return []
+    out, vistos = [], set()
+    for j in d.get('jogos') or []:
+        try:
+            lugar = int(j.get('lugar'))
+        except (TypeError, ValueError):
+            continue
+        if lugar > 0 and lugar not in vistos:
+            vistos.add(lugar)
+            out.append(dict(j, lugar=lugar))
+    return out
+
+
+def capa_jogo(lugar, url, s):  # a capa do jogo (a imagem larga da página dele no Roblox), em img/grupo-jogo-<lugar>.webp
+    rel = 'img/grupo-jogo-%d.webp' % lugar
+    alvo = os.path.join(ROOT, rel)
+    if s.get('capaUrl') == url and os.path.exists(alvo):
+        s['capa'] = rel
+        return False
+    from PIL import Image
+    im = Image.open(io.BytesIO(baixar(url)))
+    im.load()
+    im = im.convert('RGB')
+    if im.size != (768, 432):
+        im = im.resize((768, 432), Image.LANCZOS)
+    # com perda, mas alta (uns 60 KB): é a capa do Roblox, mostrada com uns 340 px de largura, e não um trabalho do dono
+    im.save(alvo, 'WEBP', quality=86, method=6)
+    s['capa'], s['capaUrl'] = rel, url
+    return True
+
+
+def buscar_jogos(d):
+    lista, velhos, novos = lista_jogos(), d.get('jogos') or {}, {}
+    for j in lista:
+        k = str(j['lugar'])
+        s = dict(velhos.get(k) or {})
+        if not s.get('universo'):          # o jogo (universe) do link (place): uma vez só, depois fica guardado
+            try:
+                s['universo'] = int(json_de('https://apis.roblox.com/universes/v1/places/%d/universe' % j['lugar']).get('universeId') or 0)
+            except subprocess.CalledProcessError as err:
+                if err.returncode != 22:   # 22: o Roblox respondeu que não existe (link errado); o resto é falha de rede
+                    raise
+                s['universo'] = 0
+            if not s['universo']:
+                s['erro'] = 'o Roblox não achou o jogo deste link'
+                print('  jogo %s: o Roblox não achou o jogo deste link' % k)
+        novos[k] = s
+    ids = [s['universo'] for s in novos.values() if s.get('universo')]
+    info, capas = {}, {}
+    for i in range(0, len(ids), 50):
+        parte = ','.join(map(str, ids[i:i + 50]))
+        for x in json_de('https://games.roblox.com/v1/games?universeIds=' + parte)['data']:
+            info[int(x['id'])] = x
+        for x in json_de('https://thumbnails.roblox.com/v1/games/multiget/thumbnails?universeIds=%s&countPerUniverse=1&size=768x432&format=Png&defaults=true' % parte)['data']:
+            t = (x.get('thumbnails') or [{}])[0]
+            if t.get('state') == 'Completed' and t.get('imageUrl'):
+                capas[int(x['universeId'])] = t['imageUrl']
+    hoje = datetime.date.today().isoformat()
+    # de que estúdio dos grupos é cada jogo (o cartão pega a cor dele): o do grupo dono do jogo no Roblox ou, para um estúdio
+    # com site (a DT Studios), o que tem o jogo na lista do site (muitos jogos dela são publicados por outros grupos)
+    def estudio(u, c):
+        for g in d['grupos']:
+            if int(c.get('id') or 0) in g['ids'] and (c.get('type') or '') == 'Group':
+                return g['nome']
+            f = g.get('fonte') or ''
+            if f.startswith('http') and str(u) in set(re.findall(r'universeId:(\d+)', scripts_do_site(f))):
+                return g['nome']
+        return ''
+    for k, s in novos.items():
+        u = s.get('universo')
+        x = info.get(u)
+        if not x:
+            if u:
+                s['erro'] = 'o Roblox não devolveu os dados do jogo'
+                print('  jogo %s: o Roblox não devolveu os dados' % k)
+            continue
+        visitas = int(x.get('visits') or 0)
+        if visitas < (s.get('visitas') or 0) * 0.8:     # número estranho (o Roblox às vezes responde pela metade): fica o de antes
+            print('  jogo %s: as visitas caíram de %s para %s; fica o número de antes' % (k, s.get('visitas'), visitas))
+            visitas = s['visitas']
+        c = x.get('creator') or {}
+        s.pop('erro', None)
+        s.update(nome=nome_limpo(x.get('name')), nomeRoblox=x.get('name') or '', lugarRaiz=int(x.get('rootPlaceId') or k),
+                 criador={'nome': c.get('name') or '', 'tipo': c.get('type') or '', 'id': int(c.get('id') or 0), 'verificado': bool(c.get('hasVerifiedBadge'))},
+                 visitas=visitas, favoritos=max(0, int(x.get('favoritedCount') or 0)), jogando=max(0, int(x.get('playing') or 0)))   # o Roblox às vezes manda favoritos negativos (visto: -47950)
+        s['estudio'] = estudio(u, c)
+        s['picoVisto'] = max(int(s.get('picoVisto') or 0), s['jogando'])   # o maior que a atualização já viu (o Roblox não diz o pico)
+        s.pop('gostei', None); s.pop('naoGostei', None)                     # os votos saíram do cartão (o dono pediu)
+        if u in capas:
+            print('  jogo %s (%s): capa %s' % (k, s['nome'], 'nova' if capa_jogo(int(k), capas[u], s) else 'igual'))
+        s['atualizado'] = hoje
+        print('%s: %s visitas, %s favoritos, %s jogando (o maior já visto: %s)' % (s['nome'], s['visitas'], s['favoritos'], s['jogando'], s['picoVisto']))
+    d['jogos'] = novos
+    for f in os.listdir(os.path.join(ROOT, 'img')):     # a capa de um jogo que saiu da lista (o painel também apaga no Publicar)
+        m = re.match(r'grupo-jogo-(\d+)\.webp$', f)
+        if m and m.group(1) not in novos:
+            os.remove(os.path.join(ROOT, 'img', f))
+
+
+def llms_jogos(d):            # o trecho dos jogos no modelo do llms.txt (admin/share.js, entre // jogos: começo e // jogos: fim)
+    st, itens = d.get('jogos') or {}, []
+    # na ordem do site: quem tem mais gente jogando primeiro (o dono pediu)
+    for j in sorted(lista_jogos(), key=lambda j: -int((st.get(str(j['lugar'])) or {}).get('jogando') or 0)):
+        s = st.get(str(j['lugar'])) or {}
+        if not s.get('visitas') or not s.get('nome'):
+            continue
+        nome = (j.get('nome') or '').strip() or s['nome']
+        # o pico histórico: o que o dono informou no painel (o Roblox não diz o pico de um jogo); se a atualização já viu mais
+        # jogadores ao mesmo tempo, vale o dela. Sem o do dono, a frase fica sem o pico (o que a atualização viu não é o histórico)
+        dono = int(j.get('pico') or 0)
+        pico = ' and an all-time peak of %s players at once' % '{:,}'.format(max(dono, int(s.get('picoVisto') or 0))) if dono else ''
+        cargo = 'owner' if j.get('cargo') == 'dono' else 'contributor'      # o selo do cartão: contribuidor ou dono
+        partes = [longo(s['visitas']) + ' visits'] + (['%s favorites' % longo(s['favoritos'])] if s.get('favoritos') else []) + ([pico[5:]] if pico else [])
+        t = '- [%s](https://www.roblox.com/games/%d), by %s: %s.' % (
+            nome, s.get('lugarRaiz') or j['lugar'], (s.get('criador') or {}).get('nome') or 'Roblox', ', '.join(partes[:-1]) + ' and ' + partes[-1] if len(partes) > 1 else partes[0])
+        t += ' Henrique is %s.' % ('the owner' if cargo == 'owner' else 'a contributor')
+        itens.append('    ' + js(t) + ',')
+    linhas = ["    // jogos: começo (feito por tools/atualizar-grupos.py, a partir de tools/jogos.json e de tools/grupos.json: não mude à mão)"]
+    if itens:
+        linhas += ["    '## Roblox games he has contributed to',", "    '',"] + itens + ["    '',"]
+    linhas.append('    // jogos: fim')
+    return '\n'.join(linhas) + '\n'
+
+
 # ---------- a foto ----------
 def foto(g):
     from PIL import Image
@@ -388,6 +539,7 @@ def main():
                             print('  a lista de jogos mudou: %d -> %d' % (g['jogos'], n))
                         g['visitas'], g['jogando'], g['jogos'] = v, j, n
                 print('%s: foto %s' % (g['nome'], 'nova' if foto(g) else 'igual'))
+            buscar_jogos(d)
         except (subprocess.CalledProcessError, RuntimeError, ValueError, KeyError, TypeError) as err:
             motivo = 'não consegui baixar %s' % err.cmd[-1] if isinstance(err, subprocess.CalledProcessError) else err
             sys.exit('Nada mudou (%s). O site continua com os números e a data da última vez.' % motivo)
@@ -402,7 +554,8 @@ def main():
     open(p, 'w', encoding='utf-8').write(trocar(t, '<!-- grupos: começo', '<!-- grupos: fim -->', html_bloco(d, lead_en, lead_pt), 'index.html'))
     p = os.path.join(ROOT, 'admin', 'share.js')
     t = open(p, encoding='utf-8').read()
-    open(p, 'w', encoding='utf-8').write(trocar(t, '// grupos: começo', '// grupos: fim', llms_bloco(d, m_en, v_en), 'admin/share.js'))
+    t = trocar(t, '// grupos: começo', '// grupos: fim', llms_bloco(d, m_en, v_en), 'admin/share.js')
+    open(p, 'w', encoding='utf-8').write(trocar(t, '// jogos: começo', '// jogos: fim', llms_jogos(d), 'admin/share.js'))
     # o llms.txt, com o próprio modelo do painel (o mesmo que ele usa a cada Publicar)
     js_code = ("const fs=require('fs'),vm=require('vm');const c={window:{},console};c.self=c.window;vm.createContext(c);"
                "vm.runInContext(fs.readFileSync('admin/share.js','utf8'),c);const H=c.window.HRShare||c.HRShare;"

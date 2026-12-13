@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="../img/favicon.svg?v=e27b727f">
   <link rel="preload" href="../fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../fonts/bodoni-moda-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="admin.css?v=5b2daba5">
+  <link rel="stylesheet" href="admin.css?v=e10238bc">
 </head>
 <body>
   <!--
@@ -54,7 +54,8 @@
           <li>Entre no GitHub com a sua conta e abra <strong>Settings → Developer settings → Personal access tokens → Fine-grained tokens</strong>. Clique em <strong>Generate new token</strong>.</li>
           <li>Em <strong>Token name</strong>, escreva algo como “Painel do portfólio”. Em <strong>Expiration</strong>, escolha <strong>90 days</strong> (evite “No expiration”: uma chave com prazo para de valer sozinha se um dia vazar; quando vencer, é só criar outra).</li>
           <li>Em <strong>Repository access</strong>, marque <strong>Only select repositories</strong> e escolha <strong class="repo-name"></strong>.</li>
-          <li>Em <strong>Permissions → Repository permissions</strong>, ache <strong>Contents</strong> e troque para <strong>Read and write</strong>. Não precisa de mais nenhuma.</li>
+          <li>Em <strong>Permissions → Repository permissions</strong>, ache <strong>Contents</strong> e troque para <strong>Read and write</strong>. Só ela já basta para publicar.</li>
+          <li>(Opcional) Para um jogo novo de <strong>Jogos em que contribuí</strong> aparecer no site logo depois do Publicar, ache também <strong>Actions</strong> e troque para <strong>Read and write</strong>: com ela, o painel pede na hora a busca dos números do jogo no Roblox. Sem ela, o jogo aparece na atualização de todo dia, às 18h17.</li>
           <li>Clique em <strong>Generate token</strong>, copie a chave (começa com <code>github_pat_</code>) e cole no campo acima.</li>
         </ol>
         <p>A chave só dá acesso aos arquivos deste site. Se um dia você perder o aparelho, apague a chave no mesmo lugar do GitHub e ela para de valer na hora.</p>
@@ -96,6 +97,19 @@
           <button type="submit" class="btn btn--line">Adicionar categoria</button>
         </form>
         <p class="msg msg--kinds" role="alert"></p>
+      </details>
+
+      <!-- os jogos em que ele contribuiu: a seção "Jogos em que contribuí" do site, um cartão por jogo (admin.js: "Os jogos") -->
+      <details class="games">
+        <summary><span class="games__title">Jogos em que contribuí</span> <span class="games__sum"></span></summary>
+        <p class="games__hint">No site, cada jogo vira um cartão com a capa, as visitas, os favoritos e quantos estão jogando, que vêm do Roblox todo dia, e um selo: Contribuidor ou Dono (no site, em inglês: Contributor ou Owner). Cole o link da página do jogo no Roblox (roblox.com/games/...) e escolha o selo. No site, os jogos vão na ordem de quem tem mais gente jogando, e o cartão inteiro abre o jogo no Roblox. <strong>Nome no site</strong> troca o nome que vem do Roblox (que já chega sem as etiquetas como [UPD] e sem os emojis). <strong>Pico histórico</strong> é o maior número de jogadores ao mesmo tempo que o jogo já teve: o Roblox não informa, então escreva você (veja no RoMonitor ou no Rolimons); sem ele, o cartão fica sem o pico.</p>
+        <ol class="games__list"></ol>
+        <form class="games__add" novalidate>
+          <input type="text" class="games__link" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Link do jogo: https://www.roblox.com/games/..." aria-label="Link do jogo no Roblox">
+          <select class="games__cargo" aria-label="Selo no cartão do jogo"><option value="contribuidor">Contribuidor</option><option value="dono">Dono</option></select>
+          <button type="submit" class="btn btn--line">Adicionar jogo</button>
+        </form>
+        <p class="msg msg--games" role="alert"></p>
       </details>
 
       <!-- o ícone do site: o da aba do navegador, dos favoritos e do atalho no celular (admin.js: "O ícone do site") -->
@@ -204,7 +218,7 @@
     </li>
   </template>
 
-  <script src="share.js?v=c0042c66"></script>
-  <script src="admin.js?v=de7be074"></script>
+  <script src="share.js?v=3651bd64"></script>
+  <script src="admin.js?v=edd18e60"></script>
 </body>
 </html>

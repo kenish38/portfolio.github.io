@@ -64,63 +64,6 @@
   "items": [
     {
       "type": "image",
-      "src": "media/1-armas-5-estrelas-titulo-mxm7csvc6.webp",
-      "thumb": "media/1-armas-5-estrelas-titulo-mxm7csvc6-mini.webp",
-      "wall": "media/1-armas-5-estrelas-titulo-mxm7csvc6-parede.webp",
-      "title": "1 armas 5 estrelas titulo",
-      "date": "2025-12-01",
-      "id": "mxm7csvc6",
-      "orig": {
-        "w": 2000,
-        "h": 2000,
-        "px": "ffd1c8641daf5372792a4d23d61dc3c038ffe81c940d5bb490808fa8a5f90d7e",
-        "file": "8756a47a6b940d2403d31afbe0106776e6802e697f531eab0c20bb26a3796327"
-      },
-      "more": [
-        {
-          "src": "media/2-armas-4-estrelas-titulo-mxm7cxgx7.webp",
-          "thumb": "media/2-armas-4-estrelas-titulo-mxm7cxgx7-mini.webp",
-          "orig": {
-            "w": 2000,
-            "h": 2000,
-            "px": "fd4ec34044d50fcc58f60d1a9a94bedf0075c8c37f36f54bfaa7da35aeb3ad38",
-            "file": "190c898e2aad3992177d106a3fb154a70e99acd501899da25e66cb8f5441657e"
-          }
-        },
-        {
-          "src": "media/3-armas-3-estrelas-titulo-mxm7d2g88.webp",
-          "thumb": "media/3-armas-3-estrelas-titulo-mxm7d2g88-mini.webp",
-          "orig": {
-            "w": 2000,
-            "h": 2000,
-            "px": "127e80a55654db704b7f57b71c50dfdb85d220221aa6b9d5067170fb9e498e5d",
-            "file": "c53bf133ac0814b71a0a90d072f3ec0b8e7ce9e00d0390ad941d1ae612b33bcd"
-          }
-        },
-        {
-          "src": "media/4-armas-2-estrelas-titulo-mxm7d5l69.webp",
-          "thumb": "media/4-armas-2-estrelas-titulo-mxm7d5l69-mini.webp",
-          "orig": {
-            "w": 2000,
-            "h": 2000,
-            "px": "ea63fca65c70d7fca91455afddd205c7b6b5a96b1b2bc9d19cf2faf699906425",
-            "file": "9daa8e41f124e186cd8723cee840fba0c939d8a741e02c855202a37160438a26"
-          }
-        },
-        {
-          "src": "media/5-armas-1-estrela-titulo-mxm7d86da.webp",
-          "thumb": "media/5-armas-1-estrela-titulo-mxm7d86da-mini.webp",
-          "orig": {
-            "w": 2000,
-            "h": 2000,
-            "px": "3de720c72f87702fcc37f6bd36e1e8d46f3a0a4182df7611b416d7c899c48897",
-            "file": "11b577cb5388c273f08dc5a8409b5b5000dfaa04b0981aa53c44177494d0df0a"
-          }
-        }
-      ]
-    },
-    {
-      "type": "image",
       "src": "media/1-galeao-nascer-do-sol-mxl2oba82.webp",
       "thumb": "media/1-galeao-nascer-do-sol-mxl2oba82-mini.webp",
       "wall": "media/1-galeao-nascer-do-sol-mxl2oba82-parede.webp",
@@ -263,7 +206,7 @@
       "src": "media/3-asas-morcego-mxm7brb63.webp",
       "thumb": "media/3-asas-morcego-mxm7brb63-mini.webp",
       "wall": "media/3-asas-morcego-mxm7brb63-parede.webp",
-      "kind": "model",
+      "kind": "ugc",
       "date": "2026-05-01",
       "id": "mxm7brb63",
       "orig": {
@@ -290,7 +233,7 @@
       "src": "media/2-asas-demonio-mxm7bbav2.webp",
       "thumb": "media/2-asas-demonio-mxm7bbav2-mini.webp",
       "wall": "media/2-asas-demonio-mxm7bbav2-parede.webp",
-      "kind": "model",
+      "kind": "ugc",
       "date": "2026-05-01",
       "id": "mxm7bbav2",
       "orig": {
@@ -374,7 +317,7 @@
       "src": "media/1-asas-anjo-mxm7ak1b0.webp",
       "thumb": "media/1-asas-anjo-mxm7ak1b0-mini.webp",
       "wall": "media/1-asas-anjo-mxm7ak1b0-parede.webp",
-      "kind": "model",
+      "kind": "ugc",
       "date": "2026-02-01",
       "id": "mxm7ak1b0",
       "orig": {
@@ -593,6 +536,63 @@
             "h": 2000,
             "px": "c5189d3bb3fa14c21ac86199b9ed753056946fefd89c7aad6585c6a7d3d3c5b8",
             "file": "f852b55ee9655a4776871145e6fe70e126bd36747bb05863014b4c92eea3b83a"
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "media/1-armas-5-estrelas-titulo-mxm7csvc6.webp",
+      "thumb": "media/1-armas-5-estrelas-titulo-mxm7csvc6-mini.webp",
+      "wall": "media/1-armas-5-estrelas-titulo-mxm7csvc6-parede.webp",
+      "title": "1 armas 5 estrelas titulo",
+      "date": "2025-12-01",
+      "id": "mxm7csvc6",
+      "orig": {
+        "w": 2000,
+        "h": 2000,
+        "px": "ffd1c8641daf5372792a4d23d61dc3c038ffe81c940d5bb490808fa8a5f90d7e",
+        "file": "8756a47a6b940d2403d31afbe0106776e6802e697f531eab0c20bb26a3796327"
+      },
+      "more": [
+        {
+          "src": "media/2-armas-4-estrelas-titulo-mxm7cxgx7.webp",
+          "thumb": "media/2-armas-4-estrelas-titulo-mxm7cxgx7-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "fd4ec34044d50fcc58f60d1a9a94bedf0075c8c37f36f54bfaa7da35aeb3ad38",
+            "file": "190c898e2aad3992177d106a3fb154a70e99acd501899da25e66cb8f5441657e"
+          }
+        },
+        {
+          "src": "media/3-armas-3-estrelas-titulo-mxm7d2g88.webp",
+          "thumb": "media/3-armas-3-estrelas-titulo-mxm7d2g88-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "127e80a55654db704b7f57b71c50dfdb85d220221aa6b9d5067170fb9e498e5d",
+            "file": "c53bf133ac0814b71a0a90d072f3ec0b8e7ce9e00d0390ad941d1ae612b33bcd"
+          }
+        },
+        {
+          "src": "media/4-armas-2-estrelas-titulo-mxm7d5l69.webp",
+          "thumb": "media/4-armas-2-estrelas-titulo-mxm7d5l69-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "ea63fca65c70d7fca91455afddd205c7b6b5a96b1b2bc9d19cf2faf699906425",
+            "file": "9daa8e41f124e186cd8723cee840fba0c939d8a741e02c855202a37160438a26"
+          }
+        },
+        {
+          "src": "media/5-armas-1-estrela-titulo-mxm7d86da.webp",
+          "thumb": "media/5-armas-1-estrela-titulo-mxm7d86da-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "3de720c72f87702fcc37f6bd36e1e8d46f3a0a4182df7611b416d7c899c48897",
+            "file": "11b577cb5388c273f08dc5a8409b5b5000dfaa04b0981aa53c44177494d0df0a"
           }
         }
       ]

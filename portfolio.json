@@ -141,6 +141,68 @@
     },
     {
       "type": "image",
+      "src": "media/logo-com-fundo-degrade-mxlpnda80.webp",
+      "thumb": "media/logo-com-fundo-degrade-mxlpnda80-mini.webp",
+      "wall": "media/logo-com-fundo-degrade-mxlpnda80-parede.webp",
+      "kind": "design",
+      "date": "2026-11-25",
+      "id": "mxlpnda80",
+      "orig": {
+        "w": 2048,
+        "h": 2048,
+        "px": "bda053d4682cf5f5d643f6afd266b4e3d4bd53dbd4a40ed3acf10d468650a740",
+        "file": "b82481bb578d5e55803d99040c1a656f8dc188a0f669b709517f347ba42ea799"
+      }
+    },
+    {
+      "type": "image",
+      "src": "media/nts-icone-discord-preto-mxlpotz53.webp",
+      "thumb": "media/nts-icone-discord-preto-mxlpotz53-mini.webp",
+      "wall": "media/nts-icone-discord-preto-mxlpotz53-parede.webp",
+      "kind": "design",
+      "date": "2026-11-19",
+      "id": "mxlpofgo1",
+      "orig": {
+        "w": 2048,
+        "h": 2048,
+        "px": "256c3dc73472528fe5848f41e0265a7fe6ba693096d9a4b0878d15f2d647043f",
+        "file": "1c604701867c9df2fd87d87f126c6423c4446d76c6ebcae8ba4ca43eaabc6106"
+      },
+      "more": [
+        {
+          "src": "media/nts-icone-discord-branco-mxlpoyd44.webp",
+          "thumb": "media/nts-icone-discord-branco-mxlpoyd44-mini.webp",
+          "orig": {
+            "w": 2048,
+            "h": 2048,
+            "px": "b78a4a222e2916b4e19d555d109c9aacc2e6eadf7d272cb613e2b1878190bcef",
+            "file": "9a00cec58c256694dc3c3971940543d31a88e680881bbf18714a98da5452d105"
+          }
+        },
+        {
+          "src": "media/nts-servidor-banner-nts-notorious-fundo--mxlppimi6.webp",
+          "thumb": "media/nts-servidor-banner-nts-notorious-fundo--mxlppimi6-mini.webp",
+          "orig": {
+            "w": 2560,
+            "h": 1440,
+            "px": "2b2e354891d081ff50c5fe8ae33b851199f51bd471f1914c1d0828bd6d48a1c0",
+            "file": "060854357c1b74956c5cd0a5f83e30ebc8a9422f4ba50beee58c9b227acadba9"
+          }
+        },
+        {
+          "src": "media/nts-servidor-banner-nts-notorious-fundo--mxlppni97.webp",
+          "thumb": "media/nts-servidor-banner-nts-notorious-fundo--mxlppni97-mini.webp",
+          "orig": {
+            "w": 2560,
+            "h": 1440,
+            "px": "f45b5a8e484ffde93a37ed3a4c13297080688620feebccc9e95e1eae660811d2",
+            "file": "5f9dd5253c6d86ddc2c4b37d80f6af53c09574e72c91eb6bc76cecc1cf5dcead"
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
       "src": "media/1-d4c-jojo-mxl2ev0u0.webp",
       "thumb": "media/1-d4c-jojo-mxl2ev0u0-mini.webp",
       "wall": "media/1-d4c-jojo-mxl2ev0u0-parede.webp",
@@ -201,7 +263,7 @@
       "src": "media/1-taverna-mxl2h5x05.webp",
       "thumb": "media/1-taverna-mxl2h5x05-mini.webp",
       "wall": "media/1-taverna-mxl2h5x05-parede.webp",
-      "kind": "model",
+      "kind": "build",
       "date": "2026-01-23",
       "id": "mxl2h5x05",
       "orig": {
@@ -268,7 +330,7 @@
       "src": "media/1-castelo-mxl2iszua.webp",
       "thumb": "media/1-castelo-mxl2iszua-mini.webp",
       "wall": "media/1-castelo-mxl2iszua-parede.webp",
-      "kind": "model",
+      "kind": "build",
       "date": "2026-01-17",
       "id": "mxl2iszua",
       "orig": {

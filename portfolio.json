@@ -203,60 +203,6 @@
     },
     {
       "type": "image",
-      "src": "media/2-asas-demonio-mxlpswwz2.webp",
-      "thumb": "media/2-asas-demonio-mxlpswwz2-mini.webp",
-      "wall": "media/2-asas-demonio-mxlpswwz2-parede.webp",
-      "kind": "ugc",
-      "date": "2026-06-28",
-      "id": "mxlpswwz2",
-      "orig": {
-        "w": 2000,
-        "h": 2000,
-        "px": "729a2848f7490a578073bf1e82a652cd34b4cf009cede2260ab9adcae4cc99ec",
-        "file": "6a557d5866596179904ed1386df5e7800911a8d6ddae503d36683602594019ee"
-      },
-      "more": [
-        {
-          "src": "media/5-asas-demonio-clay-mxlpty2z5.webp",
-          "thumb": "media/5-asas-demonio-clay-mxlpty2z5-mini.webp",
-          "orig": {
-            "w": 2000,
-            "h": 2000,
-            "px": "d486c074e348eec3bebf97a7178df3264b2664eaff6446c73285694617149e07",
-            "file": "6b08538a0336fb56f96b05f6fdc2687f3cbd8a5b27a62a6dbb98fba40d7fc03d"
-          }
-        }
-      ]
-    },
-    {
-      "type": "image",
-      "src": "media/3-asas-morcego-mxlptn4s3.webp",
-      "thumb": "media/3-asas-morcego-mxlptn4s3-mini.webp",
-      "wall": "media/3-asas-morcego-mxlptn4s3-parede.webp",
-      "kind": "ugc",
-      "date": "2026-06-24",
-      "id": "mxlptn4s3",
-      "orig": {
-        "w": 2000,
-        "h": 2000,
-        "px": "872889b52b1cfddf96174594f8f8fb6bbc6b4e27e029c3de23d08105b8682698",
-        "file": "7b7af60df10cb7994d8807ac0046dbad1adfbbeb465635536f538ab52419d451"
-      },
-      "more": [
-        {
-          "src": "media/6-asas-morcego-clay-mxlptth64.webp",
-          "thumb": "media/6-asas-morcego-clay-mxlptth64-mini.webp",
-          "orig": {
-            "w": 2000,
-            "h": 2000,
-            "px": "b082dda1b97925bba101f6b0d40d340f19486da5b09bf1aaba62de2b796d6342",
-            "file": "e10f666e2678e44c3c799c40c09da8e148f4afcab414b9c8ad3dbfb71bb9fe26"
-          }
-        }
-      ]
-    },
-    {
-      "type": "image",
       "src": "media/1-d4c-jojo-mxl2ev0u0.webp",
       "thumb": "media/1-d4c-jojo-mxl2ev0u0-mini.webp",
       "wall": "media/1-d4c-jojo-mxl2ev0u0-parede.webp",
@@ -308,33 +254,6 @@
             "h": 2000,
             "px": "8acba1693ba0095ec90069d73853849acfad8262f756906c0d03c7d6902b1a31",
             "file": "a9fc6fa9141888c4cb740d4ea374281b6c0c0d1c1c2f402a70cf8b2d9371b768"
-          }
-        }
-      ]
-    },
-    {
-      "type": "image",
-      "src": "media/1-asas-anjo-mxlps6ve0.webp",
-      "thumb": "media/1-asas-anjo-mxlps6ve0-mini.webp",
-      "wall": "media/1-asas-anjo-mxlps6ve0-parede.webp",
-      "kind": "ugc",
-      "date": "2026-02-09",
-      "id": "mxlps6ve0",
-      "orig": {
-        "w": 2000,
-        "h": 2000,
-        "px": "f3367083fa10fd62a2632113b276686f6c32b1a8248f0ffd268be6ff640afeb1",
-        "file": "d0d78588de3fe296f7169205d0ec6901cfbd19ee1967cdf2839d11f929219833"
-      },
-      "more": [
-        {
-          "src": "media/4-asas-anjo-clay-mxlpsc2d1.webp",
-          "thumb": "media/4-asas-anjo-clay-mxlpsc2d1-mini.webp",
-          "orig": {
-            "w": 2000,
-            "h": 2000,
-            "px": "184dbfd327fa982b5b48dc3bf2486d7e39a3a62203f889ee39ee092b134a2081",
-            "file": "16b634cd38846550ed848b88b320abcc165fcad1d7b78427106b0c0835c6324a"
           }
         }
       ]

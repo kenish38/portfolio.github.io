@@ -69,7 +69,10 @@
   function board() {
     if (!canvas) { canvas = document.createElement('canvas'); canvas.className = 'ash-dust'; canvas.setAttribute('aria-hidden', 'true'); document.body.appendChild(canvas); ctx = canvas.getContext('2d'); }
     if (W !== window.innerWidth || H !== window.innerHeight || !looping) {
-      dpr = Math.min(window.devicePixelRatio || 1, 2); W = window.innerWidth; H = window.innerHeight;
+      // na resolução da página (1 pixel por ponto), mesmo nas telas de alta densidade: o canvas é do tamanho da tela e é
+      // limpo e desenhado de novo a cada quadro, e os grãos (de 1 a 3 pontos) não ficam mais nítidos com o dobro de pixels;
+      // numa tela retina, eram 4 vezes mais pixels por quadro, enquanto a página rolava
+      dpr = 1; W = window.innerWidth; H = window.innerHeight;
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
@@ -133,17 +136,23 @@
   // opts: { appear: formar em vez de desfazer, duration: ms, dust: quantidade de pó (1 = normal, 0 = nenhum),
   //         spots: função que devolve os retângulos na tela de onde o pó pode sair (sem ela, os próprios elementos),
   //         tint: uma cor ('r, g, b') para 6 em 10 grãos, como o pó colorido do fogo dos cartões (ou uma função
-  //         que dá a cor de cada elemento: cada cartão vira pó na própria cor) }
+  //         que dá a cor de cada elemento: cada cartão vira pó na própria cor),
+  //         layer: false para não pôr o elemento numa camada própria durante o efeito (ver abaixo) }
+  // Durante o efeito, cada elemento fica numa camada só dele (will-change): o filtro muda a cada quadro, e sem a camada o
+  // navegador desenhava de novo, a cada quadro, os pedaços da página em volta do elemento, com tudo o que há neles (medido
+  // rolando a página: era o que mais pesava, quase todo o redesenho da rolagem vinha dos títulos se formando do pó). As
+  // abas, que desfazem seções inteiras, pedem layer: false (numa camada, o fundo de uma seção passaria por cima do da vizinha).
   // Ao desfazer, o elemento termina com opacity 0 (quem chamou decide quando mostrar de novo); ao formar, com opacity 1.
   function run(els, opts) {
     opts = opts || {};
-    var appear = !!opts.appear, dur = opts.duration || 900, dust = opts.dust === undefined ? 1 : opts.dust;
+    var appear = !!opts.appear, dur = opts.duration || 900, dust = opts.dust === undefined ? 1 : opts.dust, layer = opts.layer !== false;
     return new Promise(function (done) {
       board();
       var parts = els.map(function (n) {
         var f = filterFor(n.offsetWidth, n.offsetHeight);
         f.cut.setAttribute('values', appear ? maskIn(0) : maskOut(0));
         n.style.filter = 'url(#' + f.id + ')';
+        if (layer && n.dataset.ash === undefined) { n.dataset.ashWill = n.style.willChange || ''; n.style.willChange = 'transform'; }   // a camada só dele
         n.dataset.ash = f.id;                                     // de quem é o elemento agora
         if (appear) n.style.opacity = '1';                        // já com a máscara fechada: nada pisca
         return { n: n, f: f };
@@ -170,7 +179,11 @@
         if (t < 1) return;
         jobs.splice(jobs.indexOf(job), 1);
         parts.forEach(function (p) {
-          if (p.n.dataset.ash === p.f.id) { if (!appear) p.n.style.opacity = '0'; p.n.style.filter = ''; delete p.n.dataset.ash; }
+          if (p.n.dataset.ash === p.f.id) {
+            if (!appear) p.n.style.opacity = '0';
+            p.n.style.filter = ''; delete p.n.dataset.ash;
+            if (p.n.dataset.ashWill !== undefined) { p.n.style.willChange = p.n.dataset.ashWill; delete p.n.dataset.ashWill; }   // sai da camada
+          }
           p.f.node.remove();
         });
         done();
@@ -242,7 +255,7 @@
     run(blocks, { duration: DUR, spots: function () {
       var d = y0 - (window.scrollY || 0);
       return d ? list.map(function (r) { return { left: r.left, right: r.right, top: r.top + d, bottom: r.bottom + d }; }) : list;
-    }, dust: 1.6 }).then(function () {
+    }, dust: 1.6, layer: false }).then(function () {
       var top = target.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
       document.documentElement.classList.add('arriving');
       window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });

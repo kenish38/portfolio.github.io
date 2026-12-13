@@ -6,9 +6,19 @@
       "en": "Environments"
     },
     {
+      "id": "build",
+      "pt": "Construções",
+      "en": "Builds"
+    },
+    {
       "id": "model",
       "pt": "3D",
       "en": "3D"
+    },
+    {
+      "id": "ugc",
+      "pt": "UGC",
+      "en": "UGC"
     },
     {
       "id": "texture",

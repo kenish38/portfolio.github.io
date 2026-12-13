@@ -61,7 +61,8 @@
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     // as categorias de quando portfolio.json ainda não tem as dele (as mesmas chaves que os trabalhos antigos usam)
     var DEFAULT_CATS = [
-      { id: 'map', en: 'Environments', pt: 'Environments' }, { id: 'model', en: '3D', pt: '3D' }, { id: 'texture', en: 'Textures', pt: 'Textures' }, { id: 'lighting', en: 'VFX', pt: 'VFX' },
+      { id: 'map', en: 'Environments', pt: 'Environments' }, { id: 'build', en: 'Builds', pt: 'Construções' }, { id: 'model', en: '3D', pt: '3D' }, { id: 'ugc', en: 'UGC', pt: 'UGC' },
+      { id: 'texture', en: 'Textures', pt: 'Textures' }, { id: 'lighting', en: 'VFX', pt: 'VFX' },
       { id: 'script', en: 'Systems', pt: 'Systems' }, { id: 'ui', en: 'UI/UX', pt: 'UI/UX' }, { id: 'design', en: 'Design', pt: 'Design' }, { id: 'gfx', en: 'GFX', pt: 'GFX' },
       { id: 'game', en: 'Experiences', pt: 'Experiences' }, { id: 'ai', en: 'AI Engineering', pt: 'AI Engineering' }
     ];
@@ -770,18 +771,21 @@
     // de uma categoria que não está na lista fica numa área "Outros trabalhos".
     // A cor de cada área: a do nome dela, do brilho em volta, do fogo e do pó (o cartão é escuro, como o resto do site).
     // Cada área tem um tom com sentido (Environments verde-jade, 3D ciano, Textures violeta, VFX magenta, Systems lima,
-    // UI/UX azul, Design rosa, GFX laranja, Experiences coral e AI Engineering dourado), e a paleta foi calculada para
-    // nenhuma ser parecida com outra: qualquer par fica a pelo menos 15 de distância (no espaço OKLab, x100; abaixo disso
-    // duas cores vizinhas começam a se confundir), com claridade entre 0,70 e 0,89 e força parecida (nenhuma grita mais),
-    // e todas com contraste de 6:1 a 13:1 no cartão. Para quem não distingue vermelho e verde, o par mais próximo ainda fica
-    // a 7, e o nome escrito em cada cartão resolve o resto. Uma área nova, criada pelo painel, pega uma das de reserva (as
-    // mais longe das dez). Antes, todas tinham a mesma claridade e quase a mesma força, e os pares vizinhos ficavam a 6 ou 7
-    // (GFX e 3D, Design e Experiences quase iguais).
+    // UI/UX azul, Design rosa, GFX laranja, Experiences coral, AI Engineering dourado, UGC verde e Construções oliva), e a
+    // paleta foi calculada para nenhuma ser parecida com outra: entre as dez primeiras, qualquer par fica a pelo menos 15 de
+    // distância (no espaço OKLab, x100; abaixo disso duas cores vizinhas começam a se confundir), com claridade entre 0,70 e
+    // 0,89 e força parecida (nenhuma grita mais), e todas com contraste de 6:1 a 13:1 no cartão. Para quem não distingue
+    // vermelho e verde, o par mais próximo ainda fica a 7, e o nome escrito em cada cartão resolve o resto. UGC e
+    // Construções entraram depois (dez 2026) e pegaram o único espaço livre, entre o amarelo e o verde: com doze, os 15 não
+    // cabem mais (procurei em toda a faixa de claridade, força e contraste), e o melhor par fica a 13 das vizinhas (UGC da
+    // Environments, Construções da GFX) e a 13 uma da outra. Uma área nova, criada pelo painel, pega uma das de reserva (as
+    // mais longe das doze, a uns 12). Antes, todas tinham a mesma claridade e quase a mesma força, e os pares vizinhos
+    // ficavam a 6 ou 7 (GFX e 3D, Design e Experiences quase iguais).
     var HUES = {
       map: '#74c99b', model: '#2bf8fd', texture: '#9c8afe', lighting: '#e861d2', script: '#b1e203',
-      ui: '#48c0ff', design: '#ffaacb', gfx: '#f9950a', game: '#ff616e', ai: '#ffd486'
+      ui: '#48c0ff', design: '#ffaacb', gfx: '#f9950a', game: '#ff616e', ai: '#ffd486', ugc: '#2bbe38', build: '#aaa321'
     };
-    var SPARE = ['#e196ff', '#2ff39d', '#c1b938'];
+    var SPARE = ['#0bf79d', '#d088ac', '#bdb7fe'];   // antes de UGC e Construções: '#e196ff', '#2ff39d', '#c1b938' (a oliva ficaria parecida com a de Construções)
     var OTHER = { id: '_other', pt: 'Outros trabalhos', en: 'Other work' };
     function hueOf(id) {
       if (id === OTHER.id) return '#f3f2ef';

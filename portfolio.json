@@ -386,6 +386,63 @@
           }
         }
       ]
+    },
+    {
+      "type": "image",
+      "src": "media/1-armas-5-estrelas-titulo-mxloy0gq0.webp",
+      "thumb": "media/1-armas-5-estrelas-titulo-mxloy0gq0-mini.webp",
+      "wall": "media/1-armas-5-estrelas-titulo-mxloy0gq0-parede.webp",
+      "kind": "model",
+      "date": "2025-12-17",
+      "id": "mxloy0gq0",
+      "orig": {
+        "w": 2000,
+        "h": 2000,
+        "px": "a25459e7e6a7e40c66e9df9eb64585b4f303612aad81a1d55fb5457a1f5f885b",
+        "file": "d731d2a342c73cba228722429a2394f39cf99427cbb16e38a7dbc8cde5ddbdca"
+      },
+      "more": [
+        {
+          "src": "media/2-armas-4-estrelas-titulo-mxloy64r1.webp",
+          "thumb": "media/2-armas-4-estrelas-titulo-mxloy64r1-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "1de9b4d6e7072ccb12ef82183af82e7c8f78ba995df8e9af07b6fb2c5662441d",
+            "file": "dc2425f8be193ce734c581a877608e6c0eaaeb74931b28beaa5cf2e54a1d0ee9"
+          }
+        },
+        {
+          "src": "media/3-armas-3-estrelas-titulo-mxloy96b2.webp",
+          "thumb": "media/3-armas-3-estrelas-titulo-mxloy96b2-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "c13677acfd50a57454ef3322fd9b7f35ed791bc914dfe45681ef72c0b551ccb8",
+            "file": "90ec27aa34183a174d1e4ed55dd84d68a25126eb59a2d75870c06902a52bb901"
+          }
+        },
+        {
+          "src": "media/4-armas-2-estrelas-titulo-mxloyd3l3.webp",
+          "thumb": "media/4-armas-2-estrelas-titulo-mxloyd3l3-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "6750bb27baa624d0ef04854dfda232efeb117b4ce9795962c1c8ffcc695243f6",
+            "file": "57bf3953c0a88f05228063f0bf6f6965717b8400022128d223afbab1b6d526f1"
+          }
+        },
+        {
+          "src": "media/5-armas-1-estrela-titulo-mxloyg834.webp",
+          "thumb": "media/5-armas-1-estrela-titulo-mxloyg834-mini.webp",
+          "orig": {
+            "w": 2000,
+            "h": 2000,
+            "px": "f11bf5698a8703bf95e4e23dd43387fb28272182605a1c262914b7500d503629",
+            "file": "a24c8ad6dbf2ed21d2ccf9c11481b54830882f0fd727b84b2904419d18dc1b24"
+          }
+        }
+      ]
     }
   ]
 }

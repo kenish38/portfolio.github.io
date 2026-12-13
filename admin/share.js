@@ -54,7 +54,6 @@
     L.push(
       '<meta property="og:image:alt" content="' + esc(it.alt || title) + '">',
       '<meta property="og:locale" content="en_US">',
-      '<meta property="og:locale:alternate" content="pt_BR">',
       '<meta name="twitter:card" content="summary_large_image">',
       '<meta name="twitter:creator" content="@kenish38">',
       '<meta name="theme-color" content="#f0b24a">',
@@ -119,9 +118,9 @@
     '<div class="empty">',
     '  <div class="empty__slots" aria-hidden="true"><span></span><span></span><span></span></div>',
     '  <div class="empty__body">',
-    '    <h3 class="empty__title" data-pt="Os trabalhos estão sendo adicionados.">Work samples are being added.</h3>',
-    '    <p class="empty__text" data-pt="Enquanto isso, peça exemplos pelo Discord e eu envio direto: mapas, modelos, VFX, scripts e interfaces.">Until then, ask for examples on Discord and I will send them directly: maps, models, VFX, scripts and interfaces.</p>',
-    '    <a class="btn btn--solid" href="' + DISCORD + '" target="_blank" rel="noopener" data-pt="Pedir exemplos no Discord">Ask for examples on Discord</a>',
+    '    <h3 class="empty__title">Work samples are being added.</h3>',
+    '    <p class="empty__text">Until then, ask for examples on Discord and I will send them directly: maps, models, VFX, scripts and interfaces.</p>',
+    '    <a class="btn btn--solid" href="' + DISCORD + '" target="_blank" rel="noopener">Ask for examples on Discord</a>',
     '  </div>',
     '</div>'
   ];
@@ -130,15 +129,14 @@
     if (!items.length) return EMPTY;
     var L = ['<noscript>', '  <ul class="work__text">'];
     items.forEach(function (it) {
-      var c = catOf(data, it), title = it.title || it.title_pt || 'Untitled', pt = it.title_pt && it.title_pt !== title ? it.title_pt : '';
+      var c = catOf(data, it), title = it.title || it.title_pt || 'Untitled';      // o site é só em inglês (o português, quando há, fica fora)
       var meta = [c ? c.en : '', dayOf(it), tagsOf(it).join(', ')].filter(Boolean).join(' · ');      // a área, a data (a que o dono escolhe) e as tags
       var cover = it.type === 'youtube' ? '' : fromRoot(it.thumb || it.poster || it.src), open = fromRoot(it.src);   // a miniatura leva ao arquivo cheio
       L.push('    <li>');
       if (cover) L.push('      <a href="' + esc(open) + '"><img src="' + esc(cover) + '" alt="' + esc(it.alt || title) + '" loading="lazy"></a>');
       L.push('      <h3><a href="' + esc(SITE + '/w/' + idOf(it)) + '">' + esc(title) + '</a></h3>');
-      if (meta || pt) L.push('      <p>' + esc(meta) + (pt ? (meta ? ' · ' : '') + '<span lang="pt-BR">' + esc(pt) + '</span>' : '') + '</p>');
+      if (meta) L.push('      <p>' + esc(meta) + '</p>');
       if (it.desc) L.push('      <p>' + esc(flat(it.desc)) + '</p>');
-      if (it.desc_pt && it.desc_pt !== it.desc) L.push('      <p lang="pt-BR">' + esc(flat(it.desc_pt)) + '</p>');
       var lg = logText(it, 600); if (lg) L.push('      <p>' + esc(lg) + '</p>');      // o devlog, resumido
       if (it.type === 'youtube') L.push('      <p><a href="' + esc(it.src) + '">Watch on YouTube</a></p>');
       L.push('    </li>');
@@ -166,7 +164,7 @@
     '',
     '## Links',
     '',
-    '- [Portfolio](' + SITE + '/): work, services, Workstation X and contact, in English and Portuguese',
+    '- [Portfolio](' + SITE + '/): work, services, Workstation X and contact, in English',
     '- [Roblox profile](' + ROBLOX + '): kenish38',
     '- [Discord](' + DISCORD + '): commissions and questions (the main way to reach him)',
     '- [X](' + XCOM + '): @kenish38',
@@ -227,10 +225,9 @@
     if (!items.length) L.push('Work samples are being added to the portfolio. Ask for examples on Discord.');
     items.forEach(function (it) {
       var c = catOf(data, it), title = it.title || it.title_pt || 'Untitled', bits = [];
-      if (c) bits.push(c.en + (c.pt && c.pt !== c.en ? ' (' + c.pt + ')' : ''));
+      if (c) bits.push(c.en);
       if (dayOf(it)) bits.push(dayOf(it));
       if (tagsOf(it).length) bits.push('tags: ' + tagsOf(it).join(', '));
-      if (it.title_pt && it.title_pt !== title) bits.push('in Portuguese: ' + it.title_pt);
       var line = '- [' + title + '](' + SITE + '/w/' + idOf(it) + ')' + (bits.length ? ': ' + bits.join(', ') + '.' : '');
       if (it.desc) line += ' ' + flat(it.desc);
       var lg = logText(it, 1500); if (lg) line += ' Devlog: ' + lg;

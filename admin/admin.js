@@ -125,7 +125,7 @@
   // ordenada com o arquivo na ordem dele: com o arquivo fora da ordem da data, nunca batia, e o painel dizia sempre que outro
   // aparelho tinha mudado o portfólio e não publicava (nem depois de recarregar).
   var token = null, items = [], cats = [], removed = [], remoteJson = '', remoteRaw = '', busy = false, note = null, serial = 0, goneExtras = 0;
-  var kindsEl = $('.kinds'), kindsList = $('.kinds__list'), kindsSum = $('.kinds__sum'), kindsForm = $('.kinds__add'), kindsPt = $('.kinds__pt'), kindsEn = $('.kinds__en'), kindsMsg = $('.msg--kinds');
+  var kindsEl = $('.kinds'), kindsList = $('.kinds__list'), kindsSum = $('.kinds__sum'), kindsForm = $('.kinds__add'), kindsEn = $('.kinds__en'), kindsMsg = $('.msg--kinds');
   var pending = 0;     // levas de arquivos ainda sendo preparadas: o Publicar espera todas
   var WAIT = 'Aguarde: o painel está publicando ou carregando a lista. Depois, adicione de novo.';
 
@@ -955,14 +955,11 @@
       }
       var grid = make('div', 'blk__grid');
       if (b.t === 'h') {
-        grid.appendChild(blkField(b, 'pt', 'Em português', '', false, MAX_BH, 'Como começou'));
-        grid.appendChild(blkField(b, 'en', 'Em inglês', '(opcional: sem ele, o site mostra o português)', false, MAX_BH, 'How it started'));
+        grid.appendChild(blkField(b, 'en', 'Subtítulo', '(em inglês: o site é só em inglês)', false, MAX_BH, 'How it started'));
       } else if (b.t === 'p') {
-        grid.appendChild(blkField(b, 'pt', 'Em português', '', true, MAX_BP, 'O que você fez, o que mudou, o que deu trabalho, o próximo passo...'));
-        grid.appendChild(blkField(b, 'en', 'Em inglês', '(opcional: sem ele, o site mostra o português)', true, MAX_BP, 'What you did, what changed, what was hard, what is next...'));
+        grid.appendChild(blkField(b, 'en', 'Texto', '(em inglês: o site é só em inglês)', true, MAX_BP, 'What you did, what changed, what was hard, what is next...'));
       } else if (cap) {
-        grid.appendChild(blkField(b, 'pt', 'Legenda em português', '(opcional, até ' + MAX_BCAP + ' letras)', true, MAX_BCAP, b.t === 'img' ? 'O pátio, ainda sem as luzes.' : 'Uma volta pelo mapa.'));
-        grid.appendChild(blkField(b, 'en', 'Legenda em inglês', '(opcional: sem ela, o site mostra a em português)', true, MAX_BCAP, b.t === 'img' ? 'The courtyard, still without the lights.' : 'A walk through the map.'));
+        grid.appendChild(blkField(b, 'en', 'Legenda', '(opcional, em inglês, até ' + MAX_BCAP + ' letras)', true, MAX_BCAP, b.t === 'img' ? 'The courtyard, still without the lights.' : 'A walk through the map.'));
       }
       li.appendChild(grid);
       list.appendChild(li);
@@ -995,7 +992,7 @@
   // Redesenhar a lista recria todos os campos. Para quem está digitando ou usando o teclado não se perder, o foco volta
   // ao mesmo campo do mesmo trabalho, com o cursor no mesmo ponto (ou ao lugar mais perto, se aquilo saiu da lista).
   var drawn = [];      // o trabalho de cada cartão desenhado, na ordem
-  var FIELDS = ['row__edit', 'row__title', 'row__title-pt', 'row__desc', 'row__desc-pt', 'row__kind', 'row__date', 'row__tags', 'row__files', 'row__up', 'row__down', 'row__del'];
+  var FIELDS = ['row__edit', 'row__title', 'row__desc', 'row__kind', 'row__date', 'row__tags', 'row__files', 'row__up', 'row__down', 'row__del'];
   function spot() {    // onde está o foco dentro da lista
     var a = document.activeElement, row = a && a.closest && listEl.contains(a) ? a.closest('.row') : null, s, box;
     if (!row) return null;
@@ -1094,7 +1091,7 @@
       function bit(text) { var x = document.createElement('span'); x.textContent = text; meta.appendChild(x); }
       bit(it.type === 'youtube' ? 'YouTube' : it.type === 'video' ? 'Vídeo' : 'Imagem');
       var cat = cats.filter(function (c) { return c.id === it.kind; })[0];
-      if (cat) bit(cat.pt || cat.en);
+      if (cat) bit(cat.en || cat.pt);
       if ((it.more || []).length) bit((it.more.length + 1) + ' fotos');
       var nb = cleanBlocks(it.blocks).length; if (nb) bit('Devlog: ' + nb + (nb > 1 ? ' blocos' : ' bloco'));
       var panoLog = (Array.isArray(it.blocks) ? it.blocks : []).some(function (b) { return b && b.t === 'img' && (b.pics || []).some(function (m) { return m.pano; }); });
@@ -1113,8 +1110,9 @@
       $('.row__compare', row).hidden = it.type !== 'image';
       if (it._cmp) { cmpOut.textContent = it._cmp.text; cmpOut.classList.toggle('is-ok', it._cmp.ok); }
       cmpIn.addEventListener('change', function () { compare(it, cmpIn.files, cmpOut); cmpIn.value = ''; });
-      var en = $('.row__title', row), pt = $('.row__title-pt', row), cap = $('.row__cap', row);
-      var den = $('.row__desc', row), dpt = $('.row__desc-pt', row), kind = $('.row__kind', row);
+      // só em inglês: o site é só em inglês desde 13/12/2026 (o português que já estava no arquivo fica guardado, sem aparecer)
+      var en = $('.row__title', row), cap = $('.row__cap', row);
+      var den = $('.row__desc', row), kind = $('.row__kind', row);
       // Os trabalhos já publicados começam fechados (só a linha-resumo); os novos, abertos. O Editar abre e fecha (fica
       // lembrado enquanto o painel está aberto, mesmo quando a lista é redesenhada; não vai para o arquivo).
       var opened = it._open === undefined ? !!it._new : it._open, edit = $('.row__edit', row), sum = $('.row__sum', row);
@@ -1122,19 +1120,17 @@
       edit.textContent = opened ? 'Fechar' : 'Editar'; edit.setAttribute('aria-expanded', String(opened));
       edit.addEventListener('click', function () { it._open = !opened; render(); });
       function preview() {
-        cap.textContent = it.title_pt || it.title || '';
-        sum.textContent = it.title_pt || it.title || 'Sem título';
-        edit.setAttribute('aria-label', (opened ? 'Fechar a edição de ' : 'Editar ') + (it.title_pt || it.title || 'este trabalho'));
+        cap.textContent = it.title || it.title_pt || '';
+        sum.textContent = it.title || it.title_pt || 'Sem título';
+        edit.setAttribute('aria-label', (opened ? 'Fechar a edição de ' : 'Editar ') + (it.title || it.title_pt || 'este trabalho'));
       }
-      en.value = it.title || ''; pt.value = it.title_pt || ''; den.value = it.desc || ''; dpt.value = it.desc_pt || '';
-      roomy(den, MAX_DESC); roomy(dpt, MAX_DESC);
-      [{ id: '', pt: 'Sem categoria' }].concat(cats).forEach(function (c) { var o = document.createElement('option'); o.value = c.id; o.textContent = c.pt || c.en; kind.appendChild(o); });
+      en.value = it.title || ''; den.value = it.desc || '';
+      roomy(den, MAX_DESC);
+      [{ id: '', en: 'Sem categoria' }].concat(cats).forEach(function (c) { var o = document.createElement('option'); o.value = c.id; o.textContent = c.en || c.pt; kind.appendChild(o); });
       kind.value = ids(cats).indexOf(it.kind) >= 0 ? it.kind : '';
       preview();
       en.addEventListener('input', function () { it.title = en.value; note = null; preview(); refresh(); });
-      pt.addEventListener('input', function () { it.title_pt = pt.value; note = null; preview(); refresh(); });
       den.addEventListener('input', function () { it.desc = den.value; note = null; refresh(); });
-      dpt.addEventListener('input', function () { it.desc_pt = dpt.value; note = null; refresh(); });
       kind.addEventListener('change', function () { it.kind = kind.value; note = null; drawKinds(); refresh(); });
       // A data do trabalho (para um antigo, a de quando ele foi feito). Ao deixar o campo, o trabalho vai para o lugar da
       // data na lista (o site mostra na ordem da data: os mais recentes primeiro; ver byDay). Data pela metade ou apagada: volta a
@@ -1245,7 +1241,7 @@
     back(s);
     if (!GROWS) [].forEach.call(listEl.querySelectorAll('textarea'), grow);
     if (wantBlk) {               // o bloco recém-criado no devlog: o foco no primeiro campo dele
-      var nb = [].filter.call(listEl.querySelectorAll('.blk'), function (x) { return x.hrB === wantBlk; })[0], f = nb && ($('.blk__src', nb) || $('.blk__pt', nb));
+      var nb = [].filter.call(listEl.querySelectorAll('.blk'), function (x) { return x.hrB === wantBlk; })[0], f = nb && ($('.blk__src', nb) || $('.blk__en', nb));
       wantBlk = null;
       if (f) f.focus();
     }
@@ -1546,10 +1542,10 @@
     return id;
   }
   function uses(c) { return items.filter(function (it) { return it.kind === c.id; }).length; }
-  function catsLine() { return cats.length ? cats.length + (cats.length > 1 ? ' categorias: ' : ' categoria: ') + cats.map(function (c) { return c.pt || c.en; }).filter(Boolean).join(', ') : 'nenhuma'; }
+  function catsLine() { return cats.length ? cats.length + (cats.length > 1 ? ' categorias: ' : ' categoria: ') + cats.map(function (c) { return c.en || c.pt; }).filter(Boolean).join(', ') : 'nenhuma'; }
   function kindsChanged() { note = null; kindsSum.textContent = catsLine(); refresh(); }
   // o nome novo aparece na hora nos seletores dos trabalhos (sem redesenhar a lista, para não tirar o foco do campo)
-  function syncOptions(c) { [].forEach.call(listEl.querySelectorAll('.row__kind option'), function (o) { if (o.value === c.id) o.textContent = c.pt || c.en || '…'; }); }
+  function syncOptions(c) { [].forEach.call(listEl.querySelectorAll('.row__kind option'), function (o) { if (o.value === c.id) o.textContent = c.en || c.pt || '…'; }); }
   function drawKinds(focus) {
     // quem está digitando no nome de uma categoria continua no mesmo campo, com o cursor no mesmo ponto
     var a = document.activeElement, keep = null;
@@ -1559,24 +1555,22 @@
     }
     kindsList.textContent = '';
     cats.forEach(function (c, i) {
-      var li = document.createElement('li'), ptIn = document.createElement('input'), enIn = document.createElement('input'), n = document.createElement('span');
+      var li = document.createElement('li'), enIn = document.createElement('input'), n = document.createElement('span');
       var up = document.createElement('button'), down = document.createElement('button'), del = document.createElement('button'), k = uses(c);
       li.className = 'kind';
-      [[ptIn, 'kind__pt', c.pt, 'em português'], [enIn, 'kind__en', c.en, 'em inglês']].forEach(function (f) {
-        f[0].type = 'text'; f[0].className = f[1]; f[0].value = f[2] || ''; f[0].maxLength = MAX_CAT; f[0].autocomplete = 'off';
-        f[0].setAttribute('aria-label', 'Nome da categoria ' + (i + 1) + ' ' + f[3]); f[0].placeholder = 'Nome ' + f[3];
-      });
+      // só o nome em inglês: o site é só em inglês (o de português continua no arquivo, sem aparecer)
+      enIn.type = 'text'; enIn.className = 'kind__en'; enIn.value = c.en || c.pt || ''; enIn.maxLength = MAX_CAT; enIn.autocomplete = 'off';
+      enIn.setAttribute('aria-label', 'Nome da categoria ' + (i + 1) + ', em inglês'); enIn.placeholder = 'Nome em inglês';
       n.className = 'kind__n'; n.textContent = k ? k + (k > 1 ? ' trabalhos' : ' trabalho') : 'sem trabalhos';
       [[up, 'kind__up', '↑', 'Subir a categoria'], [down, 'kind__down', '↓', 'Descer a categoria'], [del, 'kind__del', 'Apagar', 'Apagar a categoria']].forEach(function (b) {
-        b[0].type = 'button'; b[0].className = b[1]; b[0].textContent = b[2]; b[0].setAttribute('aria-label', b[3] + ' ' + (c.pt || c.en));
+        b[0].type = 'button'; b[0].className = b[1]; b[0].textContent = b[2]; b[0].setAttribute('aria-label', b[3] + ' ' + (c.en || c.pt));
       });
       up.disabled = busy || i === 0; down.disabled = busy || i === cats.length - 1; del.disabled = busy;
-      ptIn.addEventListener('input', function () { c.pt = ptIn.value; syncOptions(c); kindsChanged(); });
-      enIn.addEventListener('input', function () { c.en = enIn.value; kindsChanged(); });
+      enIn.addEventListener('input', function () { c.en = enIn.value; syncOptions(c); kindsChanged(); });
       up.addEventListener('click', function () { moveKind(i, -1); });
       down.addEventListener('click', function () { moveKind(i, 1); });
       del.addEventListener('click', function () { dropKind(i); });
-      [ptIn, enIn, n, up, down, del].forEach(function (el) { li.appendChild(el); });
+      [enIn, n, up, down, del].forEach(function (el) { li.appendChild(el); });
       kindsList.appendChild(li);
     });
     kindsSum.textContent = catsLine();
@@ -1584,12 +1578,12 @@
     var f = focus || keep, row = f && kindsList.children[Math.max(0, Math.min(f.i, cats.length - 1))], el = row && row.querySelector(f.sel);
     if (row && (!el || el.disabled)) el = row.querySelector('.kind__del');
     if (el) { el.focus({ preventScroll: true }); if (keep && keep.from !== undefined && el.setSelectionRange) { try { el.setSelectionRange(keep.from, keep.to); } catch (e) {} } }
-    else if (f) kindsPt.focus();
+    else if (f) kindsEn.focus();
   }
   function moveKind(i, d) { if (busy) return; var c = cats.splice(i, 1)[0]; cats.splice(i + d, 0, c); note = null; render(); drawKinds({ i: i + d, sel: d < 0 ? '.kind__up' : '.kind__down' }); }
   function dropKind(i) {
     if (busy) return;
-    var c = cats[i], k = uses(c), name = c.pt || c.en;
+    var c = cats[i], k = uses(c), name = c.en || c.pt;
     if (!window.confirm(k ? 'A categoria "' + name + '" tem ' + k + (k > 1 ? ' trabalhos. Eles ficam sem categoria. Apagar mesmo?' : ' trabalho. Ele fica sem categoria. Apagar mesmo?') : 'Apagar a categoria "' + name + '"?')) return;
     cats.splice(i, 1);
     items.forEach(function (it) { if (it.kind === c.id) it.kind = ''; });
@@ -1599,14 +1593,14 @@
     e.preventDefault();
     kindsMsg.className = 'msg msg--kinds';
     if (busy) { kindsMsg.textContent = WAIT; return; }
-    var p = text(kindsPt.value, MAX_CAT), en = text(kindsEn.value, MAX_CAT), name = (p || en).toLowerCase();
-    if (!name) { kindsMsg.textContent = 'Escreva o nome da categoria.'; kindsPt.focus(); return; }
+    var en = text(kindsEn.value, MAX_CAT), name = en.toLowerCase();
+    if (!name) { kindsMsg.textContent = 'Escreva o nome da categoria.'; kindsEn.focus(); return; }
     if (cats.length >= MAX_CATS) { kindsMsg.textContent = 'O limite é de ' + MAX_CATS + ' categorias. Apague uma para criar outra.'; return; }
     if (cats.some(function (c) { return String(c.pt || '').toLowerCase() === name || String(c.en || '').toLowerCase() === name; })) { kindsMsg.textContent = 'Já existe uma categoria com esse nome.'; return; }
-    cats.push({ id: catSlug(p || en), pt: p || en, en: en || p });
-    kindsPt.value = ''; kindsEn.value = '';
+    cats.push({ id: catSlug(en), pt: en, en: en });          // o nome em português, igual (o site é só em inglês)
+    kindsEn.value = '';
     kindsMsg.className = 'msg msg--kinds is-ok'; kindsMsg.textContent = 'Categoria criada. Escolha ela nos trabalhos abaixo e clique em Publicar.';
-    note = null; render(); kindsPt.focus();
+    note = null; render(); kindsEn.focus();
   });
 
   // ---------- Os jogos ----------

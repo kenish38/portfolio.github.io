@@ -8,6 +8,8 @@ O domínio é registrado no Registro.br. O arquivo `CNAME` na raiz diz ao GitHub
 
 Qualquer commit na branch `main` atualiza o site sozinho em 1 ou 2 minutos.
 
+**Só em inglês (desde 13/12/2026, a pedido do dono):** o botão EN/PT saiu da barra, os textos em português (`data-pt`) saíram do `index.html` e o site não carrega mais o `js/i18n.js`; quem tinha escolhido o português, ou abre com `?lang=pt`, vê o inglês. O que o site gera também sai só em inglês: o bloco dos grupos (`tools/atualizar-grupos.py` tira o `data-pt` que ainda monta), a lista em texto dos trabalhos, as páginas de prévia (`w/`) e o `llms.txt` (`admin/share.js`; os endereços dos trabalhos não mudaram). A página dos **termos continua em inglês e em português**, com o botão EN/PT (o dono quis manter: os clientes brasileiros leem no idioma deles, e a cláusula 19 diz que vale o português). O **painel continua em português** (é só do dono), mas pede os textos só em inglês (título, descrição, devlog e o nome das categorias); o português que já estava no `portfolio.json` fica guardado, sem aparecer. Os scripts do site ainda têm os textos em português, que não aparecem mais (o idioma da página é sempre o inglês), e muitas descrições deste README citam o português: são o histórico.
+
 ## As páginas
 
 O site tem três páginas:
@@ -38,7 +40,7 @@ O visual anterior (o nome recortado numa parede preta, com um mar de partículas
 
 | O que mudar | Onde |
 | --- | --- |
-| Textos da página inicial (inglês no elemento, português em `data-pt`) | `index.html`: abertura (`.hero`: as duas frases do título e a nota), o estúdio (`#skills`), a Workstation X (`#wsx`), o Sobre mim, a loja e o contato |
+| Textos da página inicial (só em inglês desde 13/12/2026; antes, o português ia em `data-pt`) | `index.html`: abertura (`.hero`: as duas frases do título e a nota), o estúdio (`#skills`), a Workstation X (`#wsx`), o Sobre mim, a loja e o contato |
 | O título riscado (tempos do risco e da troca, quanto rolar para trocar) | `js/title.js` (`STRIKE`, `OUT`, `IN` e `DOWN`) |
 | O show de abertura e os botões da janela (tempos, recados) | `js/show.js` |
 | O pó: desfazer e formar (força da borda, vento, quantidade de grãos) | `js/ash.js` (`HRAsh.run`, `SHARP`, a função `drift`); a duração do efeito das abas é `DUR`. O pó é desenhado num canvas preso na tela, mas acompanha a página: a cada quadro, os grãos no ar andam o quanto a página rolou (`scrolled()` em `tick`); antes, rolar no meio do efeito deixava o pó parado na tela |

@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="../img/favicon.svg?v=e27b727f">
   <link rel="preload" href="../fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../fonts/bodoni-moda-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="admin.css?v=e10238bc">
+  <link rel="stylesheet" href="admin.css?v=c51a737f">
 </head>
 <body>
   <!--
@@ -89,11 +89,10 @@
       <!-- as categorias: aparecem em cima da grade do site (só as que têm trabalho), na ordem desta lista -->
       <details class="kinds">
         <summary><span class="kinds__title">Categorias</span> <span class="kinds__sum"></span></summary>
-        <p class="kinds__hint">No site, as categorias aparecem em cima da grade, nesta ordem, e só as que têm algum trabalho. Um toque nelas filtra os trabalhos. Escreva o nome em português e em inglês; as setas mudam a ordem.</p>
+        <p class="kinds__hint">No site, as categorias aparecem em cima da grade, nesta ordem, e só as que têm algum trabalho. Um toque nelas filtra os trabalhos. Escreva o nome em inglês (o site é só em inglês); as setas mudam a ordem.</p>
         <ol class="kinds__list"></ol>
         <form class="kinds__add" novalidate>
-          <input type="text" class="kinds__pt" maxlength="30" autocomplete="off" placeholder="Nova categoria em português (ex.: Pets)" aria-label="Nome da nova categoria em português">
-          <input type="text" class="kinds__en" maxlength="30" autocomplete="off" placeholder="Em inglês (ex.: Pets)" aria-label="Nome da nova categoria em inglês">
+          <input type="text" class="kinds__en" maxlength="30" autocomplete="off" placeholder="Nova categoria, em inglês (ex.: Pets)" aria-label="Nome da nova categoria, em inglês">
           <button type="submit" class="btn btn--line">Adicionar categoria</button>
         </form>
         <p class="msg msg--kinds" role="alert"></p>
@@ -180,10 +179,8 @@
         <ul class="row__check" aria-label="Conferência das imagens deste trabalho"></ul>
         <p class="row__compare-msg" aria-live="polite"></p>
         <div class="row__grid">
-          <label>Título em inglês <input type="text" class="row__title" maxlength="90" placeholder="Forest map: modeling and lighting"></label>
-          <label>Título em português <input type="text" class="row__title-pt" maxlength="90" placeholder="Mapa de floresta: modelagem e iluminação"></label>
-          <label class="row__desc-field">Descrição em inglês <span>(opcional, até 2000 letras: aparece embaixo do título, na página do trabalho)</span> <textarea class="row__desc" maxlength="2000" rows="3" placeholder="What it is, what I did, the tools."></textarea></label>
-          <label class="row__desc-field">Descrição em português <span>(opcional, até 2000 letras)</span> <textarea class="row__desc-pt" maxlength="2000" rows="3" placeholder="O que é, o que eu fiz, as ferramentas."></textarea></label>
+          <label class="row__title-field">Título <span>(em inglês: o site é só em inglês)</span> <input type="text" class="row__title" maxlength="90" placeholder="Forest map: modeling and lighting"></label>
+          <label class="row__desc-field">Descrição <span>(opcional, em inglês, até 2000 letras: aparece embaixo do título, na página do trabalho)</span> <textarea class="row__desc" maxlength="2000" rows="3" placeholder="What it is, what I did, the tools."></textarea></label>
           <label class="row__kind-field">Categoria <select class="row__kind"></select></label>
           <!-- a data do trabalho (para um antigo, a de quando foi feito): ao trocar, ele vai para o lugar dela na lista -->
           <label class="row__date-field">Data do trabalho <span>(vai para o lugar da data na lista)</span> <input type="date" class="row__date" min="2000-01-01"></label>
@@ -218,7 +215,7 @@
     </li>
   </template>
 
-  <script src="share.js?v=3651bd64"></script>
-  <script src="admin.js?v=edd18e60"></script>
+  <script src="share.js?v=ded0fd59"></script>
+  <script src="admin.js?v=3eac4a85"></script>
 </body>
 </html>

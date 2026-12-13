@@ -113,7 +113,7 @@ input::placeholder, textarea::placeholder { color: #5f5e5a; }
 .kinds__sum, .siteicon__state { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; font-size: 14px; color: var(--muted); }
 .kinds__hint, .siteicon__hint { padding: 0 18px; font-size: 14px; color: var(--soft); }
 .kinds__list { list-style: none; display: grid; gap: 8px; margin: 14px 0 0; padding: 0 18px; }
-.kind { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto auto auto; gap: 8px; align-items: center; }
+.kind { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto auto; gap: 8px; align-items: center; }   /* só o nome em inglês (o site é só em inglês) */
 .kind input { min-height: 42px; }
 .kind__n { min-width: 96px; font-size: 13px; color: var(--muted); text-align: right; }
 .kind button { min-width: 42px; min-height: 42px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line-strong); font-weight: 600; transition: box-shadow .2s, color .2s; }
@@ -121,7 +121,7 @@ input::placeholder, textarea::placeholder { color: #5f5e5a; }
 .kind button:disabled { opacity: 0.3; cursor: default; }
 .kind__del { padding: 0 12px; font-size: 13px; }
 .kind__del:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--bad) !important; color: var(--bad); }
-.kinds__add { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; margin-top: 14px; padding: 14px 18px 0; border-top: 1px solid var(--line); }
+.kinds__add { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 14px; padding: 14px 18px 0; border-top: 1px solid var(--line); }
 .msg--kinds { padding: 0 18px 12px; }
 /* ---------- Jogos em que contribuí (admin.js: "Os jogos") ---------- */
 .games { margin-top: 26px; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
@@ -250,7 +250,7 @@ input::placeholder, textarea::placeholder { color: #5f5e5a; }
 .row__grid input, .row__grid textarea, .row__grid select { margin-top: 5px; font-weight: 400; }
 /* a categoria e a data lado a lado; as tags embaixo, na largura toda */
 .row__date-field input { min-width: 0; }
-.row__desc-field { grid-column: 1 / -1; }      /* a descrição pede a largura toda: com um texto longo, lado a lado ficava estreita */
+.row__title-field, .row__desc-field { grid-column: 1 / -1; }      /* a descrição pede a largura toda: com um texto longo, lado a lado ficava estreita */
 .row__tags-field { grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: var(--soft); }
 .row__tags-field > span > span { font-weight: 400; color: var(--muted); }
 /* o campo das tags: as fichas e, no fim, onde se escreve a próxima */
@@ -361,8 +361,8 @@ input::placeholder, textarea::placeholder { color: #5f5e5a; }
   .row.is-closed { grid-template-columns: 64px minmax(0, 1fr); }
   .row.is-closed .row__tools { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) 44px 44px auto; }
   .login__row, .tube__row { flex-direction: column; }
-  .kind { grid-template-columns: minmax(0, 1fr) 44px 44px; grid-template-areas: "pt up down" "en del del" "n n n"; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
-  .kind__pt { grid-area: pt; } .kind__en { grid-area: en; } .kind__n { grid-area: n; text-align: left; }
+  .kind { grid-template-columns: minmax(0, 1fr) 44px 44px; grid-template-areas: "en up down" "n del del"; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .kind__en { grid-area: en; } .kind__n { grid-area: n; text-align: left; }
   .kind__up { grid-area: up; } .kind__down { grid-area: down; } .kind__del { grid-area: del; }
   .kinds__add { grid-template-columns: minmax(0, 1fr); }
   .bar__in { flex-wrap: wrap; gap: 10px; }

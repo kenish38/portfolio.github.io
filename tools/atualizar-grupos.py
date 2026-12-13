@@ -551,7 +551,10 @@ def main():
     lead_en, lead_pt, m_en, v_en = soma(sum(g['membros'] for g in com), sum(g['visitas'] for g in com))
     p = os.path.join(ROOT, 'index.html')
     t = open(p, encoding='utf-8').read()
-    open(p, 'w', encoding='utf-8').write(trocar(t, '<!-- grupos: começo', '<!-- grupos: fim -->', html_bloco(d, lead_en, lead_pt), 'index.html'))
+    # o site é só em inglês (desde 13/12/2026, a pedido do dono): o bloco sai sem o português (data-pt) que o resto do
+    # script ainda monta
+    bloco = re.sub(r' data-pt(?:-[a-z-]+)?="[^"]*"', '', html_bloco(d, lead_en, lead_pt))
+    open(p, 'w', encoding='utf-8').write(trocar(t, '<!-- grupos: começo', '<!-- grupos: fim -->', bloco, 'index.html'))
     p = os.path.join(ROOT, 'admin', 'share.js')
     t = open(p, encoding='utf-8').read()
     t = trocar(t, '// grupos: começo', '// grupos: fim', llms_bloco(d, m_en, v_en), 'admin/share.js')

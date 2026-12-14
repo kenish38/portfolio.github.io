@@ -1,4 +1,4 @@
-// ===== O cadeado da proposta comercial (a página proposal/ e o painel, admin/) =====
+// ===== O cadeado da proposta comercial (a página proposta/ e o painel, admin/) =====
 // O site é estático e público (GitHub Pages; o repositório também é público): a proposta não pode ir para lá em texto.
 // Ela vai criptografada (AES-GCM, 256 bits), e só abre com um código de acesso que vale 1 hora.
 //

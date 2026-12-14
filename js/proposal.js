@@ -1,4 +1,4 @@
-// ===== A proposta comercial (proposal/index.html) =====
+// ===== A proposta comercial (proposta/index.html) =====
 // A página mostra primeiro só o campo do código. Com o código certo (que vale 1 hora: ver js/proposal-lock.js), ela abre
 // a proposta que o dono escreveu no painel e a monta aqui: o título, para quem é, a introdução, as seções, o
 // investimento (os itens, o total, o pagamento e a validade), os trabalhos de referência e o convite para o Discord.
@@ -9,7 +9,7 @@
 (function () {
   'use strict';
   var L = window.HRLock;
-  var POINTER = '/proposal/atual.json';
+  var POINTER = '/proposta/atual.json';
   var DISCORD = 'https://discord.com/users/992401997309415424';
   var T = {
     en: {
@@ -19,6 +19,7 @@
       expired: 'This code has expired or isn’t right. Check it, or ask Henrique for a new one.', none: 'There is no proposal here right now.',
       net: 'Couldn’t load the proposal. Check your connection and try again.', old: 'This browser can’t open the proposal. Try a recent Chrome, Edge, Firefox or Safari.',
       ended: 'Your access ended at {t}. Ask Henrique for a new code.',
+      owner: 'Owner view · no code', asClient: 'View as client', noneOwner: 'No proposal published yet. Publish yours in the panel (Commercial proposal).',
       until: 'Access until {t}', proposal: 'Proposal', for: 'Prepared for', by: 'Henrique Rocha · Full-stack Roblox developer',
       invest: 'Investment', item: 'Item', price: 'Price', total: 'Total', included: 'Included', pay: 'Payment', valid: 'This proposal is valid until {d}.',
       works: 'Related work', cta: 'Ready to start?', ctaLead: 'Let’s talk through the details on Discord.', ctaBtn: 'Talk on Discord',
@@ -32,6 +33,7 @@
       expired: 'Esse código venceu ou não confere. Confira, ou peça um novo ao Henrique.', none: 'Não há nenhuma proposta aqui agora.',
       net: 'Não deu para carregar a proposta. Confira a conexão e tente de novo.', old: 'Este navegador não consegue abrir a proposta. Use um Chrome, Edge, Firefox ou Safari recente.',
       ended: 'Seu acesso terminou às {t}. Peça um novo código ao Henrique.',
+      owner: 'Visão do dono · sem código', asClient: 'Ver como o cliente', noneOwner: 'Nenhuma proposta publicada ainda. Publique a sua no painel (Proposta comercial).',
       until: 'Acesso até {t}', proposal: 'Proposta', for: 'Preparada para', by: 'Henrique Rocha · Desenvolvedor Roblox full-stack',
       invest: 'Investimento', item: 'Item', price: 'Valor', total: 'Total', included: 'Incluso', pay: 'Pagamento', valid: 'Esta proposta vale até {d}.',
       works: 'Trabalhos relacionados', cta: 'Vamos começar?', ctaLead: 'Me chama no Discord para acertarmos os detalhes.', ctaBtn: 'Falar no Discord',
@@ -39,7 +41,11 @@
       terms: 'Os projetos seguem os meus', termsLink: 'Termos de Serviço', foot: 'Esta página é privada e foi compartilhada só com você. Não repasse o link nem o código.'
     }
   };
-  var lang = 'en', file = null, fileUrl = null, skew = 0, until = 0, ticker = 0, busy = false;
+  var lang = 'en', file = null, fileUrl = null, skew = 0, until = 0, ticker = 0, busy = false, owner = false;
+  // O dono não precisa de código: no navegador em que ele usa o painel (mesmo endereço do site), a chave da proposta está
+  // guardada (localStorage, a mesma do painel), e com ela a página abre a proposta direto, sem limite de tempo (a tranca
+  // do dono: ver js/proposal-lock.js, unseal). "Ver como o cliente" mostra o campo do código, como o cliente vê.
+  function ownerKey() { try { return localStorage.getItem('hr-admin-proposta') || ''; } catch (e) { return ''; } }
   var gate = document.querySelector('.gate'), form = document.querySelector('.gate__form'), input = document.getElementById('code');
   var go = document.querySelector('.gate__go'), msg = document.querySelector('.gate__msg'), doc = document.querySelector('.doc');
   var barTime = document.querySelector('.pbar__time');
@@ -112,7 +118,8 @@
     return new Date(Date.UTC(+m[1], +m[2] - 1, 15)).toLocaleDateString(lang === 'pt' ? 'pt-BR' : 'en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   }
 
-  function show(p, end) {
+  function show(p, end, asOwner) {
+    owner = !!asOwner; ownerBtn.hidden = !owner;
     lang = p.lang === 'pt' ? 'pt' : lang; words();
     doc.textContent = '';
     var blocks = Array.isArray(p.blocks) ? p.blocks.filter(function (b) { return b && typeof b.t === 'string'; }) : [], deck = blocks.length > 0;
@@ -229,6 +236,7 @@
   }
   // a barra de cima: até quando o acesso vale; vencido, a proposta sai da tela e o campo do código volta
   function tick() {
+    if (owner) { barTime.hidden = false; barTime.textContent = t('owner'); return; }
     if (!until) return;
     if (now() >= until) { end(); return; }
     barTime.hidden = false; barTime.textContent = t('until', { t: clock(until) });
@@ -239,6 +247,14 @@
     gate.hidden = false; say('ended', { t: clock(at) }); input.focus();
   }
   document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });     // o computador dormiu: confere na volta
+
+  // o botão "Ver como o cliente", na barra, só na visão do dono
+  var ownerBtn = document.createElement('button'); ownerBtn.type = 'button'; ownerBtn.className = 'pbar__client'; ownerBtn.hidden = true;
+  document.querySelector('.pbar').appendChild(ownerBtn);
+  ownerBtn.addEventListener('click', function () {
+    owner = false; until = 0; clearInterval(ticker); doc.textContent = ''; doc.hidden = true; barTime.hidden = true; ownerBtn.hidden = true;
+    gate.hidden = false; say(''); input.disabled = false; go.disabled = false; input.focus(); window.scrollTo(0, 0);
+  });
 
   // ---- o começo ----
   input.addEventListener('input', function () {          // XXXX-XXXX-XXXX enquanto digita
@@ -255,8 +271,11 @@
   // outro link com código, com a página já aberta (o navegador só troca o # e não recarrega)
   window.addEventListener('hashchange', function () { var c = linkCode(); if (c && doc.hidden) { input.value = L.pretty(L.norm(c)); tryCode(c); } });
   fetchFile().then(function (f) {
-    if (!f) { say('none'); input.disabled = true; go.disabled = true; return; }
-    if (fromLink) { input.value = L.pretty(L.norm(fromLink)); tryCode(fromLink); }
-    else input.focus();
+    var key = ownerKey();
+    ownerBtn.textContent = t('asClient');
+    if (!f) { say(key ? 'noneOwner' : 'none'); input.disabled = true; go.disabled = true; return; }
+    if (fromLink) { input.value = L.pretty(L.norm(fromLink)); tryCode(fromLink); return; }      // um link com código: como o cliente vê
+    if (!key || !(window.crypto && crypto.subtle)) { input.focus(); return; }
+    return L.unseal(f, key).then(function (c) { if (c) show(c, 0, true); else input.focus(); });      // o dono: direto, sem código
   }, function () { say('net'); if (fromLink) input.value = L.pretty(L.norm(fromLink)); });
 })();

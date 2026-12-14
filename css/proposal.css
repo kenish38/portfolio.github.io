@@ -1,4 +1,4 @@
-/* ===== A proposta comercial (proposal/index.html; js/proposal.js monta a proposta) =====
+/* ===== A proposta comercial (proposta/index.html; js/proposal.js monta a proposta) =====
    As mesmas letras e o mesmo fundo grafite do site. Primeiro, só o cartão do código, no meio da tela, com um cadeado e uma
    luz dourada fraca atrás. Aberta, a proposta é um documento numa coluna de leitura: a abertura com o título grande em
    Bodoni, para quem é, a introdução em destaque, as seções numeradas (01, 02...), o investimento numa tabela com o
@@ -555,3 +555,7 @@ main { flex: 1; display: flex; flex-direction: column; }
   .lg__count { width: 100%; margin-left: 0; text-align: center; }
   .lg__badge { top: 10px; left: 10px; font-size: 11.5px; }
 }
+/* "Ver como o cliente" (só na visão do dono, que abre sem código) */
+.pbar__client { padding: 4px 12px 5px; border: 0; border-radius: 999px; cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--ink); background: none; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.pbar__client:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+@media (max-width: 560px) { .pbar:has(.pbar__client:not([hidden])) .pbar__name { display: none; } }

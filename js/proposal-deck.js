@@ -1,4 +1,4 @@
-// ===== A apresentação visual da proposta (proposal/; js/proposal.js chama daqui) =====
+// ===== A apresentação visual da proposta (proposta/; js/proposal.js chama daqui) =====
 // Uma proposta pode trazer, além dos campos simples, uma apresentação em blocos ("blocks") e o documento completo ("doc").
 // Os dois chegam ao painel num arquivo pronto (o painel importa e publica trancado; ver "A proposta" em admin/admin.js).
 // Este arquivo só sabe DESENHAR: o conteúdo nunca está aqui (o site é público), vem trancado no arquivo da proposta.

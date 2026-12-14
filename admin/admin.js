@@ -9,7 +9,7 @@
 //   - reescreve portfolio.json com a lista na ordem e com os títulos do painel;
 //   - apaga de media/ os arquivos dos trabalhos removidos (menos os que outro trabalho ainda usa);
 //   - grava a lista dos jogos em que ele contribuiu (tools/jogos.json; ver "Os jogos"), quando ela mudou.
-// A proposta comercial (a página privada proposal/) tem um Publicar só dela, num commit à parte: ver "A proposta".
+// A proposta comercial (a página privada proposta/) tem um Publicar só dela, num commit à parte: ver "A proposta".
 // O site lê portfolio.json (ver "Portfólio" em js/page.js). O GitHub Pages republica em 1 a 2 minutos.
 //
 // IMPORTANTE para quem mexer no repositório: media/ e portfolio.json pertencem ao dono do site. Nenhuma atualização
@@ -1804,14 +1804,14 @@
   });
 
   // ---------- A proposta ----------
-  // A proposta comercial: a página privada do site (proposal/index.html; o cadeado em js/proposal-lock.js, a página em
+  // A proposta comercial: a página privada do site (proposta/index.html; o cadeado em js/proposal-lock.js, a página em
   // js/proposal.js). O dono escreve aqui; ao publicar, o painel tranca a proposta (HRLock.seal: uns 10 segundos) e grava,
   // num commit só dela (o Publicar da barra é o do portfólio), o arquivo trancado com um nome novo em w/
-  // (w/proposta-<código>.json), o ponteiro proposal/atual.json (que diz à página qual é o arquivo de agora) e apaga o
+  // (w/proposta-<código>.json), o ponteiro proposta/atual.json (que diz à página qual é o arquivo de agora) e apaga o
   // arquivo anterior. Com um nome novo a cada vez, a limpeza do histórico (tools/limpar-historico.sh) tira do histórico do
   // git as versões que saíram do site. Os códigos de acesso saem da chave da proposta, que fica só no navegador do dono
   // (localStorage, PROP_STORE): o painel não manda a chave para lugar nenhum. Um código vale de 60 a 70 minutos.
-  var PROP_PTR = 'proposal/atual.json', PROP_STORE = 'hr-admin-proposta', PROP_URL = 'https://henriquerocha.dev.br/proposal/';
+  var PROP_PTR = 'proposta/atual.json', PROP_STORE = 'hr-admin-proposta', PROP_URL = 'https://henriquerocha.dev.br/proposta/';
   var PROP_CUR = ['USD', 'BRL', 'EUR', 'ROBUX'], PROP_FILE = /^w\/proposta-[a-z0-9]+\.json$/;
   var propSum = $('.prop__sum'), propMsg = $('.msg--prop'), propWarn = $('.prop__warn');
   var propReady = $('.prop__ready'), propCodeBox = $('.prop__code'), propCodeText = $('.prop__codetext'), propUntil = $('.prop__until'), propCopied = $('.prop__copied');

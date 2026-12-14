@@ -1813,7 +1813,7 @@
   // (localStorage, PROP_STORE): o painel não manda a chave para lugar nenhum. Um código vale de 60 a 70 minutos.
   var PROP_PTR = 'proposal/atual.json', PROP_STORE = 'hr-admin-proposta', PROP_URL = 'https://henriquerocha.dev.br/proposal/';
   var PROP_CUR = ['USD', 'BRL', 'EUR', 'ROBUX'], PROP_FILE = /^w\/proposta-[a-z0-9]+\.json$/;
-  var propSum = $('.prop__sum'), propMsg = $('.msg--prop'), propWarn = $('.prop__warn'), propNoKey = $('.prop__nokey'), propAccess = $('.prop__access');
+  var propSum = $('.prop__sum'), propMsg = $('.msg--prop'), propWarn = $('.prop__warn');
   var propReady = $('.prop__ready'), propCodeBox = $('.prop__code'), propCodeText = $('.prop__codetext'), propUntil = $('.prop__until'), propCopied = $('.prop__copied');
   var propKeyBox = $('.prop__keybox'), propKeyText = $('.prop__keytext'), propSecs = $('.prop__secs'), propItems = $('.prop__items'), propTotal = $('.prop__total'), propWorks = $('.prop__works');
   var propPub = $('.prop__publish'), propFresh = $('.prop__fresh'), propExpire = $('.prop__expire'), propKill = $('.prop__kill'), propGen = $('.prop__gen');
@@ -1822,6 +1822,9 @@
   var propBusy = false, propSkew = 0, propCode = null, propShowKey = false, propLive = true, propWatch = 0, propAfter = '';
 
   function propKey() { try { return localStorage.getItem(PROP_STORE) || ''; } catch (e) { return ''; } }
+  // a chave dos códigos: o painel cria sozinho na primeira vez (o dono não precisa fazer nada com ela; só a copia para
+  // usar a proposta em outro aparelho, em "Usar a proposta em outro aparelho")
+  function propEnsureKey() { if (!propKey()) propSetKey(HRLock.newKey()); return propKey(); }
   function propSetKey(k) { try { localStorage.setItem(PROP_STORE, k); return true; } catch (e) { return false; } }
   function propBlank() { return { lang: 'en', made: '', client: '', title: '', intro: '', sections: [{ h: '', t: '' }], currency: 'USD', items: [{ name: '', desc: '', price: '' }], pay: '', valid: '', works: [] }; }
   function ptext(v, max) { return String(v == null ? '' : v).replace(/\r/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, max); }   // com as quebras de linha
@@ -1909,6 +1912,7 @@
       return gh('GET', '/contents/' + path + '?ref=' + BRANCH).then(function (f) { var d = null; try { d = JSON.parse(b64text(f.content)); } catch (e) {} propPath = d ? path : null; return d; });
     }).then(function (file) {
       propFile = file && file.v === 1 ? file : null; if (!propFile) propPath = null;
+      propEnsureKey();
       return propOpen();
     }).then(function () {
       propLoaded = true; propDraw();
@@ -1932,7 +1936,6 @@
 
   function propDraw() {
     var k = propKey();
-    propNoKey.hidden = !!k; propAccess.hidden = !k; propKeyBox.hidden = !k;
     propKeyText.textContent = k ? (propShowKey ? HRLock.pretty(k) : k.slice(0, 4) + '-••••-••••-••••-••••-••••-••••-••••') : '';
     $('.prop__keyshow').textContent = propShowKey ? 'Esconder' : 'Mostrar';
     ['lang', 'client', 'title', 'intro', 'currency', 'pay', 'valid'].forEach(function (f) { if (propF[f].value !== prop[f]) propF[f].value = prop[f]; });
@@ -1944,8 +1947,8 @@
   function propStatus() {
     var k = propKey(), dirty = propDirty(), now = Date.now() + propSkew, end = propFile ? HRLock.readyUntil(propFile) : 0, w = '';
     propSum.textContent = !propLoaded ? '' : propPath ? (propLocked ? 'no site (com outra chave)' : 'no site' + (dirty ? ', com mudanças não publicadas' : '') + ' · códigos até ' + ddmm(end)) : (dirty ? 'rascunho, ainda não publicada' : 'nenhuma no site');
-    if (propPath && propLocked) w = k ? 'A chave deste aparelho não abre a proposta que está no site. Para gerar códigos e editar, cole a chave certa em “A chave da proposta”, aqui embaixo. Ou escreva outra proposta: ao publicar, ela substitui a que está no site.'
-      : 'Há uma proposta no site. Cole a chave dela aqui em cima para gerar códigos e editar (ou crie uma chave nova e escreva outra proposta, que substitui a publicada quando você publicar).';
+    if (propPath && propLocked) w = 'A proposta que está no site foi publicada de outro aparelho (ou deste navegador, antes de os dados dele serem limpos). Para gerar códigos e editar aqui, copie a chave de lá, em “Usar a proposta em outro aparelho”, e cole aqui, no mesmo lugar. Ou escreva outra proposta: ao publicar, ela substitui a que está no site.';
+    else if (!k) w = 'Este navegador não deixou o painel guardar a chave dos códigos (o modo anônimo às vezes bloqueia). Abra o painel numa janela normal.';
     else if (propFile && now >= end) w = 'Os códigos desta publicação acabaram (eles ficam prontos por 14 dias a cada publicação). Clique em “Publicar de novo” para ter mais 14 dias.';
     else if (propFile && now > end - 3 * 864e5) w = 'Os códigos desta publicação acabam em ' + ddmm(end) + ' às ' + hhmm(end) + '. Publique de novo antes disso para ter mais 14 dias.';
     else if (propPath && !propLive) w = 'Publicando no site... A página atualiza em 1 a 2 minutos (às vezes até 10). Espere ela atualizar para mandar um código.';
@@ -2029,20 +2032,15 @@
   function propUseKey(v, done) {
     var k = HRLock.norm(v);
     if (!HRLock.goodKey(k)) { propSay('Essa chave não parece certa: ela tem 32 letras e números (os traços não contam).', true); return; }
-    if (propDirty() && !window.confirm('Trocar a chave descarta o que você mudou na proposta e ainda não publicou. Continuar?')) return;
+    if (k === propKey()) { propSay('Essa já é a chave deste navegador.', false); return; }
+    if (propDirty() && !window.confirm('Usar outra chave descarta o que você mudou na proposta e ainda não publicou. Continuar?')) return;
     if (!propSetKey(k)) { propSay('Este navegador não deixou guardar a chave (o modo anônimo às vezes bloqueia).', true); return; }
     propCode = null;
     propOpen().then(function () {
       propDraw(); done();
-      propSay(!propFile ? 'Chave guardada neste aparelho.' : propLocked ? 'Chave guardada, mas ela não abre a proposta que está no site.' : 'Chave guardada: ela abre a proposta que está no site.', !!(propFile && propLocked));
+      propSay(!propFile ? 'Chave guardada neste navegador.' : propLocked ? 'Chave guardada, mas ela não abre a proposta que está no site: confira se copiou a do aparelho certo.' : 'Pronto: este navegador já gera códigos e edita a proposta que está no site.', !!(propFile && propLocked));
     });
   }
-  $('.prop__make').addEventListener('click', function () {
-    if (propFile && !window.confirm('Já há uma proposta no site, feita com outra chave. Com uma chave nova, você não edita nem gera códigos para ela: escreve outra, que a substitui quando você publicar. Criar uma chave nova mesmo assim?')) return;
-    propSetKey(HRLock.newKey()); propShowKey = true; propKeyBox.open = true; propCode = null;
-    propOpen().then(function () { propDraw(); propSay('Chave criada e guardada neste aparelho. Copie e guarde num lugar seguro (em “A chave da proposta”, aqui embaixo): sem ela, você não abre a proposta em outro aparelho.', false); });
-  });
-  $('.prop__paste').addEventListener('submit', function (e) { e.preventDefault(); var inp = $('.prop__pastein'); propUseKey(inp.value, function () { inp.value = ''; }); });
   $('.prop__swap').addEventListener('submit', function (e) { e.preventDefault(); var inp = $('.prop__swapin'); propUseKey(inp.value, function () { inp.value = ''; }); });
   $('.prop__keyshow').addEventListener('click', function () { propShowKey = !propShowKey; propDraw(); });
   function propCopy(textIn, ok) {
@@ -2050,7 +2048,7 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(textIn).then(done, function () { window.prompt('Copie:', textIn); });
     else window.prompt('Copie:', textIn);
   }
-  $('.prop__keycopy').addEventListener('click', function () { var k = propKey(); if (!k) return; navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(HRLock.pretty(k)).then(function () { propSay('Chave copiada. Guarde num lugar seguro.', false); }, function () { window.prompt('Copie a chave:', HRLock.pretty(k)); }) : window.prompt('Copie a chave:', HRLock.pretty(k)); });
+  $('.prop__keycopy').addEventListener('click', function () { var k = propKey(); if (!k) return; navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(HRLock.pretty(k)).then(function () { propSay('Chave copiada. Cole no outro aparelho, em “Usar a proposta em outro aparelho”.', false); }, function () { window.prompt('Copie a chave:', HRLock.pretty(k)); }) : window.prompt('Copie a chave:', HRLock.pretty(k)); });
 
   // ---- o código de acesso ----
   propGen.addEventListener('click', function () {

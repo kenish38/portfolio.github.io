@@ -118,17 +118,8 @@
       <details class="prop">
         <summary><span class="prop__title">Proposta comercial</span> <span class="prop__sum"></span></summary>
         <p class="prop__hint">Uma página privada do site, em <a href="../proposal/" target="_blank" rel="noopener">henriquerocha.dev.br/proposal/</a>, fora dos links e da busca. Quem abre vê só um campo para o código de acesso. Você gera o código aqui e manda o link para o cliente: ele vale <strong>1 hora</strong> (de 60 a 70 minutos) e depois para de abrir. A proposta vai para o site criptografada: sem um código válido, ninguém lê, nem no GitHub. Esta parte tem um botão de publicar só dela, aqui embaixo (o Publicar da barra é o do portfólio).</p>
-        <!-- a chave da proposta: gera os códigos; fica só neste aparelho -->
-        <div class="prop__nokey" hidden>
-          <p>Para começar, crie a <strong>chave da proposta</strong>. Ela gera os códigos de acesso e fica só neste aparelho. Guarde uma cópia num lugar seguro (um gerenciador de senhas, por exemplo): com ela você usa a proposta em outro aparelho.</p>
-          <div class="prop__row"><button type="button" class="btn btn--solid prop__make">Criar a chave</button></div>
-          <form class="prop__paste" novalidate>
-            <input type="text" class="prop__pastein" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ou cole a chave que você já tem" aria-label="Chave da proposta">
-            <button type="submit" class="btn btn--line">Usar esta chave</button>
-          </form>
-        </div>
         <!-- o código de acesso: o do intervalo de 10 minutos de agora (js/proposal-lock.js) -->
-        <div class="prop__access" hidden>
+        <div class="prop__access">
           <div class="prop__row"><button type="button" class="btn btn--solid prop__gen">Gerar código de acesso</button> <span class="prop__ready"></span></div>
           <div class="prop__code" hidden>
             <p class="prop__codeline"><strong class="prop__codetext"></strong> <span class="prop__until"></span></p>
@@ -168,13 +159,14 @@
           <button type="button" class="btn btn--line prop__kill">Tirar a proposta do site</button>
         </div>
         <p class="msg msg--prop" role="alert"></p>
-        <details class="prop__keybox" hidden>
-          <summary>A chave da proposta</summary>
-          <p>Ela gera os códigos e abre a proposta publicada para editar. Guarde uma cópia num lugar seguro e não mande para ninguém: quem tem a chave gera códigos. Para usar a proposta em outro aparelho, cole a chave lá, nesta mesma parte do painel.</p>
+        <!-- a chave dos códigos: o painel cria sozinha e guarda neste navegador; só serve para usar a proposta em outro aparelho -->
+        <details class="prop__keybox">
+          <summary>Usar a proposta em outro aparelho</summary>
+          <p>Os códigos saem de uma chave que o painel criou e guarda neste navegador: você não precisa fazer nada com ela. Só para gerar códigos e editar a proposta em outro aparelho (ou outro navegador), copie a chave daqui e cole lá, neste mesmo lugar. Não mande a chave para ninguém: quem tem a chave gera códigos.</p>
           <p class="prop__keyline"><code class="prop__keytext"></code> <button type="button" class="btn btn--line prop__keyshow">Mostrar</button> <button type="button" class="btn btn--line prop__keycopy">Copiar</button></p>
           <form class="prop__swap" novalidate>
-            <input type="text" class="prop__swapin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Cole outra chave para trocar" aria-label="Outra chave da proposta">
-            <button type="submit" class="btn btn--line">Trocar a chave</button>
+            <input type="text" class="prop__swapin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Cole aqui a chave do outro aparelho" aria-label="Chave do outro aparelho">
+            <button type="submit" class="btn btn--line">Usar esta chave</button>
           </form>
         </details>
       </details>
@@ -288,6 +280,6 @@
 
   <script src="share.js?v=6f558ffd"></script>
   <script src="../js/proposal-lock.js?v=6ea59f66"></script>
-  <script src="admin.js?v=16c744fe"></script>
+  <script src="admin.js?v=98a6a60b"></script>
 </body>
 </html>

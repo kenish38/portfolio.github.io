@@ -497,7 +497,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 .lg__view { position: relative; contain: layout paint; aspect-ratio: 600 / 380; overflow: hidden; border-radius: 22px; box-shadow: inset 0 0 0 1px var(--line); background-color: #151618;
   background-image: radial-gradient(60% 55% at 46% 30%, rgba(240, 178, 74, 0.1), transparent 70%), linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(180deg, #181a1d, #121314 78%);
   background-size: auto, 30px 30px, 30px 30px, auto; }
-.lg__svg { display: block; width: 100%; height: 100%; }
+.lg__leg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .lg__fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .lg__badge { position: absolute; top: 14px; left: 14px; padding: 5px 12px 6px; border-radius: 999px; font-size: 12.5px; font-weight: 700; letter-spacing: 0.04em; color: var(--gold); background: rgba(14, 14, 15, 0.75); box-shadow: inset 0 0 0 1px rgba(240, 178, 74, 0.4); }
 .lg__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
@@ -511,44 +511,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 .lg__walk { color: var(--ink); background: none; box-shadow: inset 0 0 0 1px var(--line-strong); }
 .lg__walk:hover { box-shadow: inset 0 0 0 1px var(--ink); }
 .lg__count { margin-left: auto; font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-/* as peças */
-.lg-fill { fill: #2a2d31; stroke: rgba(255, 255, 255, 0.45); stroke-width: 1.4; stroke-linejoin: round; transition: stroke .3s, fill .3s; }
-.lg-panel { fill: #363a40; stroke: rgba(255, 255, 255, 0.16); stroke-width: 1; }
-.lg-stripe { fill: none; stroke: #ff9f43; stroke-width: 3; stroke-linecap: round; }
-.lg-line { fill: none; stroke: rgba(255, 255, 255, 0.28); stroke-width: 1.2; }
-.lg-joint { fill: #1b1c1f; stroke: rgba(255, 255, 255, 0.5); stroke-width: 1.4; }
-.lg-hub { fill: #4a4f57; }
-.lg-bolt { fill: #a3a9b1; }
-.lg-gear { fill: none; stroke: #6b7078; stroke-width: 6; stroke-dasharray: 4 3.4; }
-.lg-gear--s { stroke-width: 4; stroke-dasharray: 3 2.6; }
-.lg-cable { fill: none; stroke: #3d4046; stroke-width: 4; stroke-linecap: round; }
-.lg-light { fill: #ff5a4f; }
-.lg-light--b { fill: #3ddc84; }
-.lg-cyl { fill: #3a3e44; stroke: rgba(255, 255, 255, 0.5); stroke-width: 1; }
-.lg-collar { fill: #5a6068; }
-.lg-rod { fill: #d6dae0; }
-.lg-plate { fill: rgba(240, 178, 74, 0.2); stroke: var(--gold); stroke-width: 1.3; stroke-linejoin: round; }
-/* os brilhos sem filtro (um filtro numa peça que anda seria refeito a cada quadro): uma linha larga e transparente por baixo */
-.lg-glow { fill: none; stroke: #9ff0ff; stroke-width: 2.4; stroke-linecap: round; }
-.lg-glowwide { fill: none; stroke: rgba(95, 227, 255, 0.28); stroke-width: 9; stroke-linecap: round; }
-.lg-glow-dot { fill: #9ff0ff; }
-.lg-glow-halo { fill: rgba(95, 227, 255, 0.25); }
-.lg-ground { fill: rgba(0, 0, 0, 0.25); }
-.lg-groundline { stroke: rgba(255, 255, 255, 0.22); stroke-width: 1.5; }
-.lg-tick { stroke: rgba(255, 255, 255, 0.1); stroke-width: 2; }
-.lg-shadow { fill: rgba(0, 0, 0, 0.5); }
-.lg .lv2, .lg .lv3 { display: none; }
-.lg.is-lv2 .lv2, .lg.is-lv3 .lv2, .lg.is-lv3 .lv3 { display: inline; }
-.lg.is-flash .lg-fill { stroke: #fff; fill: #3c4046; transition: none; }
-/* o metal em brasa: no estouro, as peças acendem em laranja e esfriam em 2 s (só a cor muda) */
-.lg.is-broken .lg-fill { transition: stroke 2s ease-out, fill 2s ease-out; }
-.lg.is-hot .lg-fill { stroke: #ffc27a; fill: #5a3a24; transition: none; }
-.lg.is-lv3 .lg-light { fill: #5fe3ff; }
-@media (prefers-reduced-motion: no-preference) {
-  .lg-light { animation: lg-blink 1.2s steps(2, jump-none) infinite; }
-  .lg-light--b { animation-delay: -0.6s; }
-}
-@keyframes lg-blink { from { opacity: 1; } to { opacity: 0.25; } }
+/* as peças, as cores, as placas e os brilhos são desenhados no canvas (STY em js/proposal-leg.js); antes eram um SVG */
 @media (max-width: 600px) {
   .lg__view { aspect-ratio: 1 / 1; border-radius: 16px; }
   .lg__btn { flex: 1 1 auto; padding: 0 14px; font-size: 14px; }

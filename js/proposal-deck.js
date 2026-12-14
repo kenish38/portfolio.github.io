@@ -13,6 +13,7 @@
 //   damage     o robô com cada região numa cor (o indicador de integridade) e os efeitos ao lado
 //   states     o mesmo robô em três estados (original, aprimorado, danificado), lado a lado
 //   loop       o ciclo do jogo em círculo (no celular, numa coluna)
+//   leg        a perna mecânica interativa (js/proposal-leg.js): anda, melhora e explode com um míssil
 //   modes      os modos de jogo em cartões, com o número grande (1v1, 2v2, 5v5)
 //   chips      etiquetas soltas (cada uma pode ter a amostra de uma cor: { label, c })
 //   bars       barras deitadas de uma série, com uma linha de referência (a conta das skins repetidas, por exemplo)
@@ -74,34 +75,54 @@
   }
 
   // ---- o robô (desenhado aqui, em SVG: o jogo ainda não tem as telas finais) ----
-  // As partes (cabeça, tronco, braços e pernas) têm data-part; a cor de cada uma vem do CSS (is-ok, is-warn, is-high, is-crit).
-  // Modos: "blueprint" (a planta técnica da abertura, com as legendas), "plain" (o original), "up" (com as placas e os
-  // detalhes dourados das melhorias), "hurt" (a perna direita em estado crítico, com fumaça) e "damage" (cada região numa cor).
-  var LEG = '<path class="rb-fill" d="M80 170h30l-3 50H83z"/><g class="rb-piston"><rect class="rb-cyl" x="111" y="174" width="7" height="24" rx="2"/><rect class="rb-rod" x="113" y="196" width="3" height="22" rx="1"/></g>' +
-    '<circle class="rb-joint" cx="95" cy="225" r="9"/><path class="rb-fill" d="M82 234h26l4 38H78z"/><path class="rb-plate" d="M84 238h22l2 16H82z"/><path class="rb-fill" d="M68 272h52l4 12H64z"/>' +
-    '<path class="rb-crack" d="M88 244l6 7-4 5 7 6"/>';
-  var ARM = '<path class="rb-fill" d="M44 98h26l-2 48H46z"/><path class="rb-plate" d="M42 102h30v15H42z"/><circle class="rb-joint rb-joint--s" cx="57" cy="151" r="7"/>' +
-    '<path class="rb-fill" d="M38 157h38v40H38z"/><rect class="rb-barrel" x="44" y="197" width="9" height="24" rx="2"/><rect class="rb-barrel" x="61" y="197" width="9" height="24" rx="2"/>' +
-    '<circle class="rb-joint" cx="58" cy="86" r="17"/><path class="rb-plate rb-plate--gold" d="M46 76a17 17 0 0 1 24 0l-4 6a10 10 0 0 0-16 0z"/>';
+  // Um mech pesado e blindado, de desenho próprio (no gênero dos jogos de combate entre mechas, sem copiar nenhum): a
+  // cabeça baixa entre as ombreiras, o casco largo com o núcleo de energia, ombreiras grandes com faixas de alerta, um
+  // canhão giratório em cada braço, o lançador de mísseis no ombro direito e as pernas blindadas, com o pistão do
+  // joelho à mostra. As partes (cabeça, tronco, braços e pernas) têm data-part; a cor de cada uma vem do CSS (is-ok,
+  // is-warn, is-high, is-crit; no crítico, rachadura e fumaça). Modos: "blueprint" (a planta técnica da abertura, com as
+  // legendas), "plain" (o original), "up" (com as placas e os detalhes dourados das melhorias), "hurt" (manca) e "damage".
+  var LEG = '<path class="rb-fill" d="M78 170L108 168L114 196L104 214L82 212L72 192Z"/><path class="rb-panel" d="M84 178L104 177L108 194L86 196Z"/>' +
+    '<path class="rb-plate" d="M76 172L110 170L112 182L78 186Z"/>' +
+    '<g class="rb-piston"><rect class="rb-cyl" x="65" y="204" width="8" height="24" rx="2"/><rect class="rb-rod" x="67.5" y="226" width="3" height="22" rx="1"/></g>' +
+    '<circle class="rb-joint" cx="93" cy="222" r="11"/><circle class="rb-bolt" cx="93" cy="222" r="3.5"/>' +
+    '<path class="rb-guard" d="M80 207L106 207L109 217L93 226L77 217Z"/><path class="rb-stripe" d="M85 210l3 6M92 210l3 6M99 210l3 6"/>' +
+    '<path class="rb-fill" d="M80 232L106 232L112 262L104 274L86 274L76 262Z"/><path class="rb-line" d="M93 238V266"/><path class="rb-plate" d="M80 236L106 236L108 248L80 250Z"/>' +
+    '<path class="rb-crack" d="M84 244l6 6-4 5 7 7"/><circle class="rb-joint rb-joint--s" cx="94" cy="277" r="5"/>' +
+    '<path class="rb-fill" d="M62 280L126 280L132 292L56 292Z"/><path class="rb-line" d="M76 281V291M94 281V291M112 281V291"/>' +
+    '<g class="rb-psmoke"><circle cx="96" cy="250" r="6"/><circle cx="101" cy="242" r="8"/><circle cx="93" cy="234" r="5"/></g>';
+  function arm(pod) {
+    return '<circle class="rb-joint" cx="62" cy="96" r="10"/><path class="rb-fill" d="M48 104L70 104L68 138L50 138Z"/><circle class="rb-joint rb-joint--s" cx="59" cy="142" r="6"/>' +
+      '<path class="rb-fill" d="M30 146L74 146L76 178L28 178Z"/><path class="rb-panel" d="M36 152L68 152L69 170L35 170Z"/>' +
+      '<g class="rb-gun"><rect class="rb-barrel" x="34" y="178" width="8" height="25" rx="2"/><rect class="rb-barrel" x="46" y="178" width="8" height="29" rx="2"/><rect class="rb-barrel" x="58" y="178" width="8" height="25" rx="2"/></g>' +
+      '<rect class="rb-muzzle" x="32" y="198" width="36" height="5" rx="2"/>' +
+      '<path class="rb-fill" d="M26 74L70 66L80 84L72 106L34 108L22 90Z"/><path class="rb-stripe" d="M33 98l6-9M43 98l6-9M53 98l6-9"/>' +
+      '<path class="rb-plate rb-plate--gold" d="M30 76L68 69L72 76L32 83Z"/><path class="rb-crack" d="M46 78l6 6-3 6 6 5"/>' +
+      (pod ? '<path class="rb-fill" d="M30 52L68 47L72 67L28 71Z"/><g class="rb-tubes">' +
+        [[38, 56], [48, 55], [58, 54], [39, 64], [49, 63], [59, 62]].map(function (c) { return '<circle class="rb-tube" cx="' + c[0] + '" cy="' + c[1] + '" r="3.6"/><circle class="rb-warhead" cx="' + c[0] + '" cy="' + c[1] + '" r="1.5"/>'; }).join('') + '</g>' : '') +
+      '<g class="rb-psmoke"><circle cx="50" cy="150" r="6"/><circle cx="56" cy="142" r="8"/><circle cx="48" cy="134" r="5"/></g>';
+  }
   var MIRROR = 'matrix(-1 0 0 1 240 0)';
-  var LABELS = { pt: ['Núcleo de energia', 'Pistões', 'Articulações', 'Blindagem'], en: ['Power core', 'Pistons', 'Joints', 'Armor'] };
+  var LABELS = { pt: ['Núcleo de energia', 'Pistões', 'Articulações', 'Blindagem', 'Mísseis'], en: ['Power core', 'Pistons', 'Joints', 'Armor', 'Missiles'] };
   function robot(mode, lang, parts) {
     var lb = LABELS[lang] || LABELS.en, svg =
       '<svg class="rb rb--' + mode + '" viewBox="' + (mode === 'blueprint' ? '-70 0 380 300' : '0 0 240 300') + '" aria-hidden="true" focusable="false">' +
       (mode === 'blueprint' ? '<g class="rb-grid">' + grid() + '</g>' : '') +
-      '<ellipse class="rb-shadow" cx="120" cy="290" rx="82" ry="6"/>' +
+      '<ellipse class="rb-shadow" cx="120" cy="293" rx="84" ry="6"/>' +
       '<g class="rb-walk">' +
       '<g class="rb-part" data-part="leg-l">' + LEG + '</g>' +
       '<g class="rb-part" data-part="leg-r" transform="' + MIRROR + '">' + LEG + '</g>' +
-      '<g class="rb-part" data-part="torso"><rect class="rb-fill" x="82" y="148" width="76" height="24" rx="6"/>' +
-        '<path class="rb-fill" d="M70 74h100l10 30-14 46H74l-14-46z"/><path class="rb-plate" d="M78 80h30l-6 22H74z"/><path class="rb-plate" d="M162 80h-30l6 22h28z"/>' +
-        '<circle class="rb-ring" cx="120" cy="110" r="17"/><circle class="rb-core" cx="120" cy="110" r="10"/><path class="rb-line" d="M88 134h64M92 141h56"/><path class="rb-crack" d="M140 90l-7 9 5 4-6 8"/></g>' +
-      '<g class="rb-part" data-part="arm-l">' + ARM + '</g>' +
-      '<g class="rb-part" data-part="arm-r" transform="' + MIRROR + '">' + ARM + '</g>' +
-      '<g class="rb-part" data-part="head"><path class="rb-line" d="M120 36V24"/><circle class="rb-light" cx="120" cy="21" r="3.5"/>' +
-        '<path class="rb-fill" d="M98 36h44l8 14-6 18H96l-6-18z"/><rect class="rb-visor" x="103" y="48" width="34" height="8" rx="4"/><path class="rb-plate rb-plate--gold" d="M100 40h40l3 5H97z"/></g>' +
+      '<g class="rb-part" data-part="torso"><path class="rb-fill" d="M82 150L158 150L166 166L150 180L90 180L74 166Z"/><path class="rb-line" d="M96 166H144"/>' +
+        '<path class="rb-fill" d="M68 78L172 78L186 106L174 148L66 148L54 106Z"/><path class="rb-panel" d="M76 86L114 86L110 116L72 110Z"/><path class="rb-panel" d="M164 86L126 86L130 116L168 110Z"/>' +
+        '<path class="rb-plate" d="M74 82L116 82L114 90L76 92Z"/><path class="rb-plate" d="M166 82L124 82L126 90L164 92Z"/>' +
+        '<path class="rb-line" d="M112 92H128M112 98H128M112 104H128"/><circle class="rb-ring" cx="120" cy="126" r="14"/><circle class="rb-core" cx="120" cy="126" r="8"/>' +
+        '<path class="rb-line" d="M82 138H104M136 138H158"/><path class="rb-crack" d="M146 96l-7 8 5 4-6 8"/>' +
+        '<g class="rb-psmoke"><circle cx="146" cy="104" r="7"/><circle cx="152" cy="96" r="9"/><circle cx="144" cy="88" r="6"/></g></g>' +
+      '<g class="rb-part" data-part="arm-l">' + arm(false) + '</g>' +
+      '<g class="rb-part" data-part="arm-r" transform="' + MIRROR + '">' + arm(true) + '</g>' +
+      '<g class="rb-part" data-part="head"><path class="rb-line" d="M136 58L146 42"/><circle class="rb-light" cx="146" cy="41" r="3"/>' +
+        '<path class="rb-fill" d="M98 58L142 58L150 70L144 84L96 84L90 70Z"/><path class="rb-visor" d="M100 66H140L136 75H104Z"/><path class="rb-plate rb-plate--gold" d="M100 60H140L143 64H97Z"/>' +
+        '<g class="rb-psmoke"><circle cx="128" cy="62" r="5"/><circle cx="133" cy="55" r="7"/></g></g>' +
       '</g>' +
-      '<g class="rb-smoke"><circle cx="150" cy="240" r="7"/><circle cx="156" cy="232" r="9"/><circle cx="146" cy="226" r="6"/></g>' +
       (mode === 'blueprint' ? callouts(lb) : '') +
       '</svg>';
     var wrap = el('div', 'rbwrap rbwrap--' + mode);
@@ -112,7 +133,8 @@
   function grid() { var s = ''; for (var x = -60; x <= 300; x += 20) s += '<path d="M' + x + ' 0V300"/>'; for (var y = 0; y <= 300; y += 20) s += '<path d="M-70 ' + y + 'H310"/>'; return s; }
   function callouts(lb) {
     function c(x1, y1, x2, y2, tx, anchor, label) { return '<g class="rb-call"><path d="M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2 + 'H' + (anchor === 'end' ? x2 - 6 : x2 + 6) + '"/><circle cx="' + x1 + '" cy="' + y1 + '" r="2.5"/><text x="' + tx + '" y="' + (y2 + 3.5) + '" text-anchor="' + anchor + '">' + label + '</text></g>'; }
-    return c(130, 110, 192, 64, 200, 'start', lb[0]) + c(126, 204, 198, 208, 206, 'start', lb[1]) + c(95, 225, 34, 252, 26, 'end', lb[2]) + c(172, 92, 214, 122, 222, 'start', lb[3]);
+    return c(128, 126, 196, 102, 204, 'start', lb[0]) + c(66, 216, 14, 236, 6, 'end', lb[1]) + c(147, 222, 210, 250, 218, 'start', lb[2]) +
+      c(30, 86, -4, 68, -12, 'end', lb[3]) + c(190, 56, 222, 32, 230, 'start', lb[4]);
   }
 
   // ---- os blocos ----
@@ -206,10 +228,32 @@
   };
   R.damage = function (b, ctx) {
     var s = section(b, 'dk-damage'), cols = el('div', 'dk-damage__cols'), art = el('div', 'dk-damage__art'), side = el('div', 'dk-damage__side');
-    art.appendChild(robot('damage', ctx.lang, { head: 'ok', torso: 'warn', 'arm-l': 'ok', 'arm-r': 'high', 'leg-l': 'ok', 'leg-r': 'crit' }));
+    var start = { head: 'ok', torso: 'warn', 'arm-l': 'ok', 'arm-r': 'high', 'leg-l': 'ok', 'leg-r': 'crit' }, order = ['ok', 'warn', 'high', 'crit'];
+    var pt = ctx.lang === 'pt', names = pt ? { head: 'a cabeça', torso: 'o tronco', 'arm-l': 'o braço esquerdo', 'arm-r': 'o braço direito', 'leg-l': 'a perna esquerda', 'leg-r': 'a perna direita' }
+      : { head: 'the head', torso: 'the torso', 'arm-l': 'the left arm', 'arm-r': 'the right arm', 'leg-l': 'the left leg', 'leg-r': 'the right leg' };
+    var bot = robot('damage', ctx.lang, start), live = el('p', 'visually-hidden'); live.setAttribute('aria-live', 'polite');
+    art.appendChild(bot);
+    // cada parte é um botão: um clique (ou Enter) a atinge, e ela piora um nível (verde, amarelo, laranja, vermelho, com fumaça)
+    function setState(g, st) { order.forEach(function (o) { g.classList.remove('is-' + o); }); g.classList.add('is-' + st); }
+    function legendText(st) { var it = list(b.legend).filter(function (x) { return x.tone === st; })[0]; return it ? str(it.label) : st; }
+    function hit(g) {
+      var k = g.getAttribute('data-part'), cur = order.filter(function (o) { return g.classList.contains('is-' + o); })[0] || 'ok', next = order[Math.min(order.length - 1, order.indexOf(cur) + 1)];
+      setState(g, next); g.classList.add('is-hit'); setTimeout(function () { g.classList.remove('is-hit'); }, 140);
+      live.textContent = (pt ? 'Atingiu ' : 'Hit ') + names[k] + ': ' + legendText(next);
+    }
+    [].forEach.call(bot.querySelectorAll('[data-part]'), function (g) {
+      g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', (pt ? 'Atingir ' : 'Hit ') + names[g.getAttribute('data-part')]);
+      g.addEventListener('click', function () { hit(g); });
+      g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hit(g); } });
+    });
+    var hint = el('div', 'dk-damage__hint'), fix = el('button', 'dk-damage__fix', str(b.fix) || (pt ? 'Consertar' : 'Repair'));
+    hint.appendChild(el('span', null, str(b.hint) || (pt ? 'Clique numa parte do robô para atingi-la.' : 'Click a part of the robot to hit it.')));
+    fix.type = 'button';
+    fix.addEventListener('click', function () { [].forEach.call(bot.querySelectorAll('[data-part]'), function (g) { setState(g, start[g.getAttribute('data-part')] || 'ok'); }); live.textContent = pt ? 'Robô consertado.' : 'Robot repaired.'; });
+    hint.appendChild(fix);
     var leg = el('ul', 'dk-legend');
     list(b.legend).forEach(function (it) { var li = el('li', 'is-' + str(it.tone)); li.appendChild(el('i')); li.appendChild(document.createTextNode(str(it.label))); leg.appendChild(li); });
-    art.appendChild(leg);
+    art.appendChild(leg); art.appendChild(hint); art.appendChild(live);
     if (b.text) md(b.text, side);
     if (b.effectsTitle) side.appendChild(el('p', 'dk-feature__sidetitle', str(b.effectsTitle)));
     if (list(b.effects).length) { var ul = el('ul', 'dk-damage__fx'); list(b.effects).forEach(function (f) { ul.appendChild(el('li', null, str(f))); }); side.appendChild(ul); }
@@ -312,6 +356,21 @@
       det.appendChild(R.table({ cols: b.cols, rows: items.map(function (it) { return [str(it.label), (+it.value || 0) + unit]; }), right: [false, true] }).querySelector('.md__tablewrap'));
       s.appendChild(det);
     }
+    if (b.note) s.appendChild(md(b.note, el('div', 'dk__note')));
+    return s;
+  };
+  // a perna mecânica interativa (js/proposal-leg.js): anda sozinha, melhora em 3 níveis e explode com um míssil
+  R.leg = function (b, ctx) {
+    var s = section(b, 'dk-legblock'), pt = ctx.lang === 'pt', host = el('div', 'dk-leg');
+    if (list(b.points).length) s.appendChild(chips(b.points, 'dk-chips--feel'));
+    s.appendChild(host);
+    if (root.HRLeg) root.HRLeg.mount(host, { text: {
+      fire: str(b.fire) || (pt ? 'Disparar míssil' : 'Fire missile'), upgrade: str(b.upgrade) || (pt ? 'Melhorar a perna' : 'Upgrade the leg'),
+      reset: str(b.reset) || (pt ? 'Voltar ao nível 1' : 'Back to level 1'), pause: pt ? 'Pausar' : 'Pause', play: pt ? 'Andar' : 'Walk',
+      count: str(b.count) || (pt ? 'Mísseis disparados' : 'Missiles fired'), fired: pt ? 'Míssil disparado.' : 'Missile fired.',
+      destroyed: pt ? 'Bum! A perna foi destruída. Reconstruindo…' : 'Boom! The leg was destroyed. Rebuilding…', rebuilt: pt ? 'Perna reconstruída.' : 'Leg rebuilt.',
+      levels: list(b.levels).length ? list(b.levels).map(str) : pt ? ['Nível 1 · Estrutura básica', 'Nível 2 · Placas e pistão extra', 'Nível 3 · Hidráulica turbinada'] : ['Level 1 · Basic frame', 'Level 2 · Plates and an extra piston', 'Level 3 · Boosted hydraulics']
+    } });
     if (b.note) s.appendChild(md(b.note, el('div', 'dk__note')));
     return s;
   };

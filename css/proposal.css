@@ -341,58 +341,76 @@ main { flex: 1; display: flex; flex-direction: column; }
 .doc.is-deck .doc__sec, .doc.is-deck .doc__cta { max-width: 860px; margin-left: auto; margin-right: auto; }
 .doc.is-deck .doc__appx { margin-top: clamp(72px, 10vw, 128px); }
 
-/* ===== o robô (SVG de js/proposal-deck.js) ===== */
+/* ===== o robô (SVG de js/proposal-deck.js): um mech pesado, em metal escuro, com faixas de alerta laranja ===== */
 .rbwrap svg { display: block; width: 100%; height: auto; overflow: visible; }
-.rb-fill { fill: #232323; stroke: rgba(255, 255, 255, 0.5); stroke-width: 1.4; stroke-linejoin: round; }
-.rb-joint { fill: #1a1a1a; stroke: rgba(255, 255, 255, 0.55); stroke-width: 1.4; }
-.rb-cyl { fill: #2d2d2d; stroke: rgba(255, 255, 255, 0.5); stroke-width: 1; }
-.rb-rod { fill: #a7a7a7; }
-.rb-barrel { fill: #191919; stroke: rgba(255, 255, 255, 0.45); stroke-width: 1.2; }
-.rb-ring { fill: none; stroke: rgba(240, 178, 74, 0.55); stroke-width: 1.4; }
+.rb-fill { fill: #2a2d31; stroke: rgba(255, 255, 255, 0.42); stroke-width: 1.3; stroke-linejoin: round; }
+.rb-panel { fill: #363a40; stroke: rgba(255, 255, 255, 0.18); stroke-width: 1; stroke-linejoin: round; }
+.rb-joint { fill: #1b1c1f; stroke: rgba(255, 255, 255, 0.5); stroke-width: 1.3; }
+.rb-bolt { fill: #8d9299; }
+.rb-guard { fill: #23252a; stroke: rgba(255, 255, 255, 0.4); stroke-width: 1.2; stroke-linejoin: round; }
+.rb-stripe { fill: none; stroke: #ff9f43; stroke-width: 2.4; stroke-linecap: round; }
+.rb-cyl { fill: #3a3e44; stroke: rgba(255, 255, 255, 0.45); stroke-width: 1; }
+.rb-rod { fill: #c9ced6; }
+.rb-barrel { fill: #18191c; stroke: rgba(255, 255, 255, 0.42); stroke-width: 1.1; }
+.rb-muzzle { fill: #2f3237; stroke: rgba(255, 255, 255, 0.4); stroke-width: 1; }
+.rb-tube { fill: #121315; stroke: rgba(255, 255, 255, 0.35); stroke-width: 0.8; }
+.rb-warhead { fill: #ff5a4f; }
+.rb-ring { fill: none; stroke: rgba(240, 178, 74, 0.6); stroke-width: 1.4; }
 .rb-core { fill: var(--gold); }
 .rb-visor { fill: #5fe3ff; }
 .rb-light { fill: #ff6b5a; }
-.rb-line { fill: none; stroke: rgba(255, 255, 255, 0.35); stroke-width: 1.2; }
-.rb-shadow { fill: rgba(0, 0, 0, 0.5); }
-.rb-plate, .rb-crack, .rb-smoke { display: none; }
-.rb-plate { fill: rgba(240, 178, 74, 0.2); stroke: var(--gold); stroke-width: 1.2; }
-.rb-crack { fill: none; stroke: #ff5a4f; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.rb-smoke circle { fill: rgba(210, 210, 210, 0.22); }
+.rb-line { fill: none; stroke: rgba(255, 255, 255, 0.3); stroke-width: 1.1; }
+.rb-shadow { fill: rgba(0, 0, 0, 0.55); }
+.rb-plate, .rb-crack, .rb-psmoke { display: none; }
+.rb-plate { fill: rgba(240, 178, 74, 0.22); stroke: var(--gold); stroke-width: 1.2; stroke-linejoin: round; }
+.rb-crack { fill: none; stroke: #ff5a4f; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.rb-psmoke circle { fill: rgba(205, 205, 205, 0.24); }
 .rb--up .rb-plate { display: inline; }
 .rb--up .rb-core { filter: drop-shadow(0 0 6px rgba(240, 178, 74, 0.9)); }
-.rb--hurt .rb-smoke, .rb--damage .rb-smoke { display: inline; }
-.rb-part.is-crit .rb-crack { display: inline; }
+.rb-part.is-crit .rb-crack, .rb-part.is-crit .rb-psmoke { display: inline; }
+.rb-part.is-crit .rb-visor { fill: #ff5a4f; }
 /* a planta técnica da abertura */
-.rb--blueprint .rb-fill, .rb--blueprint .rb-joint, .rb--blueprint .rb-cyl, .rb--blueprint .rb-barrel { fill: rgba(240, 178, 74, 0.05); stroke: rgba(240, 178, 74, 0.9); }
+.rb--blueprint .rb-fill, .rb--blueprint .rb-joint, .rb--blueprint .rb-cyl, .rb--blueprint .rb-barrel, .rb--blueprint .rb-guard, .rb--blueprint .rb-muzzle, .rb--blueprint .rb-tube { fill: rgba(240, 178, 74, 0.05); stroke: rgba(240, 178, 74, 0.9); }
+.rb--blueprint .rb-panel { fill: rgba(240, 178, 74, 0.08); stroke: rgba(240, 178, 74, 0.4); }
 .rb--blueprint .rb-line { stroke: rgba(240, 178, 74, 0.5); }
-.rb--blueprint .rb-rod { fill: rgba(240, 178, 74, 0.8); }
+.rb--blueprint .rb-rod, .rb--blueprint .rb-bolt, .rb--blueprint .rb-warhead { fill: rgba(240, 178, 74, 0.85); }
 .rb--blueprint .rb-shadow { fill: rgba(240, 178, 74, 0.08); }
 .rb-grid path { stroke: rgba(240, 178, 74, 0.08); stroke-width: 0.6; }
 .rb-call path { fill: none; stroke: rgba(255, 255, 255, 0.5); stroke-width: 0.8; }
 .rb-call circle { fill: var(--gold); }
 .rb-call text { fill: var(--soft); font-family: var(--sans); font-size: 9px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; }
 /* as cores de cada região (o indicador de integridade) */
-.rb-part.is-ok .rb-fill, .rb-part.is-ok .rb-joint { stroke: #3ddc84; fill: rgba(61, 220, 132, 0.13); }
-.rb-part.is-warn .rb-fill, .rb-part.is-warn .rb-joint { stroke: #f5d547; fill: rgba(245, 213, 71, 0.13); }
-.rb-part.is-high .rb-fill, .rb-part.is-high .rb-joint { stroke: #ff9f43; fill: rgba(255, 159, 67, 0.15); }
-.rb-part.is-crit .rb-fill, .rb-part.is-crit .rb-joint { stroke: #ff5a4f; fill: rgba(255, 90, 79, 0.18); }
-/* o movimento: os pistões trabalham, o núcleo pulsa, o robô danificado manca e solta fumaça */
-.rb-rod, .rb-walk, .rb-smoke circle { transform-box: fill-box; }
+.rb-part.is-ok :is(.rb-fill, .rb-joint, .rb-guard) { stroke: #3ddc84; fill: rgba(61, 220, 132, 0.13); }
+.rb-part.is-warn :is(.rb-fill, .rb-joint, .rb-guard) { stroke: #f5d547; fill: rgba(245, 213, 71, 0.13); }
+.rb-part.is-high :is(.rb-fill, .rb-joint, .rb-guard) { stroke: #ff9f43; fill: rgba(255, 159, 67, 0.15); }
+.rb-part.is-crit :is(.rb-fill, .rb-joint, .rb-guard) { stroke: #ff5a4f; fill: rgba(255, 90, 79, 0.18); }
+.rb-part.is-ok .rb-panel { fill: rgba(61, 220, 132, 0.08); } .rb-part.is-warn .rb-panel { fill: rgba(245, 213, 71, 0.08); }
+.rb-part.is-high .rb-panel { fill: rgba(255, 159, 67, 0.1); } .rb-part.is-crit .rb-panel { fill: rgba(255, 90, 79, 0.12); }
+/* o movimento: os pistões trabalham, o núcleo pulsa, os canos giram, o robô danificado manca e solta fumaça */
+.rb-rod, .rb-walk, .rb-psmoke circle, .rb-gun { transform-box: fill-box; }
 @media (prefers-reduced-motion: no-preference) {
   .rb-rod { animation: rb-piston 2.6s ease-in-out infinite alternate; }
   [data-part="leg-r"] .rb-rod { animation-delay: -1.3s; }
   .rb-core { animation: rb-pulse 2.4s ease-in-out infinite alternate; }
   .rb--blueprint .rb-walk { animation: rb-idle 3.2s ease-in-out infinite alternate; }
   .rb--hurt .rb-walk { transform-origin: 50% 100%; animation: rb-limp 1.8s ease-in-out infinite; }
-  .rb-smoke circle { animation: rb-smoke 3s ease-out infinite; }
-  .rb-smoke circle:nth-child(2) { animation-delay: -1s; }
-  .rb-smoke circle:nth-child(3) { animation-delay: -2s; }
+  .rb-psmoke circle { animation: rb-smoke 3s ease-out infinite; }
+  .rb-psmoke circle:nth-child(2) { animation-delay: -1s; }
+  .rb-psmoke circle:nth-child(3) { animation-delay: -2s; }
 }
 @keyframes rb-piston { from { transform: translateY(0); } to { transform: translateY(-7px); } }
 @keyframes rb-pulse { from { opacity: 0.7; } to { opacity: 1; } }
 @keyframes rb-idle { from { transform: translateY(0); } to { transform: translateY(-4px); } }
 @keyframes rb-limp { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(1.6deg); } 60% { transform: rotate(-0.6deg); } }
 @keyframes rb-smoke { from { transform: translate(0, 0) scale(0.7); opacity: 0.9; } to { transform: translate(6px, -30px) scale(1.6); opacity: 0; } }
+/* o dano clicável: cada parte do robô do bloco do dano é um botão (um clique a atinge) */
+.dk-damage__art .rb-part { cursor: crosshair; outline: none; }
+.dk-damage__art .rb-part:focus-visible :is(.rb-fill, .rb-guard) { stroke-width: 2.6; }
+.dk-damage__art .rb-part.is-hit :is(.rb-fill, .rb-guard, .rb-joint) { stroke: #fff; fill: rgba(255, 255, 255, 0.35); transition: none; }
+.dk-damage__art .rb-part :is(.rb-fill, .rb-guard, .rb-joint) { transition: fill .35s, stroke .35s; }
+.dk-damage__hint { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+.dk-damage__fix { padding: 6px 13px; border: 0; border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ink); background: none; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.dk-damage__fix:hover { box-shadow: inset 0 0 0 1px var(--ink); }
 
 /* a amostra de cor de uma etiqueta (as coleções de skins) */
 .dk-swatch { display: inline-block; width: 12px; height: 12px; margin-right: 9px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); vertical-align: -1px; }
@@ -462,4 +480,66 @@ main { flex: 1; display: flex; flex-direction: column; }
 @media (max-width: 480px) {
   .dk-facts__grid { grid-template-columns: minmax(0, 1fr); }
   .dk-state { grid-template-columns: 92px minmax(0, 1fr); }
+}
+
+/* ===== a perna mecânica interativa (js/proposal-leg.js) =====
+   O palco: um quadro escuro com uma grade fraca e um brilho atrás do quadril; o desenho (SVG) e, por cima, o canvas dos
+   efeitos (vapor, explosão, fumaça); embaixo, os botões: o do míssil em vermelho, o de melhorar em dourado. */
+.dk-legblock .dk-chips--feel { margin-top: 20px; }
+.dk-chips--feel li { color: var(--ink); background: rgba(255, 90, 79, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 90, 79, 0.3); }
+.dk-leg { margin-top: 26px; }
+.lg__view { position: relative; aspect-ratio: 600 / 380; overflow: hidden; border-radius: 22px; box-shadow: inset 0 0 0 1px var(--line); background-color: #151618;
+  background-image: radial-gradient(60% 55% at 46% 30%, rgba(240, 178, 74, 0.1), transparent 70%), linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(180deg, #181a1d, #121314 78%);
+  background-size: auto, 30px 30px, 30px 30px, auto; }
+.lg__svg { display: block; width: 100%; height: 100%; }
+.lg__fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.lg__badge { position: absolute; top: 14px; left: 14px; padding: 5px 12px 6px; border-radius: 999px; font-size: 12.5px; font-weight: 700; letter-spacing: 0.04em; color: var(--gold); background: rgba(14, 14, 15, 0.75); box-shadow: inset 0 0 0 1px rgba(240, 178, 74, 0.4); }
+.lg__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+.lg__btn { min-height: 46px; padding: 0 20px; border: 0; border-radius: 999px; cursor: pointer; font-size: 15px; font-weight: 650; transition: background .2s, box-shadow .25s, opacity .2s, transform .15s; }
+.lg__btn:active:not(:disabled) { transform: scale(0.97); }
+.lg__btn:disabled { opacity: 0.45; cursor: default; }
+.lg__fire { color: #fff; background: linear-gradient(180deg, #ff6a4d, #e2402f); box-shadow: 0 10px 26px -12px rgba(255, 90, 60, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+.lg__fire:hover:not(:disabled) { box-shadow: 0 0 26px rgba(255, 90, 60, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+.lg__up { color: var(--gold); background: rgba(240, 178, 74, 0.08); box-shadow: inset 0 0 0 1px rgba(240, 178, 74, 0.5); }
+.lg__up:hover:not(:disabled) { background: rgba(240, 178, 74, 0.16); }
+.lg__walk { color: var(--ink); background: none; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.lg__walk:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.lg__count { margin-left: auto; font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* as peças */
+.lg-fill { fill: #2a2d31; stroke: rgba(255, 255, 255, 0.45); stroke-width: 1.4; stroke-linejoin: round; transition: stroke .3s, fill .3s; }
+.lg-panel { fill: #363a40; stroke: rgba(255, 255, 255, 0.16); stroke-width: 1; }
+.lg-stripe { fill: none; stroke: #ff9f43; stroke-width: 3; stroke-linecap: round; }
+.lg-line { fill: none; stroke: rgba(255, 255, 255, 0.28); stroke-width: 1.2; }
+.lg-joint { fill: #1b1c1f; stroke: rgba(255, 255, 255, 0.5); stroke-width: 1.4; }
+.lg-hub { fill: #4a4f57; }
+.lg-bolt { fill: #a3a9b1; }
+.lg-gear { fill: none; stroke: #6b7078; stroke-width: 6; stroke-dasharray: 4 3.4; }
+.lg-gear--s { stroke-width: 4; stroke-dasharray: 3 2.6; }
+.lg-cable { fill: none; stroke: #3d4046; stroke-width: 4; stroke-linecap: round; }
+.lg-light { fill: #ff5a4f; }
+.lg-light--b { fill: #3ddc84; }
+.lg-cyl { fill: #3a3e44; stroke: rgba(255, 255, 255, 0.5); stroke-width: 1; }
+.lg-collar { fill: #5a6068; }
+.lg-rod { fill: #d6dae0; }
+.lg-plate { fill: rgba(240, 178, 74, 0.2); stroke: var(--gold); stroke-width: 1.3; stroke-linejoin: round; }
+.lg-glow { fill: none; stroke: #5fe3ff; stroke-width: 2.6; stroke-linecap: round; filter: drop-shadow(0 0 4px rgba(95, 227, 255, 0.9)); }
+.lg-glow-dot { fill: #5fe3ff; filter: drop-shadow(0 0 6px rgba(95, 227, 255, 0.9)); }
+.lg-ground { fill: rgba(0, 0, 0, 0.25); }
+.lg-groundline { stroke: rgba(255, 255, 255, 0.22); stroke-width: 1.5; }
+.lg-tick { stroke: rgba(255, 255, 255, 0.1); stroke-width: 2; }
+.lg-shadow { fill: rgba(0, 0, 0, 0.5); }
+.lg .lv2, .lg .lv3 { display: none; }
+.lg.is-lv2 .lv2, .lg.is-lv3 .lv2, .lg.is-lv3 .lv3 { display: inline; }
+.lg.is-flash .lg-fill { stroke: #fff; fill: #3c4046; transition: none; }
+.lg.is-lv3 .lg-light { fill: #5fe3ff; }
+@media (prefers-reduced-motion: no-preference) {
+  .lg-light { animation: lg-blink 1.2s steps(2, jump-none) infinite; }
+  .lg-light--b { animation-delay: -0.6s; }
+}
+@keyframes lg-blink { from { opacity: 1; } to { opacity: 0.25; } }
+@media (max-width: 600px) {
+  .lg__view { aspect-ratio: 1 / 1; border-radius: 16px; }
+  .lg__btn { flex: 1 1 auto; padding: 0 14px; font-size: 14px; }
+  .lg__count { width: 100%; margin-left: 0; text-align: center; }
+  .lg__badge { top: 10px; left: 10px; font-size: 11.5px; }
 }

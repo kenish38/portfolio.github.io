@@ -154,6 +154,7 @@ main { flex: 1; display: flex; flex-direction: column; }
   body { font-size: 16px; }
   .pbar { min-height: 56px; gap: 8px; }
   .pbar__name { font-size: 15px; }
+  .pbar { background: rgba(20, 20, 20, 0.97); -webkit-backdrop-filter: none; backdrop-filter: none; }      /* no celular, sem o desfoque (como no site) */
   .pbar:has(.pbar__time:not([hidden])) .pbar__lock { display: none; }      /* no celular, com a hora do acesso, o "Privada" sai (não cabe) */
   .doc__table th, .doc__table td, .doc__table tfoot td { padding-left: 14px; padding-right: 14px; }
 }
@@ -341,6 +342,10 @@ main { flex: 1; display: flex; flex-direction: column; }
 .doc.is-deck .doc__sec, .doc.is-deck .doc__cta { max-width: 860px; margin-left: auto; margin-right: auto; }
 .doc.is-deck .doc__appx { margin-top: clamp(72px, 10vw, 128px); }
 
+/* as seções longe da tela não são desenhadas até chegarem perto (content-visibility): a página longa abre e rola leve.
+   A folga embaixo (padding e margem negativa) deixa as sombras dos cartões fora do corte da contenção. */
+.doc.is-deck > .dk:not(.dk-hero), .doc.is-deck > .doc__appx { content-visibility: auto; contain-intrinsic-size: auto 820px; padding-bottom: 56px; margin-bottom: -56px; }
+
 /* ===== o robô (SVG de js/proposal-deck.js): um mech pesado, em metal escuro, com faixas de alerta laranja ===== */
 .rbwrap svg { display: block; width: 100%; height: auto; overflow: visible; }
 .rb-fill { fill: #2a2d31; stroke: rgba(255, 255, 255, 0.42); stroke-width: 1.3; stroke-linejoin: round; }
@@ -366,7 +371,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 .rb-crack { fill: none; stroke: #ff5a4f; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .rb-psmoke circle { fill: rgba(205, 205, 205, 0.24); }
 .rb--up .rb-plate { display: inline; }
-.rb--up .rb-core { filter: drop-shadow(0 0 6px rgba(240, 178, 74, 0.9)); }
+.rb--up .rb-ring { stroke: var(--gold); stroke-width: 2.4; }
 .rb-part.is-crit .rb-crack, .rb-part.is-crit .rb-psmoke { display: inline; }
 .rb-part.is-crit .rb-visor { fill: #ff5a4f; }
 /* a planta técnica da abertura */
@@ -388,15 +393,16 @@ main { flex: 1; display: flex; flex-direction: column; }
 .rb-part.is-high .rb-panel { fill: rgba(255, 159, 67, 0.1); } .rb-part.is-crit .rb-panel { fill: rgba(255, 90, 79, 0.12); }
 /* o movimento: os pistões trabalham, o núcleo pulsa, os canos giram, o robô danificado manca e solta fumaça */
 .rb-rod, .rb-walk, .rb-psmoke circle, .rb-gun { transform-box: fill-box; }
+/* só com o robô na tela (is-live, de js/proposal-deck.js): fora dela, as animações param e não custam nada */
 @media (prefers-reduced-motion: no-preference) {
-  .rb-rod { animation: rb-piston 2.6s ease-in-out infinite alternate; }
-  [data-part="leg-r"] .rb-rod { animation-delay: -1.3s; }
-  .rb-core { animation: rb-pulse 2.4s ease-in-out infinite alternate; }
-  .rb--blueprint .rb-walk { animation: rb-idle 3.2s ease-in-out infinite alternate; }
-  .rb--hurt .rb-walk { transform-origin: 50% 100%; animation: rb-limp 1.8s ease-in-out infinite; }
-  .rb-psmoke circle { animation: rb-smoke 3s ease-out infinite; }
-  .rb-psmoke circle:nth-child(2) { animation-delay: -1s; }
-  .rb-psmoke circle:nth-child(3) { animation-delay: -2s; }
+  .is-live .rb-rod { animation: rb-piston 2.6s ease-in-out infinite alternate; }
+  .is-live [data-part="leg-r"] .rb-rod { animation-delay: -1.3s; }
+  .is-live .rb-core { animation: rb-pulse 2.4s ease-in-out infinite alternate; }
+  .is-live.rbwrap--blueprint { animation: rb-idle 3.2s ease-in-out infinite alternate; }      /* o robô inteiro sobe e desce: no compositor, sem repintar */
+  .is-live .rb--hurt .rb-walk { transform-origin: 50% 100%; animation: rb-limp 1.8s ease-in-out infinite; }
+  .is-live .rb-psmoke circle { animation: rb-smoke 3s ease-out infinite; }
+  .is-live .rb-psmoke circle:nth-child(2) { animation-delay: -1s; }
+  .is-live .rb-psmoke circle:nth-child(3) { animation-delay: -2s; }
 }
 @keyframes rb-piston { from { transform: translateY(0); } to { transform: translateY(-7px); } }
 @keyframes rb-pulse { from { opacity: 0.7; } to { opacity: 1; } }
@@ -488,7 +494,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 .dk-legblock .dk-chips--feel { margin-top: 20px; }
 .dk-chips--feel li { color: var(--ink); background: rgba(255, 90, 79, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 90, 79, 0.3); }
 .dk-leg { margin-top: 26px; }
-.lg__view { position: relative; aspect-ratio: 600 / 380; overflow: hidden; border-radius: 22px; box-shadow: inset 0 0 0 1px var(--line); background-color: #151618;
+.lg__view { position: relative; contain: layout paint; aspect-ratio: 600 / 380; overflow: hidden; border-radius: 22px; box-shadow: inset 0 0 0 1px var(--line); background-color: #151618;
   background-image: radial-gradient(60% 55% at 46% 30%, rgba(240, 178, 74, 0.1), transparent 70%), linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(180deg, #181a1d, #121314 78%);
   background-size: auto, 30px 30px, 30px 30px, auto; }
 .lg__svg { display: block; width: 100%; height: 100%; }
@@ -522,8 +528,11 @@ main { flex: 1; display: flex; flex-direction: column; }
 .lg-collar { fill: #5a6068; }
 .lg-rod { fill: #d6dae0; }
 .lg-plate { fill: rgba(240, 178, 74, 0.2); stroke: var(--gold); stroke-width: 1.3; stroke-linejoin: round; }
-.lg-glow { fill: none; stroke: #5fe3ff; stroke-width: 2.6; stroke-linecap: round; filter: drop-shadow(0 0 4px rgba(95, 227, 255, 0.9)); }
-.lg-glow-dot { fill: #5fe3ff; filter: drop-shadow(0 0 6px rgba(95, 227, 255, 0.9)); }
+/* os brilhos sem filtro (um filtro numa peça que anda seria refeito a cada quadro): uma linha larga e transparente por baixo */
+.lg-glow { fill: none; stroke: #9ff0ff; stroke-width: 2.4; stroke-linecap: round; }
+.lg-glowwide { fill: none; stroke: rgba(95, 227, 255, 0.28); stroke-width: 9; stroke-linecap: round; }
+.lg-glow-dot { fill: #9ff0ff; }
+.lg-glow-halo { fill: rgba(95, 227, 255, 0.25); }
 .lg-ground { fill: rgba(0, 0, 0, 0.25); }
 .lg-groundline { stroke: rgba(255, 255, 255, 0.22); stroke-width: 1.5; }
 .lg-tick { stroke: rgba(255, 255, 255, 0.1); stroke-width: 2; }
@@ -531,6 +540,9 @@ main { flex: 1; display: flex; flex-direction: column; }
 .lg .lv2, .lg .lv3 { display: none; }
 .lg.is-lv2 .lv2, .lg.is-lv3 .lv2, .lg.is-lv3 .lv3 { display: inline; }
 .lg.is-flash .lg-fill { stroke: #fff; fill: #3c4046; transition: none; }
+/* o metal em brasa: no estouro, as peças acendem em laranja e esfriam em 2 s (só a cor muda) */
+.lg.is-broken .lg-fill { transition: stroke 2s ease-out, fill 2s ease-out; }
+.lg.is-hot .lg-fill { stroke: #ffc27a; fill: #5a3a24; transition: none; }
 .lg.is-lv3 .lg-light { fill: #5fe3ff; }
 @media (prefers-reduced-motion: no-preference) {
   .lg-light { animation: lg-blink 1.2s steps(2, jump-none) infinite; }

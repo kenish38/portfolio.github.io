@@ -127,9 +127,13 @@
       '</svg>';
     var wrap = el('div', 'rbwrap rbwrap--' + mode);
     wrap.innerHTML = svg;                                   // um desenho fixo, deste arquivo (nada do conteúdo da proposta)
+    live(wrap);
     if (parts) Object.keys(parts).forEach(function (k) { var g = wrap.querySelector('[data-part="' + k + '"]'); if (g) g.classList.add('is-' + parts[k]); });
     return wrap;
   }
+  // as animações de cada robô só rodam com ele na tela (a classe is-live; ver css/proposal.css)
+  var seen = 'IntersectionObserver' in root ? new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('is-live', e.isIntersecting); }); }, { rootMargin: '60px' }) : null;
+  function live(node) { if (seen) seen.observe(node); else node.classList.add('is-live'); }
   function grid() { var s = ''; for (var x = -60; x <= 300; x += 20) s += '<path d="M' + x + ' 0V300"/>'; for (var y = 0; y <= 300; y += 20) s += '<path d="M-70 ' + y + 'H310"/>'; return s; }
   function callouts(lb) {
     function c(x1, y1, x2, y2, tx, anchor, label) { return '<g class="rb-call"><path d="M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2 + 'H' + (anchor === 'end' ? x2 - 6 : x2 + 6) + '"/><circle cx="' + x1 + '" cy="' + y1 + '" r="2.5"/><text x="' + tx + '" y="' + (y2 + 3.5) + '" text-anchor="' + anchor + '">' + label + '</text></g>'; }

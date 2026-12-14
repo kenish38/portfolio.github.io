@@ -30,14 +30,14 @@
       svg('polygon', { 'class': 'lg-panel', points: poly([[28, -12], [92, -8], [94, 6], [30, 10]]) }, g);
       svg('path', { 'class': 'lg-stripe', d: 'M40 -10l-6 9M50 -9l-6 9M60 -8l-6 9' }, g);
       svg('polygon', { 'class': 'lg-plate lv2', points: poly([[22, -28], [88, -19], [90, -9], [24, -13]]) }, g);
-      svg('path', { 'class': 'lg-glow lv3', d: 'M26 14L96 10' }, g);
+      svg('path', { 'class': 'lg-glowwide lv3', d: 'M26 14L96 10' }, g); svg('path', { 'class': 'lg-glow lv3', d: 'M26 14L96 10' }, g);
       svg('circle', { 'class': 'lg-bolt', cx: 22, cy: 0, r: 2.2 }, g); svg('circle', { 'class': 'lg-bolt', cx: 100, cy: 0, r: 2.2 }, g);
     } },
     shin: { hull: [[-16, -16], [108, -10], [124, -5], [124, 6], [108, 10], [-16, 16]], draw: function (g) {
       svg('polygon', { 'class': 'lg-fill', points: poly([[6, -13], [108, -10], [124, -5], [124, 6], [108, 10], [6, 13]]) }, g);
       svg('polygon', { 'class': 'lg-panel', points: poly([[24, -7], [100, -6], [100, 5], [24, 6]]) }, g);
       svg('polygon', { 'class': 'lg-plate lv2', points: poly([[20, -17], [98, -13], [100, -6], [22, -8]]) }, g);
-      svg('path', { 'class': 'lg-glow lv3', d: 'M26 10L100 8' }, g);
+      svg('path', { 'class': 'lg-glowwide lv3', d: 'M26 10L100 8' }, g); svg('path', { 'class': 'lg-glow lv3', d: 'M26 10L100 8' }, g);
       svg('circle', { 'class': 'lg-joint', cx: 0, cy: 0, r: 16 }, g); svg('circle', { 'class': 'lg-hub', cx: 0, cy: 0, r: 7 }, g); svg('circle', { 'class': 'lg-bolt', cx: 0, cy: 0, r: 2.5 }, g);
     } },
     meta: { hull: [[-12, -12], [64, -7], [76, 0], [64, 7], [-12, 12]], draw: function (g) {
@@ -63,7 +63,7 @@
       self.gear2 = svg('g', { transform: 'translate(14 -30)' }, g);
       svg('circle', { 'class': 'lg-gear lg-gear--s', cx: 0, cy: 0, r: 12 }, self.gear2); svg('circle', { 'class': 'lg-hub', cx: 0, cy: 0, r: 5 }, self.gear2);
       svg('circle', { 'class': 'lg-light', cx: 50, cy: -22, r: 3.2 }, g); svg('circle', { 'class': 'lg-light lg-light--b', cx: 56, cy: -10, r: 3.2 }, g);
-      svg('circle', { 'class': 'lg-glow-dot lv3', cx: -30, cy: -8, r: 5 }, g);
+      svg('circle', { 'class': 'lg-glow-halo lv3', cx: -30, cy: -8, r: 10 }, g); svg('circle', { 'class': 'lg-glow-dot lv3', cx: -30, cy: -8, r: 5 }, g);
       svg('circle', { 'class': 'lg-joint', cx: 0, cy: 0, r: 18 }, g); svg('circle', { 'class': 'lg-hub', cx: 0, cy: 0, r: 8 }, g); svg('circle', { 'class': 'lg-bolt', cx: 0, cy: 0, r: 3 }, g);
     } }
   };
@@ -74,6 +74,34 @@
     { id: 'p1', from: 'thigh', a: [66, -21], to: 'shin', b: [34, -15], cyl: 34, lv: 1 }     // o joelho (pela frente)
   ];
   var ORDER = ['hip', 'p3', 'thigh', 'p2', 'shin', 'meta', 'foot', 'p1'];     // de trás para a frente
+
+  var SPR = null;
+  function sprite(size, stops) {
+    var c = document.createElement('canvas'); c.width = c.height = size;
+    var g = c.getContext('2d'), gr = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    stops.forEach(function (st) { gr.addColorStop(st[0], st[1]); }); g.fillStyle = gr; g.fillRect(0, 0, size, size);
+    return c;
+  }
+  function cloud(size, rgb, a) {                       // uma nuvem macia: algumas bolhas sobrepostas, sem borda
+    var c = document.createElement('canvas'); c.width = c.height = size; var g = c.getContext('2d');
+    for (var i = 0; i < 8; i++) {
+      var r = size * rnd(0.17, 0.3), x = size / 2 + rnd(-0.15, 0.15) * size, y = size / 2 + rnd(-0.15, 0.15) * size, gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, 'rgba(' + rgb + ',' + a + ')'); gr.addColorStop(0.6, 'rgba(' + rgb + ',' + (a * 0.45) + ')'); gr.addColorStop(1, 'rgba(' + rgb + ',0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
+    }
+    return c;
+  }
+  function sprites() {
+    if (SPR) return SPR;
+    SPR = {
+      core: sprite(128, [[0, 'rgba(255,255,236,1)'], [0.22, 'rgba(255,226,140,0.95)'], [0.5, 'rgba(255,140,50,0.55)'], [1, 'rgba(255,70,20,0)']]),
+      fire: sprite(128, [[0, 'rgba(255,196,96,0.9)'], [0.4, 'rgba(242,98,34,0.55)'], [0.75, 'rgba(170,40,14,0.18)'], [1, 'rgba(120,20,8,0)']]),
+      glow: sprite(64, [[0, 'rgba(255,236,190,1)'], [0.35, 'rgba(255,176,90,0.5)'], [1, 'rgba(255,120,40,0)']]),
+      scorch: sprite(96, [[0, 'rgba(8,6,5,0.95)'], [0.55, 'rgba(20,14,10,0.55)'], [1, 'rgba(20,14,10,0)']]),
+      smoke: cloud(128, '30,30,34', 0.72), smokeL: cloud(128, '74,72,78', 0.6), steam: cloud(96, '226,230,235', 0.55), dust: cloud(96, '146,132,114', 0.5)
+    };
+    return SPR;
+  }
 
   function mount(host, opts) {
     opts = opts || {};
@@ -161,61 +189,121 @@
       shadow.setAttribute('cx', ps.foot.x.toFixed(1)); shadow.setAttribute('rx', (64 - (GROUND - FOOT - ps.foot.y) * 0.5).toFixed(1));
     }
 
-    // ---- os efeitos (canvas por cima do desenho, nas mesmas medidas) ----
+    // ---- os efeitos (um canvas por cima do desenho, nas mesmas medidas) ----
+    // Cada tipo de partícula é uma imagem pequena desenhada uma vez só (sprites) e depois só carimbada, com transparência:
+    // nada de degradê novo a cada partícula e a cada quadro. O fogo, as faíscas, o clarão e as brasas somam luz ("lighter"),
+    // e acendem o que está atrás, como uma explosão de verdade; a fumaça, a poeira e o vapor são nuvens macias por baixo.
+    // O canvas vai em 1x (como o pó dos títulos do site, em js/ash.js: as partículas são macias e não ganham nada com mais
+    // pixels; numa tela retina, são 4 vezes menos pixels para pintar a cada quadro) e não trabalha quando não há efeito.
+    // A conta da explosão foi medida com o processador 4 vezes mais lento: poucas nuvens grandes, e não muitas.
+    var spr = sprites(), dirty = false, MAXFX = 260;
     function size() {
-      var r = view.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), k = Math.max(r.width / W, r.height / H);
+      var r = view.getBoundingClientRect(); if (!r.width) return;
+      var dpr = 1;
+      var k = Math.max(r.width / W, r.height / H);
       canvas.width = Math.max(1, Math.round(r.width * dpr)); canvas.height = Math.max(1, Math.round(r.height * dpr));
       ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (r.width - W * k) / 2, dpr * (r.height - H * k) / 2);
+      ctx.lineCap = 'round'; dirty = true;
     }
+    function clear() { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.restore(); }
     function spawn(kind, x, y, n, o) {
-      for (var i = 0; i < n; i++) {
-        var ang = o && o.dir !== undefined ? o.dir + rnd(-o.spread, o.spread) : rnd(0, Math.PI * 2), sp = rnd(o.min, o.max);
-        fx.push({ k: kind, x: x + rnd(-o.jit || 0, o.jit || 0), y: y + rnd(-o.jit || 0, o.jit || 0), vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp + (o.up || 0), life: 0, max: rnd(o.life[0], o.life[1]), r: rnd(o.r[0], o.r[1]), g: o.g || 0 });
+      for (var i = 0; i < n && fx.length < MAXFX; i++) {
+        var ang = o.dir !== undefined ? o.dir + rnd(-o.spread, o.spread) : rnd(0, Math.PI * 2), sp = rnd(o.min, o.max), j = o.jit || 0;
+        fx.push({ k: kind, x: x + rnd(-j, j), y: y + rnd(-j, j), vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp + (o.up || 0), life: o.delay ? -rnd(0, o.delay) : 0,
+          max: rnd(o.life[0], o.life[1]), r: rnd(o.r[0], o.r[1]), g: o.g || 0, drag: o.drag || 0, grow: o.grow || 0, seed: Math.random() * 10, alt: Math.random() < 0.5 });
       }
     }
-    function puff(x, y) { spawn('steam', x, y, 7, { dir: -Math.PI / 2, spread: 1.1, min: 30, max: 90, life: [0.6, 1.1], r: [5, 10], jit: 8 }); spawn('dust', x, GROUND - 2, 6, { dir: Math.PI, spread: 0.5, min: 20, max: 80, life: [0.4, 0.8], r: [3, 6] }); }
+    // a pisada: vapor saindo do pé e um pouco de poeira para trás
+    function puff(x, y) {
+      spawn('steam', x, y, 5, { dir: -Math.PI / 2, spread: 1.2, min: 20, max: 70, life: [0.7, 1.2], r: [10, 18], jit: 6, drag: 1.5, grow: 1.4 });
+      spawn('dust', x + 10, GROUND - 4, 4, { dir: Math.PI, spread: 0.35, min: 30, max: 90, life: [0.5, 0.9], r: [8, 14], drag: 2.5, grow: 1.2 });
+    }
+    // a explosão: o clarão (e a cena toda esquenta um instante), a onda de choque, duas ondas de bolas de fogo (a segunda
+    // um pouco depois), a fumaça subindo, as faíscas (que quicam no chão), as brasas flutuando, os pedacinhos de metal, a
+    // poeira levantada do chão para os dois lados e a marca de queimado
     function blast(x, y) {
-      fx.push({ k: 'flash', x: x, y: y, life: 0, max: 0.28, r: 150 });
-      fx.push({ k: 'ring', x: x, y: y, life: 0, max: 0.55, r: 170 });
-      spawn('spark', x, y, 80, { min: 180, max: 620, life: [0.4, 1.1], r: [1, 2.2], g: 900 });
-      spawn('fire', x, y, 22, { min: 20, max: 160, life: [0.45, 0.9], r: [10, 26], up: -40, jit: 10 });
-      spawn('smoke', x, y, 26, { min: 10, max: 70, life: [1.6, 2.8], r: [14, 30], up: -30, jit: 18 });
-      spawn('bit', x, y, 18, { min: 150, max: 420, life: [1.2, 2.2], r: [2, 4], g: 1000 });
+      fx.push({ k: 'flash', x: x, y: y, life: 0, max: 0.22, r: 170 });
+      fx.push({ k: 'tint', x: 0, y: 0, life: 0, max: 0.22, r: 0 });
+      fx.push({ k: 'ring', x: x, y: y, life: 0, max: 0.5, r: 190 });
+      spawn('fire', x, y, 12, { min: 30, max: 180, life: [0.6, 1.05], r: [24, 42], up: -36, jit: 8, drag: 3.2, grow: 0.95 });
+      spawn('fire', x, y, 8, { min: 60, max: 210, life: [0.45, 0.8], r: [14, 28], up: -70, jit: 14, drag: 3, grow: 0.85, delay: 0.14 });
+      spawn('smoke', x, y, 12, { min: 20, max: 90, life: [2.0, 3.0], r: [24, 40], up: -58, jit: 16, drag: 1.4, grow: 1.3, delay: 0.1 });
+      spawn('spark', x, y, 54, { min: 220, max: 680, life: [0.35, 0.9], r: [1.2, 2.4], g: 820, drag: 0.6 });
+      spawn('ember', x, y, 22, { min: 40, max: 220, life: [1.2, 2.4], r: [4, 8], up: -80, g: -40, drag: 1.4 });
+      spawn('bit', x, y, 14, { min: 160, max: 420, life: [1.4, 2.4], r: [2.5, 4.5], g: 1000 });
+      spawn('dust', x - 30, GROUND - 6, 5, { dir: Math.PI, spread: 0.25, min: 80, max: 220, life: [0.8, 1.3], r: [10, 18], drag: 2.2, grow: 1.4, delay: 0.1 });
+      spawn('dust', x + 30, GROUND - 6, 5, { dir: 0, spread: 0.25, min: 80, max: 220, life: [0.8, 1.3], r: [10, 18], drag: 2.2, grow: 1.4, delay: 0.1 });
+      fx.push({ k: 'scorch', x: x, y: GROUND, life: 0, max: 4.6, r: 92 });
     }
     function drawFx(dt) {
-      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.restore();
-      ctx.save(); if (shake > 0) ctx.translate(rnd(-shake, shake), rnd(-shake, shake));
-      for (var i = fx.length - 1; i >= 0; i--) {
-        var p = fx[i]; p.life += dt;
-        if (p.life >= p.max) { fx.splice(i, 1); continue; }
-        var t = p.life / p.max;
-        if (p.vx !== undefined) { p.vy += (p.g || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.k === 'bit' && p.y > GROUND - 2) { p.y = GROUND - 2; p.vy *= -0.35; p.vx *= 0.6; } }
-        if (p.k === 'flash') { var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r); g.addColorStop(0, 'rgba(255,240,200,' + (0.95 * (1 - t)) + ')'); g.addColorStop(0.35, 'rgba(255,160,60,' + (0.6 * (1 - t)) + ')'); g.addColorStop(1, 'rgba(255,90,30,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
-        else if (p.k === 'ring') { ctx.strokeStyle = 'rgba(255,220,170,' + (0.8 * (1 - t)) + ')'; ctx.lineWidth = 3 * (1 - t) + 0.5; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * ease(t), 0, 7); ctx.stroke(); }
-        else if (p.k === 'spark') { ctx.strokeStyle = t < 0.3 ? 'rgba(255,245,200,' + (1 - t) + ')' : 'rgba(255,' + Math.round(200 - 140 * t) + ',60,' + (1 - t) + ')'; ctx.lineWidth = p.r; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.03, p.y - p.vy * 0.03); ctx.stroke(); }
-        else if (p.k === 'fire') { var rr = p.r * (1 - t * 0.7); ctx.fillStyle = 'rgba(255,' + Math.round(190 - 150 * t) + ',' + Math.round(70 - 60 * t) + ',' + (0.85 * (1 - t)) + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, 7); ctx.fill(); p.vx *= 0.96; p.vy *= 0.96; }
-        else if (p.k === 'smoke' || p.k === 'steam' || p.k === 'dust') {
-          var c = p.k === 'smoke' ? '60,60,64' : p.k === 'steam' ? '225,228,232' : '150,140,125', a0 = p.k === 'smoke' ? 0.55 : p.k === 'steam' ? 0.4 : 0.35;
-          ctx.fillStyle = 'rgba(' + c + ',' + (a0 * (1 - t)) + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1 + t * 1.6), 0, 7); ctx.fill(); p.vx *= 0.97; p.vy *= 0.97;
-        }
-        else if (p.k === 'bit') { ctx.fillStyle = 'rgba(150,155,165,' + (1 - t * t) + ')'; ctx.fillRect(p.x - p.r / 2, p.y - p.r / 2, p.r, p.r); }
-        else if (p.k === 'weld') { ctx.fillStyle = 'rgba(255,230,140,' + (1 - t) + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1 - t), 0, 7); ctx.fill(); }
+      if (!fx.length && !missile) { if (dirty) { clear(); dirty = false; } return; }
+      clear(); dirty = true;
+      var i, p;
+      for (i = fx.length - 1; i >= 0; i--) {                 // anda com cada partícula (e tira as que acabaram, trocando pela última)
+        p = fx[i]; p.life += dt;
+        if (p.life >= p.max) { fx[i] = fx[fx.length - 1]; fx.pop(); continue; }
+        if (p.life < 0 || p.vx === undefined) continue;
+        if (p.drag) { var dk = Math.max(0, 1 - p.drag * dt); p.vx *= dk; p.vy *= dk; }
+        p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+        if ((p.k === 'bit' || p.k === 'spark') && p.y > GROUND - 1) { p.y = GROUND - 1; p.vy *= -0.38; p.vx *= 0.6; }
       }
-      if (missile) drawMissile();
-      ctx.restore();
+      ctx.save(); if (shake > 0) ctx.translate(rnd(-shake, shake), rnd(-shake, shake));
+      ctx.globalCompositeOperation = 'source-over';
+      for (i = 0; i < fx.length; i++) { p = fx[i]; if (p.life >= 0) drawBase(p, p.life / p.max); }
+      if (missile) drawMissile(false);
+      ctx.globalCompositeOperation = 'lighter';
+      for (i = 0; i < fx.length; i++) { p = fx[i]; if (p.life >= 0) drawLight(p, p.life / p.max); }
+      if (missile) drawMissile(true);
+      ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     }
-    // o míssil: corpo, ogiva, aletas e a chama, apontando para onde vai; deixa um rastro de fumaça
-    function drawMissile() {
+    function stamp(img, x, y, s, a) { if (a <= 0.004 || s <= 0.5) return; ctx.globalAlpha = a > 1 ? 1 : a; ctx.drawImage(img, x - s, y - s, s * 2, s * 2); }
+    function fade(t, inn) { return Math.min(1, t * inn) * (1 - t); }
+    function drawBase(p, t) {
+      if (p.k === 'smoke') stamp(p.alt ? spr.smoke : spr.smokeL, p.x, p.y, p.r * (1 + p.grow * t), fade(t, 7) * 1.15);
+      else if (p.k === 'steam') stamp(spr.steam, p.x, p.y, p.r * (1 + p.grow * t), 0.6 * fade(t, 6));
+      else if (p.k === 'dust') stamp(spr.dust, p.x, p.y, p.r * (1 + p.grow * t), 0.55 * fade(t, 6));
+      else if (p.k === 'scorch') { ctx.globalAlpha = 0.7 * Math.min(1, p.life * 4) * (t > 0.75 ? (1 - t) / 0.25 : 1); ctx.drawImage(spr.scorch, p.x - p.r, p.y - p.r * 0.2, p.r * 2, p.r * 0.4); }
+      else if (p.k === 'bit') { ctx.globalAlpha = 1 - t * t; ctx.fillStyle = p.alt ? '#8f949c' : '#5d6168'; ctx.fillRect(p.x - p.r / 2, p.y - p.r / 2, p.r, p.r * 0.7); }
+    }
+    function drawLight(p, t) {
+      if (p.k === 'fire') stamp(t < 0.32 ? spr.core : spr.fire, p.x, p.y, p.r * (0.55 + p.grow * Math.sqrt(t)), Math.pow(1 - t, 1.6));
+      else if (p.k === 'flash') { stamp(spr.glow, p.x, p.y, p.r * (0.5 + 0.7 * t), Math.pow(1 - t, 2)); stamp(spr.core, p.x, p.y, 70 * (1 - t), 1 - t); }
+      else if (p.k === 'tint') { ctx.globalAlpha = 0.2 * Math.pow(1 - t, 2); ctx.fillStyle = '#ff9a50'; ctx.fillRect(-60, -60, W + 120, H + 120); }
+      else if (p.k === 'ring') {
+        var rr = p.r * (1 - Math.pow(1 - t, 3)); ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, 6.2832);
+        ctx.globalAlpha = 0.3 * (1 - t); ctx.strokeStyle = '#ffb070'; ctx.lineWidth = 16 * (1 - t) + 2; ctx.stroke();
+        ctx.globalAlpha = 0.75 * (1 - t); ctx.strokeStyle = '#fff1d6'; ctx.lineWidth = 1.6; ctx.stroke();
+      }
+      else if (p.k === 'spark') { ctx.globalAlpha = 1 - t; ctx.strokeStyle = t < 0.25 ? '#fff6d8' : t < 0.6 ? '#ffc861' : '#ff7a3a'; ctx.lineWidth = p.r; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.028, p.y - p.vy * 0.028); ctx.stroke(); }
+      else if (p.k === 'ember') stamp(spr.glow, p.x + Math.sin(p.life * 3 + p.seed) * 6, p.y, p.r, (0.65 + 0.35 * Math.sin(p.life * 22 + p.seed * 6)) * (1 - t));
+      else if (p.k === 'weld') stamp(spr.glow, p.x, p.y, p.r * 2.4 * (1 - t), 1 - t);
+      else if (p.k === 'mglow') stamp(spr.glow, p.x, p.y, p.r * (1 - t), 0.8 * (1 - t));
+    }
+    // o míssil: vai numa curva até o joelho, apontando para onde vai; o corpo por baixo, a chama somando luz por cima,
+    // e um rastro de fumaça e brilho
+    function trackMissile() {
       var m = missile, t = Math.min(1, m.t / m.dur), e = t * t * (2 - t), u = 1 - e;
-      var x = u * u * m.x0 + 2 * u * e * m.cx + e * e * m.x1, y = u * u * m.y0 + 2 * u * e * m.cy + e * e * m.y1;
-      var tx = 2 * u * (m.cx - m.x0) + 2 * e * (m.x1 - m.cx), ty = 2 * u * (m.cy - m.y0) + 2 * e * (m.y1 - m.cy), a = Math.atan2(ty, tx);
-      m.x = x; m.y = y;
-      fx.push({ k: 'smoke', x: x - Math.cos(a) * 18, y: y - Math.sin(a) * 18, vx: rnd(-10, 10), vy: rnd(-14, 4), life: 0, max: rnd(0.5, 0.9), r: rnd(3, 6), g: 0 });
-      ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-      ctx.fillStyle = 'rgba(255,170,60,0.9)'; ctx.beginPath(); ctx.moveTo(-17, -3); ctx.lineTo(-30 - rnd(0, 10), 0); ctx.lineTo(-17, 3); ctx.fill();
-      ctx.fillStyle = '#c9ced6'; ctx.fillRect(-17, -3.5, 26, 7);
-      ctx.fillStyle = '#ff5a4f'; ctx.beginPath(); ctx.moveTo(9, -3.5); ctx.lineTo(17, 0); ctx.lineTo(9, 3.5); ctx.fill();
-      ctx.fillStyle = '#5c6068'; ctx.beginPath(); ctx.moveTo(-17, -3.5); ctx.lineTo(-11, -3.5); ctx.lineTo(-16, -8); ctx.fill(); ctx.beginPath(); ctx.moveTo(-17, 3.5); ctx.lineTo(-11, 3.5); ctx.lineTo(-16, 8); ctx.fill();
+      m.x = u * u * m.x0 + 2 * u * e * m.cx + e * e * m.x1; m.y = u * u * m.y0 + 2 * u * e * m.cy + e * e * m.y1;
+      m.a = Math.atan2(2 * u * (m.cy - m.y0) + 2 * e * (m.y1 - m.cy), 2 * u * (m.cx - m.x0) + 2 * e * (m.x1 - m.cx));
+      var tx = m.x - Math.cos(m.a) * 22, ty = m.y - Math.sin(m.a) * 22, px = m.tx === undefined ? tx : m.tx, py = m.ty === undefined ? ty : m.ty;
+      for (var q = 0.5; q <= 1; q += 0.5) {             // dois fiapos por quadro, entre a posição de antes e a de agora: o rastro sai contínuo
+        spawn('smoke', px + (tx - px) * q, py + (ty - py) * q, 1, { min: 4, max: 20, life: [0.5, 0.8], r: [5, 8], up: -10, drag: 2, grow: 1.8 });
+      }
+      spawn('mglow', tx, ty, 1, { min: 0, max: 10, life: [0.12, 0.22], r: [10, 16] });
+      m.tx = tx; m.ty = ty;
+    }
+    function drawMissile(light) {
+      var m = missile; if (m.x === undefined) return;
+      ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.a);
+      if (light) { stamp(spr.glow, -24, 0, 24 + rnd(0, 6), 0.95); stamp(spr.core, -21, 0, 9 + rnd(0, 2), 1); }
+      else {
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#5c6068'; ctx.beginPath(); ctx.moveTo(-17, -3.5); ctx.lineTo(-10, -3.5); ctx.lineTo(-17, -9); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-17, 3.5); ctx.lineTo(-10, 3.5); ctx.lineTo(-17, 9); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#d3d7dd'; ctx.fillRect(-17, -3.6, 26, 7.2);
+        ctx.fillStyle = '#3a3e44'; ctx.fillRect(-4, -3.6, 3, 7.2);
+        ctx.fillStyle = '#ff5a4f'; ctx.beginPath(); ctx.moveTo(9, -3.6); ctx.quadraticCurveTo(17, -1.5, 18, 0); ctx.quadraticCurveTo(17, 1.5, 9, 3.6); ctx.closePath(); ctx.fill();
+      }
       ctx.restore();
     }
 
@@ -224,13 +312,13 @@
       if (mode !== 'walk') return;
       shots++; setCount(); mode = 'missile'; fireBtn.disabled = true; upBtn.disabled = true;
       var ps = solve(phase), K = [ps.shin.x, ps.shin.y];
-      missile = { t: 0, dur: 0.7, x0: -30, y0: 70, cx: 150, cy: -40, x1: K[0], y1: K[1] };
+      missile = { t: 0, dur: 0.72, x0: -40, y0: 150, cx: 160, cy: 40, x1: K[0], y1: K[1] };
       live.textContent = T.fired || 'Missile fired.';
       ensure();
     }
     function explode() {
       var E = [missile.x, missile.y]; missile = null; mode = 'debris'; timer = 0;
-      blast(E[0], E[1]); if (!reduce) shake = 9;
+      blast(E[0], E[1]); if (!reduce) shake = 10;
       pose = solve(phase);
       ['hip', 'thigh', 'shin', 'meta', 'foot'].forEach(function (id) {
         var p = pose[id], c = at(p, center(PARTS[id].hull)), dx = c[0] - E[0], dy = c[1] - E[1], d = Math.hypot(dx, dy) || 1, sp = id === 'hip' ? rnd(120, 220) : rnd(260, 520);
@@ -243,13 +331,18 @@
           bodies[p.id + k[0]] = { x: k[1][0], y: k[1][1], a: k[2], vx: dx / d * sp, vy: dy / d * sp - rnd(220, 340), va: rnd(-720, 720), hull: k[3] };
         });
       });
-      stage.classList.add('is-broken');
+      stage.classList.add('is-broken', 'is-hot'); setTimeout(function () { stage.classList.remove('is-hot'); }, 90);
       live.textContent = T.destroyed || 'Boom! The leg was destroyed. Rebuilding…';
     }
     function center(h) { var x = 0, y = 0; h.forEach(function (q) { x += q[0]; y += q[1]; }); return [x / h.length, y / h.length]; }
     function physics(dt) {
       Object.keys(bodies).forEach(function (k) {
         var b = bodies[k];
+        if (timer < 1.1 && b.hull.length > 4 && (b.trail = (b.trail || 0) + dt) > 0.07) {        // um fiapo de fumaça a cada 70 ms
+          b.trail = 0;
+          spawn('smoke', b.x, b.y, 1, { min: 0, max: 20, life: [0.6, 1.0], r: [6, 10], up: -24, drag: 2, grow: 1.8 });
+          if (Math.random() < 0.12) spawn('ember', b.x, b.y, 1, { min: 10, max: 60, life: [0.6, 1.2], r: [3, 6], up: -40, g: -30, drag: 1.2 });
+        }
         b.vy += 1150 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.va * dt;
         var low = -1e9; b.hull.forEach(function (q) { var r = rot(q[0], q[1], b.a); low = Math.max(low, b.y + r[1]); });
         if (low > GROUND) { b.y -= low - GROUND; if (b.vy > 0) { b.vy = Math.abs(b.vy) < 60 ? 0 : -b.vy * 0.32; b.vx *= 0.7; b.va *= 0.5; } b.vx *= 1 - Math.min(1, 2.5 * dt); b.va *= 1 - Math.min(1, 3 * dt); }
@@ -279,7 +372,7 @@
           if (before > phase) { var ps0 = solve(0); puff(ps0.foot.x - 40, GROUND - 8); if (!reduce) shake = Math.max(shake, 1.6 + level * 0.4); }
         }
         drawPose(solve(phase));
-        if (missile) { missile.t += dt; if (missile.t >= missile.dur) explode(); }
+        if (missile) { missile.t += dt; trackMissile(); if (missile.t >= missile.dur) explode(); }
       } else if (mode === 'debris') {
         timer += dt; physics(dt); drawBodies(pose, 0);
         if (timer > 2.6) { mode = 'rebuild'; timer = 0; }
@@ -305,7 +398,7 @@
       setLevelText(); live.textContent = levels[level - 1] || ''; drawPose(ps); ensure();
     });
     walkBtn.addEventListener('click', function () { walking = !walking; walkBtn.textContent = walking ? (T.pause || 'Pause') : (T.play || 'Walk'); ensure(); });
-    window.addEventListener('resize', function () { size(); if (!raf) { drawFx(0); } });
+    window.addEventListener('resize', function () { size(); if (!raf) drawFx(0); });
     document.addEventListener('visibilitychange', ensure);
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) { size(); ensure(); } }, { rootMargin: '80px' }).observe(view);
     else { visible = true; }

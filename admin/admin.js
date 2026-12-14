@@ -1817,6 +1817,7 @@
   var propReady = $('.prop__ready'), propCodeBox = $('.prop__code'), propCodeText = $('.prop__codetext'), propUntil = $('.prop__until'), propCopied = $('.prop__copied');
   var propKeyBox = $('.prop__keybox'), propKeyText = $('.prop__keytext'), propSecs = $('.prop__secs'), propItems = $('.prop__items'), propTotal = $('.prop__total'), propWorks = $('.prop__works');
   var propPub = $('.prop__publish'), propFresh = $('.prop__fresh'), propExpire = $('.prop__expire'), propKill = $('.prop__kill'), propGen = $('.prop__gen');
+  var propDeck = $('.prop__deck'), propDeckText = $('.prop__decktext'), propForm = $('.prop__form'), propImport = $('.prop__importfile');
   var propF = { lang: $('.prop__lang'), client: $('.prop__client'), title: $('.prop__titlein'), intro: $('.prop__intro'), currency: $('.prop__currency'), pay: $('.prop__pay'), valid: $('.prop__valid') };
   var prop = propBlank(), propRemote = '', propFile = null, propPath = null, propLoaded = false, propLocked = false, propNewGen = false;
   var propBusy = false, propSkew = 0, propCode = null, propShowKey = false, propLive = true, propWatch = 0, propAfter = '';
@@ -1826,7 +1827,19 @@
   // usar a proposta em outro aparelho, em "Usar a proposta em outro aparelho")
   function propEnsureKey() { if (!propKey()) propSetKey(HRLock.newKey()); return propKey(); }
   function propSetKey(k) { try { localStorage.setItem(PROP_STORE, k); return true; } catch (e) { return false; } }
-  function propBlank() { return { lang: 'en', made: '', client: '', title: '', intro: '', sections: [{ h: '', t: '' }], currency: 'USD', items: [{ name: '', desc: '', price: '' }], pay: '', valid: '', works: [] }; }
+  function propBlank() { return { lang: 'en', made: '', client: '', title: '', intro: '', sections: [{ h: '', t: '' }], currency: 'USD', items: [{ name: '', desc: '', price: '' }], pay: '', valid: '', works: [], blocks: [], doc: [], docTitle: '', docLead: '' }; }
+  // a apresentação (blocks) e o documento completo (doc) de uma proposta pronta: só dados simples (textos, números,
+  // listas e objetos rasos), com limites de tamanho; quem desenha é js/proposal-deck.js, sempre como texto
+  function pure(v, depth) {
+    if (typeof v === 'string') return v.replace(/\r/g, '').slice(0, 8000);
+    if (typeof v === 'number') return isFinite(v) ? v : 0;
+    if (typeof v === 'boolean') return v;
+    if (depth > 5 || !v || typeof v !== 'object') return null;
+    if (Array.isArray(v)) return v.slice(0, 60).map(function (x) { return pure(x, depth + 1); }).filter(function (x) { return x !== null; });
+    var o = {};
+    Object.keys(v).slice(0, 30).forEach(function (k) { if (/^[A-Za-z][A-Za-z0-9]{0,19}$/.test(k)) { var x = pure(v[k], depth + 1); if (x !== null) o[k] = x; } });
+    return o;
+  }
   function ptext(v, max) { return String(v == null ? '' : v).replace(/\r/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, max); }   // com as quebras de linha
   // o valor de um item, do jeito que o dono escrever: 1800, 1.800, 1800,50, 1,800.50, US$ 1.800
   function pnum(v) {
@@ -1852,7 +1865,10 @@
       pay: ptext(p.pay, 1000), valid: /^\d{4}-\d{2}-\d{2}$/.test(p.valid || '') ? p.valid : '',
       works: (p.works || []).filter(function (w) { return w && /^[A-Za-z0-9_-]{4,40}$/.test(w.id || ''); }).slice(0, 8).map(function (w) {
         var o = { id: w.id }; if (/^media\/[\w.-]+$/.test(w.img || '')) o.img = w.img; if (w.cat) o.cat = text(w.cat, 40); if (w.title) o.title = text(w.title, 90); return o;
-      })
+      }),
+      blocks: (Array.isArray(p.blocks) ? p.blocks : []).filter(function (b) { return b && typeof b.t === 'string'; }).slice(0, 40).map(function (b) { return pure(b, 0); }),
+      doc: (Array.isArray(p.doc) ? p.doc : []).slice(0, 60).map(function (d) { return { h: text(d && d.h, 160), t: ptext(d && d.t, 20000) }; }).filter(function (d) { return d.h || d.t; }),
+      docTitle: text(p.docTitle, 120), docLead: text(p.docLead, 300)
     };
   }
   function propJson() { var c = propClean(prop); c.made = ''; return JSON.stringify(c); }
@@ -1866,6 +1882,7 @@
     p.items = (c.items || []).map(function (it) { return { name: it.name || '', desc: it.desc || '', price: typeof it.price === 'number' ? String(it.price).replace('.', ',') : '' }; });
     if (!p.items.length) p.items = [{ name: '', desc: '', price: '' }];
     p.pay = c.pay || ''; p.valid = c.valid || ''; p.works = Array.isArray(c.works) ? c.works.slice() : [];
+    p.blocks = Array.isArray(c.blocks) ? c.blocks : []; p.doc = Array.isArray(c.doc) ? c.doc : []; p.docTitle = c.docTitle || ''; p.docLead = c.docLead || '';
     return p;
   }
   // um trabalho do portfólio como referência: o link, a foto da parede (ou a miniatura), a área e o título
@@ -1941,6 +1958,9 @@
     ['lang', 'client', 'title', 'intro', 'currency', 'pay', 'valid'].forEach(function (f) { if (propF[f].value !== prop[f]) propF[f].value = prop[f]; });
     [propF.intro, propF.pay].forEach(grow);
     if (!propCode) { propCodeBox.hidden = true; }
+    var nb = (prop.blocks || []).length, nd = (prop.doc || []).length;
+    propDeck.hidden = !(nb || nd); propForm.classList.toggle('is-deck', nb > 0);
+    propDeckText.textContent = (nb ? 'Apresentação visual com ' + nb + ' blocos' : 'Sem apresentação visual') + (nd ? ' e o documento completo com ' + nd + ' partes' : '') + ', vindos de um arquivo importado. Ela toma o lugar da introdução e das seções; os outros campos (investimento, pagamento, trabalhos de referência) aparecem depois dela, se você preencher.';
     propLists();
     propStatus();
   }
@@ -2028,6 +2048,27 @@
   $('.prop__addsec').addEventListener('click', function () { prop.sections.push({ h: '', t: '' }); propLists(); propStatus(); var hs = propSecs.querySelectorAll('.prop__sech'); hs[hs.length - 1].focus(); });
   $('.prop__additem').addEventListener('click', function () { prop.items.push({ name: '', desc: '', price: '' }); propLists(); propStatus(); var ns = propItems.querySelectorAll('.prop__iname'); ns[ns.length - 1].focus(); });
 
+  // ---- a proposta pronta (um arquivo .json: { formato: "proposta-henrique", v: 1, conteudo: {...} }) ----
+  $('.prop__importbtn').addEventListener('click', function () { if (!propBusy) propImport.click(); });
+  propImport.addEventListener('change', function () {
+    var f = propImport.files && propImport.files[0]; propImport.value = '';
+    if (!f) return;
+    if (f.size > 2 * 1024 * 1024) { propSay('Esse arquivo é grande demais para uma proposta (mais de 2 MB).', true); return; }
+    f.text().then(function (txt) {
+      var data = null; try { data = JSON.parse(txt); } catch (e) {}
+      if (!data || data.formato !== 'proposta-henrique' || data.v !== 1 || !data.conteudo || typeof data.conteudo !== 'object') { propSay('Esse arquivo não é uma proposta pronta para esta página.', true); return; }
+      if (propJson() !== propBlankJson() && !window.confirm('Importar substitui o que está nos campos da proposta' + (propFile ? ' (e, ao publicar, os códigos que você já mandou param de valer)' : '') + '. Continuar?')) return;
+      prop = propFromContent(data.conteudo); prop.made = ''; propNewGen = !!propFile; propCode = null;
+      propDraw();
+      var c = propClean(prop);
+      propSay('Proposta importada' + (c.title ? ': ' + c.title : '') + ' (' + c.blocks.length + ' blocos' + (c.doc.length ? ', documento com ' + c.doc.length + ' partes' : '') + '). Confira em “Ver a página” depois de publicar; para publicar, clique em “Publicar a proposta”.', false);
+    }, function () { propSay('Não deu para ler esse arquivo.', true); });
+  });
+  $('.prop__deckdrop').addEventListener('click', function () {
+    if (propBusy || !window.confirm('Tirar a apresentação visual e o documento completo desta proposta? Os outros campos continuam.')) return;
+    prop.blocks = []; prop.doc = []; prop.docTitle = ''; prop.docLead = ''; propDraw();
+  });
+
   // ---- a chave ----
   function propUseKey(v, done) {
     var k = HRLock.norm(v);
@@ -2102,7 +2143,7 @@
   function propPublish(expire) {
     var k = propKey(); if (!k || propBusy) return;
     var content = propContent();
-    if (!content.title && !content.intro && !content.sections.length && !content.items.length) { propSay('Escreva a proposta antes de publicar (pelo menos o título).', true); return; }
+    if (!content.title && !content.intro && !content.sections.length && !content.items.length && !content.blocks.length) { propSay('Escreva a proposta antes de publicar (pelo menos o título).', true); return; }
     var newGen = expire || propNewGen, gen = Math.max(1, (propFile ? propFile.gen || 1 : 0) + (newGen ? 1 : 0)), name = 'w/proposta-' + rand36(14) + '.json', sentJson = propJson();
     propBusy = true; propCode = null; propCodeBox.hidden = true; propStatus(); propSay('Conferindo a hora do site...', false);
     propTime().then(function () {

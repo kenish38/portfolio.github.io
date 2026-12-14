@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="../img/favicon.svg?v=e27b727f">
   <link rel="preload" href="../fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../fonts/bodoni-moda-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="admin.css?v=38a569e3">
+  <link rel="stylesheet" href="admin.css?v=72522fe4">
 </head>
 <body>
   <!--
@@ -128,15 +128,25 @@
           </div>
         </div>
         <p class="prop__warn" role="status" hidden></p>
+        <!-- a proposta pronta: um arquivo .json com a apresentação visual e o documento completo (o Claude prepara; ver js/proposal-deck.js) -->
+        <div class="prop__import">
+          <button type="button" class="btn btn--line prop__importbtn">Importar proposta pronta</button>
+          <input type="file" class="prop__importfile" accept=".json,application/json" hidden>
+          <span class="prop__importhint">Um arquivo .json preparado para esta página, com a apresentação visual e o documento completo. Ele só entra no painel: vai para o site trancado, quando você publicar.</span>
+        </div>
+        <div class="prop__deck" hidden>
+          <p class="prop__decktext"></p>
+          <button type="button" class="btn btn--line prop__deckdrop">Tirar a apresentação</button>
+        </div>
         <!-- a proposta: os campos (em qualquer idioma; os textos da página saem no idioma escolhido) -->
         <div class="prop__form">
           <div class="prop__grid">
             <label>Idioma da página <select class="prop__lang"><option value="en">Inglês</option><option value="pt">Português</option></select></label>
             <label>Para quem <span>(o cliente ou o estúdio)</span> <input type="text" class="prop__client" maxlength="80" placeholder="Nova Studios"></label>
             <label class="is-wide">Título <input type="text" class="prop__titlein" maxlength="120" placeholder="A haunted mansion map and its round system"></label>
-            <label class="is-wide">Introdução <span>(opcional)</span> <textarea class="prop__intro" rows="3" maxlength="3000" placeholder="Thanks for reaching out! Here is how I would build..."></textarea></label>
+            <label class="is-wide prop__introfield">Introdução <span>(opcional)</span> <textarea class="prop__intro" rows="3" maxlength="3000" placeholder="Thanks for reaching out! Here is how I would build..."></textarea></label>
           </div>
-          <h3 class="prop__h">Seções <span>(escopo, prazo, como vai ser o trabalho... Uma linha em branco separa os parágrafos, e uma linha começando com “- ” vira item de lista)</span></h3>
+          <h3 class="prop__h prop__sechead">Seções <span>(escopo, prazo, como vai ser o trabalho... Uma linha em branco separa os parágrafos, e uma linha começando com “- ” vira item de lista)</span></h3>
           <ol class="prop__secs"></ol>
           <button type="button" class="btn btn--line prop__addsec">+ Seção</button>
           <h3 class="prop__h">Investimento <span>(item sem valor aparece como “incluso”)</span></h3>
@@ -280,6 +290,6 @@
 
   <script src="share.js?v=6f558ffd"></script>
   <script src="../js/proposal-lock.js?v=6ea59f66"></script>
-  <script src="admin.js?v=98a6a60b"></script>
+  <script src="admin.js?v=59e91eba"></script>
 </body>
 </html>

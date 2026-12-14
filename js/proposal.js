@@ -22,6 +22,7 @@
       until: 'Access until {t}', proposal: 'Proposal', for: 'Prepared for', by: 'Henrique Rocha · Full-stack Roblox developer',
       invest: 'Investment', item: 'Item', price: 'Price', total: 'Total', included: 'Included', pay: 'Payment', valid: 'This proposal is valid until {d}.',
       works: 'Related work', cta: 'Ready to start?', ctaLead: 'Let’s talk through the details on Discord.', ctaBtn: 'Talk on Discord',
+      docTitle: 'The full document', docLead: 'Every part opens on click.', docOpen: 'Open all', docClose: 'Close all',
       terms: 'Projects follow my', termsLink: 'Terms of Service', foot: 'This page is private and was shared only with you. Please don’t share the link or the code.'
     },
     pt: {
@@ -34,6 +35,7 @@
       until: 'Acesso até {t}', proposal: 'Proposta', for: 'Preparada para', by: 'Henrique Rocha · Desenvolvedor Roblox full-stack',
       invest: 'Investimento', item: 'Item', price: 'Valor', total: 'Total', included: 'Incluso', pay: 'Pagamento', valid: 'Esta proposta vale até {d}.',
       works: 'Trabalhos relacionados', cta: 'Vamos começar?', ctaLead: 'Me chama no Discord para acertarmos os detalhes.', ctaBtn: 'Falar no Discord',
+      docTitle: 'O documento completo', docLead: 'Cada parte abre ao clicar.', docOpen: 'Abrir todas', docClose: 'Fechar todas',
       terms: 'Os projetos seguem os meus', termsLink: 'Termos de Serviço', foot: 'Esta página é privada e foi compartilhada só com você. Não repasse o link nem o código.'
     }
   };
@@ -92,18 +94,8 @@
   // ---- a proposta na tela ----
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   // o texto que o dono escreveu: parágrafos separados por uma linha em branco; linhas que começam com "- " viram lista
-  function rich(text, into) {
-    String(text || '').replace(/\r/g, '').split(/\n\s*\n/).forEach(function (block) {
-      var lines = block.split('\n').map(function (s) { return s.trim(); }).filter(Boolean), ul = null, p = null;
-      lines.forEach(function (line) {
-        var m = /^[-•*]\s+(.*)$/.exec(line);
-        if (m) { p = null; if (!ul) { ul = el('ul'); into.appendChild(ul); } ul.appendChild(el('li', null, m[1])); return; }
-        ul = null;
-        if (!p) { p = el('p'); into.appendChild(p); } else p.appendChild(document.createElement('br'));
-        p.appendChild(document.createTextNode(line));
-      });
-    });
-  }
+  // (e, no documento completo, subtítulos, tabelas e negrito: ver js/proposal-deck.js)
+  function rich(text, into) { return window.HRDeck.md(text, into); }
   function money(n, cur) {
     if (typeof n !== 'number' || !isFinite(n)) return '';
     var loc = lang === 'pt' ? 'pt-BR' : 'en-US';
@@ -123,7 +115,20 @@
   function show(p, end) {
     lang = p.lang === 'pt' ? 'pt' : lang; words();
     doc.textContent = '';
-    // a abertura
+    var blocks = Array.isArray(p.blocks) ? p.blocks.filter(function (b) { return b && typeof b.t === 'string'; }) : [], deck = blocks.length > 0;
+    var cta = blocks.filter(function (b) { return b.t === 'cta'; })[0] || null;
+    doc.classList.toggle('is-deck', deck);
+    if (deck) blocks.forEach(function (b) { var node = window.HRDeck.render(b, { lang: lang }); if (node) doc.appendChild(node); });
+    else classic(p);
+    rest(p, deck, cta);
+    gate.hidden = true; doc.hidden = false;
+    until = end; tick();
+    clearInterval(ticker); ticker = setInterval(tick, 15000);
+    window.scrollTo(0, 0);
+    var first = doc.querySelector('h1'); if (first) { first.tabIndex = -1; first.focus({ preventScroll: true }); }
+  }
+  // a proposta simples: a abertura, a introdução e as seções numeradas
+  function classic(p) {
     var hero = el('header', 'doc__hero');
     hero.appendChild(el('p', 'doc__eyebrow', t('proposal') + (monthText(p.made) ? ' · ' + monthText(p.made) : '')));
     hero.appendChild(el('h1', 'doc__title', p.title || t('proposal')));
@@ -143,11 +148,17 @@
       var body = el('div', 'doc__body'); rich(s.t, body); sec.appendChild(body);
       doc.appendChild(sec);
     });
+    doc.dataset.n = n;
+  }
+  // depois da abertura (nos dois jeitos): o investimento, os trabalhos de referência, o documento completo e o convite
+  function rest(p, deck, cta) {
+    var n = deck ? -1 : +doc.dataset.n || 0;
+    function num(h) { if (n >= 0) { n++; h.appendChild(el('span', 'doc__n', (n < 10 ? '0' : '') + n)); } }
     // o investimento
     var items = (p.items || []).filter(function (it) { return it && (it.name || typeof it.price === 'number'); });
     if (items.length || p.pay || p.valid) {
       var inv = el('section', 'doc__sec doc__invest'), h = el('h2', 'doc__h');
-      n++; h.appendChild(el('span', 'doc__n', (n < 10 ? '0' : '') + n)); h.appendChild(document.createTextNode(t('invest')));
+      num(h); h.appendChild(document.createTextNode(t('invest')));
       inv.appendChild(h);
       if (items.length) {
         var table = el('table', 'doc__table'), thead = el('thead'), hr = el('tr'), tb = el('tbody'), sum = 0, priced = 0;
@@ -174,7 +185,7 @@
     var works = (p.works || []).filter(function (w) { return w && /^[A-Za-z0-9_-]{4,40}$/.test(w.id || ''); });
     if (works.length) {
       var ws = el('section', 'doc__sec doc__works'), wh = el('h2', 'doc__h'), list = el('ul', 'doc__cards');
-      n++; wh.appendChild(el('span', 'doc__n', (n < 10 ? '0' : '') + n)); wh.appendChild(document.createTextNode(t('works')));
+      num(wh); wh.appendChild(document.createTextNode(t('works')));
       ws.appendChild(wh);
       works.forEach(function (w) {
         var li = el('li', 'doc__card'), a = el('a'); a.href = '/w/' + w.id; a.target = '_blank'; a.rel = 'noopener';
@@ -189,21 +200,32 @@
       });
       ws.appendChild(list); doc.appendChild(ws);
     }
-    // o convite
-    var cta = el('section', 'doc__cta');
-    cta.appendChild(el('h2', 'doc__ctatitle', t('cta')));
-    cta.appendChild(el('p', null, t('ctaLead')));
-    var btn = el('a', 'doc__btn', t('ctaBtn')); btn.href = DISCORD; btn.target = '_blank'; btn.rel = 'noopener'; cta.appendChild(btn);
-    var terms = el('p', 'doc__terms', t('terms') + ' '), tl = el('a', null, t('termsLink')); tl.href = '/termos/'; tl.target = '_blank'; tl.rel = 'noopener';
-    terms.appendChild(tl); terms.appendChild(document.createTextNode('.')); cta.appendChild(terms);
-    doc.appendChild(cta);
+    // o documento completo: cada parte numa caixa que abre ao clicar, com um botão para abrir ou fechar todas
+    var parts = (Array.isArray(p.doc) ? p.doc : []).filter(function (d) { return d && (d.h || d.t); });
+    if (parts.length) {
+      var ap = el('section', 'doc__sec doc__appx'), ah = el('h2', 'doc__h'), top = el('div', 'doc__appxtop'), all = el('button', 'doc__appxall', t('docOpen'));
+      num(ah); ah.appendChild(document.createTextNode(p.docTitle || t('docTitle')));
+      top.appendChild(ah); all.type = 'button'; top.appendChild(all); ap.appendChild(top);
+      ap.appendChild(el('p', 'doc__appxlead', p.docLead || t('docLead')));
+      var boxes = [];
+      parts.forEach(function (d) {
+        var det = el('details', 'doc__part'), sum = el('summary', null, String(d.h || '')), body = el('div', 'doc__partbody');
+        det.appendChild(sum); rich(d.t, body); det.appendChild(body); ap.appendChild(det); boxes.push(det);
+      });
+      all.addEventListener('click', function () { var open = !boxes.every(function (x) { return x.open; }); boxes.forEach(function (x) { x.open = open; }); all.textContent = t(open ? 'docClose' : 'docOpen'); });
+      doc.appendChild(ap);
+    }
+    // o convite (numa apresentação, os textos podem vir do bloco "cta")
+    var box = el('section', 'doc__cta');
+    box.appendChild(el('h2', 'doc__ctatitle', cta && cta.title || t('cta')));
+    box.appendChild(el('p', null, cta && cta.text || t('ctaLead')));
+    var btn = el('a', 'doc__btn', cta && cta.btn || t('ctaBtn')); btn.href = DISCORD; btn.target = '_blank'; btn.rel = 'noopener'; box.appendChild(btn);
+    if (!deck || (cta && cta.terms)) {
+      var terms = el('p', 'doc__terms', t('terms') + ' '), tl = el('a', null, t('termsLink')); tl.href = '/termos/'; tl.target = '_blank'; tl.rel = 'noopener';
+      terms.appendChild(tl); terms.appendChild(document.createTextNode('.')); box.appendChild(terms);
+    }
+    doc.appendChild(box);
     doc.appendChild(el('p', 'doc__foot', t('foot')));
-
-    gate.hidden = true; doc.hidden = false;
-    until = end; tick();
-    clearInterval(ticker); ticker = setInterval(tick, 15000);
-    window.scrollTo(0, 0);
-    var first = doc.querySelector('.doc__title'); first.tabIndex = -1; first.focus({ preventScroll: true });
   }
   // a barra de cima: até quando o acesso vale; vencido, a proposta sai da tela e o campo do código volta
   function tick() {

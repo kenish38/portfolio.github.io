@@ -392,3 +392,68 @@ input::placeholder, textarea::placeholder { color: #5f5e5a; }
   .top__right { gap: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ===== A proposta comercial (admin.js: "A proposta"): a chave, o código de 1 hora, os campos e um Publicar só dela ===== */
+.prop { margin-top: 26px; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+.prop > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 18px; cursor: pointer; list-style: none; font-weight: 600; }
+.prop > summary::-webkit-details-marker { display: none; }
+.prop > summary::before { content: "▸"; color: var(--muted); transition: transform .2s; }
+.prop[open] > summary::before { transform: rotate(90deg); }
+.prop__title { flex: none; }
+.prop__sum { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; font-size: 14px; color: var(--muted); }
+.prop__hint { padding: 0 18px; font-size: 14px; color: var(--soft); }
+.prop__hint a { color: var(--ink); text-underline-offset: 3px; }
+.prop__nokey, .prop__access { margin: 16px 18px 0; padding: 16px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.prop__nokey p { font-size: 14px; color: var(--soft); }
+.prop__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
+.prop__access .prop__row:first-child { margin-top: 0; }
+.prop__ready { font-size: 13.5px; color: var(--muted); }
+.prop__paste, .prop__swap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 12px; }
+.prop__code { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.prop__codeline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.prop__codetext { font-size: 26px; font-weight: 700; letter-spacing: 0.12em; color: var(--ink); font-variant-numeric: tabular-nums; user-select: all; }
+.prop__until { font-size: 14px; color: var(--gold); }
+.prop__copied { min-height: 1.4em; margin-top: 8px; font-size: 13.5px; color: var(--good); }
+.prop__warn { margin: 14px 18px 0; padding: 12px 14px; border-radius: 12px; font-size: 14px; color: var(--ink); background: rgba(240, 178, 74, 0.1); box-shadow: inset 0 0 0 1px rgba(240, 178, 74, 0.45); }
+.prop__form { margin-top: 18px; padding: 16px 18px 0; border-top: 1px solid var(--line); }
+.prop__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+.prop__grid label, .prop__cur { display: block; font-size: 13px; font-weight: 600; }
+.prop__grid label span, .prop__h span { font-weight: 400; color: var(--muted); }
+.prop__grid input, .prop__grid select, .prop__grid textarea, .prop__cur select { margin-top: 5px; font-weight: 400; }
+.prop__grid .is-wide { grid-column: 1 / -1; }
+.prop__h { margin: 22px 0 10px; font-size: 14px; font-weight: 650; color: var(--ink); }
+.prop__secs, .prop__items, .prop__works { list-style: none; display: grid; gap: 10px; margin: 0 0 10px; padding: 0; }
+.prop__sec { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 12px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); }
+.prop__secbody { display: grid; gap: 8px; min-width: 0; }
+.prop__item { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr) minmax(90px, 0.6fr) auto; gap: 8px; align-items: center; }
+.prop__iprice { text-align: right; font-variant-numeric: tabular-nums; }
+.prop__iprice.is-bad { box-shadow: inset 0 0 0 1px var(--bad); }
+.prop__tools { display: flex; gap: 6px; align-self: start; }
+.prop__tools button { min-width: 42px; min-height: 42px; padding: 0 10px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line-strong); font-weight: 600; font-size: 14px; transition: box-shadow .2s, color .2s; }
+.prop__tools button:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--ink); }
+.prop__tools button:disabled { opacity: 0.3; cursor: default; }
+.prop__tools .prop__del:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--bad); color: var(--bad); }
+.prop__cur { width: min(100%, 260px); margin-bottom: 10px; }
+.prop__total { min-height: 1.4em; margin: 10px 0 16px; font-weight: 650; color: var(--ink); }
+.prop__works { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.prop__work label { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; font-size: 13.5px; cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); }
+.prop__work label:has(input:checked) { box-shadow: inset 0 0 0 1px var(--gold); background: rgba(240, 178, 74, 0.06); }
+.prop__work input { flex: none; width: 18px; height: 18px; accent-color: var(--gold); }
+.prop__work img { flex: none; width: 40px; height: 40px; border-radius: 4px; object-fit: cover; background: #262626; }
+.prop__work span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--soft); }
+.prop__none { font-size: 13.5px; color: var(--muted); }
+.prop__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding: 16px 18px 0; border-top: 1px solid var(--line); }
+.msg--prop { padding: 0 18px; }
+.prop__keybox { margin: 6px 18px 16px; font-size: 14px; color: var(--soft); }
+.prop__keybox > summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+.prop__keybox > p { margin-top: 8px; }
+.prop__keyline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.prop__keytext { padding: 8px 12px; border-radius: 8px; background: rgba(0, 0, 0, 0.3); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); letter-spacing: 0.04em; word-break: break-all; }
+@media (max-width: 760px) {
+  .prop__grid { grid-template-columns: minmax(0, 1fr); }
+  .prop__item { grid-template-columns: minmax(0, 1fr) 110px; padding: 10px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); }
+  .prop__idesc { grid-column: 1 / -1; grid-row: 2; }
+  .prop__item .prop__tools { grid-column: 1 / -1; }
+  .prop__sec { grid-template-columns: minmax(0, 1fr); }
+  .prop__paste, .prop__swap { grid-template-columns: minmax(0, 1fr); }
+}

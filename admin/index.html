@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="../img/favicon.svg?v=e27b727f">
   <link rel="preload" href="../fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../fonts/bodoni-moda-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="admin.css?v=a3594dcf">
+  <link rel="stylesheet" href="admin.css?v=38a569e3">
 </head>
 <body>
   <!--
@@ -112,6 +112,71 @@
           <button type="submit" class="btn btn--line">Adicionar jogo</button>
         </form>
         <p class="msg msg--games" role="alert"></p>
+      </details>
+
+      <!-- a proposta comercial: a página privada do site (proposal/), que só abre com um código de 1 hora (admin.js: "A proposta") -->
+      <details class="prop">
+        <summary><span class="prop__title">Proposta comercial</span> <span class="prop__sum"></span></summary>
+        <p class="prop__hint">Uma página privada do site, em <a href="../proposal/" target="_blank" rel="noopener">henriquerocha.dev.br/proposal/</a>, fora dos links e da busca. Quem abre vê só um campo para o código de acesso. Você gera o código aqui e manda o link para o cliente: ele vale <strong>1 hora</strong> (de 60 a 70 minutos) e depois para de abrir. A proposta vai para o site criptografada: sem um código válido, ninguém lê, nem no GitHub. Esta parte tem um botão de publicar só dela, aqui embaixo (o Publicar da barra é o do portfólio).</p>
+        <!-- a chave da proposta: gera os códigos; fica só neste aparelho -->
+        <div class="prop__nokey" hidden>
+          <p>Para começar, crie a <strong>chave da proposta</strong>. Ela gera os códigos de acesso e fica só neste aparelho. Guarde uma cópia num lugar seguro (um gerenciador de senhas, por exemplo): com ela você usa a proposta em outro aparelho.</p>
+          <div class="prop__row"><button type="button" class="btn btn--solid prop__make">Criar a chave</button></div>
+          <form class="prop__paste" novalidate>
+            <input type="text" class="prop__pastein" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ou cole a chave que você já tem" aria-label="Chave da proposta">
+            <button type="submit" class="btn btn--line">Usar esta chave</button>
+          </form>
+        </div>
+        <!-- o código de acesso: o do intervalo de 10 minutos de agora (js/proposal-lock.js) -->
+        <div class="prop__access" hidden>
+          <div class="prop__row"><button type="button" class="btn btn--solid prop__gen">Gerar código de acesso</button> <span class="prop__ready"></span></div>
+          <div class="prop__code" hidden>
+            <p class="prop__codeline"><strong class="prop__codetext"></strong> <span class="prop__until"></span></p>
+            <div class="prop__row"><button type="button" class="btn btn--line prop__copylink">Copiar o link com o código</button> <button type="button" class="btn btn--line prop__copycode">Copiar só o código</button></div>
+            <p class="prop__copied" role="status"></p>
+          </div>
+        </div>
+        <p class="prop__warn" role="status" hidden></p>
+        <!-- a proposta: os campos (em qualquer idioma; os textos da página saem no idioma escolhido) -->
+        <div class="prop__form">
+          <div class="prop__grid">
+            <label>Idioma da página <select class="prop__lang"><option value="en">Inglês</option><option value="pt">Português</option></select></label>
+            <label>Para quem <span>(o cliente ou o estúdio)</span> <input type="text" class="prop__client" maxlength="80" placeholder="Nova Studios"></label>
+            <label class="is-wide">Título <input type="text" class="prop__titlein" maxlength="120" placeholder="A haunted mansion map and its round system"></label>
+            <label class="is-wide">Introdução <span>(opcional)</span> <textarea class="prop__intro" rows="3" maxlength="3000" placeholder="Thanks for reaching out! Here is how I would build..."></textarea></label>
+          </div>
+          <h3 class="prop__h">Seções <span>(escopo, prazo, como vai ser o trabalho... Uma linha em branco separa os parágrafos, e uma linha começando com “- ” vira item de lista)</span></h3>
+          <ol class="prop__secs"></ol>
+          <button type="button" class="btn btn--line prop__addsec">+ Seção</button>
+          <h3 class="prop__h">Investimento <span>(item sem valor aparece como “incluso”)</span></h3>
+          <label class="prop__cur">Moeda <select class="prop__currency"><option value="USD">Dólar (US$)</option><option value="BRL">Real (R$)</option><option value="EUR">Euro (€)</option><option value="ROBUX">Robux</option></select></label>
+          <ol class="prop__items"></ol>
+          <button type="button" class="btn btn--line prop__additem">+ Item</button>
+          <p class="prop__total"></p>
+          <div class="prop__grid">
+            <label class="is-wide">Pagamento <span>(opcional: como e quando)</span> <textarea class="prop__pay" rows="2" maxlength="1000" placeholder="50% to start and 50% on delivery."></textarea></label>
+            <label>Proposta válida até <span>(opcional)</span> <input type="date" class="prop__valid"></label>
+          </div>
+          <h3 class="prop__h">Trabalhos de referência <span>(opcional: do seu portfólio; aparecem com a foto e o link)</span></h3>
+          <ul class="prop__works"></ul>
+        </div>
+        <div class="prop__actions">
+          <button type="button" class="btn btn--solid prop__publish">Publicar a proposta</button>
+          <a class="btn btn--line" href="../proposal/" target="_blank" rel="noopener">Ver a página</a>
+          <button type="button" class="btn btn--line prop__fresh">Começar outra proposta</button>
+          <button type="button" class="btn btn--line prop__expire">Expirar todos os códigos agora</button>
+          <button type="button" class="btn btn--line prop__kill">Tirar a proposta do site</button>
+        </div>
+        <p class="msg msg--prop" role="alert"></p>
+        <details class="prop__keybox" hidden>
+          <summary>A chave da proposta</summary>
+          <p>Ela gera os códigos e abre a proposta publicada para editar. Guarde uma cópia num lugar seguro e não mande para ninguém: quem tem a chave gera códigos. Para usar a proposta em outro aparelho, cole a chave lá, nesta mesma parte do painel.</p>
+          <p class="prop__keyline"><code class="prop__keytext"></code> <button type="button" class="btn btn--line prop__keyshow">Mostrar</button> <button type="button" class="btn btn--line prop__keycopy">Copiar</button></p>
+          <form class="prop__swap" novalidate>
+            <input type="text" class="prop__swapin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Cole outra chave para trocar" aria-label="Outra chave da proposta">
+            <button type="submit" class="btn btn--line">Trocar a chave</button>
+          </form>
+        </details>
       </details>
 
       <!-- o ícone do site: o da aba do navegador, dos favoritos e do atalho no celular (admin.js: "O ícone do site") -->
@@ -222,6 +287,7 @@
   </template>
 
   <script src="share.js?v=6f558ffd"></script>
-  <script src="admin.js?v=49c74bc8"></script>
+  <script src="../js/proposal-lock.js?v=6ea59f66"></script>
+  <script src="admin.js?v=16c744fe"></script>
 </body>
 </html>

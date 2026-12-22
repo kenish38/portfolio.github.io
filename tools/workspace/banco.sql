@@ -45,14 +45,15 @@ create table if not exists public.invites (
 );
 
 -- ---------- Os projetos (os jogos) e o que cada um tem ----------
--- deleted_at: apagar manda para a Lixeira (o plano grátis do Supabase não tem backup); só o dono apaga de vez.
+-- deleted_at: apagar manda para a Lixeira (o plano grátis do Supabase não tem backup); só o dono apaga de vez. As conferências
+-- (check) recusam o que a página não saberia mostrar: uma linha torta de uma pessoa quebraria a tela do time inteiro.
 create table if not exists public.projects (
   id         uuid primary key default gen_random_uuid(),
   name       text not null check (char_length(name) between 1 and 80),
   icon       text not null default '🎮' check (char_length(icon) between 1 and 16),
   about      text not null default '' check (char_length(about) <= 4000),
-  links      jsonb not null default '[]' check (jsonb_typeof(links) = 'array' and octet_length(links::text) <= 20000),   -- [{ id, name, url }]
-  position   double precision not null default 0,
+  links      jsonb not null default '[]' check (jsonb_typeof(links) = 'array' and octet_length(links::text) <= 20000 and not jsonb_path_exists(links, 'strict $[*] ? (@.type() != "object")')),   -- [{ id, name, url }]
+  position   double precision not null default 0 check (position > -1e15 and position < 1e15),
   created_by uuid, created_at timestamptz not null default now(), updated_by uuid, updated_at timestamptz not null default now(), deleted_at timestamptz
 );
 create table if not exists public.goals (
@@ -62,7 +63,7 @@ create table if not exists public.goals (
   body       text not null default '' check (char_length(body) <= 8000),
   due        date,
   done       boolean not null default false,
-  position   double precision not null default 0,
+  position   double precision not null default 0 check (position > -1e15 and position < 1e15),
   created_by uuid, created_at timestamptz not null default now(), updated_by uuid, updated_at timestamptz not null default now(), deleted_at timestamptz
 );
 create table if not exists public.tasks (
@@ -76,7 +77,7 @@ create table if not exists public.tasks (
   priority   smallint not null default 0 check (priority between 0 and 2),
   assignee   uuid references public.members (user_id) on delete set null,
   due        date,
-  position   double precision not null default 0,
+  position   double precision not null default 0 check (position > -1e15 and position < 1e15),
   done_by    uuid, done_at timestamptz,
   created_by uuid, created_at timestamptz not null default now(), updated_by uuid, updated_at timestamptz not null default now(), deleted_at timestamptz
 );
@@ -86,7 +87,7 @@ create table if not exists public.checks (
   task_id    uuid not null references public.tasks (id) on delete cascade,
   title      text not null check (char_length(title) between 1 and 300),
   done       boolean not null default false,
-  position   double precision not null default 0,
+  position   double precision not null default 0 check (position > -1e15 and position < 1e15),
   created_by uuid, created_at timestamptz not null default now(), updated_by uuid, updated_at timestamptz not null default now()
 );
 -- as referências: imagens (no bucket privado "refs"), links e notas
@@ -100,8 +101,8 @@ create table if not exists public.refs (
   path       text check (path is null or path ~ '^[0-9a-f-]{36}/[0-9a-z-]+\.(webp|jpg|png|gif)$'),
   thumb      text check (thumb is null or thumb ~ '^[0-9a-f-]{36}/[0-9a-z-]+\.(webp|jpg|png)$'),
   w          integer, h integer,
-  tags       text[] not null default '{}' check (cardinality(tags) <= 8),
-  position   double precision not null default 0,
+  tags       text[] not null default '{}' check (cardinality(tags) <= 8 and array_position(tags, null) is null and coalesce(array_ndims(tags), 1) = 1 and octet_length(array_to_string(tags, '')) <= 400),
+  position   double precision not null default 0 check (position > -1e15 and position < 1e15),
   created_by uuid, created_at timestamptz not null default now(), updated_by uuid, updated_at timestamptz not null default now(), deleted_at timestamptz
 );
 -- os documentos: aqui fica o que a lista mostra; o texto fica em doc_bodies, que só vai para quem abre o documento
@@ -111,7 +112,7 @@ create table if not exists public.docs (
   title      text not null default '' check (char_length(title) <= 200),
   icon       text not null default '📄' check (char_length(icon) between 1 and 16),
   version    integer not null default 0,
-  position   double precision not null default 0,
+  position   double precision not null default 0 check (position > -1e15 and position < 1e15),
   created_by uuid, created_at timestamptz not null default now(), updated_by uuid, updated_at timestamptz not null default now(), deleted_at timestamptz
 );
 create table if not exists public.doc_bodies (
@@ -145,7 +146,9 @@ begin
   else
     new.id := old.id; new.created_by := old.created_by; new.created_at := old.created_at;
   end if;
-  new.updated_by := coalesce(auth.uid(), new.updated_by); new.updated_at := now();
+  new.updated_by := coalesce(auth.uid(), new.updated_by);
+  -- a hora de verdade, e sempre depois da anterior: a página ignora o que parece mais velho do que o que ela já tem
+  new.updated_at := case when tg_op = 'UPDATE' then greatest(clock_timestamp(), old.updated_at + interval '1 millisecond') else clock_timestamp() end;
   return new;
 end $$;
 create or replace function ws.stamp_done() returns trigger language plpgsql security definer set search_path = '' as $$
@@ -163,6 +166,11 @@ begin
   end if;
   return new;
 end $$;
+-- o arquivo de uma referência não muda depois de criada (trocar o endereço deixaria a imagem original perdida)
+create or replace function ws.guard_ref() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  new.kind := old.kind; new.path := old.path; new.thumb := old.thumb; return new;
+end $$;
 do $$
 declare t text;
 begin
@@ -175,6 +183,8 @@ drop trigger if exists stamp_done on public.tasks;
 create trigger stamp_done before insert or update on public.tasks for each row execute function ws.stamp_done();
 drop trigger if exists guard_project on public.projects;
 create trigger guard_project before update on public.projects for each row execute function ws.guard_project();
+drop trigger if exists guard_ref on public.refs;
+create trigger guard_ref before update on public.refs for each row execute function ws.guard_ref();
 
 -- ---------- As regras de acesso ----------
 -- Primeiro tira tudo de todo mundo (o Supabase dá permissão sozinho em tabela nova); depois dá só o necessário a quem entrou.
@@ -224,10 +234,11 @@ begin
 end $$;
 revoke all on function ws.new_code(text, uuid) from public, anon, authenticated;
 
-create or replace function public.create_invite(p_role text default 'member') returns text language plpgsql security definer set search_path = '' as $$
+-- o convite é sempre de membro; virar dono, só por set_member
+create or replace function public.create_invite() returns text language plpgsql security definer set search_path = '' as $$
 begin
   if not ws.is_owner() then raise exception 'Só o dono convida.' using errcode = '42501'; end if;
-  return ws.new_code(p_role, auth.uid());
+  return ws.new_code('member', auth.uid());
 end $$;
 
 -- o nome e a foto vêm da identidade do Discord (que a pessoa não consegue mudar por aqui), e não do perfil editável
@@ -272,6 +283,8 @@ begin
   if not ws.is_owner() then raise exception 'Só o dono mexe no time.' using errcode = '42501'; end if;
   perform 1 from public.members where role = 'owner' and active for update;
   update public.members set role = p_role, active = p_active where user_id = p_user;
+  -- quem deixa de ser dono leva junto os convites que fez e ninguém usou (senão voltaria por um que guardou)
+  if not p_active or p_role <> 'owner' then delete from public.invites where created_by = p_user and used_at is null; end if;
   if not exists (select 1 from public.members where role = 'owner' and active) then
     raise exception 'O time precisa de pelo menos um dono.' using errcode = 'P0001';
   end if;
@@ -283,6 +296,9 @@ create or replace function public.save_doc(p_doc uuid, p_base integer, p_blocks 
 declare v integer; b jsonb;
 begin
   if not ws.is_member() then raise exception 'Sem acesso.' using errcode = '42501'; end if;
+  if exists (select 1 from jsonb_array_elements(p_blocks) e where jsonb_typeof(e) <> 'object' or jsonb_typeof(e -> 'id') is distinct from 'string' or jsonb_typeof(e -> 'x') is distinct from 'string') then
+    raise exception 'Um bloco do documento está torto.' using errcode = '22023';
+  end if;
   insert into public.doc_bodies (doc_id) values (p_doc) on conflict do nothing;
   select version, blocks into v, b from public.doc_bodies where doc_id = p_doc for update;
   if v <> p_base then return jsonb_build_object('ok', false, 'version', v, 'blocks', b); end if;
@@ -294,10 +310,10 @@ end $$;
 -- o sinal de vida que a conferência diária do site manda (tools/workspace/acordar.js): sem uso, o plano grátis pausa o projeto
 create or replace function public.ping() returns integer language sql stable security definer set search_path = '' as $$ select count(*)::integer * 0 + 1 from public.members $$;
 
-revoke all on function public.create_invite(text), public.use_invite(text), public.enter(), public.set_member(uuid, text, boolean), public.save_doc(uuid, integer, jsonb), public.ping() from public, anon, authenticated;
-grant execute on function public.create_invite(text), public.use_invite(text), public.enter(), public.set_member(uuid, text, boolean), public.save_doc(uuid, integer, jsonb) to authenticated;
+revoke all on function public.create_invite(), public.use_invite(text), public.enter(), public.set_member(uuid, text, boolean), public.save_doc(uuid, integer, jsonb), public.ping() from public, anon, authenticated;
+grant execute on function public.create_invite(), public.use_invite(text), public.enter(), public.set_member(uuid, text, boolean), public.save_doc(uuid, integer, jsonb) to authenticated;
 grant execute on function public.ping() to anon, authenticated;
-revoke all on function ws.is_member(), ws.is_owner(), ws.stamp(), ws.stamp_done(), ws.guard_project() from public, anon;
+revoke all on function ws.is_member(), ws.is_owner(), ws.stamp(), ws.stamp_done(), ws.guard_project(), ws.guard_ref() from public, anon;
 grant execute on function ws.is_member(), ws.is_owner() to authenticated;
 
 -- ---------- As imagens das referências ----------

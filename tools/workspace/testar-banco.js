@@ -61,6 +61,14 @@ const PNG = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAA
   ok((await rest(ana.t, 'POST', 'refs', { project_id: proj.id, kind: 'link', url: 'javascript:alert(1)' })).s === 400, 'um link que não é http(s) não entra');
   ok((await rest(ana.t, 'POST', 'refs', { project_id: proj.id, kind: 'image', path: '../fora.webp' })).s === 400, 'um caminho de imagem fora do lugar não entra');
 
+  // o que a página não saberia mostrar não entra
+  for (const [what, tb, r] of [['um link vazio no projeto', 'projects', { name: 'x', links: [null] }], ['uma etiqueta vazia', 'refs', { project_id: proj.id, kind: 'note', tags: [null] }], ['uma etiqueta enorme', 'refs', { project_id: proj.id, kind: 'note', tags: ['x'.repeat(900)] }], ['uma posição infinita', 'tasks', { project_id: proj.id, title: 'x', position: 'Infinity' }], ['uma posição que não é número', 'tasks', { project_id: proj.id, title: 'x', position: 'NaN' }]]) ok((await rest(ana.t, 'POST', tb, r)).s === 400, what + ' não entra');
+  for (const b of [[null], [1], [{ id: 'a' }], [{ x: 'a' }], { a: 1 }]) ok((await rpc(ana.t, 'save_doc', { p_doc: doc.id, p_base: 0, p_blocks: b })).s === 400, 'um documento com bloco torto não grava: ' + JSON.stringify(b));
+  const img = (await rest(ana.t, 'POST', 'refs', { project_id: proj.id, kind: 'image', path: proj.id + '/a-1.webp', thumb: proj.id + '/a-1-p.webp' })).d[0];
+  ok((await rest(beto.t, 'PATCH', 'refs?id=eq.' + img.id, { path: proj.id + '/b-2.webp', title: 'ok' })).d[0].path === img.path, 'o arquivo de uma referência não troca depois de criada');
+  const stamps = (await Promise.all([1, 2, 3, 4, 5, 6].map((i) => rest(i % 2 ? ana.t : beto.t, 'PATCH', 'tasks?id=eq.' + task.id, { priority: i % 3 })))).map((r) => r.d[0].updated_at);
+  ok(new Set(stamps).size === 6 && (await rest(ana.t, 'GET', 'tasks?id=eq.' + task.id)).d[0].updated_at === stamps.sort().pop(), 'a última mudança é sempre a que parece mais nova', stamps);
+
   // documentos: duas gravações por cima da mesma versão
   const s1 = (await rpc(ana.t, 'save_doc', { p_doc: doc.id, p_base: 0, p_blocks: [{ id: 'a', x: 'um' }] })).d, s2 = (await rpc(beto.t, 'save_doc', { p_doc: doc.id, p_base: 0, p_blocks: [{ id: 'b', x: 'dois' }] })).d;
   ok(s1.ok && s1.version === 1, 'o documento grava', s1);
@@ -91,7 +99,7 @@ const PNG = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAA
       const key = { members: 'user_id', doc_bodies: 'doc_id' }[tb] || 'id';
       for (const m of ['PATCH', 'DELETE']) { const e = await rest(t, m, tb + '?' + key + '=not.is.null&select=' + key, m === 'PATCH' ? { [key]: stranger.id } : undefined); ok(denied(e) || (Array.isArray(e.d) && !e.d.length), who + ': ' + m + ' em ' + tb + ' não pega nada', e); }
     }
-    for (const [f, b] of [['create_invite', {}], ['create_invite', { p_role: 'owner' }], ['set_member', { p_user: stranger.id, p_role: 'owner', p_active: true }], ['save_doc', { p_doc: doc.id, p_base: 1, p_blocks: [] }]]) ok(denied(await rpc(t, f, b)), who + ': não chama ' + f);
+    for (const [f, b] of [['create_invite', {}], ['set_member', { p_user: stranger.id, p_role: 'owner', p_active: true }], ['save_doc', { p_doc: doc.id, p_base: 1, p_blocks: [] }]]) ok(denied(await rpc(t, f, b)), who + ': não chama ' + f);
   }
   ok(denied(await rpc(null, 'enter')) && denied(await rpc(null, 'use_invite', { p_code: 'x' })), 'sem entrar: nem enter, nem use_invite');
   ok((await rpc(null, 'ping')).d === 1, 'o sinal de vida responde sem entrar, e só diz 1');
@@ -100,7 +108,8 @@ const PNG = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAA
   // um membro não vira dono, nem faz o que é só do dono
   ok(denied(await rest(ana.t, 'PATCH', 'members?user_id=eq.' + ana.id, { role: 'owner' })), 'um membro não muda o próprio papel');
   ok(denied(await rpc(ana.t, 'set_member', { p_user: ana.id, p_role: 'owner', p_active: true })), 'nem pela função');
-  ok(denied(await rpc(ana.t, 'create_invite', { p_role: 'owner' })), 'um membro não convida');
+  ok(denied(await rpc(ana.t, 'create_invite')), 'um membro não convida');
+  ok((await rpc(owner.t, 'create_invite', { p_role: 'owner' })).s === 404, 'convite de dono não existe: só set_member faz um dono');
   ok(!(await rest(ana.t, 'GET', 'invites?select=id')).d.length, 'um membro não vê os convites');
   ok(denied(await rest(owner.t, 'GET', 'invites?select=code_hash')), 'nem o dono lê o resumo dos códigos');
   ok(denied(await rest(ana.t, 'PATCH', 'projects?id=eq.' + proj.id, { deleted_at: new Date().toISOString() })), 'um membro não apaga um projeto');
@@ -115,6 +124,10 @@ const PNG = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAA
   ok(!(await rest(beto.t, 'GET', 'tasks?select=id')).d.length && !(await sign(beto.t)).d.signedURL && (await rpc(beto.t, 'enter')).d === null, 'quem saiu para de ver tudo na hora');
   ok((await rpc(owner.t, 'set_member', { p_user: owner.id, p_role: 'member', p_active: true })).s === 400, 'o último dono não consegue deixar de ser dono');
   ok((await rpc(owner.t, 'set_member', { p_user: owner.id, p_role: 'owner', p_active: false })).s === 400, 'nem sair');
+  await rpc(owner.t, 'set_member', { p_user: ana.id, p_role: 'owner', p_active: true });
+  const kept = (await rpc(ana.t, 'create_invite')).d;
+  await rpc(owner.t, 'set_member', { p_user: ana.id, p_role: 'member', p_active: false });
+  ok(/^[0-9A-F-]{19}$/.test(kept) && (await rpc(ana.t, 'use_invite', { p_code: kept })).d === false && (await rpc(ana.t, 'enter')).d === null, 'um dono tirado não volta por um convite que ele mesmo guardou');
   const back = (await rpc(owner.t, 'create_invite')).d;
   ok((await rpc(beto.t, 'use_invite', { p_code: back })).d === true && (await rpc(beto.t, 'enter')).d?.role === 'member', 'quem saiu volta com um convite novo');
   ok((await rest(owner.t, 'DELETE', 'projects?id=eq.' + proj.id)).d.length === 1 && !(await rest(owner.t, 'GET', 'tasks?project_id=eq.' + proj.id)).d.length, 'o dono apaga de vez, e o que é do projeto vai junto');

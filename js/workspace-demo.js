@@ -43,6 +43,11 @@ window.WSDemo = function () {
   bodies[d1.id] = { version: 1, blocks: [['h2', 'A ideia em uma frase'], ['p', 'Sobreviver numa ilha que está para explodir, **juntando três relíquias** antes do tempo acabar.'], ['h2', 'O ciclo do jogo'], ['ol', 'Explorar e coletar'], ['ol', 'Fabricar ferramentas'], ['ol', 'Abrir um templo e pegar a relíquia'], ['h2', 'Ainda falta decidir'], ['check', 'Quanto dura uma partida', true], ['check', 'O que acontece quando alguém morre']].map((b) => ({ id: id(), t: b[0], x: b[1], ...(b[2] ? { d: true } : {}) })) };
   db.comments = [row(LEO, 10, { task_id: beach.id, ref_id: null, body: 'Deixei o barco pronto na pasta de modelos.' }), row(ANA, 6, { task_id: beach.id, ref_id: null, body: 'Vi! Coloco hoje.' })];
 
+  // o que o banco preenche sozinho numa linha nova (os mesmos valores de tools/workspace/banco.sql)
+  const BLANK = {
+    projects: { about: '', links: [] }, goals: { body: '', due: null, done: false }, checks: { done: false }, docs: { title: '', version: 0 }, comments: { task_id: null, ref_id: null },
+    tasks: { body: '', status: 'todo', area: '', priority: 0, goal_id: null, assignee: null, due: null, done_at: null, done_by: null }, refs: { title: '', body: '', url: null, path: null, thumb: null, w: null, h: null, tags: [] }
+  };
   let push = () => {};
   const copy = (o) => JSON.parse(JSON.stringify(o)), find = (tb, i) => { const r = db[tb].find((x) => x.id === i); if (!r) throw new Error('não existe'); return r; };
   const later = (v) => new Promise((r) => setTimeout(() => r(v), 60));
@@ -50,10 +55,10 @@ window.WSDemo = function () {
     demo: true,
     session: () => later({ id: ME }), onSignOut() {}, signIn: () => later(), signOut: () => later(),
     enter: () => later(copy(db.members[0])), useInvite: () => later(true),
-    createInvite(role) { invites.push({ id: id(), role, created_at: ago(0), expires_at: new Date(Date.now() + 7 * 864e5).toISOString(), used_by: null, used_at: null }); return later('DEMO-DEMO-DEMO-DEMO'); },
+    createInvite() { invites.push({ id: id(), role: 'member', created_at: ago(0), expires_at: new Date(Date.now() + 7 * 864e5).toISOString(), used_by: null, used_at: null }); return later('DEMO-DEMO-DEMO-DEMO'); },
     setMember(user, role, active) { const m = db.members.find((x) => x.user_id === user); Object.assign(m, { role, active }); push('members', 'put', copy(m)); return later(); },
     list: (tb) => later(copy(db[tb])), invites: () => later(copy(invites)),
-    insert(tb, r) { const n = row(ME, 0, copy(r)); if (r.position !== undefined) n.position = r.position; db[tb].push(n); return later(copy(n)); },
+    insert(tb, r) { const n = row(ME, 0, { ...copy(BLANK[tb]), ...copy(r) }); if (r.position !== undefined) n.position = r.position; db[tb].push(n); return later(copy(n)); },
     update(tb, i, patch) {
       const r = find(tb, i); Object.assign(r, copy(patch), { updated_by: ME, updated_at: ago(0) });
       if (tb === 'tasks' && patch.status) { r.done_at = r.status === 'done' ? ago(0) : null; r.done_by = r.status === 'done' ? ME : null; }

@@ -1,6 +1,7 @@
 // O editor de documentos da área de trabalho: uma página feita de blocos (texto, títulos, listas, itens de marcar, citação,
 // linha e imagem), como no Notion. Cada bloco é { id, t: tipo, x: texto, d: marcado, r: id da referência (imagem) }.
 //   WSDoc.merge(base, mine, theirs)   junta duas versões do mesmo documento, bloco por bloco (duas pessoas escrevendo)
+//   WSDoc.equal(a, b)                  a mesma lista de blocos?
 //   WSDoc.parse(texto)                 texto colado (Markdown simples) em blocos;   WSDoc.text(blocos)   o contrário
 //   WSDoc.rich(el, texto)              escreve o texto com **negrito**, *itálico*, `código` e links, sem usar HTML
 //   WSDoc.editor(opções)               o editor: { el, load(blocos), blocks(), remote(blocos juntados), focus() }
@@ -12,32 +13,43 @@
   ];
   const LIST = { ul: 1, ol: 1, check: 1 };
   const uid = () => crypto.randomUUID().slice(0, 13);
-  const same = (a, b) => !!a && !!b && a.t === b.t && a.x === b.x && !!a.d === !!b.d && a.r === b.r;
+  const same = (a, b) => !!a && !!b && a.t === b.t && a.x === b.x && !!a.d === !!b.d && (a.r || '') === (b.r || '');
+  const equal = (a, b) => a.length === b.length && a.every((x, i) => x.id === b[i].id && same(x, b[i]));      // o banco guarda os campos noutra ordem: comparar o JSON não serve
   const block = (t, x, more) => ({ id: uid(), t, x: x || '', ...more });
 
   // ---------- Juntar duas versões ----------
+  // Um texto que os dois lados mudaram: se mexeram em pedaços diferentes, as duas mudanças entram; se foi no mesmo lugar, null.
+  function mergeText(b, m, t) {
+    const span = (o) => { let i = 0, e = 0; while (i < b.length && i < o.length && b[i] === o[i]) i++; while (e < b.length - i && e < o.length - i && b[b.length - 1 - e] === o[o.length - 1 - e]) e++; return { from: i, to: b.length - e, put: o.slice(i, o.length - e) }; };
+    if (m === t) return m; const x = span(m), y = span(t), [p, q] = x.from <= y.from ? [x, y] : [y, x];
+    return p.to < q.from ? b.slice(0, p.from) + p.put + b.slice(p.to, q.from) + q.put + b.slice(q.to) : null;
+  }
   // base: a última versão que esta página gravou ou recebeu; mine: a daqui; theirs: a que está no banco. O que só um lado
-  // mudou vale; o mesmo bloco mudado pelos dois fica daqui, com o texto do outro logo embaixo (nada se perde calado).
+  // mudou vale. No bloco que os dois mudaram, cada coisa (o tipo, o marcado, o texto) vem de quem a mudou; o mesmo pedaço de
+  // texto mudado pelos dois fica daqui, com o do outro logo embaixo (nada se perde calado).
   function merge(base, mine, theirs) {
     const B = new Map(base.map((b) => [b.id, b])), M = new Map(mine.map((b) => [b.id, b])), T = new Map(theirs.map((b) => [b.id, b]));
-    const moved = base.map((b) => b.id).join() !== theirs.map((b) => b.id).join();      // o outro lado mudou a ordem, criou ou apagou
-    const lead = moved ? theirs : mine, other = moved ? mine : theirs, O = moved ? M : T, L = moved ? T : M;
-    const out = [];
-    const put = (id) => {
-      const b = B.get(id), m = M.get(id), t = T.get(id), mc = m && !same(b, m), tc = t && !same(b, t);
-      if (m && t) { out.push(mc ? m : t); if (mc && tc && b && t.x && t.x !== m.x) out.push({ ...t, id: uid() }); }
-      else if (!b) out.push(m || t);                    // criado de um lado só
-      else if (m ? mc : tc) out.push(m || t);           // apagado de um lado, mas mudado no outro: fica
-    };
-    lead.forEach((b) => put(b.id));
+    // o outro lado mudou a ordem dos blocos que já existiam? Então vale a dele; senão, a daqui
+    const moved = base.filter((b) => T.has(b.id)).map((b) => b.id).join() !== theirs.filter((b) => B.has(b.id)).map((b) => b.id).join();
+    const lead = moved ? theirs : mine, other = moved ? mine : theirs, L = moved ? T : M, out = [];
+    function both(b, m, t) {
+      if (!b) return m.x === t.x || !t.x ? [m] : [m, { ...t, id: uid() }];       // o mesmo bloco novo dos dois lados (uma gravação cuja resposta se perdeu)
+      const pick = (f) => m[f] === b[f] ? t[f] : m[f], k = { id: m.id, t: pick('t'), x: m.x }; let extra = null;
+      if (m.x === b.x) k.x = t.x; else if (t.x !== b.x && t.x !== m.x) { const j = mergeText(b.x, m.x, t.x); if (j !== null) k.x = j; else if (t.x) extra = { ...t, id: uid() }; }
+      if (pick('d')) k.d = true; if (pick('r')) k.r = pick('r');
+      return extra ? [k, extra] : [k];
+    }
+    function put(id) {
+      const b = B.get(id), m = M.get(id), t = T.get(id);
+      if (m && t) return b && same(b, m) ? [t] : b && same(b, t) ? [m] : both(b, m, t);
+      const one = m || t; return !b || !same(b, one) ? [one] : [];                 // criado de um lado só, ou apagado num e mudado no outro: fica
+    }
+    lead.forEach((b) => out.push(...put(b.id)));
     // o que só o outro lado tem entra depois do bloco que vinha antes dele lá
     other.forEach((b, i) => {
-      if (L.has(b.id)) return;
-      const tail = out.length; put(b.id);
-      if (out.length === tail) return;
-      const it = out.pop(); let at = -1;
+      if (L.has(b.id)) return; const add = put(b.id); let at = -1; if (!add.length) return;
       for (let k = i - 1; k >= 0 && at < 0; k--) at = out.findIndex((o) => o.id === other[k].id);
-      out.splice(at + 1, 0, it);
+      out.splice(at + 1, 0, ...add);
     });
     return out;
   }
@@ -128,11 +140,12 @@
       const r = document.createElement('div'); r.className = 'blk blk--' + b.t; r.dataset.id = b.id; r.dataset.t = b.t; r.dataset.r = b.r || '';
       const m = document.createElement('button'); m.type = 'button'; m.className = 'blk__menu'; m.setAttribute('aria-label', 'Opções do bloco'); m.appendChild(opts.icon('grip'));
       m.addEventListener('click', () => openMenu(b.id, m)); r.appendChild(m);
-      if (b.t === 'check') { const c = document.createElement('input'); c.type = 'checkbox'; c.className = 'blk__check'; c.setAttribute('aria-label', 'Feito'); c.addEventListener('change', () => { snap(true); const k = list[idx(b.id)]; if (c.checked) k.d = true; else delete k.d; paint(); changed(); }); r.appendChild(c); }
+      if (b.t === 'check') { const c = document.createElement('input'); c.type = 'checkbox'; c.className = 'blk__check'; c.setAttribute('aria-label', 'Feito'); c.addEventListener('change', () => { snap(true); const k = list[idx(b.id)]; if (c.checked) k.d = true; else delete k.d; paint(); changed(); }); const l = document.createElement('label'); l.className = 'hit'; l.appendChild(c); r.appendChild(l); }
       if (b.t === 'ul' || b.t === 'ol') { const k = document.createElement('span'); k.className = 'blk__mark'; k.textContent = '•'; k.setAttribute('aria-hidden', 'true'); r.appendChild(k); }
       if (b.t === 'hr') { r.appendChild(document.createElement('hr')); return r; }
       if (b.t === 'img') r.appendChild(opts.picture(b.r, b));
-      const x = document.createElement('div'); x.className = 'blk__x'; x.setAttribute('role', 'textbox'); x.setAttribute('aria-multiline', 'true'); x.setAttribute('aria-label', TYPES.find((k) => k[0] === b.t)[1]); x.spellcheck = true;
+      const x = document.createElement('div'); x.className = 'blk__x'; x.setAttribute('role', 'textbox'); x.setAttribute('aria-multiline', 'true'); x.setAttribute('aria-label', (TYPES.find((k) => k[0] === b.t) || TYPES[0])[1]);      // um tipo que esta versão não conhece aparece como texto
+       x.spellcheck = true;
       x.contentEditable = 'plaintext-only'; if (x.contentEditable !== 'plaintext-only') x.contentEditable = 'true';
       if (b.t === 'img') x.dataset.hint = 'Legenda';
       r.appendChild(x); return r;
@@ -152,7 +165,8 @@
 
     function setType(id, t, x) {
       const i = idx(id), b = list[i]; if (i < 0) return;
-      if (t === 'img') { opts.pickImage().then((ref) => { if (ref) addImage(id, ref); }); return; }
+      if (t === 'img') { if (x !== undefined && b.x !== x) { snap(true); b.x = x; paint(); changed(); } opts.pickImage().then((ref) => { if (ref) addImage(id, ref); }); return; }
+      if (t === 'hr' && x === undefined && b.x) { snap(true); const l = block('hr'); list.splice(i + 1, 0, l); if (!list[i + 2]) list.push(block('p')); paint(); put(list[i + 2].id, 0); changed(); return; }      // com texto no bloco, a linha entra embaixo
       snap(true); if (x !== undefined) b.x = x; b.t = t; if (t !== 'check') delete b.d; delete b.r;
       if (t === 'hr') { b.x = ''; if (!list[i + 1]) list.push(block('p')); }
       paint(); put(t === 'hr' ? list[i + 1].id : id, x === undefined ? undefined : 0); changed();
@@ -167,6 +181,7 @@
     el.addEventListener('input', (e) => {
       const x = e.target.closest('.blk__x'); if (!x) return;
       const id = x.closest('.blk').dataset.id, b = list[idx(id)]; if (!b) return;
+      if (x !== document.activeElement) { rich(x, b.x); return; }
       let v = x.textContent; if (v === '\n') v = '';
       snap(); b.x = v;
       if (!e.isComposing && b.t === 'p') {
@@ -188,8 +203,8 @@
       const mod = e.ctrlKey || e.metaKey;
       if (mod && !e.altKey && /^[zy]$/i.test(e.key)) {
         e.preventDefault(); const back = e.key.toLowerCase() === 'z' && !e.shiftKey, from = back ? undo : redo, to = back ? redo : undo; if (!from.length) return;
-        const c = caret(); to.push(clone()); list = from.pop(); lastSnap = 0; closeMenu(); if (document.activeElement && el.contains(document.activeElement)) document.activeElement.blur(); paint();
-        if (c && idx(c.id) >= 0) put(c.id, c.from); changed(); return;
+        const c = caret(), was = c ? idx(c.id) : 0; to.push(clone()); list = from.pop(); lastSnap = 0; closeMenu(); if (document.activeElement && el.contains(document.activeElement)) document.activeElement.blur(); paint();
+        if (c && idx(c.id) >= 0) put(c.id, c.from); else put(list[Math.max(0, Math.min(was - 1, list.length - 1))].id); changed(); return;
       }
       if (e.isComposing || !e.target.classList.contains('blk__x')) return;
       if (menu && menu.slash && menu.key(e)) return;
@@ -212,10 +227,11 @@
         else { const len = p.x.length; p.x += b.x; list.splice(i, 1); paint(); put(p.id, len); }
         changed(); return;
       }
-      if (e.key === 'ArrowUp' && i > 0 && edge(true)) { e.preventDefault(); put(list[i - 1].id); }
-      if (e.key === 'ArrowDown' && i < list.length - 1 && edge(false)) { e.preventDefault(); put(list[i + 1].id, 0); }
+      const next = (by) => { let j = i + by; while (list[j] && !body(list[j].id)) j += by; return list[j]; };      // pula as linhas (---), que não têm texto
+      if (e.key === 'ArrowUp' && next(-1) && edge(true)) { e.preventDefault(); put(next(-1).id); }
+      if (e.key === 'ArrowDown' && next(1) && edge(false)) { e.preventDefault(); put(next(1).id, 0); }
     });
-    el.addEventListener('beforeinput', (e) => { if (/^format/.test(e.inputType)) e.preventDefault(); });
+    el.addEventListener('beforeinput', (e) => { if (/^(format|history)/.test(e.inputType)) e.preventDefault(); });      // o desfazer é o daqui (Ctrl+Z, no keydown)
     el.addEventListener('paste', (e) => {
       const x = e.target.closest('.blk__x'); if (!x) return; const id = x.closest('.blk').dataset.id;
       const pics = [...e.clipboardData.files].filter((f) => /^image\//.test(f.type));
@@ -271,10 +287,15 @@
     return {
       el, blocks: clone,
       load(blocks) { closeMenu(); list = blocks.length ? blocks.map((b) => ({ ...b })) : [block('p')]; undo = []; redo = []; paint(); },
-      // o que chegou de outra pessoa, já junto com o daqui: o cursor continua onde estava
-      remote(blocks) { const c = caret(); list = blocks.length ? blocks.map((b) => ({ ...b })) : [block('p')]; undo = []; redo = []; paint(); if (c && idx(c.id) >= 0 && document.activeElement !== body(c.id)) put(c.id, c.from); },
+      // o que chegou de outra pessoa, já junto com o daqui: o cursor continua na mesma letra
+      remote(blocks) {
+        const c = caret(), old = c && list[idx(c.id)].x; list = blocks.length ? blocks.map((b) => ({ ...b })) : [block('p')]; undo = []; redo = []; paint(); if (!c || idx(c.id) < 0) return;
+        const x = list[idx(c.id)].x; let e = 0; while (e < old.length && e < x.length && old[old.length - 1 - e] === x[x.length - 1 - e]) e++;
+        const to = c.from >= old.length - e && old !== x ? x.length - (old.length - c.from) : c.from, n = caret();      // o que entrou antes do cursor o empurra
+        if (!n || n.id !== c.id || n.from !== to) put(c.id, to);
+      },
       focus() { if (list.length) put(list[0].id, 0); }, close: closeMenu
     };
   }
-  window.WSDoc = { merge, parse, text, rich, editor, TYPES };
+  window.WSDoc = { merge, equal, parse, text, rich, editor };
 })();

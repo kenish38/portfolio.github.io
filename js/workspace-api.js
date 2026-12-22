@@ -40,6 +40,13 @@ window.WSApi = function (cfg) {
     return out;
   }
 
+  // um documento só com blocos que o editor sabe abrir; o id de reserva é sempre o mesmo, para a mesma versão não parecer outra
+  function whole(r) {
+    const seen = {};
+    if (r && r.blocks) r.blocks = (Array.isArray(r.blocks) ? r.blocks : []).filter((b) => b && typeof b === 'object').map((b, i) => { let id = String(b.id || 'b' + i); if (seen[id]) id += '-' + i; seen[id] = 1; return { ...b, id, x: typeof b.x === 'string' ? b.x : '' }; });
+    return r;
+  }
+
   return {
     demo: false,
     async session() { const r = await sb.auth.getSession(); return r.data.session ? r.data.session.user : null; },
@@ -48,15 +55,15 @@ window.WSApi = function (cfg) {
     async signOut() { try { localStorage.removeItem(URLS); } catch (e) {} urlCache = {}; await sb.auth.signOut({ scope: 'local' }); },
     async enter() { return done(await sb.rpc('enter')); },
     async useInvite(code) { return done(await sb.rpc('use_invite', { p_code: code })); },
-    async createInvite(role) { return done(await sb.rpc('create_invite', { p_role: role })); },
+    async createInvite() { return done(await sb.rpc('create_invite')); },
     async setMember(user, role, active) { done(await sb.rpc('set_member', { p_user: user, p_role: role, p_active: active })); },
     list,
     async invites() { return done(await sb.from('invites').select('id, role, created_at, expires_at, used_by, used_at').is('used_at', null).gt('expires_at', new Date().toISOString()).order('created_at')); },
     async insert(table, row) { return done(await sb.from(table).insert(row).select().single()); },
     async update(table, id, patch) { return done(await sb.from(table).update(patch).eq('id', id).select().single()); },
     async remove(table, id) { if (!done(await sb.from(table).delete().eq('id', id).select('id')).length) throw new Error('nada apagado'); },
-    async docLoad(id) { return done(await sb.from('doc_bodies').select('version, blocks').eq('doc_id', id).maybeSingle()) || { version: 0, blocks: [] }; },
-    async docSave(id, base, blocks) { return done(await sb.rpc('save_doc', { p_doc: id, p_base: base, p_blocks: blocks })); },
+    async docLoad(id) { return whole(done(await sb.from('doc_bodies').select('version, blocks').eq('doc_id', id).maybeSingle()) || { version: 0, blocks: [] }); },
+    async docSave(id, base, blocks) { return whole(done(await sb.rpc('save_doc', { p_doc: id, p_base: base, p_blocks: blocks }))); },
     async upload(path, blob) { done(await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, cacheControl: '31536000' })); },
     async removeFiles(paths) { if (paths.length) done(await sb.storage.from(BUCKET).remove(paths)); },
     urls,

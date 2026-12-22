@@ -125,6 +125,8 @@ async function live(src) {        // o arquivo do site no ar, baixado de novo (s
 }
 
 (async () => {
+  // aproveita que roda todo dia para dar o sinal de vida da área de trabalho (não tem a ver com as imagens, e não muda o resultado)
+  await require('./workspace/acordar.js')().then(console.log, (e) => console.log('Área de trabalho: o banco não respondeu (' + e.message + ').'));
   const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'portfolio.json'), 'utf8'));
   const list = entries(data), history = recordsInHistory(), rows = [];
   let bad = 0, warn = 0;

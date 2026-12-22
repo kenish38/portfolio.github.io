@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <!-- A ÁREA DE TRABALHO DO TIME: tarefas, metas, referências e documentos dos jogos. Fora dos links do site e da busca, e só
+       entra quem tem convite (js/workspace.js; o banco, em tools/workspace/banco.sql; como ligar, em tools/workspace/LIGAR.md).
+       Segurança: só arquivos deste site; só conversa com o Supabase; nenhum texto vira HTML (require-trusted-types-for): esta
+       página divide o endereço com o painel do dono, que guarda a chave do GitHub no navegador dele. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data: https://*.supabase.co https://cdn.discordapp.com https://i.ytimg.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <title>Área de trabalho</title>
+  <meta name="theme-color" content="#141414">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg?v=e27b727f">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=43eb8344">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=7cc9348f">
+  <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/workspace.css?v=10aa057b">
+</head>
+<body>
+  <p class="demo-bar">Demonstração: mexa à vontade, nada aqui fica salvo.</p>
+  <div id="app"><main class="gate"><p class="gate__s" role="status">Abrindo…</p></main></div>
+  <dialog id="panel"></dialog>
+  <dialog id="ask"></dialog>
+  <div id="toasts" role="status" popover="manual"></div>
+  <noscript><p class="gate__s">Esta página precisa do JavaScript ligado.</p></noscript>
+  <script src="/js/vendor/supabase-2.121.0.js?v=d80a1666"></script>
+  <script src="/js/workspace-config.js?v=f834a6ac"></script>
+  <script src="/js/workspace-api.js?v=d6db84af"></script>
+  <script src="/js/workspace-demo.js?v=fc9c7ebd"></script>
+  <script src="/js/workspace-doc.js?v=dfadccb7"></script>
+  <script src="/js/workspace.js?v=99a1c99a"></script>
+</body>
+</html>

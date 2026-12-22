@@ -1,0 +1,672 @@
+// ===== A área de trabalho do time (workspace/) =====
+// Uma página privada para organizar os jogos com o time: tarefas, metas, referências (imagens, links e notas), documentos e
+// as pessoas. Só entra quem tem um convite do dono; quem decide isso é o banco (tools/workspace/banco.sql), não esta página.
+//   js/workspace-api.js   a conversa com o Supabase        js/workspace-demo.js   as mesmas funções, sem servidor
+//   js/workspace-doc.js   o editor de documentos           css/workspace.css      o visual
+// Como funciona: tudo o que o time tem é baixado uma vez para S (uma lista por tabela), as mudanças dos outros chegam ao vivo
+// (put e del) e as daqui aparecem na hora e são gravadas em seguida (save e add; se não der, voltam atrás com um aviso).
+// A cada mudança, draw() refaz a tela a partir de S; o campo em que se escreve continua com o foco e o texto (swap).
+// Segurança: esta página divide o endereço com o painel do dono (admin/), então nada escrito pelo time vira HTML: tudo entra
+// como texto (h e WSDoc.rich), links só http(s), e a página proíbe HTML montado de texto (require-trusted-types-for).
+(function () {
+  'use strict';
+  if (window.top !== window.self) { document.documentElement.textContent = ''; return; }      // nunca dentro de outro site
+
+  const app = document.getElementById('app'), panel = document.getElementById('panel'), askBox = document.getElementById('ask'), toasts = document.getElementById('toasts');
+  const STATUS = [['todo', 'A fazer'], ['doing', 'Fazendo'], ['review', 'Para revisar'], ['done', 'Feito']];
+  // as áreas de um jogo, com as mesmas cores das categorias do portfólio (HUES, em js/page.js)
+  const AREAS = [['design', 'Design', '#ffaacb'], ['map', 'Mapa', '#74c99b'], ['build', 'Construção', '#c1b938'], ['model', '3D', '#2bf8fd'], ['texture', 'Textura', '#9c8afe'], ['script', 'Script', '#b1e203'], ['ui', 'Interface', '#48c0ff'], ['vfx', 'VFX', '#e861d2'], ['sound', 'Som', '#ffd486'], ['art', 'Divulgação', '#f9950a'], ['bug', 'Bug', '#ff616e']];
+  const PRIO = ['Normal', 'Alta', 'Urgente'];
+  const TABS = [['geral', 'Visão geral'], ['tarefas', 'Tarefas'], ['metas', 'Metas'], ['refs', 'Referências'], ['docs', 'Documentos']];
+  const ICONS = ['🎮', '🏝️', '🏰', '🏎️', '🧟', '🤖', '⚔️', '👻', '🍔', '🚀', '🐾', '⚽', '🌋', '🏙️', '🧩', '💎'];
+  const TABLES = ['members', 'projects', 'goals', 'tasks', 'checks', 'refs', 'docs', 'comments'];
+  const S = {}; TABLES.forEach((t) => { S[t] = new Map(); });
+  let api = null, me = null, online = true, dragging = null, composing = false, late = false, queued = 0, uploads = [], invites = null, editing = '', docView = null, backTo = null;
+  const ui = { view: innerWidth < 760 ? 'list' : 'board', who: '', area: '', q: '', tag: '', side: false, doneAll: false };
+  try { const v = localStorage.getItem('hr-workspace-view'); if (v === 'list' || v === 'board') ui.view = v; } catch (e) {}
+
+  // ---------- Peças ----------
+  const NS = 'http://www.w3.org/2000/svg';
+  const PATHS = {
+    home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', search: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20', team: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 6.4M18 14.4c2.100.7 3.5 2.700 3.5 5.600',
+    trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5', plus: 'M12 5v14M5 12h14', x: 'M6 6l12 12M18 6L6 18', check: 'M5 12.500l4.500 4.500L19 7.500', menu: 'M4 7h16M4 12h16M4 17h16', out: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9',
+    more: 'M5 12h.01M12 12h.01M19 12h.01', grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01', link: 'M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700l1-1', image: 'M4 5h16v14H4zM4 16l5-5 4 4 2.500-2.500L20 17M15 9h.01',
+    note: 'M5 4h14v11l-5 5H5zM14 20v-5h5M8 8.500h8M8 12h5', chat: 'M4 5h16v11H9l-5 4z', cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', board: 'M4 4h4.500v16H4zM10 4h4.500v11H10zM16 4h4v7h-4z', left: 'M14.500 5l-7 7 7 7', right: 'M9.500 5l7 7-7 7', down: 'M12 4v12M6.500 11l5.500 5.500 5.500-5.500M5 20h14', flag: 'M6 21V4h11l-2 4 2 4H6'
+  };
+  function icon(name) {
+    const s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i i--' + name); s.setAttribute('aria-hidden', 'true');
+    p.setAttribute('d', PATHS[name]); s.appendChild(p); return s;
+  }
+  const PROPS = { value: 1, checked: 1, disabled: 1, draggable: 1, multiple: 1, hidden: 1, selected: 1 };
+  // h('button.btn', { onclick, 'aria-label': ... }, filhos...): um elemento; textos entram sempre como texto
+  function h(sel, props, ...kids) {
+    const [tag, ...cls] = sel.split('.'), e = document.createElement(tag || 'div'), after = [];
+    if (cls.length) e.className = cls.join(' ');
+    for (const k in props || {}) {
+      const v = props[k]; if (v === null || v === undefined || (v === false && !PROPS[k])) continue;
+      if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'hue') e.style.setProperty('--hue', v); else if (k === 'fill') e.style.setProperty('--fill', v);
+      else if (k === 'class') e.classList.add(...String(v).split(' ').filter(Boolean)); else if (PROPS[k]) after.push([k, v]); else e.setAttribute(k, v === true ? '' : v);
+    }
+    kids.flat(9).forEach((c) => { if (c !== null && c !== undefined && c !== false) e.append(c.nodeType ? c : String(c)); });
+    after.forEach(([k, v]) => { e[k] = v; });
+    return e;
+  }
+  const btn = (label, fn, cls, ic, more) => h('button.btn' + (cls || ''), { type: 'button', onclick: fn, ...more }, ic && icon(ic), h('span', null, label));
+  const mini = (label, ic, fn, more) => h('button.mini', { type: 'button', 'aria-label': label, title: label, onclick: fn, ...more }, icon(ic));
+  function web(u) { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch (e) { return ''; } }
+  function host(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+  function out(u, ...kids) { return h('a', { href: web(u), target: '_blank', rel: 'noopener noreferrer' }, ...kids); }
+
+  const many = (n, one, more) => n + ' ' + (n === 1 ? one : more);
+
+  // ---------- Datas ----------
+  const pad = (n) => ('0' + n).slice(-2), iso = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const today = () => iso(new Date()), toDate = (s) => { const p = s.split('-'); return new Date(+p[0], p[1] - 1, +p[2]); };
+  const daysTo = (s) => Math.round((toDate(s) - toDate(today())) / 864e5);
+  function dueText(s) {
+    const n = daysTo(s); if (n === 0) return 'hoje'; if (n === 1) return 'amanhã'; if (n === -1) return 'ontem';
+    const d = toDate(s); return d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) }).replace('.', '');
+  }
+  const REL = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto', style: 'short' });
+  function ago(ts) {
+    const s = (new Date(ts) - Date.now()) / 1000; if (s > -60) return 'agora';
+    if (s > -3600) return REL.format(Math.round(s / 60), 'minute'); if (s > -86400) return REL.format(Math.round(s / 3600), 'hour'); if (s > -2592000) return REL.format(Math.round(s / 86400), 'day');
+    return new Date(ts).toLocaleDateString('pt-BR');
+  }
+
+  // ---------- Os dados ----------
+  const keyOf = (tb, r) => tb === 'members' ? r.user_id : r.id;
+  const parentGone = (r) => r.project_id && (!S.projects.get(r.project_id) || S.projects.get(r.project_id).deleted_at);
+  const byPos = (a, b) => (a.position - b.position) || (a.created_at < b.created_at ? -1 : 1);
+  function rows(tb, test) { const o = []; S[tb].forEach((r) => { if (!r.deleted_at && (!test || test(r))) o.push(r); }); return tb === 'members' ? o.sort((a, b) => a.name.localeCompare(b.name)) : tb === 'comments' ? o.sort((a, b) => a.created_at < b.created_at ? -1 : 1) : o.sort(byPos); }
+  const nextPos = (list) => list.reduce((m, r) => Math.max(m, r.position), 0) + 1024;
+  const who = (id) => { const m = S.members.get(id); return m ? m.name : 'alguém'; };
+  const owner = () => me.role === 'owner';
+  const get = (tb, id) => { const r = S[tb].get(id); return r && !r.deleted_at ? r : null; };
+
+  // Cada linha tem uma fila: as gravações dela vão uma de cada vez, na ordem, e o que ainda não foi gravado continua por cima
+  // do que chega do banco (senão uma resposta atrasada desfaria por um instante o que a pessoa acabou de mudar).
+  const waiting = new Map(), chain = new Map();
+  let inflight = 0;
+  const overlay = (k, row) => (waiting.get(k) || []).reduce((r, p) => ({ ...r, ...p }), row);
+  function run(k, job) {
+    inflight++;
+    const p = (chain.get(k) || Promise.resolve()).then(job).finally(() => { inflight--; if (chain.get(k) === quiet) chain.delete(k); }), quiet = p.catch(() => {});
+    chain.set(k, quiet); return p;
+  }
+  function put(tb, row, mine) {
+    if (!S[tb]) return;
+    const id = keyOf(tb, row), cur = S[tb].get(id);
+    if (cur && cur.updated_at && row.updated_at && Date.parse(row.updated_at) < Date.parse(cur.updated_at)) return;
+    S[tb].set(id, overlay(tb + id, row));
+    if (tb === 'members' && id === me.user_id) { if (!row.active) { location.reload(); return; } me = row; }
+    if (tb === 'docs' && docView && docView.id === id) docView.heard();
+    draw(mine);
+  }
+  function del(tb, id) { if (S[tb] && S[tb].delete(id)) draw(); }
+  function save(tb, id, patch) {
+    const cur = S[tb].get(id), k = tb + id; if (!cur) return Promise.resolve(false);
+    const before = {}; let differs = false;
+    Object.keys(patch).forEach((f) => { before[f] = cur[f]; if (JSON.stringify(cur[f]) !== JSON.stringify(patch[f])) differs = true; });
+    if (!differs) return Promise.resolve(true);
+    S[tb].set(id, { ...cur, ...patch }); waiting.set(k, [...(waiting.get(k) || []), patch]); draw(true);
+    const settle = () => { const w = (waiting.get(k) || []).filter((p) => p !== patch); if (w.length) waiting.set(k, w); else waiting.delete(k); };
+    return run(k, () => api.update(tb, id, patch)).then((r) => { settle(); put(tb, r, true); return true; }, (err) => {
+      settle(); const now = S[tb].get(id); if (now) S[tb].set(id, overlay(k, { ...now, ...before })); draw(true); oops(err); return false;
+    });
+  }
+  function add(tb, row) {
+    const id = crypto.randomUUID(), t = new Date().toISOString(), k = tb + id;
+    S[tb].set(id, { deleted_at: null, position: 0, body: '', created_by: me.user_id, created_at: t, updated_by: me.user_id, updated_at: new Date(0).toISOString(), ...BLANK[tb], ...row, id }); draw(true);
+    const p = run(k, () => api.insert(tb, { id, ...row })).then((r) => { put(tb, r, true); return true; }, (err) => { S[tb].delete(id); draw(true); oops(err); return false; });
+    return { id, done: p };
+  }
+  const BLANK = {
+    projects: { icon: '🎮', about: '', links: [] }, goals: { due: null, done: false }, tasks: { status: 'todo', area: '', priority: 0, goal_id: null, assignee: null, due: null, done_at: null, done_by: null },
+    checks: { done: false }, refs: { title: '', url: null, path: null, thumb: null, w: null, h: null, tags: [] }, docs: { title: '', icon: '📄', version: 0 }, comments: { task_id: null, ref_id: null }
+  };
+  // apagar manda para a Lixeira, com um Desfazer na hora; itens de marcar e comentários somem de vez
+  const NAMES = { projects: 'Projeto apagado', goals: 'Meta apagada', tasks: 'Tarefa apagada', refs: 'Referência apagada', docs: 'Documento apagado' };
+  function bin(tb, id) { return save(tb, id, { deleted_at: new Date().toISOString() }).then((ok) => { if (ok) toast(NAMES[tb] + '.', 'Desfazer', () => save(tb, id, { deleted_at: null })); return ok; }); }
+  function erase(tb, id) { const r = S[tb].get(id); if (!r) return; S[tb].delete(id); draw(true); run(tb + id, () => api.remove(tb, id)).catch((err) => { S[tb].set(id, r); draw(true); oops(err); }); }
+
+  function loadAll() {
+    return Promise.all(TABLES.map((t) => api.list(t))).then((all) => {
+      TABLES.forEach((t, i) => {
+        const fresh = new Map(all[i].map((r) => [keyOf(t, r), overlay(t + keyOf(t, r), r)]));
+        S[t].forEach((r, id) => { if (!fresh.has(id) && chain.has(t + id)) fresh.set(id, r); });      // criado agora, ainda a caminho do banco
+        S[t] = fresh;
+      });
+      me = S.members.get(me.user_id) || me; if (docView) docView.heard(); draw();
+    });
+  }
+
+  // ---------- Avisos ----------
+  function toast(msg, action, fn, bad) {
+    const t = h('div.toast', { class: bad ? 'is-bad' : '' }, h('span', null, msg), action && h('button.toast__do', { type: 'button', onclick: () => { t.remove(); fn(); } }, action), mini('Fechar o aviso', 'x', () => t.remove()));
+    toasts.append(t); while (toasts.children.length > 3) toasts.firstChild.remove();
+    if (toasts.showPopover) { if (toasts.matches(':popover-open')) toasts.hidePopover(); toasts.showPopover(); }      // por cima até de uma janela aberta
+    setTimeout(() => t.remove(), bad || action ? 9000 : 4000);
+  }
+  function oops(err) {
+    const m = String(err && err.message || '');
+    toast(/fetch|network|load failed/i.test(m) ? 'Sem ligação com a internet: isto não foi gravado.' : err && (err.code === '42501' || err.status === 401 || err.status === 403) ? (/^(Só|O time)/.test(m) ? m : 'Você não tem permissão para isso.') : err && err.code === 'P0001' ? m : 'Não deu para gravar. Tente de novo.', null, null, true);
+    if (window.console) console.warn(err);
+  }
+  const copy = (s, msg) => navigator.clipboard.writeText(s).then(() => toast(msg), () => toast('O navegador não deixou copiar.', null, null, true));
+
+  // ---------- Campos ----------
+  // Um texto que se grava sozinho: um pouco depois de parar de digitar e ao sair do campo.
+  const drafts = new Map();
+  function field(k, value, commit, o) {
+    const d = drafts.get(k);
+    const e = h(o.area ? 'textarea' : 'input', { class: o.cls, 'data-k': k, maxlength: o.max || 200, placeholder: o.ph, 'aria-label': o.label, value: d ? d.v : value || '', rows: o.area ? o.rows || 3 : null, type: o.area ? null : 'text', autocomplete: 'off' });
+    const send = () => { const x = drafts.get(k); if (!x) return; clearTimeout(x.t); drafts.delete(k); const v = o.area ? x.v.trim() : x.v.replace(/\s+/g, ' ').trim(); if (o.need && !v) return; commit(v); };
+    e.addEventListener('input', () => { const x = drafts.get(k) || {}; clearTimeout(x.t); x.v = e.value; x.send = send; x.t = setTimeout(send, 900); drafts.set(k, x); });
+    e.addEventListener('blur', () => { const had = drafts.has(k); send(); if (o.blur) o.blur(); else if (had || late || (o.need && !e.value.trim())) draw(true); });
+    if (!o.area) e.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.isComposing) e.blur(); });
+    return e;
+  }
+  const flushAll = () => { [...drafts.values()].forEach((d) => d.send()); if (docView) docView.flush(); };
+  // um texto longo: lido com links e negrito, e um clique abre para escrever
+  function prose(k, value, commit, o) {
+    if (editing === k || drafts.has(k)) return field(k, value, commit, { ...o, area: true, cls: 'input input--prose', blur: () => { editing = ''; draw(true); } });
+    const e = h('div.prose', { role: 'button', tabindex: 0, 'aria-label': o.label + ': editar', class: value ? '' : 'is-empty' }); if (value) WSDoc.rich(e, value); else e.textContent = o.ph;
+    const open = (ev) => { if (ev.target.closest('a') || String(getSelection())) return; editing = k; draw(true); const t = document.querySelector('[data-k="' + CSS.escape(k) + '"]'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } };
+    e.addEventListener('click', open); e.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target === e) { ev.preventDefault(); open(ev); } });
+    return e;
+  }
+  // criar várias coisas seguidas: Enter cria e o campo continua pronto para a próxima
+  function quick(k, ph, make, cls) {
+    const d = drafts.get(k), e = h('input.input.input--quick', { class: cls, 'data-k': k, type: 'text', placeholder: ph, 'aria-label': ph, maxlength: 200, autocomplete: 'off', enterkeyhint: 'done', value: d ? d.v : '' });
+    const keep = () => { if (e.value) drafts.set(k, { v: e.value, send() {} }); else drafts.delete(k); };
+    e.addEventListener('input', keep);
+    e.addEventListener('keydown', (ev) => { if (ev.key !== 'Enter' || ev.isComposing) return; ev.preventDefault(); const v = e.value.replace(/\s+/g, ' ').trim(); if (!v) return; e.value = ''; drafts.delete(k); make(v); });
+    return e;
+  }
+  function pick(label, value, options, commit, cls) {
+    const s = h('select.input', { class: cls, 'aria-label': label, 'data-k': 'pick-' + label, value: value || '', onchange: () => commit(s.value) }, options.map((o) => h('option', { value: o[0] }, o[1]))); return s;
+  }
+  const people = (none) => [['', none]].concat(rows('members', (m) => m.active).map((m) => [m.user_id, m.user_id === me.user_id ? m.name + ' (você)' : m.name]));
+  const datePick = (label, value, commit) => { const e = h('input.input', { type: 'date', 'aria-label': label, 'data-k': 'date-' + label, value: value || '', min: '2020-01-01', max: '2099-12-31', onchange: () => { if (!e.value || e.value >= '2020') commit(e.value || null); } }); return e; };
+  const row = (label, el) => h('label.prop', null, h('span.prop__k', null, label), el);
+
+  function face(id, size) {
+    const m = S.members.get(id), n = m ? m.name : '?', e = h('span.face', { class: size, title: n }, h('span', { 'aria-hidden': 'true' }, (/[\p{L}\p{N}]/u.exec(n) || ['?'])[0].toUpperCase()), h('span.sr', null, n));
+    let x = 0; for (const c of String(id)) x = (x * 31 + c.charCodeAt(0)) | 0; e.style.setProperty('--hue', AREAS[Math.abs(x) % (AREAS.length - 1)][2]);
+    if (m && m.avatar) e.append(h('img', { src: m.avatar, alt: '', referrerpolicy: 'no-referrer', loading: 'lazy', onerror: (ev) => ev.target.remove() }));
+    return e;
+  }
+
+  // ---------- Imagens ----------
+  // O mesmo <img> é reaproveitado quando a tela é refeita (não pisca); os endereços são pedidos juntos, uma vez só.
+  const pics = new Map(); let wanted = [];
+  function pic(slot, path, alt) {
+    const k = slot + path; let e = pics.get(k);
+    if (!e) {
+      e = h('img', { alt: '', decoding: 'async', loading: 'lazy' }); pics.set(k, e); wanted.push([path, e]);
+      if (wanted.length === 1) queueMicrotask(() => { const w = wanted; wanted = []; api.urls([...new Set(w.map((x) => x[0]))]).then((u) => w.forEach(([p, im]) => { if (u[p]) im.src = u[p]; else im.classList.add('is-missing'); }), () => w.forEach(([p, im]) => { pics.forEach((v, key) => { if (v === im) pics.delete(key); }); })); });
+    }
+    e.alt = alt || ''; return e;
+  }
+  const canvasBlob = (c, type, q) => new Promise((r) => c.toBlob(r, type, q));
+  // a imagem vai menor (até 2560 px, e uma cópia de 720 px para o mural) e sem os dados escondidos do arquivo (lugar, aparelho)
+  async function shrink(bmp, max, alpha) {
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, c.width, c.height);
+    let b = await canvasBlob(c, 'image/webp', max > 1000 ? 0.9 : 0.82);
+    if (!b || b.type !== 'image/webp') b = await canvasBlob(c, alpha ? 'image/png' : 'image/jpeg', 0.88);      // o Safari não grava WebP
+    return { blob: b, w: c.width, h: c.height, ext: { 'image/webp': 'webp', 'image/png': 'png', 'image/jpeg': 'jpg' }[b.type] };
+  }
+  async function upload(file, pid, more) {
+    const job = { name: file.name || 'imagem', id: crypto.randomUUID(), pid }; uploads.push(job); draw(true);
+    try {
+      if (!/^image\/(png|jpeg|webp|gif|avif)$/.test(file.type)) throw new Error('tipo');
+      let bmp; try { bmp = await createImageBitmap(file); } catch (e) { throw new Error('tipo'); }
+      const alpha = /png|webp|avif|gif/.test(file.type), gif = file.type === 'image/gif';
+      if (gif && file.size > 10485760) throw new Error('grande');
+      const big = gif ? { blob: file, w: bmp.width, h: bmp.height, ext: 'gif' } : await shrink(bmp, 2560, alpha), small = await shrink(bmp, 720, alpha); bmp.close();
+      if (big.blob.size > 10485760) throw new Error('grande');
+      const path = pid + '/' + job.id + '.' + big.ext, thumb = pid + '/' + job.id + '-p.' + small.ext;
+      await Promise.all([api.upload(path, big.blob), api.upload(thumb, small.blob)]);
+      const r = add('refs', { project_id: pid, kind: 'image', title: '', path, thumb, w: big.w, h: big.h, position: nextPos(rows('refs')), ...more });
+      return (await r.done) ? r.id : null;
+    } catch (err) {
+      if (err.message === 'tipo') toast('“' + job.name + '” não é uma imagem que o navegador abre (use PNG, JPG, WebP ou GIF).', null, null, true); else if (err.message === 'grande') toast('“' + job.name + '” passa de 10 MB.', null, null, true); else oops(err);
+      return null;
+    } finally { uploads = uploads.filter((u) => u !== job); draw(true); }
+  }
+  async function uploadMany(files, pid) { for (const f of files) await upload(f, pid, ui.tag ? { tags: [ui.tag] } : null); }
+  function chooseFiles(multiple) { return new Promise((r) => { const i = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif,image/avif', multiple }); i.addEventListener('change', () => r([...i.files])); i.addEventListener('cancel', () => r([])); i.click(); }); }
+
+  // ---------- Caminhos ----------
+  // #/  |  #/time  |  #/lixeira  |  #/p/<projeto>/<aba>/<item>
+  function route() {
+    const p = location.hash.replace(/^#\/?/, '').split('/'); if (p[0] === 'time' || p[0] === 'lixeira') return { at: p[0] };
+    if (p[0] === 'p' && get('projects', p[1])) return { at: 'p', pid: p[1], tab: TABS.some((t) => t[0] === p[2]) ? p[2] : 'geral', item: p[3] || '' };
+    return { at: p[0] === 'p' ? 'gone' : 'home' };
+  }
+  const href = (pid, tab, item) => '#/p/' + pid + (tab ? '/' + tab : '') + (item ? '/' + item : '');
+  function go(hash) { if (location.hash === hash) draw(true); else location.hash = hash; }
+  window.addEventListener('hashchange', (e) => {
+    if (!me) return; [...drafts.values()].forEach((d) => d.send()); const r = route(), old = e.oldURL.split('#')[1] || '/';
+    if (r.item && !panel.open) backTo = '#' + old; ui.side = false; editing = ''; draw(true);
+    if (!r.item || r.tab === 'docs') { if (!/\/(tarefas|metas|refs)\/./.test(old)) { window.scrollTo(0, 0); const m = document.getElementById('main'); if (m) m.focus({ preventScroll: true }); } }
+  });
+
+  // ---------- Desenhar ----------
+  // force: a mudança é daqui. As dos outros esperam se uma lista de opções ou um calendário está aberto (refazer a tela o fecharia)
+  function draw(force) {
+    if (!me) return; const a = document.activeElement;
+    if (dragging || composing || (!force && a && a.matches('select, input[type="date"]'))) { late = true; return; }
+    late = false; if (!queued) queued = requestAnimationFrame(paint);
+  }
+  document.addEventListener('compositionstart', () => { composing = true; }); document.addEventListener('compositionend', () => { composing = false; if (late) draw(true); });
+  document.addEventListener('focusout', () => { if (late) setTimeout(() => draw(), 0); });
+  function swap(root, kids) {
+    const a = document.activeElement, k = a && root.contains(a) && a.dataset.k, sel = k && 'selectionStart' in a ? [a.selectionStart, a.selectionEnd] : null, val = k && a.matches('input[type="text"], textarea') ? a.value : null;
+    const sc = [...root.querySelectorAll('[data-scroll]')].map((e) => [e.dataset.scroll, e.scrollLeft, e.scrollTop]);
+    root.replaceChildren(...kids.flat(9).filter(Boolean));
+    sc.forEach(([n, x, y]) => { const e = root.querySelector('[data-scroll="' + n + '"]'); if (e) { e.scrollLeft = x; e.scrollTop = y; } });
+    if (!k) return; const n = root.querySelector('[data-k="' + CSS.escape(k) + '"]'); if (!n) return;
+    if (val !== null) n.value = val; n.focus({ preventScroll: true }); if (sel && sel[0] !== null) try { n.setSelectionRange(sel[0], sel[1]); } catch (e) {}
+  }
+  let shell = null, lastTab = '';
+  function paint() {
+    queued = 0; const r = route();
+    if (!shell) { shell = { side: h('aside.side', { id: 'side', 'aria-label': 'Projetos' }), main: h('main.main', { id: 'main', tabindex: -1 }) }; app.replaceChildren(h('div.shell', null, h('button.veil', { type: 'button', 'aria-label': 'Fechar o menu', tabindex: -1, onclick: () => { ui.side = false; draw(true); } }), shell.side, shell.main)); }
+    app.firstChild.classList.toggle('is-side', ui.side);
+    if (docView && !(r.tab === 'docs' && r.item === docView.id)) docView.leave();
+    swap(shell.side, sideView(r));
+    const v = r.at === 'p' ? projectView(r) : r.at === 'time' ? teamView() : r.at === 'lixeira' ? trashView() : r.at === 'gone' ? [topBar('Não achei'), empty('Este projeto não existe mais.', 'Ele pode ter sido apagado. Veja na Lixeira.', h('a.btn', { href: '#/lixeira' }, 'Abrir a Lixeira'))] : homeView();
+    if (docView) docView.mount(shell.main, v); else swap(shell.main, v);
+    const p = r.pid && S.projects.get(r.pid); document.title = (p ? p.name + ' · ' : r.at === 'time' ? 'Time · ' : r.at === 'lixeira' ? 'Lixeira · ' : '') + 'Área de trabalho';
+    const tab = shell.main.querySelector('.tab[aria-current]'), bar = tab && tab.parentNode; if (bar && lastTab !== r.pid + r.tab) { lastTab = r.pid + r.tab; bar.scrollLeft = tab.offsetLeft - bar.offsetLeft - 40; }      // no celular, a aba aberta fica à vista
+    panelView(r); pics.forEach((e, k) => { if (pics.size > 400 && !e.isConnected) pics.delete(k); });
+  }
+  const empty = (title, sub, ...acts) => h('div.empty', null, h('p.empty__t', null, title), sub && h('p.empty__s', null, sub), acts.length > 0 && h('div.empty__a', null, acts));
+  const topBar = (title, ...acts) => h('header.head', null, h('button.mini.head__menu', { type: 'button', 'aria-label': 'Abrir o menu', 'aria-expanded': String(ui.side), 'aria-controls': 'side', onclick: () => { ui.side = true; draw(true); } }, icon('menu')), h('h1.head__t', null, title), h('div.head__a', null, acts));
+
+  function sideView(r) {
+    const link = (hash, ic, label, on, n) => h('a.nav', { href: hash, 'aria-current': on ? 'page' : null }, ic, h('span.nav__t', null, label), n ? h('span.nav__n', null, n) : null);
+    const mineOpen = rows('tasks', (t) => t.assignee === me.user_id && t.status !== 'done' && !parentGone(t)).length;
+    return [
+      h('a.brand', { href: '#/' }, 'Área de trabalho'),
+      h('nav.side__nav', { 'aria-label': 'Principal' }, link('#/', icon('home'), 'Início', r.at === 'home', mineOpen), h('button.nav', { type: 'button', onclick: findBox }, icon('search'), h('span.nav__t', null, 'Buscar'), h('kbd', null, 'Ctrl K'))),
+      h('div.side__h', null, h('h2', null, 'Projetos'), mini('Novo projeto', 'plus', newProject)),
+      h('nav.side__list', { 'aria-label': 'Projetos', 'data-scroll': 'side' }, rows('projects').map((p) => link(href(p.id, 'geral'), h('span.nav__e', { 'aria-hidden': 'true' }, p.icon), p.name, r.pid === p.id, rows('tasks', (t) => t.project_id === p.id && t.status !== 'done').length))),
+      h('nav.side__foot', { 'aria-label': 'Time e conta' }, !online && h('p.off', { role: 'status' }, 'Sem ligação. Tentando de novo…'),
+        link('#/time', icon('team'), 'Time', r.at === 'time'), link('#/lixeira', icon('trash'), 'Lixeira', r.at === 'lixeira'),
+        h('div.who', null, face(me.user_id), h('span.who__n', null, me.name), mini('Sair', 'out', () => { flushAll(); Promise.all([...chain.values()]).then(() => api.signOut()).then(() => { location.hash = ''; location.reload(); }); })))
+    ];
+  }
+
+  // ---------- Tarefas ----------
+  const area = (id) => AREAS.find((a) => a[0] === id);
+  const chip = (id) => { const a = area(id); return a ? h('span.chip', { hue: a[2] }, a[1]) : null; };
+  const dueChip = (due, done) => due && h('span.due', { class: done ? '' : daysTo(due) < 0 ? 'is-late' : daysTo(due) < 2 ? 'is-near' : '' }, icon('cal'), !done && daysTo(due) < 0 ? 'atrasada, ' + dueText(due) : dueText(due));
+  function tick(t) {
+    const on = t.status === 'done';
+    return h('button.tick', { type: 'button', role: 'checkbox', 'aria-checked': String(on), 'aria-label': (on ? 'Reabrir: ' : 'Marcar como feita: ') + t.title, 'data-k': 'tick-' + t.id, onclick: () => save('tasks', t.id, on ? { status: 'todo' } : { status: 'done' }) }, icon('check'));
+  }
+  function bits(t, project) {
+    const ck = rows('checks', (c) => c.task_id === t.id), cm = rows('comments', (c) => c.task_id === t.id).length, p = project && S.projects.get(t.project_id);
+    return h('div.bits', null, p && h('span.bits__p', null, p.icon + ' ' + p.name), chip(t.area), t.priority > 0 && t.status !== 'done' && h('span.prio', { class: t.priority > 1 ? 'is-top' : '' }, icon('flag'), PRIO[t.priority]), dueChip(t.due, t.status === 'done'),
+      ck.length > 0 && h('span.bit', null, icon('list'), ck.filter((c) => c.done).length + ' de ' + ck.length), cm > 0 && h('span.bit', null, icon('chat'), cm, h('span.sr', null, ' comentários')));
+  }
+  function taskRow(t, project) {
+    return h('li.trow', { class: t.status === 'done' ? 'is-done' : '' }, tick(t), h('div.trow__b', null, h('a.trow__t', { href: href(t.project_id, 'tarefas', t.id), 'data-k': 'open-' + t.id }, t.title), bits(t, project)), t.assignee && !project && face(t.assignee));
+  }
+  function filtered(pid) {
+    const q = ui.q.trim().toLowerCase();
+    return rows('tasks', (t) => t.project_id === pid && (!ui.who || (ui.who === '-' ? !t.assignee : t.assignee === ui.who)) && (!ui.area || t.area === ui.area) && (!q || (t.title + ' ' + t.body).toLowerCase().includes(q)));
+  }
+  function newTask(pid, title, status, more) {
+    const f = {}; if (ui.who && ui.who !== '-') f.assignee = ui.who; if (ui.area) f.area = ui.area;
+    return add('tasks', { project_id: pid, title, status, position: nextPos(rows('tasks', (t) => t.project_id === pid && t.status === status)), ...f, ...more });
+  }
+  function tasksView(p) {
+    const all = filtered(p.id), any = rows('tasks', (t) => t.project_id === p.id).length > 0, filtering = ui.who || ui.area || ui.q;
+    const view = (id, ic, label) => h('button.seg__b', { type: 'button', 'aria-pressed': String(ui.view === id), onclick: () => { ui.view = id; try { localStorage.setItem('hr-workspace-view', id); } catch (e) {} draw(true); } }, icon(ic), h('span', null, label));
+    const search = h('input.input.input--find', { type: 'text', placeholder: 'Procurar tarefa', 'aria-label': 'Procurar tarefa', 'data-k': 'tq', value: ui.q, oninput: () => { ui.q = search.value; draw(true); } });
+    const bar = h('div.tools', null, h('div.seg', { role: 'group', 'aria-label': 'Como mostrar' }, view('board', 'board', 'Quadro'), view('list', 'list', 'Lista')),
+      pick('Pessoa', ui.who, [['', 'Todas as pessoas'], ['-', 'Sem ninguém']].concat(people('').slice(1)), (v) => { ui.who = v; draw(true); }, 'input--slim'), pick('Área', ui.area, [['', 'Todas as áreas']].concat(AREAS), (v) => { ui.area = v; draw(true); }, 'input--slim'), search,
+      filtering && btn('Limpar', () => { ui.who = ui.area = ui.q = ''; draw(true); }, '.btn--text'));
+    const cols = STATUS.map(([id, label]) => {
+      let list = all.filter((t) => t.status === id); const total = list.length;
+      if (id === 'done') { list.sort((a, b) => (a.done_at || '') < (b.done_at || '') ? 1 : -1); if (!ui.doneAll) list = list.slice(0, 15); }
+      const more = total > list.length && btn('Mostrar as outras ' + (total - list.length), () => { ui.doneAll = true; draw(true); }, '.btn--text');
+      const addBox = id !== 'done' && quick('new-' + id, '+ Nova tarefa', (v) => newTask(p.id, v, id));
+      const head = h('h2.col__h', null, label, h('span.col__n', null, total));
+      if (ui.view === 'list') return (total > 0 || id === 'todo') && h('section.group', null, head, h('ul.tlist', null, list.map((t) => taskRow(t))), more, addBox);
+      const ul = h('ul.col__l', { 'data-status': id }, list.map((t) => h('li.card', { class: t.status === 'done' ? 'is-done' : '', draggable: true, 'data-id': t.id, hue: area(t.area) && area(t.area)[2], ondragstart: (e) => { dragging = t.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', t.title); setTimeout(() => e.target.classList.add('is-drag'), 0); }, ondragend: () => { dragging = null; draw(true); } },
+        h('div.card__top', null, tick(t), h('a.card__t', { href: href(p.id, 'tarefas', t.id), draggable: false, 'data-k': 'open-' + t.id }, t.title)), h('div.card__foot', null, bits(t), t.assignee && face(t.assignee)))));
+      return h('section.col', { ondragover: (e) => over(e, ul), ondragleave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) mark(null); }, ondrop: (e) => drop(e, ul, id, p.id) }, head, ul, more, addBox);
+    });
+    return [bar, !any && h('p.tip', null, 'Escreva a primeira tarefa e aperte Enter. Dá para escrever várias seguidas e abrir cada uma depois para pôr pessoa, prazo e itens de marcar.'), any && filtering && !all.length && h('p.tip', null, 'Nenhuma tarefa com esse filtro.'), h('div', { class: ui.view === 'list' ? 'groups' : 'board', 'data-scroll': 'board' }, cols)];
+  }
+  // arrastar um cartão: a linha mostra onde ele vai cair
+  let line = null;
+  function mark(ul, before) { if (!line) line = h('li.drop', { 'aria-hidden': 'true' }); if (!ul) { line.remove(); return; } ul.insertBefore(line, before || null); }
+  function over(e, ul) { if (!dragging) return; e.preventDefault(); const cards = [...ul.querySelectorAll('.card:not(.is-drag)')], next = cards.find((c) => { const b = c.getBoundingClientRect(); return e.clientY < b.top + b.height / 2; }); mark(ul, next); }
+  function drop(e, ul, status, pid) {
+    if (!dragging) return; e.preventDefault(); const id = dragging, near = (el, dir) => { while (el && (!el.dataset.id || el.dataset.id === id)) el = el[dir]; return el ? S.tasks.get(el.dataset.id) : null; };
+    const a = line && line.parentNode === ul ? near(line.previousElementSibling, 'previousElementSibling') : null, b = line && line.parentNode === ul ? near(line.nextElementSibling, 'nextElementSibling') : null; mark(null); dragging = null;
+    const position = status === 'done' ? S.tasks.get(id).position : a && b ? (a.position + b.position) / 2 : a ? a.position + 1024 : b ? b.position - 1024 : nextPos(rows('tasks', (t) => t.project_id === pid && t.status === status));
+    save('tasks', id, { status, position }); draw(true);
+  }
+
+  // ---------- Metas ----------
+  function goalNums(g) { const ts = rows('tasks', (t) => t.goal_id === g.id), d = ts.filter((t) => t.status === 'done').length; return { ts, d, pct: g.done ? 100 : ts.length ? Math.round(d / ts.length * 100) : 0 }; }
+  function meter(g) { const n = goalNums(g); return h('div.meter', { role: 'progressbar', 'aria-valuenow': n.pct, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': 'Progresso de ' + g.title, fill: n.pct + '%' }); }
+  function goalCard(g, full) {
+    const n = goalNums(g);
+    return h('li.goal', { class: g.done ? 'is-done' : '' }, h('button.tick', { type: 'button', role: 'checkbox', 'aria-checked': String(g.done), 'aria-label': (g.done ? 'Reabrir a meta: ' : 'Marcar a meta como alcançada: ') + g.title, 'data-k': 'gtick-' + g.id, onclick: () => save('goals', g.id, { done: !g.done }) }, icon('check')),
+      h('div.goal__b', null, h('a.goal__t', { href: href(g.project_id, 'metas', g.id), 'data-k': 'gopen-' + g.id }, g.title), h('div.bits', null, g.done ? h('span.bit', null, 'Alcançada') : dueChip(g.due), h('span.bit', null, n.ts.length ? n.d + ' de ' + n.ts.length + (n.ts.length === 1 ? ' tarefa' : ' tarefas') : 'sem tarefas ligadas')), meter(g),
+        full && !g.done && n.ts.some((t) => t.status !== 'done') && h('ul.tlist.tlist--in', null, n.ts.filter((t) => t.status !== 'done').slice(0, 5).map((t) => taskRow(t)))));
+  }
+  function goalsView(p) {
+    const all = rows('goals', (g) => g.project_id === p.id), on = all.filter((g) => !g.done), off = all.filter((g) => g.done);
+    return [quick('new-goal', '+ Nova meta', (v) => add('goals', { project_id: p.id, title: v, position: nextPos(all) }), 'input--wide'),
+      !all.length && h('p.tip', null, 'Uma meta é onde o jogo precisa chegar: “alfa jogável”, “lançar no dia 20”. Depois, abra cada tarefa e ligue à meta dela: a barra enche sozinha.'),
+      h('ul.goals', null, on.map((g) => goalCard(g, true))), off.length > 0 && h('section', null, h('h2.col__h', null, 'Alcançadas', h('span.col__n', null, off.length)), h('ul.goals', null, off.map((g) => goalCard(g))))];
+  }
+
+  // ---------- Referências ----------
+  const YT = /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/;
+  const refName = (r) => r.title || (r.kind === 'link' ? host(r.url) : r.kind === 'note' ? 'Nota' : 'Imagem');
+  function refList(pid) { return rows('refs', (r) => r.project_id === pid && (!ui.tag || r.tags.includes(ui.tag))).reverse(); }
+  function refCard(r) {
+    const cm = rows('comments', (c) => c.ref_id === r.id).length, yt = r.kind === 'link' && YT.exec(r.url || '');
+    const art = r.kind === 'image' ? h('div.ref__art', null, pic('card' + r.id, r.thumb || r.path, r.title || 'Referência de ' + who(r.created_by))) : yt ? h('div.ref__art.ref__art--yt', null, h('img', { src: 'https://i.ytimg.com/vi/' + yt[1] + '/hqdefault.jpg', alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' })) : null;
+    if (art && r.w && r.h && r.kind === 'image') art.style.setProperty('aspect-ratio', r.w + ' / ' + r.h);
+    return h('li.ref', { class: 'ref--' + r.kind }, art, h('div.ref__b', null, h('a.ref__t', { href: href(r.project_id, 'refs', r.id), 'data-k': 'ref-' + r.id, class: r.kind === 'image' && !r.title ? 'sr' : '' }, refName(r)), r.kind === 'link' && h('span.ref__h', null, icon('link'), host(r.url)), r.kind === 'note' && r.body && h('p.ref__n', null, r.body.slice(0, 400)),
+      (r.tags.length > 0 || cm > 0) && h('div.bits', null, r.tags.map((t) => h('span.tag', null, t)), cm > 0 && h('span.bit', null, icon('chat'), cm))));
+  }
+  function addLink(pid) {
+    ask({ title: 'Guardar um link', ok: 'Guardar', fields: [{ k: 'url', label: 'Link', ph: 'https://', need: true, max: 2000 }, { k: 'title', label: 'Nome (opcional)' }] }).then((v) => {
+      if (!v) return; const u = web(/^https?:\/\//i.test(v.url) ? v.url : 'https://' + v.url); if (!u || !host(u).includes('.')) { toast('Esse link não parece certo. Confira se copiou inteiro.', null, null, true); return; }
+      add('refs', { project_id: pid, kind: 'link', url: u, title: v.title, tags: ui.tag ? [ui.tag] : [], position: nextPos(rows('refs')) });
+    });
+  }
+  function refsView(p) {
+    const all = rows('refs', (r) => r.project_id === p.id), tags = [...new Set(all.flatMap((r) => r.tags))].sort((a, b) => a.localeCompare(b)), list = refList(p.id), up = uploads.filter((u) => u.pid === p.id);
+    if (ui.tag && !tags.includes(ui.tag)) { ui.tag = ''; return refsView(p); }
+    const t = (v, label) => h('button.tag.tag--b', { type: 'button', 'aria-pressed': String(ui.tag === v), onclick: () => { ui.tag = ui.tag === v ? '' : v; draw(true); } }, label);
+    return [h('div.tools', null, btn('Enviar imagens', () => chooseFiles(true).then((f) => uploadMany(f, p.id)), '.btn--solid', 'image'), btn('Guardar link', () => addLink(p.id), '', 'link'), btn('Escrever nota', () => { const r = add('refs', { project_id: p.id, kind: 'note', title: '', tags: ui.tag ? [ui.tag] : [], position: nextPos(rows('refs')) }); editing = 'ref-body-' + r.id; go(href(p.id, 'refs', r.id)); }, '', 'note')),
+      tags.length > 0 && h('div.tags', { role: 'group', 'aria-label': 'Filtrar por etiqueta' }, t('', 'Tudo'), tags.map((x) => t(x, x))),
+      up.length > 0 && h('p.tip', { role: 'status' }, up.length === 1 ? 'Enviando “' + up[0].name + '”…' : 'Enviando ' + up.length + ' imagens…'),
+      all.length || up.length ? h('ul.refs', null, list.map(refCard)) : empty('Nenhuma referência ainda.', 'Arraste imagens para cá, cole com Ctrl+V ou use os botões acima. Links do YouTube mostram a capa do vídeo.')];
+  }
+  // colar (Ctrl+V) e arrastar imagens, na aba Referências
+  document.addEventListener('paste', (e) => {
+    const r = me && route(); if (!r || r.tab !== 'refs' || r.item || askBox.open || e.target.closest('input, textarea')) return;
+    const f = [...e.clipboardData.files].filter((x) => /^image\//.test(x.type)), s = e.clipboardData.getData('text/plain').trim();
+    if (f.length) { e.preventDefault(); uploadMany(f, r.pid); } else if (/^https?:\/\/\S+$/.test(s) && web(s)) { e.preventDefault(); add('refs', { project_id: r.pid, kind: 'link', url: web(s), title: '', tags: ui.tag ? [ui.tag] : [], position: nextPos(rows('refs')) }); }
+  });
+  const hasFiles = (e) => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+  ['dragover', 'drop'].forEach((ev) => document.addEventListener(ev, (e) => {
+    if (!hasFiles(e)) return; e.preventDefault(); const r = me && route(), ok = r && r.tab === 'refs' && !r.item; document.body.classList.toggle('is-over', ev === 'dragover' && !!ok);
+    if (ev === 'drop' && ok) uploadMany([...e.dataTransfer.files], r.pid);
+  }));
+  document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('is-over'); });
+
+  // ---------- Documentos ----------
+  const DOCS = [
+    ['📄', 'Página em branco', '', []],
+    ['📘', 'Documento do jogo (GDD)', 'Documento do jogo', '## A ideia em uma frase\nO que o jogador faz e por que é divertido.\n## O ciclo do jogo\n1. O jogador faz\n1. O jogador ganha\n1. O jogador gasta e volta mais forte\n## Por que ele volta amanhã\n- \n## Lugares do mapa\n- \n## Itens e moedas\n- \n## Passes e produtos\n- \n## O que entra na primeira versão\n[] \n## O que fica para depois\n- \n## Ainda falta decidir\n[] '],
+    ['🗓️', 'Reunião', 'Reunião', '## Quem estava\n- \n## O que decidimos\n- \n## Quem faz o quê\n[] ']
+  ];
+  function template(s) { return !s.length ? [] : s.split('\n').map((l) => /^(- |1\. |\[\] )$/.test(l) ? { ...WSDoc.parse(l + 'x')[0], x: '' } : WSDoc.parse(l)[0]); }
+  function newDoc(pid, d) {
+    const r = add('docs', { project_id: pid, title: d[2], icon: d[0], position: nextPos(rows('docs', (x) => x.project_id === pid)) });
+    const start = template(d[3]); if (start.length) run('docs' + r.id, () => api.docSave(r.id, 0, start)).catch(oops);
+    go(href(pid, 'docs', r.id));
+  }
+  function docsView(p, r) {
+    const list = rows('docs', (d) => d.project_id === p.id), d = r.item && get('docs', r.item);
+    if (r.item && !d) return [empty('Este documento foi apagado.', 'Dá para recuperar na Lixeira.', h('a.btn', { href: href(p.id, 'docs') }, 'Ver os documentos'))];
+    if (d) {
+      if (!docView) docView = openDoc(d.id);
+      return [h('div.docbar', null, h('a.btn.btn--text', { href: href(p.id, 'docs') }, icon('left'), h('span', null, 'Documentos')), h('span.docbar__s', { role: 'status' }), mini('Copiar o texto', 'note', () => copy(WSDoc.text(docView.ed.blocks()), 'Texto copiado.')), mini('Copiar o link', 'link', () => copy(location.href, 'Link copiado. Só abre para quem é do time.')), mini('Apagar o documento', 'trash', () => { bin('docs', d.id); go(href(p.id, 'docs')); })), 'EDITOR'];
+    }
+    return [h('div.tools', null, DOCS.map((x) => btn(x[1], () => newDoc(p.id, x), '', 'plus'))),
+      list.length ? h('ul.docs', null, list.map((x) => h('li', null, h('a.docl', { href: href(p.id, 'docs', x.id), 'data-k': 'doc-' + x.id }, h('span.docl__i', { 'aria-hidden': 'true' }, x.icon), h('span.docl__t', null, x.title || 'Sem título'), h('span.docl__s', null, who(x.updated_by) + ', ' + ago(x.updated_at)))))) : empty('Nenhum documento ainda.', 'Aqui ficam o documento do jogo, as decisões e o que mais precisar de texto. O modelo de GDD já vem com as perguntas certas.')];
+  }
+  // Um documento aberto: grava sozinho; se outra pessoa gravou no meio, junta as duas versões (WSDoc.merge) e grava de novo.
+  function openDoc(id) {
+    const v = { id, version: 0, base: [], timer: 0, saving: false, again: false, ready: false, gone: false };
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), blank = (b) => !b.length || (b.length === 1 && b[0].t === 'p' && !b[0].x), dirty = () => v.ready && !same(v.ed.blocks(), v.base) && !(blank(v.base) && blank(v.ed.blocks()));
+    const say = (s) => { const e = document.querySelector('.docbar__s'); if (e && !v.gone) e.textContent = s; v.said = s; };
+    const pid = S.docs.get(id).project_id;
+    v.ed = WSDoc.editor({
+      icon, change: () => { say('Escrevendo…'); clearTimeout(v.timer); v.timer = setTimeout(v.flush, 1100); },
+      image: (f) => upload(f, pid), pickImage: () => chooseFiles(false).then((f) => f.length ? upload(f[0], pid) : null),
+      picture: (ref) => { const r = S.refs.get(ref); return r && !r.deleted_at && r.path ? h('a.blk__img', { href: href(pid, 'refs', ref) }, pic('doc' + ref, r.path, r.title || 'Imagem do documento')) : h('p.blk__lost', null, 'Esta imagem foi apagada das referências.'); }
+    });
+    v.flush = async () => {
+      clearTimeout(v.timer); if (!v.ready) return; if (v.saving) { v.again = true; return; } if (!dirty()) { say(v.version ? 'Salvo' : ''); return; }
+      const mine = v.ed.blocks(); v.saving = true; say('Salvando…'); let wait = 0;
+      try {
+        const r = await run('docs' + id, () => api.docSave(id, v.version, mine));
+        if (r.ok) { v.version = r.version; v.base = mine; say('Salvo'); } else { take(r); wait = 30; }
+      } catch (err) { say('Não salvou. Tentando de novo…'); if (err.code === '42501') oops(err); else wait = 4000; }
+      v.saving = false; if (v.again || dirty()) { v.again = false; wait = wait || 300; } if (wait) { clearTimeout(v.timer); v.timer = setTimeout(v.flush, wait); } else v.heard();
+    };
+    function take(r) { const m = WSDoc.merge(v.base, v.ed.blocks(), r.blocks); v.base = r.blocks; v.version = r.version; v.ed.remote(m); }
+    v.heard = () => { const d = S.docs.get(id); if (v.ready && !v.saving && !v.pulling && !v.gone && d && d.version > v.version) { v.pulling = true; api.docLoad(id).then((r) => { v.pulling = false; if (!v.saving && r.version > v.version) { take(r); if (dirty()) v.flush(); else say('Atualizado por ' + who((S.docs.get(id) || {}).updated_by)); } }, () => { v.pulling = false; }); } };
+    v.leave = () => { v.ed.close(); v.flush(); v.gone = true; docView = null; };
+    v.dirty = () => dirty() || v.saving;
+    v.el = h('article.doc', null, h('div.doc__head'), v.ed.el);
+    // a página do documento não é refeita a cada mudança: só o cabeçalho, e o editor continua o mesmo elemento
+    v.mount = (main, kids) => {
+      const d = S.docs.get(id), at = kids.flat(9).filter(Boolean), i = at.indexOf('EDITOR');
+      if (i < 0) { swap(main, kids); return; }
+      swap(v.el.firstChild, [h('button.doc__i', { type: 'button', 'aria-label': 'Trocar o ícone', onclick: () => pickIcon('Ícone do documento', ['📄', '📘', '🗓️', '🗺️', '💡', '🎨', '🔊', '💰', '🐞', '📋'], (x) => save('docs', id, { icon: x })) }, d.icon), field('doc-title-' + id, d.title, (x) => save('docs', id, { title: x }), { label: 'Título do documento', ph: 'Sem título', cls: 'doc__t', area: true, rows: 1 })]);
+      if (!v.el.isConnected || !main.contains(v.el)) { at[i] = v.el; main.replaceChildren(...at); }
+      else { while (v.el.previousSibling) v.el.previousSibling.remove(); at.slice(0, i).forEach((n) => main.insertBefore(n, v.el)); }
+      const s = main.querySelector('.docbar__s'); if (s) s.textContent = v.said || '';
+    };
+    v.el.classList.add('is-loading');
+    (chain.get('docs' + id) || Promise.resolve()).then(() => api.docLoad(id)).then((r) => { v.base = r.blocks; v.version = r.version; v.ed.load(r.blocks); v.ready = true; v.el.classList.remove('is-loading'); if (blank(r.blocks) && !v.gone && innerWidth > 760) v.ed.focus(); }, (err) => { say('Não deu para abrir este documento.'); oops(err); });
+    return v;
+  }
+
+  // ---------- O projeto ----------
+  function pickIcon(title, list, commit) { ask({ title, icons: list }).then((v) => { if (v) commit(v.icon); }); }
+  function projectForm(p) { return ask({ title: p ? 'Editar o projeto' : 'Novo projeto', ok: p ? 'Salvar' : 'Criar', icons: ICONS, icon: p ? p.icon : ICONS[0], fields: [{ k: 'name', label: 'Nome do jogo', ph: 'Ilha Perdida', need: true, max: 80, value: p && p.name }], drop: p && owner() ? 'Apagar o projeto' : null }); }
+  function newProject() { projectForm().then((v) => { if (v) go(href(add('projects', { name: v.name, icon: v.icon, position: nextPos(rows('projects')) }).id, 'geral')); }); }
+  function editProject(p) {
+    projectForm(p).then((v) => {
+      if (!v) return; if (!v.drop) { save('projects', p.id, { name: v.name, icon: v.icon }); return; }
+      ask({ title: 'Apagar “' + p.name + '”?', body: 'As tarefas, metas, referências e documentos dele somem para o time todo. Ele vai para a Lixeira, e você pode recuperar.', ok: 'Apagar', bad: true }).then((y) => { if (y) { bin('projects', p.id); go('#/'); } });
+    });
+  }
+  function projectView(r) {
+    const p = S.projects.get(r.pid), n = { tarefas: rows('tasks', (t) => t.project_id === p.id && t.status !== 'done').length, metas: rows('goals', (g) => g.project_id === p.id && !g.done).length, refs: rows('refs', (x) => x.project_id === p.id).length, docs: rows('docs', (x) => x.project_id === p.id).length };
+    const body = r.tab === 'tarefas' ? tasksView(p) : r.tab === 'metas' ? goalsView(p) : r.tab === 'refs' ? refsView(p) : r.tab === 'docs' ? docsView(p, r) : overView(p);
+    return [topBar([h('span.head__e', { 'aria-hidden': 'true' }, p.icon), p.name], mini('Editar o projeto', 'more', () => editProject(p))),
+      h('nav.tabs', { 'aria-label': 'Partes do projeto', 'data-scroll': 'tabs' }, TABS.map(([id, label]) => h('a.tab', { href: href(p.id, id), 'aria-current': r.tab === id ? 'page' : null }, label, n[id] ? h('span.tab__n', null, n[id]) : null))), ...[body].flat(9)];
+  }
+  function overView(p) {
+    const mine = (tb, f) => rows(tb, (x) => x.project_id === p.id && (!f || f(x)));
+    const open = mine('tasks', (t) => t.status !== 'done'), soon = open.filter((t) => t.due).sort((a, b) => a.due < b.due ? -1 : 1).slice(0, 6), goals = mine('goals', (g) => !g.done), refs = mine('refs', (r) => r.kind === 'image').reverse().slice(0, 6), review = open.filter((t) => t.status === 'review').slice(0, 5);
+    const block = (title, more, ...kids) => h('section.block', null, h('div.block__h', null, h('h2', null, title), more), kids);
+    const see = (tab, label) => h('a.more', { href: href(p.id, tab) }, label);
+    return [prose('about-' + p.id, p.about, (v) => save('projects', p.id, { about: v }), { label: 'Sobre o jogo', ph: 'Escreva em poucas linhas o que é este jogo.', max: 4000 }),
+      h('ul.links', null, p.links.map((l) => h('li.lk', null, out(l.url, icon('link'), l.name), mini('Tirar o link ' + l.name, 'x', () => save('projects', p.id, { links: p.links.filter((x) => x.id !== l.id) })))),
+        h('li', null, btn('Link útil', () => ask({ title: 'Link útil do projeto', ok: 'Adicionar', fields: [{ k: 'name', label: 'Nome', ph: 'Jogo no Roblox, Discord, Drive…', need: true, max: 60 }, { k: 'url', label: 'Link', ph: 'https://', need: true, max: 2000 }] }).then((v) => { if (!v) return; const u = web(/^https?:\/\//i.test(v.url) ? v.url : 'https://' + v.url); if (!u) { toast('Esse link não parece certo.', null, null, true); return; } save('projects', p.id, { links: [...S.projects.get(p.id).links, { id: crypto.randomUUID(), name: v.name, url: u }] }); }), '.btn--text', 'plus'))),
+      h('div.over', null,
+        h('div.over__c', null, block('Próximos prazos', see('tarefas', 'Todas as tarefas'), soon.length ? h('ul.tlist', null, soon.map((t) => taskRow(t))) : h('p.none', null, open.length ? 'Nenhuma tarefa aberta tem prazo.' : 'Nenhuma tarefa aberta.')), review.length > 0 && block('Esperando revisão', null, h('ul.tlist', null, review.map((t) => taskRow(t)))), block('O que aconteceu', null, activity(p.id))),
+        h('div.over__c', null, block('Metas', see('metas', 'Todas as metas'), goals.length ? h('ul.goals', null, goals.slice(0, 4).map((g) => goalCard(g))) : h('p.none', null, 'Nenhuma meta aberta.')), block('Referências novas', see('refs', 'Ver o mural'), refs.length ? h('ul.strip', null, refs.map((r) => h('li', null, h('a', { href: href(p.id, 'refs', r.id), 'aria-label': refName(r) }, pic('strip' + r.id, r.thumb || r.path, ''))))) : h('p.none', null, 'Nenhuma imagem ainda.'))))];
+  }
+  function activity(pid) {
+    const l = [], add2 = (at, by, what, title, to) => l.push({ at, by, what, title, to });
+    rows('tasks', (t) => t.project_id === pid).forEach((t) => { if (t.done_at) add2(t.done_at, t.done_by, 'terminou', t.title, href(pid, 'tarefas', t.id)); add2(t.created_at, t.created_by, 'criou a tarefa', t.title, href(pid, 'tarefas', t.id)); });
+    rows('goals', (g) => g.project_id === pid).forEach((g) => add2(g.created_at, g.created_by, 'criou a meta', g.title, href(pid, 'metas', g.id)));
+    rows('refs', (r) => r.project_id === pid).forEach((r) => add2(r.created_at, r.created_by, 'guardou', refName(r), href(pid, 'refs', r.id)));
+    rows('docs', (d) => d.project_id === pid).forEach((d) => add2(d.updated_at, d.updated_by, 'escreveu em', d.title || 'Sem título', href(pid, 'docs', d.id)));
+    rows('comments').forEach((c) => { const t = c.task_id && get('tasks', c.task_id), r = c.ref_id && get('refs', c.ref_id), x = t || r; if (x && x.project_id === pid) add2(c.created_at, c.created_by, 'comentou em', t ? t.title : refName(r), href(pid, t ? 'tarefas' : 'refs', x.id)); });
+    l.sort((a, b) => a.at < b.at ? 1 : -1);
+    return l.length ? h('ul.acts', null, l.slice(0, 8).map((a) => h('li.act', null, face(a.by, 'face--s'), h('p', null, h('strong', null, who(a.by)), ' ' + a.what + ' ', h('a', { href: a.to }, a.title), h('time', { datetime: a.at }, ago(a.at)))))) : h('p.none', null, 'Nada ainda.');
+  }
+
+  // ---------- Início, time e lixeira ----------
+  function homeView() {
+    const ps = rows('projects'), mine = rows('tasks', (t) => t.assignee === me.user_id && t.status !== 'done' && !parentGone(t)).sort((a, b) => (a.due || '9') < (b.due || '9') ? -1 : (a.due || '9') > (b.due || '9') ? 1 : b.priority - a.priority);
+    if (!ps.length) return [topBar('Início'), empty('Comece pelo jogo.', 'Cada projeto é um jogo, com as tarefas, as metas, as referências e os documentos dele.', btn('Criar o primeiro projeto', newProject, '.btn--solid', 'plus'))];
+    const group = (title, test) => { const l = mine.filter(test); return l.length > 0 && h('section.group', null, h('h2.col__h', null, title, h('span.col__n', null, l.length)), h('ul.tlist', null, l.map((t) => taskRow(t, true)))); };
+    return [topBar('Suas tarefas'), mine.length ? h('div.groups', null, group('Atrasadas', (t) => t.due && daysTo(t.due) < 0), group('Hoje e amanhã', (t) => t.due && daysTo(t.due) >= 0 && daysTo(t.due) < 2), group('Nos próximos 7 dias', (t) => t.due && daysTo(t.due) >= 2 && daysTo(t.due) <= 7), group('Depois', (t) => t.due && daysTo(t.due) > 7), group('Sem prazo', (t) => !t.due)) : h('p.none', null, 'Nenhuma tarefa está com você agora.'),
+      h('section', null, h('h2.sub', null, 'Projetos'), h('ul.projs', null, ps.map((p) => { const t = rows('tasks', (x) => x.project_id === p.id), d = t.filter((x) => x.status === 'done').length, g = rows('goals', (x) => x.project_id === p.id && !x.done && x.due).sort((a, b) => a.due < b.due ? -1 : 1)[0]; return h('li.proj', null, h('span.proj__e', { 'aria-hidden': 'true' }, p.icon), h('a.proj__t', { href: href(p.id, 'geral'), 'data-k': 'proj-' + p.id }, p.name), h('p.proj__s', null, t.length ? d + ' de ' + t.length + ' tarefas feitas' : 'sem tarefas ainda'), g && h('p.proj__s', null, 'Próxima meta: ' + g.title + ' (' + dueText(g.due) + ')')); })))];
+  }
+  function teamView() {
+    const all = rows('members').sort((a, b) => (b.active - a.active) || a.name.localeCompare(b.name));
+    if (owner() && invites === null) { invites = []; api.invites().then((l) => { invites = l; draw(true); }, oops); }
+    const invite = () => api.createInvite('member').then((c) => { const link = location.origin + location.pathname + '#convite=' + c; api.invites().then((l) => { invites = l; draw(true); }, () => {}); ask({ title: 'Convite pronto', body: 'Mande este link para uma pessoa só. Ela entra com o Discord e já cai aqui. Ele vale 7 dias, funciona uma vez e não aparece de novo depois que você fechar esta janela.', show: link, ok: 'Copiar o link' }).then((y) => { if (y) copy(link, 'Link do convite copiado.'); }); }, oops);
+    const change = (m, role, active) => api.setMember(m.user_id, role, active).then(() => put('members', { ...m, role, active }, true), (e) => { oops(e); draw(true); });
+    return [topBar('Time', owner() && btn('Convidar alguém', invite, '.btn--solid', 'plus')),
+      h('ul.team', null, all.map((m) => h('li.mem', { class: m.active ? '' : 'is-out' }, face(m.user_id, 'face--l'), h('div.mem__b', null, h('p.mem__n', null, m.name, m.user_id === me.user_id && ' (você)'), h('p.mem__s', null, !m.active ? 'Saiu do time' : m.role === 'owner' ? 'Dono' : 'Membro', m.active && ' · ' + many(rows('tasks', (t) => t.assignee === m.user_id && t.status !== 'done' && !parentGone(t)).length, 'tarefa aberta', 'tarefas abertas'))),
+        owner() && m.user_id !== me.user_id && h('div.mem__a', null, m.active && pick('Papel de ' + m.name, m.role, [['member', 'Membro'], ['owner', 'Dono']], (v) => change(m, v, true), 'input--slim'), m.active ? btn('Tirar do time', () => ask({ title: 'Tirar ' + m.name + ' do time?', body: 'A pessoa perde o acesso na hora. O que ela fez continua aqui.', ok: 'Tirar do time', bad: true }).then((y) => { if (y) change(m, 'member', false); }), '.btn--text') : btn('Pôr de volta', () => change(m, 'member', true), '.btn--text'))))),
+      owner() && invites && invites.length > 0 && h('section', null, h('h2.sub', null, 'Convites abertos'), h('ul.team', null, invites.map((i) => h('li.mem', null, h('div.mem__b', null, h('p.mem__n', null, 'Convite feito ' + ago(i.created_at)), h('p.mem__s', null, 'Vale até ' + new Date(i.expires_at).toLocaleDateString('pt-BR'))), h('div.mem__a', null, btn('Cancelar', () => api.remove('invites', i.id).then(() => { invites = invites.filter((x) => x !== i); draw(true); }, oops), '.btn--text')))))),
+      owner() && h('section.block', null, h('h2.sub', null, 'Cópia de segurança'), h('p.none', null, 'Um arquivo com todos os projetos, tarefas, metas, links, notas, documentos e comentários. As imagens não vão junto. Baixe de vez em quando: o plano grátis do banco não faz cópia sozinho.'), btn('Baixar a cópia', backup, '', 'down'))];
+  }
+  async function backup() {
+    try {
+      const data = { feito_em: new Date().toISOString() }; for (const t of TABLES) data[t] = await api.list(t); data.textos = {};
+      for (const d of data.docs) { const b = await api.docLoad(d.id); data.textos[d.id] = { titulo: d.title, texto: WSDoc.text(b.blocks), blocos: b.blocks }; }
+      const u = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' })), a = h('a', { href: u, download: 'area-de-trabalho-' + today() + '.json' }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000);
+    } catch (e) { toast('Não deu para fazer a cópia. Tente de novo.', null, null, true); }
+  }
+  function trashView() {
+    const KIND = { projects: 'Projeto', goals: 'Meta', tasks: 'Tarefa', refs: 'Referência', docs: 'Documento' }, l = [];
+    Object.keys(KIND).forEach((tb) => S[tb].forEach((r) => { if (r.deleted_at && !(tb !== 'projects' && parentGone(r))) l.push({ tb, r }); })); l.sort((a, b) => a.r.deleted_at < b.r.deleted_at ? 1 : -1);
+    const forever = (x) => ask({ title: 'Apagar de vez?', body: '“' + (x.r.name || x.r.title || KIND[x.tb]) + '”' + (x.tb === 'projects' ? ' e tudo o que é dele' : '') + ' some para sempre. Isto não tem volta.', ok: 'Apagar de vez', bad: true }).then((y) => {
+      if (!y) return; const files = []; S.refs.forEach((r) => { if (r === x.r || (x.tb === 'projects' && r.project_id === x.r.id)) files.push(...[r.path, r.thumb].filter(Boolean)); });
+      return (async () => { for (let i = 0; i < files.length; i += 100) await api.removeFiles(files.slice(i, i + 100)); await api.remove(x.tb, x.r.id); if (x.tb === 'projects') ['goals', 'tasks', 'refs', 'docs'].forEach((t) => S[t].forEach((r, id) => { if (r.project_id === x.r.id) S[t].delete(id); })); S[x.tb].delete(x.r.id); draw(true); })().catch(oops);
+    });
+    return [topBar('Lixeira'), l.length ? h('ul.team', null, l.map((x) => h('li.mem', null, h('div.mem__b', null, h('p.mem__n', null, x.tb === 'refs' ? refName(x.r) : x.r.name || x.r.title || 'Sem título'), h('p.mem__s', null, KIND[x.tb] + (x.r.project_id ? ' de ' + S.projects.get(x.r.project_id).name : '') + ', apagado por ' + who(x.r.updated_by) + ' ' + ago(x.r.deleted_at))),
+      h('div.mem__a', null, (x.tb !== 'projects' || owner()) && btn('Recuperar', () => save(x.tb, x.r.id, { deleted_at: null }), '.btn--text'), owner() && btn('Apagar de vez', () => forever(x), '.btn--text.is-bad'))))) : h('p.none', null, 'Nada na Lixeira. O que o time apaga vem para cá e pode ser recuperado.')];
+  }
+
+  // ---------- O painel de um item (tarefa, meta ou referência) ----------
+  function comments(key, id) {
+    const l = rows('comments', (c) => c[key] === id), k = 'cm-' + id, d = drafts.get(k);
+    const box = h('textarea.input', { 'data-k': k, rows: 2, maxlength: 4000, placeholder: 'Escreva um comentário', 'aria-label': 'Escreva um comentário', value: d ? d.v : '', oninput: () => { if (box.value) drafts.set(k, { v: box.value, send() {} }); else drafts.delete(k); send.disabled = !box.value.trim(); }, onkeydown: (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) post(); } });
+    const post = () => { const v = box.value.trim(); if (!v) return; box.value = ''; drafts.delete(k); add('comments', { [key]: id, body: v }); }, send = btn('Comentar', post, '', null, { disabled: !(d && d.v.trim()) });
+    return h('section.cms', null, h('h3.lab', null, 'Comentários'), h('ul', null, l.map((c) => { const t = h('p.cm__b'); WSDoc.rich(t, c.body); return h('li.cm', null, face(c.created_by), h('div', null, h('p.cm__h', null, h('strong', null, who(c.created_by)), h('time', { datetime: c.created_at }, ago(c.created_at)), (c.created_by === me.user_id || owner()) && mini('Apagar o comentário', 'trash', () => erase('comments', c.id))), t)); })), box, h('div.cms__a', null, send));
+  }
+  function taskPanel(t) {
+    const ck = rows('checks', (c) => c.task_id === t.id), set = (f) => (v) => save('tasks', t.id, { [f]: v });
+    const goals = rows('goals', (g) => g.project_id === t.project_id && (!g.done || g.id === t.goal_id));
+    return [h('div.pan__top', null, tick(t), field('task-title-' + t.id, t.title, set('title'), { label: 'Nome da tarefa', cls: 'pan__t', need: true, area: true, rows: 1 })),
+      h('div.props', null, row('Situação', pick('Situação', t.status, STATUS, set('status'))), row('Com quem', pick('Com quem', t.assignee, people('Ninguém ainda'), (v) => save('tasks', t.id, { assignee: v || null }))), row('Prazo', datePick('Prazo', t.due, set('due'))), row('Área', pick('Área da tarefa', t.area, [['', 'Nenhuma']].concat(AREAS), set('area'))), row('Prioridade', pick('Prioridade', String(t.priority), PRIO.map((x, i) => [String(i), x]), (v) => save('tasks', t.id, { priority: +v }))), row('Meta', pick('Meta', t.goal_id, [['', 'Nenhuma']].concat(goals.map((g) => [g.id, g.title])), (v) => save('tasks', t.id, { goal_id: v || null })))),
+      prose('task-body-' + t.id, t.body, set('body'), { label: 'Descrição', ph: 'O que precisa ser feito? Cole links aqui também.', max: 8000, rows: 5 }),
+      h('section', null, h('h3.lab', null, 'Itens para marcar', ck.length > 0 && h('span.col__n', null, ck.filter((c) => c.done).length + ' de ' + ck.length)),
+        h('ul.cks', null, ck.map((c) => h('li.ck', { class: c.done ? 'is-done' : '' }, h('input.ck__c', { type: 'checkbox', checked: c.done, 'aria-label': c.title, 'data-k': 'ck-' + c.id, onchange: () => save('checks', c.id, { done: !c.done }) }), field('ck-title-' + c.id, c.title, (v) => save('checks', c.id, { title: v }), { label: 'Item', cls: 'ck__t', need: true, max: 300 }), mini('Tirar o item ' + c.title, 'x', () => erase('checks', c.id))))), quick('new-ck-' + t.id, '+ Novo item', (v) => add('checks', { task_id: t.id, title: v, position: nextPos(ck) }))),
+      comments('task_id', t.id), h('p.by', null, 'Criada por ' + who(t.created_by) + ' ' + ago(t.created_at) + (t.done_at ? '. Feita por ' + who(t.done_by) + ' ' + ago(t.done_at) : '') + '.')];
+  }
+  function goalPanel(g) {
+    const n = goalNums(g), set = (f) => (v) => save('goals', g.id, { [f]: v });
+    return [h('div.pan__top', null, h('button.tick', { type: 'button', role: 'checkbox', 'aria-checked': String(g.done), 'aria-label': 'Meta alcançada', 'data-k': 'gp-' + g.id, onclick: () => save('goals', g.id, { done: !g.done }) }, icon('check')), field('goal-title-' + g.id, g.title, set('title'), { label: 'Nome da meta', cls: 'pan__t', need: true, area: true, rows: 1 })),
+      meter(g), h('div.props', null, row('Até quando', datePick('Até quando', g.due, set('due')))), prose('goal-body-' + g.id, g.body, set('body'), { label: 'Descrição', ph: 'Como a gente sabe que chegou lá?', max: 8000 }),
+      h('section', null, h('h3.lab', null, 'Tarefas desta meta', n.ts.length > 0 && h('span.col__n', null, n.d + ' de ' + n.ts.length)), h('ul.tlist', null, n.ts.map((t) => taskRow(t))), quick('new-gt-' + g.id, '+ Nova tarefa para esta meta', (v) => newTask(g.project_id, v, 'todo', { goal_id: g.id })))];
+  }
+  function refPanel(r) {
+    const set = (f) => (v) => save('refs', r.id, { [f]: v }), l = refList(r.project_id), i = l.findIndex((x) => x.id === r.id), step = (n) => l[i + n] && go(href(r.project_id, 'refs', l[i + n].id)), yt = r.kind === 'link' && YT.exec(r.url || '');
+    const addTag = (v) => { const t = v.replace(/^#/, '').slice(0, 24).toLowerCase(); if (t && !r.tags.includes(t) && r.tags.length < 8) save('refs', r.id, { tags: [...r.tags, t] }); };
+    return [h('div.look', null, r.kind === 'image' ? h('div.look__art', null, pic('full' + r.id, r.path, r.title || 'Referência')) : yt ? h('div.look__art', null, out(r.url, h('img', { src: 'https://i.ytimg.com/vi/' + yt[1] + '/hqdefault.jpg', alt: 'Abrir o vídeo no YouTube', referrerpolicy: 'no-referrer' }))) : null,
+      h('div.look__b', null, h('div.look__nav', null, mini('Anterior', 'left', () => step(-1), { disabled: i < 1, 'data-k': 'ref-prev' }), h('span', null, i >= 0 ? (i + 1) + ' de ' + l.length : ''), mini('Próxima', 'right', () => step(1), { disabled: i < 0 || i >= l.length - 1, 'data-k': 'ref-next' })),
+        field('ref-title-' + r.id, r.title, set('title'), { label: 'Nome da referência', ph: r.kind === 'link' ? host(r.url) : 'Dê um nome', cls: 'pan__t', area: true, rows: 1 }), r.kind === 'link' && h('p.look__u', null, out(r.url, icon('link'), r.url)),
+        prose('ref-body-' + r.id, r.body, set('body'), { label: 'Observação', ph: r.kind === 'note' ? 'Escreva a nota.' : 'O que tem de bom nesta referência?', max: 4000 }),
+        h('div.tags', null, r.tags.map((t) => h('span.tag', null, t, h('button', { type: 'button', 'aria-label': 'Tirar a etiqueta ' + t, onclick: () => save('refs', r.id, { tags: r.tags.filter((x) => x !== t) }) }, icon('x')))), r.tags.length < 8 && quick('tag-' + r.id, '+ Etiqueta', addTag, 'input--tag')),
+        comments('ref_id', r.id), h('p.by', null, 'Guardada por ' + who(r.created_by) + ' ' + ago(r.created_at) + '.')))];
+  }
+  const PANELS = { tarefas: ['tasks', taskPanel, 'Tarefa'], metas: ['goals', goalPanel, 'Meta'], refs: ['refs', refPanel, 'Referência'] };
+  function panelView(r) {
+    const p = r.item && PANELS[r.tab], x = p && get(p[0], r.item);
+    if (!p) { if (panel.open) panel.close(); return; }
+    panel.className = 'pan pan--' + r.tab; panel.setAttribute('aria-label', p[2]);
+    swap(panel, [h('div.pan__in', { 'data-scroll': 'pan' + r.item }, h('div.pan__bar', null, mini('Fechar', 'x', closePanel, { 'data-k': 'pan-x' }), h('span.pan__k', null, p[2]), x && mini('Copiar o link', 'link', () => copy(location.href, 'Link copiado. Só abre para quem é do time.')), x && mini('Apagar', 'trash', () => { closePanel(); bin(p[0], x.id); })), x ? p[1](x) : h('p.none', null, 'Isto foi apagado. Dá para recuperar na Lixeira.'))]);
+    if (!panel.open) { panel.showModal(); const f = panel.querySelector('[data-k="pan-x"]'); if (f && !editing) f.focus(); else if (editing) { const e = panel.querySelector('[data-k="' + CSS.escape(editing) + '"]'); if (e) e.focus(); } }
+  }
+  function closePanel() { const r = route(); if (!r.item) return; [...drafts.values()].forEach((d) => d.send()); const b = backTo; backTo = null; const back = document.activeElement; if (back) back.blur(); go(b && !/\/(tarefas|metas|refs)\/./.test(b) ? b : href(r.pid, r.tab)); }
+  panel.addEventListener('cancel', (e) => { e.preventDefault(); closePanel(); });
+  panel.addEventListener('mousedown', (e) => { if (e.target === panel) closePanel(); });
+  panel.addEventListener('keydown', (e) => { if (!/^Arrow(Left|Right)$/.test(e.key) || e.target.closest('input, textarea, select') || route().tab !== 'refs') return; const b = panel.querySelector('[data-k="' + (e.key === 'ArrowLeft' ? 'ref-prev' : 'ref-next') + '"]'); if (b && !b.disabled) b.click(); });
+
+  // ---------- Janelinhas ----------
+  // ask({ title, body, fields, icons, show, ok, bad, drop }): a promessa dos valores (ou null, se a pessoa desistiu)
+  function ask(o) {
+    return new Promise((done) => {
+      let ended = false; const vals = {}, end = (v) => { if (ended) return; ended = true; askBox.close(); askBox.replaceChildren(); done(v); };
+      (o.fields || []).forEach((f) => { vals[f.k] = f.value || ''; }); if (o.icons) vals.icon = o.icon || '';
+      const inputs = (o.fields || []).map((f) => { const i = h('input.input', { type: 'text', maxlength: f.max || 200, placeholder: f.ph, value: vals[f.k], autocomplete: 'off', required: f.need, oninput: () => { vals[f.k] = i.value.trim(); if (yes) yes.disabled = !ready(); } }); return h('label.fld', null, h('span', null, f.label), i); });
+      const ready = () => (o.fields || []).every((f) => !f.need || vals[f.k]);
+      const yes = o.ok && h('button.btn', { class: o.bad ? 'btn--bad' : 'btn--solid', type: 'submit', disabled: !ready() }, o.ok);
+      const icons = o.icons && h('div.icons', { role: 'group', 'aria-label': 'Ícone' }, o.icons.map((x) => { const b = h('button', { type: 'button', 'aria-pressed': String(vals.icon === x), onclick: () => { vals.icon = x; if (!o.ok) { end(vals); return; } icons.querySelectorAll('button').forEach((k) => k.setAttribute('aria-pressed', String(k === b))); } }, x); return b; }));
+      askBox.replaceChildren(h('form.askf', { novalidate: true, onsubmit: (e) => { e.preventDefault(); if (ready()) end(vals); } }, h('h2.askf__t', null, o.title), o.body && h('p.askf__b', null, o.body), inputs, icons, o.show && h('input.input', { type: 'text', readonly: true, value: o.show, 'aria-label': 'Link', onfocus: (e) => e.target.select() }),
+        h('div.askf__a', null, o.drop && btn(o.drop, () => end({ drop: true }), '.btn--text.is-bad'), btn(o.show ? 'Fechar' : 'Cancelar', () => end(null), '.btn--text'), yes)));
+      askBox.oncancel = (e) => { e.preventDefault(); end(null); }; askBox.onmousedown = (e) => { if (e.target === askBox && !o.show) end(null); };
+      askBox.className = 'askb'; askBox.setAttribute('aria-label', o.title); askBox.showModal(); const f = askBox.querySelector('input:not([readonly])') || yes; if (f) f.focus();
+    });
+  }
+  // buscar em tudo (Ctrl+K)
+  function findBox() {
+    if (askBox.open) return; ui.side = false; draw(true); let list = [], on = 0;
+    const norm = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), ul = h('ul.found', { id: 'found', role: 'listbox', 'aria-label': 'Resultados' });
+    const all = []; rows('projects').forEach((p) => { all.push([p.name, 'Projeto', p.icon, href(p.id, 'geral')]); });
+    [['tasks', 'Tarefa', 'tarefas'], ['goals', 'Meta', 'metas'], ['docs', 'Documento', 'docs'], ['refs', 'Referência', 'refs']].forEach(([tb, k, tab]) => rows(tb, (r) => !parentGone(r)).forEach((r) => { const p = S.projects.get(r.project_id); all.push([tb === 'refs' ? refName(r) : r.title || 'Sem título', k + ' de ' + p.name, tb === 'docs' ? r.icon : p.icon, href(p.id, tab, r.id), r.body || '', (r.tags || []).join(' ')]); }));
+    const show = () => {
+      const q = norm(input.value.trim()); list = (q ? all.filter((x) => norm(x[0] + ' ' + (x[4] || '') + ' ' + (x[5] || '')).includes(q)).sort((a, b) => norm(b[0]).startsWith(q) - norm(a[0]).startsWith(q)) : all.filter((x) => x[1] === 'Projeto')).slice(0, 12); on = 0;
+      ul.replaceChildren(...list.map((x, i) => h('li', { role: 'option', id: 'f' + i, 'aria-selected': String(!i), onclick: () => open(i) }, h('span', { 'aria-hidden': 'true' }, x[2]), h('span.found__t', null, x[0]), h('span.found__k', null, x[1]))), ...(q && !list.length ? [h('li.none', null, 'Nada com esse nome.')] : [])); input.setAttribute('aria-activedescendant', list.length ? 'f0' : '');
+    };
+    const light = (n) => { if (!list.length) return; on = (n + list.length) % list.length; [...ul.children].forEach((e, i) => e.setAttribute('aria-selected', String(i === on))); ul.children[on].scrollIntoView({ block: 'nearest' }); input.setAttribute('aria-activedescendant', 'f' + on); };
+    const open = (i) => { askBox.close(); if (list[i]) go(list[i][3]); };
+    const input = h('input.input.input--big', { type: 'text', placeholder: 'Buscar tarefas, metas, documentos e referências', 'aria-label': 'Buscar', role: 'combobox', 'aria-expanded': 'true', 'aria-controls': 'found', autocomplete: 'off', oninput: show, onkeydown: (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); light(on + 1); } else if (e.key === 'ArrowUp') { e.preventDefault(); light(on - 1); } else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); open(on); } } });
+    askBox.oncancel = null; askBox.onmousedown = (e) => { if (e.target === askBox) askBox.close(); }; askBox.className = 'askb askb--find'; askBox.setAttribute('aria-label', 'Buscar'); askBox.replaceChildren(input, ul); show(); askBox.showModal(); input.focus();
+  }
+  document.addEventListener('keydown', (e) => { if (me && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); findBox(); } if (e.key === 'Escape' && ui.side) { ui.side = false; draw(true); } });
+
+  // ---------- Entrar ----------
+  function screen(title, text, ...kids) { app.replaceChildren(h('main.gate', { id: 'main' }, h('a.gate__home', { href: '/' }, 'Henrique Rocha'), h('h1.gate__t', null, title), text && h('p.gate__s', null, text), kids)); }
+  const CODE = 'hr-workspace-convite', GO = 'hr-workspace-ir';
+  const mem = { get(k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }, set(k, v) { try { if (v) sessionStorage.setItem(k, v); else sessionStorage.removeItem(k); } catch (e) {} } };
+  function trouble(err) { if (window.console) console.warn(err); screen('Não consegui abrir', /fetch|network|load failed/i.test(String(err && err.message)) ? 'Confira a sua internet. Se ela estiver boa, o banco pode estar pausado: o dono religa no Supabase.' : 'Algo deu errado do outro lado. Tente de novo em um minuto.', btn('Tentar de novo', () => location.reload(), '.btn--solid')); }
+  function gateLogin(why) {
+    screen('Área de trabalho', mem.get(CODE) ? 'Você foi convidado para o time. Entre com o seu Discord para continuar.' : 'Só para o time. Entre com o mesmo Discord que você usou no convite.', btn('Entrar com o Discord', (e) => { e.currentTarget.disabled = true; api.signIn().catch(trouble); }, '.btn--solid'), why && h('p.gate__bad', { role: 'alert' }, why));
+  }
+  function gateCode(bad) {
+    const i = h('input.input', { type: 'text', placeholder: 'XXXX-XXXX-XXXX-XXXX', 'aria-label': 'Código do convite', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', maxlength: 30 });
+    screen('Falta o convite', 'Você entrou com o Discord, mas ainda não faz parte do time. Cole aqui o código que o dono mandou (ou abra o link do convite).', h('form.gate__f', { onsubmit: (e) => { e.preventDefault(); if (i.value.trim()) tryCode(i.value); } }, i, h('button.btn.btn--solid', { type: 'submit' }, 'Entrar no time')), h('p.gate__bad', { role: 'alert' }, bad || ''), btn('Entrar com outro Discord', () => api.signOut().then(() => location.reload()), '.btn--text')); i.focus();
+  }
+  function tryCode(c) { return api.useInvite(c).then((ok) => { mem.set(CODE, ''); return ok ? begin() : gateCode('Esse código não vale: pode já ter sido usado, ter vencido (7 dias) ou estar incompleto. Peça outro ao dono.'); }).catch(trouble); }
+  async function begin() {
+    const m = await api.enter(); if (!m) { const c = mem.get(CODE); return c ? tryCode(c) : gateCode(); }
+    me = m; mem.set(CODE, ''); const to = mem.get(GO); mem.set(GO, ''); if (to && /^#\/[\w/-]*$/.test(to) && location.hash.length < 3) history.replaceState(null, '', to);
+    // a cada vez que as mudanças ao vivo começam a chegar (ao abrir e depois de uma queda), confere tudo de novo: o que mudou
+    // no intervalo não chega sozinho
+    api.live((tb, ev, r) => { if (ev === 'del') del(tb, keyOf(tb, r)); else put(tb, r); }, (up) => { online = up; draw(); if (up && !api.demo) loadAll().catch(() => {}); });
+    await loadAll(); if (api.demo) document.body.classList.add('is-demo'); draw(true);
+  }
+  // Quem foi tirado do time perde o acesso no banco na hora; a página percebe quando a pessoa volta para a aba. E o que mudou
+  // enquanto o computador dormia chega de novo.
+  let seen = Date.now();
+  document.addEventListener('visibilitychange', () => {
+    if (!me) return; if (document.hidden) { flushAll(); seen = Date.now(); return; }
+    if (Date.now() - seen > 60000) api.enter().then((m) => { if (!m) location.reload(); else return loadAll(); }).catch(() => {});
+  });
+  window.addEventListener('pagehide', () => { if (me) flushAll(); });
+  window.addEventListener('beforeunload', (e) => { if (!me || api.demo) return; const open = [...drafts.keys()].some((k) => !/^(new-|cm-|tag-)/.test(k)); if (open || inflight || uploads.length || (docView && docView.dirty())) { flushAll(); e.preventDefault(); e.returnValue = ''; } });
+
+  function start() {
+    const inv = /^#convite=([\w-]{8,30})$/.exec(location.hash), q = new URLSearchParams(location.search), cfg = window.WS_CONFIG || {};
+    if (inv) { mem.set(CODE, inv[1]); history.replaceState(null, '', location.pathname + location.search); }
+    const demo = () => { api = window.WSDemo(); begin().catch(trouble); };
+    if (q.has('demo')) { demo(); return; }
+    if (!cfg.url || !cfg.key) { screen('Área de trabalho', 'O lugar do time para organizar os jogos: tarefas, metas, referências e documentos. Ainda não está ligada; por enquanto, dá para mexer numa demonstração, em que nada fica salvo.', btn('Abrir a demonstração', demo, '.btn--solid')); return; }
+    const refused = q.get('error_description') || q.get('error');
+    api = window.WSApi(cfg); api.onSignOut(() => { if (me) location.reload(); });
+    api.session().then((u) => { if (refused) history.replaceState(null, '', location.pathname); if (u) return begin(); if (/^#\/./.test(location.hash)) mem.set(GO, location.hash); gateLogin(refused && (/access_denied/.test(q.get('error')) ? 'Você cancelou a entrada no Discord.' : 'O Discord não deixou entrar. Tente de novo; o seu Discord precisa ter um e-mail confirmado.')); }).catch(trouble);
+  }
+  start();
+})();

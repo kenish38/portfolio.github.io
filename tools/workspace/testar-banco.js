@@ -25,7 +25,8 @@ async function person(name) {
   if (!s.d.access_token) throw new Error('não consegui criar ' + name + ': ' + JSON.stringify(made).slice(0, 200));
   return { id: s.d.user.id, t: s.d.access_token };
 }
-const TABLES = ['members', 'invites', 'projects', 'goals', 'tasks', 'checks', 'refs', 'docs', 'doc_bodies', 'comments'];
+const TABLES = ['members', 'invites', 'areas', 'projects', 'goals', 'tasks', 'checks', 'refs', 'docs', 'doc_bodies', 'comments', 'news', 'meetings', 'votes'];
+const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 const denied = (r) => r.s === 401 || r.s === 403;
 const PNG = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='), (c) => c.charCodeAt(0));
 
@@ -56,8 +57,9 @@ const PNG = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAA
   const doc = (await rest(ana.t, 'POST', 'docs', { project_id: proj.id, title: 'GDD' })).d[0];
   const comment = (await rest(ana.t, 'POST', 'comments', { task_id: task.id, body: 'Oi' })).d[0];
   ok(goal && task && check && doc && comment, 'um membro cria tudo');
-  const done = (await rest(beto.t, 'PATCH', 'tasks?id=eq.' + task.id, { status: 'done', done_by: ana.id })).d[0];
+  const done = (await rest(beto.t, 'PATCH', 'tasks?id=eq.' + task.id, { status: 'done' })).d[0];
   ok(done?.done_by === beto.id && done.done_at && done.created_by === ana.id, 'marcar como feita grava quem marcou', done);
+  for (const f of [{ done_by: ana.id }, { answer: 'yes' }, { accepted_by: ana.id }, { due_base: day(1) }, { created_by: beto.id }, { ask_note: 'x' }]) ok(denied(await rest(beto.t, 'PATCH', 'tasks?id=eq.' + task.id, f)), 'a página não escreve ' + Object.keys(f)[0] + ' direto numa tarefa');
   ok((await rest(ana.t, 'POST', 'refs', { project_id: proj.id, kind: 'link', url: 'javascript:alert(1)' })).s === 400, 'um link que não é http(s) não entra');
   ok((await rest(ana.t, 'POST', 'refs', { project_id: proj.id, kind: 'image', path: '../fora.webp' })).s === 400, 'um caminho de imagem fora do lugar não entra');
 
@@ -75,6 +77,48 @@ const PNG = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAA
   ok(s2.ok === false && s2.version === 1 && s2.blocks[0].x === 'um', 'uma versão velha não apaga a nova, e recebe a de agora', s2);
   ok(denied(await rest(ana.t, 'PATCH', 'doc_bodies?doc_id=eq.' + doc.id, { blocks: [] })), 'o texto de um documento só muda por save_doc');
 
+  // funções e perfil
+  const builder = (await rest(ana.t, 'POST', 'areas', { name: 'Builder', color: '#aaa321' })).d[0], script = (await rest(beto.t, 'POST', 'areas', { name: 'Scripter', color: '#b1e203' })).d[0];
+  ok(builder && script, 'qualquer um do time cria uma função com cor');
+  ok((await rest(beto.t, 'POST', 'areas', { name: 'builder', color: '#ffffff' })).s === 409 && (await rest(beto.t, 'POST', 'areas', { name: 'X', color: 'red;}' })).s === 400, 'função repetida ou cor torta não entra');
+  const prof = (await rpc(ana.t, 'save_profile', { p_name: '  Ana   Builder ', p_areas: [builder.id, builder.id] })).d; await rpc(beto.t, 'save_profile', { p_name: 'Beto', p_areas: [script.id] });
+  ok(prof.name === 'Ana Builder' && prof.areas.length === 1 && prof.profile === true, 'cada um faz o seu perfil', prof);
+  ok(denied(await rpc(beto.t, 'save_profile', { p_name: 'Trocado', p_areas: [], p_user: ana.id })) && (await rpc(owner.t, 'save_profile', { p_name: 'Ana Builder', p_areas: [builder.id], p_user: ana.id })).s === 200, 'ninguém muda o perfil do outro, só o dono');
+  ok((await rpc(ana.t, 'save_profile', { p_name: ' ', p_areas: [] })).s === 400 && (await rpc(ana.t, 'save_profile', { p_name: 'A', p_areas: [task.id] })).s === 400, 'perfil sem nome ou com função que não existe não entra');
+  await rest(beto.t, 'PATCH', 'areas?id=eq.' + script.id, { color: '#48c0ff' }); await rest(beto.t, 'PATCH', 'areas?id=eq.' + builder.id, { color: '#000000' });
+  const cols = (await rest(owner.t, 'GET', 'areas?select=name,color')).d; ok(cols.find((a) => a.name === 'Scripter').color === '#48c0ff' && cols.find((a) => a.name === 'Builder').color === '#aaa321', 'a cor de uma função só muda por quem é dela (ou o dono)', cols);
+
+  // aceitar, pedir alteração e estender o prazo
+  const give = async (who, o) => (await rest(who.t, 'POST', 'tasks', { project_id: proj.id, title: 'T', ...o })), ans = (who, id, a, note, due) => rpc(who.t, 'answer_task', { p_task: id, p_answer: a, p_note: note || '', p_due: due || null });
+  const a1 = (await give(beto, { area_id: builder.id, due: day(5) })).d[0];
+  ok(a1.answer === 'wait' && !a1.assignee, 'qualquer um manda uma tarefa para uma função, e ela espera o aceite');
+  ok((await ans(beto, a1.id, 'accept')).s === 400 && (await ans(owner, a1.id, 'accept')).s === 400 && (await ans(beto, a1.id, 'change', 'x')).s === 400, 'quem não é da função não aceita nem pede alteração, nem o dono');
+  ok((await rest(beto.t, 'PATCH', 'tasks?id=eq.' + a1.id, { status: 'doing' })).s === 400, 'nem começa a tarefa antes do aceite');
+  ok((await ans(ana, a1.id, 'change')).s === 400, 'pedir alteração exige o motivo ou um prazo');
+  const c1 = (await ans(ana, a1.id, 'change', 'Falta a referência do templo', day(8))).d; ok(c1.answer === 'change' && c1.ask_by === ana.id && c1.ask_due === day(8) && c1.due === day(5), 'quem é da função pede alteração, com descrição e prazo novo', c1);
+  ok((await ans(ana, a1.id, 'agree')).s === 400, 'quem pediu não aprova o próprio pedido');
+  const g1 = (await ans(beto, a1.id, 'agree')).d; ok(g1.answer === 'yes' && g1.assignee === ana.id && g1.due === day(8) && !g1.due_base, 'quem criou aceita o prazo pedido, e a tarefa já fica com quem pediu', g1);
+  ok((await ans(beto, a1.id, 'extend', '', day(9))).s === 200, 'quem criou também pode aumentar'); const e1 = (await ans(ana, a1.id, 'extend', 'Prova na escola', day(10))).d; ok(e1.due === day(10) && e1.due_base === day(8), 'aumentar o prazo guarda o combinado, mesmo aumentando duas vezes', e1);
+  ok((await ans(ana, a1.id, 'extend', '', day(9))).s === 400, 'o prazo novo tem de ser depois do atual');
+  const hist = (await rest(owner.t, 'GET', 'comments?task_id=eq.' + a1.id + '&order=created_at')).d; ok(hist.map((h) => h.kind).join() === 'change,agree,extend,extend' && hist[3].body === 'Prova na escola' && hist[3].data.from === day(9), 'tudo fica no histórico da tarefa', hist.map((h) => h.kind));
+  const a2 = (await give(beto, { area_id: builder.id, due: day(3) })).d[0], st = (await rest(ana.t, 'PATCH', 'tasks?id=eq.' + a2.id, { status: 'doing' })).d[0]; ok(st.answer === 'yes' && st.assignee === ana.id, 'começar a fazer é aceitar', st);
+  const mv = (await rest(ana.t, 'PATCH', 'tasks?id=eq.' + a2.id, { due: day(5) })).d[0]; ok(mv.due_base === day(3), 'empurrar o prazo direto também marca como estendido', mv); ok((await rest(ana.t, 'PATCH', 'tasks?id=eq.' + a2.id, { due: day(3) })).d[0].due_base === null, 'voltar ao combinado tira a marca');
+  ok((await give(beto, { area_id: builder.id, assignee: beto.id })).s === 400, 'não dá para dar a tarefa a quem não é da função'); const a3 = (await give(beto, { assignee: beto.id, status: 'doing' })).d[0]; ok(a3.answer === 'yes' && a3.status === 'doing', 'quem pega para si já aceitou');
+  const a4 = (await rest(ana.t, 'PATCH', 'tasks?id=eq.' + a3.id, { assignee: ana.id })).d[0]; ok(a4.answer === 'yes' && a4.assignee === ana.id, 'pegar a tarefa de outro para si'); const a5 = (await rest(beto.t, 'PATCH', 'tasks?id=eq.' + a3.id, { area_id: script.id })).d[0]; ok(a5.assignee === null && a5.answer === 'wait' && a5.status === 'todo', 'mudar a função tira quem não é dela e pede o aceite de novo', a5);
+  const race2 = await Promise.all([1, 2, 3].map(() => ans(beto, a5.id, 'accept'))); ok(race2.every((r) => r.d.assignee === beto.id) && (await rest(beto.t, 'GET', 'comments?kind=eq.accept&task_id=eq.' + a5.id)).d.length === 1, 'aceitar três vezes ao mesmo tempo conta uma');
+  const dn = (await rest(owner.t, 'PATCH', 'tasks?id=eq.' + (await give(beto, { area_id: builder.id })).d[0].id, { status: 'done' })).d[0]; ok(dn.status === 'done', 'o dono fecha qualquer tarefa');
+
+  // andamento, atualizações e reuniões
+  const pic = [{ path: proj.id + '/p-1.webp', thumb: proj.id + '/p-1-p.webp', w: 10, h: 10 }], pr = await rest(ana.t, 'POST', 'comments', { task_id: a1.id, kind: 'progress', images: pic }); ok(pr.d[0]?.images.length === 1, 'o andamento vai com imagens, mesmo sem texto', pr);
+  ok((await rest(ana.t, 'POST', 'comments', { task_id: a1.id, kind: 'accept', body: 'x' })).s === 403 && denied(await rest(ana.t, 'PATCH', 'comments?id=eq.' + pr.d[0].id, { kind: 'accept' })) && denied(await rest(ana.t, 'POST', 'comments', { task_id: a1.id, body: 'x', data: { a: 1 } })), 'ninguém inventa um aceite no histórico');
+  ok((await rest(ana.t, 'POST', 'comments', { task_id: a1.id, kind: 'progress', images: [{ path: 'https://x.y/z.png', thumb: 'a' }] })).s === 400 && (await rest(ana.t, 'POST', 'comments', { task_id: a1.id, images: [null] })).s === 400 && (await rest(ana.t, 'POST', 'comments', { task_id: a1.id })).s === 400, 'imagem de fora, vazia ou mensagem sem nada não entra');
+  const sys = (await rest(ana.t, 'GET', 'comments?kind=eq.extend&task_id=eq.' + a1.id)).d.find((c) => c.created_by === ana.id); ok(!(await rest(ana.t, 'DELETE', 'comments?id=eq.' + sys.id)).d.length, 'ninguém apaga do histórico que estendeu o prazo');
+  ok(denied(await rest(ana.t, 'POST', 'news', { project_id: proj.id, title: 'x' })), 'só o dono publica atualização'); const nw = (await rest(owner.t, 'POST', 'news', { project_id: proj.id, title: 'v0.2', body: '- Ilha nova', images: pic })).d[0]; ok(nw && (await rest(ana.t, 'GET', 'news?id=eq.' + nw.id)).d.length === 1 && !(await rest(ana.t, 'PATCH', 'news?id=eq.' + nw.id, { title: 'mudei' })).d.length, 'e o time lê, sem mudar');
+  const slots = [{ id: 'a', at: '2027-01-10T22:00:00Z' }, { id: 'b', at: '2027-01-11T22:00:00.000Z' }], meet = (await rest(ana.t, 'POST', 'meetings', { title: 'Semanal', slots })).d[0]; ok(meet, 'qualquer um propõe uma reunião');
+  const vt = (await rest(beto.t, 'POST', 'votes', { meeting_id: meet.id, yes: ['a'], nope: ['b'], created_by: ana.id })).d[0]; ok(vt.created_by === beto.id, 'o voto é sempre de quem está na sessão', vt); ok((await rest(beto.t, 'POST', 'votes', { meeting_id: meet.id, yes: ['b'] })).s === 409, 'um voto por pessoa'); ok(!(await rest(ana.t, 'PATCH', 'votes?id=eq.' + vt.id, { yes: [] })).d.length, 'ninguém muda o voto do outro');
+  ok(!(await rest(beto.t, 'PATCH', 'meetings?id=eq.' + meet.id, { chosen: 'a' })).d.length && (await rest(ana.t, 'PATCH', 'meetings?id=eq.' + meet.id, { chosen: 'z' })).s === 400 && (await rest(ana.t, 'PATCH', 'meetings?id=eq.' + meet.id, { chosen: 'a' })).d[0].chosen === 'a', 'só quem marcou (ou o dono) fecha o horário, e só um dos propostos');
+  ok((await rest(ana.t, 'POST', 'meetings', { title: 'x', slots: [] })).s === 400 && (await rest(ana.t, 'POST', 'meetings', { title: 'x', slots: [{ id: 'a', at: 'amanhã' }] })).s === 400, 'reunião sem horário, ou com horário torto, não entra');
+
   // imagens
   const file = proj.id + '/abc-1.png', up = (t, f, type) => call(t, 'POST', '/storage/v1/object/refs/' + f, PNG, { 'Content-Type': type || 'image/png' });
   ok((await up(ana.t, file)).s === 200, 'um membro manda imagem');
@@ -86,6 +130,7 @@ const PNG = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAA
   ok((await sign(beto.t)).d.signedURL, 'o time abre a imagem');
   ok(!(await sign(stranger.t)).d.signedURL && !(await sign(null)).d.signedURL, 'os outros não abrem a imagem');
   ok((await fetch(URL_ + '/storage/v1/object/public/refs/' + file)).status >= 400, 'a imagem não tem endereço público');
+  const mineF = proj.id + '/p-9.png'; await up(ana.t, mineF); const rm = (t, f) => call(t, 'DELETE', '/storage/v1/object/refs/' + f); ok((await rm(beto.t, mineF)).s >= 400 && (await rm(ana.t, file)).s >= 400 && (await rm(ana.t, mineF)).s === 200, 'quem mandou uma imagem de andamento apaga a sua, e só ela');
   const list = await call(stranger.t, 'POST', '/storage/v1/object/list/refs', { prefix: proj.id });
   ok(!Array.isArray(list.d) || !list.d.length, 'os outros não listam as imagens', list.d);
 
@@ -94,16 +139,16 @@ const PNG = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAA
     for (const tb of TABLES) {
       const r = await rest(t, 'GET', tb + (tb === 'invites' ? '?select=id' : '?select=*'));
       ok(denied(r) || (Array.isArray(r.d) && !r.d.length), who + ': não lê ' + tb, r);
-      const add = { members: { user_id: stranger.id, role: 'owner' }, invites: { code_hash: 'x', role: 'owner' }, projects: { name: 'x' }, checks: { task_id: task.id, title: 'x' }, doc_bodies: { doc_id: doc.id }, comments: { task_id: task.id, body: 'x' }, refs: { project_id: proj.id, kind: 'note' } }[tb] || { project_id: proj.id, title: 'x' };
+      const add = { areas: { name: 'x', color: '#ffffff' }, meetings: { title: 'x', slots: [{ id: 'a', at: '2027-01-01T10:00:00Z' }] }, votes: { meeting_id: meet.id }, comments: { task_id: task.id, body: 'x' }, members: { user_id: stranger.id, role: 'owner' }, invites: { code_hash: 'x', role: 'owner' }, projects: { name: 'x' }, checks: { task_id: task.id, title: 'x' }, doc_bodies: { doc_id: doc.id }, refs: { project_id: proj.id, kind: 'note' } }[tb] || { project_id: proj.id, title: 'x' };
       ok(denied(await rest(t, 'POST', tb, add)), who + ': não grava em ' + tb);
       const key = { members: 'user_id', doc_bodies: 'doc_id' }[tb] || 'id';
       for (const m of ['PATCH', 'DELETE']) { const e = await rest(t, m, tb + '?' + key + '=not.is.null&select=' + key, m === 'PATCH' ? { [key]: stranger.id } : undefined); ok(denied(e) || (Array.isArray(e.d) && !e.d.length), who + ': ' + m + ' em ' + tb + ' não pega nada', e); }
     }
-    for (const [f, b] of [['create_invite', {}], ['set_member', { p_user: stranger.id, p_role: 'owner', p_active: true }], ['save_doc', { p_doc: doc.id, p_base: 1, p_blocks: [] }]]) ok(denied(await rpc(t, f, b)), who + ': não chama ' + f);
+    for (const [f, b] of [['create_invite', {}], ['set_member', { p_user: stranger.id, p_role: 'owner', p_active: true }], ['save_doc', { p_doc: doc.id, p_base: 1, p_blocks: [] }], ['save_profile', { p_name: 'x', p_areas: [] }], ['answer_task', { p_task: task.id, p_answer: 'accept' }]]) ok(denied(await rpc(t, f, b)), who + ': não chama ' + f);
   }
   ok(denied(await rpc(null, 'enter')) && denied(await rpc(null, 'use_invite', { p_code: 'x' })), 'sem entrar: nem enter, nem use_invite');
   ok((await rpc(null, 'ping')).d === 1, 'o sinal de vida responde sem entrar, e só diz 1');
-  for (const f of ['new_code', 'first_code', 'is_member', 'discord_name']) ok((await rpc(owner.t, f)).s === 404, 'a função interna ' + f + ' não aparece na API');
+  for (const f of ['new_code', 'first_code', 'is_member', 'discord_name', 'has_area', 'good_images']) ok((await rpc(owner.t, f)).s === 404, 'a função interna ' + f + ' não aparece na API');
 
   // um membro não vira dono, nem faz o que é só do dono
   ok(denied(await rest(ana.t, 'PATCH', 'members?user_id=eq.' + ana.id, { role: 'owner' })), 'um membro não muda o próprio papel');

@@ -4,6 +4,7 @@
 //   WSDoc.equal(a, b)                  a mesma lista de blocos?
 //   WSDoc.parse(texto)                 texto colado (Markdown simples) em blocos;   WSDoc.text(blocos)   o contrário
 //   WSDoc.rich(el, texto)              escreve o texto com **negrito**, *itálico*, `código` e links, sem usar HTML
+//   WSDoc.view(texto)                  o texto pronto para ler, com títulos e listas
 //   WSDoc.editor(opções)               o editor: { el, load(blocos), blocks(), remote(blocos juntados), focus() }
 (function () {
   'use strict';
@@ -92,6 +93,17 @@
     }
     if (last < s.length) add(el, s.slice(last), last);
     return marked;
+  }
+
+  // um texto com marcas simples (títulos, listas), só para ler
+  function view(s) {
+    const box = document.createElement('div'); box.className = 'rd'; let list = null;
+    parse(s).forEach((b) => {
+      const kind = b.t === 'ol' ? 'ol' : LIST[b.t] ? 'ul' : '';
+      if (kind) { if (!list || list.localName !== kind) { list = document.createElement(kind); box.appendChild(list); } } else list = null;
+      const e = document.createElement(b.t === 'hr' ? 'hr' : kind ? 'li' : /^h/.test(b.t) ? 'h3' : b.t === 'quote' ? 'blockquote' : 'p'); if (b.t !== 'hr') rich(e, b.x); (list || box).appendChild(e);
+    });
+    return box;
   }
 
   // ---------- O editor ----------
@@ -297,5 +309,5 @@
       focus() { if (list.length) put(list[0].id, 0); }, close: closeMenu
     };
   }
-  window.WSDoc = { merge, equal, parse, text, rich, editor };
+  window.WSDoc = { merge, equal, parse, text, rich, view, editor };
 })();

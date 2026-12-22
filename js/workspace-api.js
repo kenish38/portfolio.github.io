@@ -57,6 +57,8 @@ window.WSApi = function (cfg) {
     async useInvite(code) { return done(await sb.rpc('use_invite', { p_code: code })); },
     async createInvite() { return done(await sb.rpc('create_invite')); },
     async setMember(user, role, active) { done(await sb.rpc('set_member', { p_user: user, p_role: role, p_active: active })); },
+    async saveProfile(name, areas, user) { return done(await sb.rpc('save_profile', { p_name: name, p_areas: areas, p_user: user })); },
+    async answer(task, what, note, due) { return done(await sb.rpc('answer_task', { p_task: task, p_answer: what, p_note: note, p_due: due })); },
     list,
     async invites() { return done(await sb.from('invites').select('id, role, created_at, expires_at, used_by, used_at').is('used_at', null).gt('expires_at', new Date().toISOString()).order('created_at')); },
     async insert(table, row) { return done(await sb.from(table).insert(row).select().single()); },

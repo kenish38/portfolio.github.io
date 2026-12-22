@@ -116,11 +116,12 @@
   }
   function del(tb, id) { touch(tb, id); if (S[tb] && S[tb].delete(id)) draw(); }
   function save(tb, id, patch) {
-    const cur = S[tb].get(id), k = tb + id; if (!cur) return Promise.resolve(false);
+    const cur = S[tb].get(id), k = tb + id; if (!cur) return Promise.resolve(null);      // já não existe: nada a gravar, nem a guardar
     if (Object.keys(patch).every((f) => JSON.stringify(cur[f]) === JSON.stringify(patch[f]))) return Promise.resolve(true);
     if (!sure.has(k)) sure.set(k, cur); S[tb].set(id, { ...cur, ...patch }); waiting.set(k, [...(waiting.get(k) || []), patch]); draw(true);
     const settle = () => { const w = (waiting.get(k) || []).filter((p) => p !== patch), base = sure.get(k); if (w.length) waiting.set(k, w); else { waiting.delete(k); sure.delete(k); } return base; };
-    return run(k, () => api.update(tb, id, patch)).then((r) => { settle(); put(tb, r, true); return true; }, (err) => {
+    return run(k, () => api.update(tb, id, patch))
+      .then((r) => { const base = settle(); if (S[tb].has(id)) S[tb].set(id, overlay(k, base)); put(tb, r, true); draw(true); return true; }, (err) => {      // o que outra pessoa gravou no meio vale
       const base = settle(); if (S[tb].has(id)) S[tb].set(id, overlay(k, base)); draw(true); oops(err); return false;
     });
   }
@@ -175,17 +176,20 @@
 
   // ---------- Campos ----------
   // Um texto que se grava sozinho: um pouco depois de parar de digitar e ao sair do campo.
-  const drafts = new Map();
+  const drafts = new Map(), turn = new Map();       // turn: a vez de cada gravação de um campo; só a última que falhar devolve o texto
   function field(k, value, commit, o) {
     const d = drafts.get(k);
     const e = h(o.area ? 'textarea' : 'input', { class: o.cls, 'data-k': k, maxlength: o.max || 200, placeholder: o.ph, 'aria-label': o.label, value: d ? d.v : value || '', rows: o.area ? o.rows || 3 : null, type: o.area ? null : 'text', autocomplete: 'off' });
     const one = !o.area || o.rows === 1;          // uma linha só (um título que quebra na tela também é): Enter confirma
     const send = () => {
-      const x = drafts.get(k); if (!x) return; clearTimeout(x.t); drafts.delete(k); const v = one ? x.v.replace(/\s+/g, ' ').trim() : x.v.trim(); if (o.need && !v) return;
+      const x = drafts.get(k); if (!x) return; clearTimeout(x.t); drafts.delete(k); const n = (turn.get(k) || 0) + 1, v = one ? x.v.replace(/\s+/g, ' ').trim() : x.v.trim(); if (o.need && !v) return;
       // não gravou: o texto volta para o campo, e vai de novo quando a pessoa sair dele ou a ligação voltar
-      Promise.resolve(commit(v)).then((ok) => { if (ok === false && !drafts.has(k)) { drafts.set(k, { v: x.v, send }); draw(true); } });
+      turn.set(k, n); Promise.resolve(commit(v)).then((ok) => { if (ok === false && !drafts.has(k) && turn.get(k) === n) { drafts.set(k, { v: x.v, send }); draw(true); } });
     };
-    e.addEventListener('input', () => { const x = drafts.get(k) || {}; clearTimeout(x.t); x.v = e.value; x.send = send; x.t = setTimeout(send, 900); drafts.set(k, x); });
+    e.addEventListener('input', () => {
+      const x = drafts.get(k) || {}; clearTimeout(x.t); x.v = e.value; x.send = send; drafts.set(k, x);
+      x.t = setTimeout(() => { if (!o.need || e.value.trim()) send(); }, 900);        // um nome apagado para escrever outro espera
+    });
     e.addEventListener('blur', () => { if (swapping) return; const had = drafts.has(k); send(); if (o.blur) o.blur(); else if (had || late || (o.need && !e.value.trim())) draw(true); });
     if (one) e.addEventListener('keydown', (ev) => { if (ev.key !== 'Enter' || ev.isComposing) return; ev.preventDefault(); if (o.next) { send(); o.next(); } else if (matchMedia('(hover: none)').matches) e.blur(); else send(); });      // no celular, fecha o teclado
     return e;
@@ -194,13 +198,17 @@
   // um texto longo: lido com links e negrito, e um clique abre para escrever
   function prose(k, value, commit, o) {
     if (editing === k || drafts.has(k)) return field(k, value, commit, { ...o, area: true, cls: 'input input--prose', blur: () => { editing = ''; draw(true); } });
-    const e = h('div.prose', { role: 'button', tabindex: 0, 'aria-label': o.label + ': editar', class: value ? '' : 'is-empty' }); if (value) WSDoc.rich(e, value); else e.textContent = o.ph;
+    const e = h('div.prose', { role: 'button', tabindex: 0, 'data-k': k, 'aria-label': o.label + ': editar', class: value ? '' : 'is-empty' }); if (value) WSDoc.rich(e, value); else e.textContent = o.ph;
     const open = (ev) => { if (ev.target.closest('a') || String(getSelection())) return; editing = k; now(); const t = byK(k); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } };
     e.addEventListener('click', open); e.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target === e) { ev.preventDefault(); open(ev); } });
     return e;
   }
   // não gravou: o que a pessoa escreveu volta para a caixa, antes do que ela já tenha escrito depois
-  function back(k, v, sep) { const d = drafts.get(k); drafts.set(k, { v: d && d.v ? v + sep + d.v : v, send() {} }); draw(true); }
+  function back(k, v, sep) {
+    const d = drafts.get(k), x = d && d.v ? (d.back ? d.v + sep + v : v + sep + d.v) : v, e = byK(k); drafts.set(k, { v: x, back: true, send() {} });
+    // já no campo, sem esperar a tela: a próxima letra digitada gravaria o texto velho por cima
+    if (e) { const end = e.value.length - e.selectionEnd; e.value = x; e.setSelectionRange(x.length - end, x.length - end); } draw(true);
+  }
   // criar várias coisas seguidas: Enter cria e o campo continua pronto para a próxima
   function quick(k, ph, make, cls) {
     const d = drafts.get(k), e = h('input.input.input--quick', { class: cls, 'data-k': k, type: 'text', placeholder: ph, 'aria-label': ph, maxlength: 200, autocomplete: 'off', enterkeyhint: 'done', value: d ? d.v : '' });
@@ -221,9 +229,9 @@
   function datePick(label, value, commit) {
     const k = 'date-' + label, e = h('input.input', { type: 'date', 'aria-label': label, 'data-k': k, value: value || '', min: '2020-01-01', max: '2099-12-31' });
     const whole = () => !e.validity.badInput && (!e.value || (e.value >= '2020' && e.value < '2100')), hold = () => { e.dataset.busy = '1'; };
-    const send = () => { const d = drafts.get(k); if (d) clearTimeout(d.t); drafts.delete(k); delete e.dataset.busy; if (d && whole()) commit(e.value || null); if (late) draw(true); };
+    const send = (typing) => { const d = drafts.get(k); if (d) clearTimeout(d.t); drafts.delete(k); if (typing !== true) delete e.dataset.busy; if (d && whole()) commit(e.value || null); if (late) draw(true); };
     e.addEventListener('pointerdown', hold); e.addEventListener('keydown', (ev) => { hold(); if (ev.key === 'Enter') { ev.preventDefault(); send(); } });
-    e.addEventListener('input', () => { hold(); const d = drafts.get(k); if (d) clearTimeout(d.t); drafts.set(k, { send, t: setTimeout(() => { if (whole()) send(); }, 1300) }); });
+    e.addEventListener('input', () => { hold(); const d = drafts.get(k); if (d) clearTimeout(d.t); drafts.set(k, { send, t: setTimeout(() => { if (whole()) send(true); }, 1300) }); });      // quem digita devagar ainda pode estar na próxima parte
     e.addEventListener('blur', () => { if (swapping) return; const odd = !whole(); send(); if (odd) draw(true); });
     return e;
   }
@@ -302,7 +310,7 @@
   }
   const now = () => { cancelAnimationFrame(queued); pressing = false; paint(); };        // agora mesmo: para pôr o foco no que acabou de aparecer
   const byK = (k) => document.querySelector('[data-k="' + CSS.escape(k) + '"]');
-  document.addEventListener('pointerdown', (e) => { pressing = e.pointerType === 'mouse' && !e.button && !e.target.closest('select, input[type="date"]'); }, true);
+  document.addEventListener('pointerdown', (e) => { const a = document.activeElement; if (a && a.dataset.busy && a !== e.target) delete a.dataset.busy; pressing = e.pointerType === 'mouse' && !e.button && !e.target.closest('select, input[type="date"]'); }, true);
   const free = () => { if (pressing) setTimeout(() => { pressing = false; if (late) draw(true); }, 0); };
   ['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, free, true)); window.addEventListener('blur', free);
   document.addEventListener('compositionstart', () => { composing = true; }); document.addEventListener('compositionend', () => { composing = false; if (late) draw(true); });
@@ -310,7 +318,7 @@
   function swap(root, kids) {
     const a = document.activeElement, kept = a && a !== root && root.contains(a), k = kept && a.dataset.k, sel = k && 'selectionStart' in a ? [a.selectionStart, a.selectionEnd] : null, val = k && a.matches('input[type="text"], textarea') ? a.value : null;
     const sc = [...root.querySelectorAll('[data-scroll]')].map((e) => [e.dataset.scroll, e.scrollLeft, e.scrollTop]);
-    swapping = true; root.replaceChildren(...kids.flat(9).filter(Boolean)); swapping = false;
+    swapping = true; root.replaceChildren(...kids.flat(9).filter(Boolean)); swapping = false; root.querySelectorAll('textarea').forEach(grow);
     sc.forEach(([n, x, y]) => { const e = root.querySelector('[data-scroll="' + n + '"]'); if (e) { e.scrollLeft = x; e.scrollTop = y; } });
     if (!a || a === document.activeElement || (!k && !kept)) return;
     const n = k && root.querySelector('[data-k="' + CSS.escape(k) + '"]'); if (!n) { const f = root === panelIn ? byK('pan-x') : root; if (f && f.focus) f.focus({ preventScroll: true }); return; }
@@ -320,10 +328,11 @@
   let shell = null, lastTab = '';
   function menu(on) { ui.side = on; now(); const e = document.querySelector(on ? '.side .nav' : '.head__menu'); if (e) e.focus(); }
   // onde o navegador ainda não estica a caixa de texto sozinho (field-sizing), ela cresce por aqui
-  const grow = CSS.supports('field-sizing', 'content') ? () => {} : (e) => { e.style.height = 'auto'; e.style.height = e.scrollHeight + 'px'; };
+  const grow = CSS.supports('field-sizing', 'content') ? () => {} : (e) => { const s = e.closest('[data-scroll]') || document.scrollingElement, y = s.scrollTop; e.style.height = 'auto'; e.style.height = e.scrollHeight + 'px'; s.scrollTop = y; };
   document.addEventListener('input', (e) => { if (e.target.matches('textarea')) grow(e.target); });
+  const wide = matchMedia('(min-width: 861px)'); wide.addEventListener('change', () => { if (ui.side) { ui.side = false; draw(true); } });      // na tela larga o menu está sempre aberto (css/workspace.css)
   function paint() {
-    queued = 0; if (pressing || dragging) { late = true; return; } const r = route();
+    queued = 0; if (pressing || dragging) { late = true; return; } const r = route(); if (wide.matches) ui.side = false;
     if (!shell) { shell = { side: h('aside.side', { id: 'side', 'aria-label': 'Projetos' }), main: h('main.main', { id: 'main', tabindex: -1 }) }; app.replaceChildren(h('div.shell', null, h('button.veil', { type: 'button', 'aria-label': 'Fechar o menu', tabindex: -1, onclick: () => menu(false) }), shell.side, shell.main)); shell.side.addEventListener('click', (e) => { if (ui.side && e.target.closest('a')) { ui.side = false; draw(true); } }); }
     app.firstChild.classList.toggle('is-side', ui.side); shell.main.inert = ui.side; const oldBar = shell.main.querySelector('.tabs'), oldX = oldBar ? oldBar.scrollLeft : 0;
     if (docView && !(r.tab === 'docs' && r.item === docView.id)) docView.leave();
@@ -332,7 +341,7 @@
     if (docView) docView.mount(shell.main, v); else swap(shell.main, v);
     const p = r.pid && S.projects.get(r.pid); document.title = (p ? p.name + ' · ' : r.at === 'time' ? 'Time · ' : r.at === 'lixeira' ? 'Lixeira · ' : '') + 'Área de trabalho';
     const tab = shell.main.querySelector('.tab[aria-current]'), bar = tab && tab.parentNode; if (bar) { bar.scrollLeft = lastTab === r.pid + r.tab ? oldX : tab.offsetLeft - bar.offsetLeft - 40; lastTab = r.pid + r.tab; }      // no celular, a aba aberta fica à vista
-    panelView(r); document.querySelectorAll('textarea').forEach(grow); pics.forEach((e, k) => { if (pics.size > 400 && !e.isConnected) pics.delete(k); });
+    panelView(r); pics.forEach((e, k) => { if (pics.size > 400 && !e.isConnected) pics.delete(k); });
   }
   const empty = (title, sub, ...acts) => h('div.empty', null, h('p.empty__t', null, title), sub && h('p.empty__s', null, sub), acts.length > 0 && h('div.empty__a', null, acts));
   const topBar = (title, ...acts) => h('header.head', null, h('button.mini.head__menu', { type: 'button', 'aria-label': 'Abrir o menu', 'aria-expanded': String(ui.side), 'aria-controls': 'side', onclick: () => menu(true) }, icon('menu')), h('h1.head__t', null, title), h('div.head__a', null, acts));
@@ -490,7 +499,7 @@
     const say = (s) => { const e = document.querySelector('.docbar__s'); if (e && !v.gone) e.textContent = s; v.said = s; };
     const pid = S.docs.get(id).project_id;
     v.ed = WSDoc.editor({
-      icon, change: () => { say('Escrevendo…'); clearTimeout(v.timer); v.timer = setTimeout(v.flush, 1100); },
+      icon, change: () => { if (v.dead) return; say('Escrevendo…'); clearTimeout(v.timer); v.timer = setTimeout(v.flush, 1100); },
       image: (f) => upload(f, pid), pickImage: () => chooseFiles(false).then((f) => f.length ? upload(f[0], pid) : null),
       picture: (ref) => { const r = S.refs.get(ref); return r && !r.deleted_at && r.path ? h('a.blk__img', { href: href(pid, 'refs', ref) }, pic('doc' + ref, r.path, r.title || 'Imagem do documento')) : h('p.blk__lost', null, 'Esta imagem foi apagada das referências.'); }
     });
@@ -581,8 +590,8 @@
     const change = (m, role, active) => api.setMember(m.user_id, role, active).then(() => { invites = null; put('members', { ...m, role, active }, true); }, (e) => { oops(e); draw(true); });
     return [topBar('Time', owner() && btn('Convidar alguém', invite, '.btn--solid', 'plus')),
       h('ul.team', null, all.map((m) => h('li.mem', { class: m.active ? '' : 'is-out' }, face(m.user_id, 'face--l'), h('div.mem__b', null, h('p.mem__n', null, m.name, m.user_id === me.user_id && ' (você)'), h('p.mem__s', null, !m.active ? 'Saiu do time' : m.role === 'owner' ? 'Dono' : 'Membro', m.active && ' · ' + many(rows('tasks', (t) => t.assignee === m.user_id && t.status !== 'done' && !parentGone(t)).length, 'tarefa aberta', 'tarefas abertas'))),
-        owner() && m.user_id !== me.user_id && h('div.mem__a', null, m.active && pick('Papel de ' + m.name, m.role, [['member', 'Membro'], ['owner', 'Dono']], (v) => change(m, v, true), 'input--slim'), m.active ? btn('Tirar do time', () => ask({ title: 'Tirar ' + m.name + ' do time?', body: 'A pessoa perde o acesso na hora. O que ela fez continua aqui.', ok: 'Tirar do time', bad: true }).then((y) => { if (y) change(m, 'member', false); }), '.btn--text') : btn('Pôr de volta', () => change(m, 'member', true), '.btn--text'))))),
-      owner() && invites && invites.length > 0 && h('section', null, h('h2.sub', null, 'Convites abertos'), h('ul.team', null, invites.map((i) => h('li.mem', null, h('div.mem__b', null, h('p.mem__n', null, 'Convite feito ' + ago(i.created_at)), h('p.mem__s', null, 'Vale até ' + new Date(i.expires_at).toLocaleDateString('pt-BR'))), h('div.mem__a', null, btn('Cancelar', () => api.remove('invites', i.id).then(() => { invites = invites.filter((x) => x !== i); draw(true); }, oops), '.btn--text')))))),
+        owner() && m.user_id !== me.user_id && h('div.mem__a', null, m.active && pick('Papel de ' + m.name, m.role, [['member', 'Membro'], ['owner', 'Dono']], (v) => change(m, v, true), 'input--slim'), m.active ? btn('Tirar do time', () => ask({ title: 'Tirar ' + m.name + ' do time?', body: 'A pessoa perde o acesso na hora. O que ela fez continua aqui.', ok: 'Tirar do time', bad: true }).then((y) => { if (y) change(m, 'member', false); }), '.btn--text', null, { 'data-k': 'out-' + m.user_id }) : btn('Pôr de volta', () => change(m, 'member', true), '.btn--text', null, { 'data-k': 'in-' + m.user_id }))))),
+      owner() && invites && invites.length > 0 && h('section', null, h('h2.sub', null, 'Convites abertos'), h('ul.team', null, invites.map((i) => h('li.mem', null, h('div.mem__b', null, h('p.mem__n', null, 'Convite feito ' + ago(i.created_at)), h('p.mem__s', null, 'Vale até ' + new Date(i.expires_at).toLocaleDateString('pt-BR'))), h('div.mem__a', null, btn('Cancelar', () => api.remove('invites', i.id).then(() => { invites = invites.filter((x) => x !== i); draw(true); }, oops), '.btn--text', null, { 'data-k': 'ci-' + i.id })))))),
       owner() && h('section.block', null, h('h2.sub', null, 'Cópia de segurança'), h('p.none', null, 'Um arquivo com todos os projetos, tarefas, metas, links, notas, documentos e comentários. As imagens não vão junto. Baixe de vez em quando: o plano grátis do banco não faz cópia sozinho.'), btn('Baixar a cópia', backup, '', 'down'))];
   }
   async function backup() {

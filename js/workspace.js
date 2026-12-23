@@ -19,7 +19,7 @@
   const SUGGEST = [['Builder', '#c1b938'], ['Mapa', '#74c99b'], ['Modelador 3D', '#2bf8fd'], ['Scripter', '#b1e203'], ['UI', '#48c0ff'], ['VFX', '#e861d2'], ['Animador', '#9c8afe'], ['Som', '#ffd486'], ['Game designer', '#ffaacb'], ['Divulgação', '#f9950a']];
   const COLORS = ['#ff616e', '#f9950a', '#ffd486', '#c1b938', '#b1e203', '#74c99b', '#2bf8fd', '#48c0ff', '#9c8afe', '#e861d2', '#ffaacb', '#f3f2ef'];
   const PRIO = ['Normal', 'Alta', 'Urgente'];
-  const TABS = [['geral', 'Visão geral', 'grid'], ['tarefas', 'Tarefas', 'tasks'], ['sugestoes', 'Sugestões', 'idea'], ['refs', 'Referências', 'image'], ['docs', 'Documentos', 'note'], ['metas', 'Metas', 'target'], ['novidades', 'Atualizações', 'mega']];
+  const TABS = [['geral', 'Visão geral', 'grid'], ['tarefas', 'Tarefas', 'tasks'], ['novidades', 'Atualizações', 'bolt'], ['sugestoes', 'Sugestões', 'idea'], ['refs', 'Referências', 'image'], ['docs', 'Documentos', 'note'], ['metas', 'Metas', 'target']];
   // a cor de cada projeto é escolhida no Editar (fica em projects.icon); os mais antigos têm ali um desenho, e a cor sai dele. A
   // de cada situação é a mesma no quadro, na lista e na barra do jogo
   const HUES = { '🎮': '#9c8afe', '🏝️': '#3fd6c6', '🏰': '#ffd486', '🏎️': '#ff616e', '🧟': '#74c99b', '🤖': '#48c0ff', '⚔️': '#f9950a', '👻': '#c9b8ff', '🍔': '#ffb054', '🚀': '#ff8a5c', '🐾': '#ffaacb', '⚽': '#9ad7a8', '🌋': '#ff7a4a', '🏙️': '#6aa8ff', '🧩': '#e861d2', '💎': '#2bf8fd' };
@@ -28,13 +28,13 @@
   const S = {}; TABLES.forEach((t) => { S[t] = new Map(); });
   let api = null, me = null, ready = false, online = true, dragging = null, composing = false, pressing = false, swapping = false, late = false, queued = 0, uploads = [], invites = null, editing = '', docView = null, backTo = null;
   const unsaved = new Set();          // documentos já fechados que ainda não conseguiram gravar
-  const ui = { view: innerWidth < 760 ? 'list' : 'board', who: '', area: '', q: '', tag: '', side: false, doneAll: false, sift: false };
-  try { const v = localStorage.getItem('hr-workspace-view'); if (v === 'list' || v === 'board') ui.view = v; } catch (e) {}
+  const ui = { view: innerWidth < 760 ? 'list' : 'board', group: 'status', cal: '', day: '', feed: '', feedDays: 10, who: '', area: '', late: false, q: '', tag: '', side: false, doneAll: false, full: new Set() };
+  try { const v = localStorage.getItem('hr-workspace-view'); if (/^(list|board|cal)$/.test(v)) ui.view = v; const g = localStorage.getItem('hr-workspace-group'); if (/^(status|area|who|due)$/.test(g)) ui.group = g; } catch (e) {}
 
   // ---------- Peças ----------
   const NS = 'http://www.w3.org/2000/svg';
   const PATHS = {
-    home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', search: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20', team: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 6.4M18 14.4c2.100.7 3.5 2.700 3.5 5.600',
+    home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', bolt: 'M13 3L5 13.500h6L10 21l9-11h-6.500z', search: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20', team: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 6.4M18 14.4c2.100.7 3.5 2.700 3.5 5.600',
     trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5', plus: 'M12 5v14M5 12h14', x: 'M6 6l12 12M18 6L6 18', check: 'M5 12.500l4.500 4.500L19 7.500', menu: 'M4 7h16M4 12h16M4 17h16', out: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9',
     more: 'M5 12h.01M12 12h.01M19 12h.01', grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01', link: 'M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700l1-1', image: 'M4 5h16v14H4zM4 16l5-5 4 4 2.500-2.500L20 17M15 9h.01',
     note: 'M5 4h14v11l-5 5H5zM14 20v-5h5M8 8.500h8M8 12h5', chat: 'M4 5h16v11H9l-5 4z', cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', board: 'M4 4h4.500v16H4zM10 4h4.500v11H10zM16 4h4v7h-4z', left: 'M14.500 5l-7 7 7 7', right: 'M9.500 5l7 7-7 7', down: 'M12 4v12M6.500 11l5.500 5.500 5.500-5.500M5 20h14', flag: 'M6 21V4h11l-2 4 2 4H6', play: 'M7 4.500v15l12-7.500z', send: 'M4 12l16-8-5 16-4-6zM11 14l9-10', people: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M17 8h5M19.500 5.500v5', layers: 'M12 4l9 5-9 5-9-5zM3 14l9 5 9-5', clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3.500 2',
@@ -73,7 +73,7 @@
   const daysTo = (s) => Math.round((toDate(s) - toDate(today())) / 864e5);
   function dueText(s) {
     const n = daysTo(s); if (n === 0) return 'hoje'; if (n === 1) return 'amanhã'; if (n === -1) return 'ontem';
-    const d = toDate(s); return d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) }).replace('.', '');
+    const d = toDate(s); return d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', ...(Math.abs(n) > 200 ? { year: 'numeric' } : {}) }).replace('.', '');
   }
   const REL = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto', style: 'short' }), CLOCK = { weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' };
   const when = (at) => new Date(at).toLocaleString('pt-BR', CLOCK).replace('.', '');        // o dia e a hora, no fuso de quem lê
@@ -88,6 +88,10 @@
   const parentGone = (r) => r.project_id && (!S.projects.get(r.project_id) || S.projects.get(r.project_id).deleted_at);
   const byPos = (a, b) => (a.position - b.position) || (a.created_at < b.created_at ? -1 : 1);
   function rows(tb, test) { const o = []; S[tb].forEach((r) => { if (!r.deleted_at && (!test || test(r))) o.push(r); }); return tb === 'members' || tb === 'areas' ? o.sort((a, b) => a.name.localeCompare(b.name)) : tb === 'comments' || tb === 'news' || tb === 'votes' || tb === 'meetings' ? o.sort((a, b) => a.created_at < b.created_at ? -1 : 1) : o.sort(byPos); }
+  // O que muitas linhas da tela perguntam igual (os itens e as mensagens de cada tarefa) é contado uma vez e guardado até a
+  // próxima mudança: draw() esvazia. kidsOf('checks', 'task_id', id): os itens daquela tarefa, na ordem.
+  let memo = new Map(); const once = (k, f) => { if (!memo.has(k)) memo.set(k, f()); return memo.get(k); }, NONE = [];
+  const kidsOf = (tb, key, id) => once(tb + key, () => { const m = new Map(); rows(tb).forEach((r) => { const k = r[key]; if (k) { const l = m.get(k); if (l) l.push(r); else m.set(k, [r]); } }); return m; }).get(id) || NONE;
   const nextPos = (list) => list.reduce((m, r) => Math.max(m, Number.isFinite(r.position) ? r.position : 0), 0) + 1024;
   const who = (id) => { const m = S.members.get(id); return m ? m.name : 'alguém'; };
   const owner = () => me.role === 'owner';
@@ -151,9 +155,9 @@
     checks: { done: false }, refs: { title: '', url: null, path: null, thumb: null, w: null, h: null, tags: [] }, docs: { title: '', icon: '📄', version: 0 }, comments: { task_id: null, ref_id: null, kind: 'comment', images: [], data: {} }, areas: {}, news: { images: [] }, meetings: { project_id: null, chosen: null }, votes: { yes: [], nope: [], note: '' }
   };
   // apagar manda para a Lixeira, com um Desfazer na hora; itens de marcar e comentários somem de vez
-  const NAMES = { projects: 'Projeto apagado', goals: 'Meta apagada', tasks: 'Tarefa apagada', refs: 'Referência apagada', docs: 'Documento apagado', news: 'Atualização apagada', meetings: 'Reunião cancelada' };
+  const NAMES = { projects: 'Projeto apagado', goals: 'Meta apagada', tasks: 'Tarefa apagada', refs: 'Referência apagada', docs: 'Documento apagado', news: 'Versão apagada', meetings: 'Reunião cancelada' };
   function bin(tb, id) {
-    const r = S[tb].get(id), name = tb === 'refs' && r && isIdea(r) ? 'Sugestão apagada' : NAMES[tb];
+    const r = S[tb].get(id), name = tb === 'refs' && r && special(r) ? refKind(r) + (isNotice(r) ? ' apagado' : ' apagada') : NAMES[tb];
     // a sugestão de uma tarefa feita continua resolvida depois que a tarefa sai do quadro
     if (tb === 'tasks' && r && r.status === 'done') r.refs.forEach((x) => { const i = get('refs', x); if (i && isIdea(i) && !i.tags.includes(SOLVED)) save('refs', i.id, { tags: [...i.tags, SOLVED] }); });
     return save(tb, id, { deleted_at: new Date().toISOString() }).then((ok) => { if (ok) toast(name + '.', 'Desfazer', () => unbin(tb, id)); return ok; });
@@ -166,9 +170,9 @@
 
   // A carga geral: ao abrir, quando as mudanças ao vivo começam (ou voltam) e depois de a aba dormir. O que mudou enquanto ela
   // vinha (touched) vale mais do que a lista, que pode ter sido lida antes.
-  function loadAll() {
+  function loadAll(early) {      // early: as listas que já foram pedidas (ver begin)
     const touched = new Set(); loads.add(touched);
-    return Promise.all(TABLES.map((t) => api.list(t))).finally(() => loads.delete(touched)).then((all) => {
+    return Promise.all(early || TABLES.map((t) => api.list(t))).finally(() => loads.delete(touched)).then((all) => {
       TABLES.forEach((t, i) => {
         const fresh = new Map();
         all[i].forEach((r) => { const id = keyOf(t, r), k = t + id, have = S[t].get(id); tidy(t, r); if (touched.has(k) && (!have || !(Date.parse(r.updated_at) > Date.parse(have.updated_at)))) return; if (sure.has(k)) sure.set(k, r); fresh.set(id, overlay(k, r)); });
@@ -222,7 +226,7 @@
   // um texto longo: lido com links e negrito, e um clique abre para escrever
   function prose(k, value, commit, o) {
     if (editing === k || drafts.has(k)) return field(k, value, commit, { ...o, area: true, cls: 'input input--prose', blur: () => { editing = ''; draw(true); } });
-    const e = h('div.prose', { role: 'button', tabindex: 0, 'data-k': k, 'aria-label': o.label + ': editar', class: value ? '' : 'is-empty' }); if (value) WSDoc.rich(e, value); else e.textContent = o.ph;
+    const e = h('div.prose', { role: 'button', tabindex: 0, 'data-k': k, 'aria-label': o.label + ': editar', class: value ? '' : 'is-empty' }); if (!value) e.textContent = o.ph; else if (/^\s*([-*•]|#{1,6}|\d+[.)])\s+\S/m.test(value)) { e.classList.add('prose--rd'); e.append(WSDoc.view(value)); } else WSDoc.rich(e, value);
     const open = (ev) => { if (ev.target.closest('a') || String(getSelection())) return; editing = k; now(); const t = byK(k); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } };
     e.addEventListener('click', open); e.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target === e) { ev.preventDefault(); open(ev); } });
     return e;
@@ -318,7 +322,7 @@
   // #/  |  #/time/<pessoa>  |  #/reunioes  |  #/lixeira  |  #/p/<projeto>/<aba>/<item>
   function route() {
     const p = location.hash.replace(/^#\/?/, '').split('/'); if (/^(time|lixeira|reunioes)$/.test(p[0])) return { at: p[0], who: p[0] === 'time' ? p[1] || '' : '' };
-    if (p[0] === 'p' && get('projects', p[1])) return { at: 'p', pid: p[1], tab: TABS.some((t) => t[0] === p[2]) ? p[2] : 'geral', item: p[3] || '' };
+    if (p[0] === 'p' && get('projects', p[1])) return { at: 'p', pid: p[1], tab: p[2] === 'avisos' || TABS.some((t) => t[0] === p[2]) ? p[2] : 'geral', item: p[3] || '' };
     return { at: p[0] === 'p' ? 'gone' : 'home' };
   }
   const href = (pid, tab, item) => '#/p/' + pid + (tab ? '/' + tab : '') + (item ? '/' + item : '');
@@ -326,7 +330,7 @@
   window.addEventListener('hashchange', (e) => {
     if (!me) return; const a = document.activeElement; if (a && a.matches('input[type="date"]')) a.blur(); [...drafts.values()].forEach((d) => d.send()); const r = route(), old = e.oldURL.split('#')[1] || '/';
     if (r.item && !panel.open) backTo = '#' + old; ui.side = false; if (!r.item || !editing.endsWith(r.item)) editing = ''; draw(true);
-    if (!r.item || r.tab === 'docs') { if (!/\/(tarefas|metas|refs|sugestoes)\/./.test(old)) { window.scrollTo(0, 0); const m = document.getElementById('main'); if (m) m.focus({ preventScroll: true }); } }
+    if (!r.item || r.tab === 'docs') { if (!/\/(tarefas|metas|refs|sugestoes|avisos|novidades)\/./.test(old)) { window.scrollTo(0, 0); const m = document.getElementById('main'); if (m) m.focus({ preventScroll: true }); } }
   });
 
   // ---------- Movimento ----------
@@ -385,7 +389,7 @@
   // ---------- Desenhar ----------
   // force: a mudança é daqui. As dos outros esperam se uma lista de opções está aberta (refazer a tela a fecharia). Nada é
   // refeito com o botão do mouse apertado: o que está embaixo dele trocaria de elemento, e o clique se perderia.
-  function draw(force) {
+  function draw(force) { memo = new Map();
     if (!me || !ready) return; const a = document.activeElement;
     if (dragging || composing || pressing || gliding || (a && a.dataset.busy && (!force || a.type === 'date'))) { late = true; return; }
     late = false; if (!queued) queued = requestAnimationFrame(paint);
@@ -426,13 +430,13 @@
     if (!shell) { shell = { side: h('aside.side', { id: 'side', 'aria-label': 'Projetos' }), main: h('main.main', { id: 'main', tabindex: -1 }) }; app.replaceChildren(h('div.shell', null, h('button.veil', { type: 'button', 'aria-label': 'Fechar o menu', tabindex: -1, onclick: () => menu(false) }), shell.side, shell.main)); shell.side.addEventListener('click', (e) => { if (ui.side && e.target.closest('a')) { ui.side = false; draw(true); } }); }
     app.firstChild.classList.toggle('is-side', ui.side); shell.main.inert = ui.side; const oldBar = shell.main.querySelector('.tabs'), oldX = oldBar ? oldBar.scrollLeft : 0, was = spots(), live = flying(); nth.clear();
     if (docView && !(r.tab === 'docs' && r.item === docView.id)) docView.leave();
-    sawNews(r); swap(shell.side, sideView(r));
+    sawNews(r); const side = sideView(r).filter(Boolean), had = [...shell.side.children]; if (had.length !== side.length || side.some((e, i) => !e.isEqualNode(had[i]))) swap(shell.side, side);      // igual ao que já está: fica o que está
     const v = r.at === 'p' ? projectView(r) : r.at === 'time' ? (S.members.has(r.who) ? personView(S.members.get(r.who)) : teamView()) : r.at === 'reunioes' ? meetView() : r.at === 'lixeira' ? trashView() : r.at === 'gone' ? [topBar('Não achei'), empty('Este projeto não existe mais.', 'Ele pode ter sido apagado. Veja na Lixeira.', h('a.btn', { href: '#/lixeira' }, 'Abrir a Lixeira'))] : homeView();
     if (docView) docView.mount(shell.main, v); else swap(shell.main, v);
     const p = r.pid && S.projects.get(r.pid); document.title = (p ? p.name + ' · ' : r.at === 'time' ? 'Time · ' : r.at === 'reunioes' ? 'Reuniões · ' : r.at === 'lixeira' ? 'Lixeira · ' : '') + 'Área de trabalho';
-    const tab = shell.main.querySelector('.tab[aria-current]'), bar = tab && tab.parentNode; if (bar) { bar.scrollLeft = lastTab === r.pid + r.tab ? oldX : tab.offsetLeft - bar.offsetLeft - 40; lastTab = r.pid + r.tab; }      // no celular, a aba aberta fica à vista
+    const tab = shell.main.querySelector('.tab[aria-current]'), bar = tab && tab.parentNode; if (bar) { const stuck = bar.querySelector('.tab--new'), now3 = r.pid + tab.getAttribute('href'); bar.scrollLeft = lastTab === now3 ? oldX : tab.offsetLeft - bar.offsetLeft - (stuck ? stuck.offsetWidth : 40); lastTab = now3; }      // no celular, a aba aberta fica à vista
     shell.main.style.setProperty('--tint', p ? tint(p) : (areasOf(me)[0] || { color: '#8fb0ff' }).color);
-    panelView(r); settle(was, [r.at + (r.pid || r.who || ''), r.tab || '', r.tab === 'docs' ? r.item : ''].join('|'), live); pics.forEach((e, k) => { if (pics.size > 400 && !e.isConnected) pics.delete(k); });
+    panelView(r); settle(was, [r.at + (r.pid || r.who || ''), r.tab === 'avisos' ? 'tarefas' : r.tab || '', r.tab === 'docs' ? r.item : ''].join('|'), live); pics.forEach((e, k) => { if (pics.size > 400 && !e.isConnected) pics.delete(k); });
   }
   const empty = (title, sub, ...acts) => h('div.empty', null, h('p.empty__t', null, title), sub && h('p.empty__s', null, sub), acts.length > 0 && h('div.empty__a', null, acts));
   // O ícone do jogo é o do Roblox, achado pelo número que está no link do projeto. O Roblox não responde a uma página de outro
@@ -462,7 +466,7 @@
 
   function sideView(r) {
     const link = (hash, ic, label, on, n, dot) => h('a.nav', { href: hash, 'aria-current': on ? 'page' : null }, on && h('i.nav__on', { 'data-fl': '~nav' }), ic, h('span.nav__t', null, label), dot && dotNew(), n ? h('span.nav__n', null, n) : null);
-    const mineOpen = myTasks().length + toAnswer().length + asked().length, meets = openMeets().filter((m) => !answered(m)).length;
+    const mineOpen = toRead().length + myTasks().length + toAnswer().length + asked().length, meets = openMeets().filter((m) => !answered(m)).length;
     return [
       h('a.brand', { href: '#/' }, logo(), 'Área de trabalho'),
       h('nav.side__nav', { 'aria-label': 'Principal' }, link('#/', icon('home'), 'Início', r.at === 'home', mineOpen), h('button.nav', { type: 'button', onclick: findBox }, icon('search'), h('span.nav__t', null, 'Buscar'), h('kbd', null, 'Ctrl K')), link('#/reunioes', icon('cal'), 'Reuniões', r.at === 'reunioes', meets)),
@@ -495,12 +499,12 @@
     return h('button.tick', { type: 'button', role: 'checkbox', 'aria-checked': String(on), 'aria-label': (on ? 'Reabrir: ' : 'Marcar como feita: ') + t.title, 'data-k': 'tick-' + t.id, onclick: (e) => { if (!on) cheer(e.currentTarget); save('tasks', t.id, on ? { status: 'todo' } : { status: 'done' }); } }, icon('check'));
   }
   function bits(t, project) {
-    const ck = rows('checks', (c) => c.task_id === t.id), cm = rows('comments', (c) => c.task_id === t.id && !SYSTEM[c.kind]).length, p = project && S.projects.get(t.project_id);
+    const ck = kidsOf('checks', 'task_id', t.id), cm = kidsOf('comments', 'task_id', t.id).filter((c) => !SYSTEM[c.kind]).length, p = project && S.projects.get(t.project_id);
     return h('div.bits', null, p && h('span.bits__p', null, gameIcon(p, 'gi--s'), p.name), t.status !== 'done' && (t.answer === 'wait' ? h('span.st', null, 'esperando aceite') : t.answer === 'change' ? h('span.st.is-ask', null, 'pediu alteração') : null), chip(t.area_id), t.priority > 0 && t.status !== 'done' && h('span.prio', { class: t.priority > 1 ? 'is-top' : '' }, icon('flag'), PRIO[t.priority]), dueChip(t.due, t.status === 'done'), extra(t) > 0 && h('span.ext', null, icon('clock'), extText(t)),
       ck.length > 0 && h('span.bit', null, icon('list'), ck.filter((c) => c.done).length + ' de ' + ck.length), cm > 0 && h('span.bit', null, icon('chat'), cm, h('span.sr', null, ' comentários')));
   }
   // a imagem que mostra o que é a tarefa: a primeira das referências dela
-  const artOf = (r) => !r ? null : r.kind === 'image' ? r : isIdea(r) ? ideaPics(r)[0] || null : null;
+  const artOf = (r) => !r ? null : r.kind === 'image' ? r : special(r) ? ideaPics(r)[0] || null : null;
   const coverOf = (t) => { for (const id of t.refs) { const a = artOf(get('refs', id)); if (a) return a; } return null; };
   function taskRow(t, project, acts) {
     const n = nth.get(t.id) || 0, art = coverOf(t); nth.set(t.id, n + 1);      // a mesma tarefa pode estar em duas listas da tela
@@ -508,46 +512,132 @@
   }
   function filtered(pid) {
     const q = ui.q.trim().toLowerCase();
-    return rows('tasks', (t) => t.project_id === pid && (!ui.who || (ui.who === '-' ? !t.assignee : t.assignee === ui.who)) && (!ui.area || t.area_id === ui.area) && (!q || (t.title + ' ' + t.body).toLowerCase().includes(q)));
+    return rows('tasks', (t) => t.project_id === pid && (!ui.who || (ui.who === '-' ? !t.assignee : t.assignee === ui.who)) && (!ui.area || (ui.area === '-' ? !S.areas.has(t.area_id) : t.area_id === ui.area)) && (!ui.late || (t.status !== 'done' && t.due && daysTo(t.due) < 0)) && (!q || (t.title + ' ' + t.body).toLowerCase().includes(q)));
   }
   function newTask(pid, title, status, more) {
-    const f = {}; if (ui.who && ui.who !== '-') f.assignee = ui.who; if (ui.area) f.area_id = ui.area; if (f.assignee && !inArea(S.members.get(f.assignee), ui.area)) delete f.assignee; if (ui.q && !title.toLowerCase().includes(ui.q.trim().toLowerCase())) ui.q = '';      // com a busca ligada, a tarefa nova sumiria
+    const f = {}; if (ui.who && ui.who !== '-') f.assignee = ui.who; if (ui.area && ui.area !== '-') f.area_id = ui.area; ui.late = false; if (f.assignee && !inArea(S.members.get(f.assignee), ui.area)) delete f.assignee; if (ui.q && !title.toLowerCase().includes(ui.q.trim().toLowerCase())) ui.q = '';      // com a busca ligada, a tarefa nova sumiria
     const m = add('tasks', { project_id: pid, title, status, position: nextPos(rows('tasks', (t) => t.project_id === pid && t.status === status)), ...f, ...more }); wrote = m.id; return m;
   }
+  // queue: as tarefas na ordem em que a tela as mostra, para o painel passar de uma para a outra
+  let queue = [];
+  const keep2 = (k, v) => { try { localStorage.setItem('hr-workspace-' + k, v); } catch (e) {} };
+  const byDue = (a, b) => (a.due || '9') < (b.due || '9') ? -1 : (a.due || '9') > (b.due || '9') ? 1 : b.priority - a.priority || byPos(a, b);
   function tasksView(p) {
-    const all = filtered(p.id), any = rows('tasks', (t) => t.project_id === p.id).length > 0, filtering = ui.who || ui.area || ui.q, sifting = !!(ui.sift || filtering);
-    const view = (id, ic, label) => h('button.seg__b', { type: 'button', 'aria-pressed': String(ui.view === id), 'aria-label': label, title: label, 'data-k': 'view-' + id, onclick: () => { ui.view = id; try { localStorage.setItem('hr-workspace-view', id); } catch (e) {} draw(true); } }, ui.view === id && h('i.seg__on', { 'data-fl': '~seg' }), icon(ic), h('span', null, label));
-    const search = h('input.input.input--find', { type: 'text', placeholder: 'Procurar tarefa', 'aria-label': 'Procurar tarefa', 'data-k': 'tq', value: ui.q, oninput: () => { ui.q = search.value; draw(true); } });
-    const bar = h('div.tools', null, btn('Mandar tarefa', () => taskBox(p.id), '.btn--solid', 'send'), btn('Importar', () => openPack(p.id), '', 'down', { title: 'Criar várias tarefas de um arquivo' }), h('span.grow'), h('div.seg.seg--view', { role: 'group', 'aria-label': 'Como mostrar' }, view('board', 'board', 'Quadro'), view('list', 'list', 'Lista'), view('areas', 'layers', 'Por função'), view('people', 'people', 'Por pessoa')),
-      btn('Filtrar', () => { ui.sift = !sifting; if (sifting) ui.who = ui.area = ui.q = ''; now(); const e = ui.sift && byK('tq'); if (e) e.focus(); }, '.btn--sift', 'sift', { 'aria-expanded': String(sifting) })), sieve = sifting && h('div.sieve', null, search, pick('Pessoa', ui.who, [['', 'Todas as pessoas'], ['-', 'Sem ninguém']].concat(people('').slice(1)), (v) => { ui.who = v; draw(true); }, 'input--slim'), pick('Função', ui.area, areaOpts('Todas as funções'), (v) => { ui.area = v; draw(true); }, 'input--slim'),
-      filtering && btn('Limpar', () => { ui.who = ui.area = ui.q = ''; draw(true); }, '.btn--text'));
-    if (ui.view === 'areas' || ui.view === 'people') return [bar, sieve, any && filtering && !all.length && h('p.tip', null, 'Nenhuma tarefa com esse filtro.'), h('div.groups.groups--by', { class: ui.view === 'areas' ? 'is-area' : '' }, ui.view === 'areas' ? byArea(all) : byPerson(all))];
-    const cols = STATUS.map(([id, label]) => {
+    const every = rows('tasks', (t) => t.project_id === p.id), all = filtered(p.id), any = every.length > 0, filtering = !!(ui.who || ui.area || ui.q || ui.late);
+    const view = (id, ic, label) => h('button.seg__b', { type: 'button', 'aria-pressed': String(ui.view === id), 'aria-label': label, title: label, 'data-k': 'view-' + id, onclick: () => { ui.view = id; keep2('view', id); draw(true); } }, ui.view === id && h('i.seg__on', { 'data-fl': '~seg' }), icon(ic), h('span', null, label));
+    const search = h('input.input.input--find', { type: 'search', placeholder: 'Procurar tarefa', 'aria-label': 'Procurar tarefa', 'data-k': 'tq', value: ui.q, oninput: () => { ui.q = search.value; draw(true); } });
+    const bar = h('div.tools', null, btn('Mandar tarefa', () => taskBox(p.id), '.btn--solid', 'send'), btn('Dar um aviso', () => noticeBox(p.id), '.btn--warn', 'mega', { title: 'Dar um aviso' }), btn('Importar', () => openPack(p.id), '.btn--text.btn--import', 'down', { title: 'Criar tarefas ou avisos de um arquivo' }), h('span.grow'), any && search,
+      h('div.seg.seg--view', { role: 'group', 'aria-label': 'Como mostrar' }, view('board', 'board', 'Quadro'), view('list', 'list', 'Lista'), view('cal', 'cal', 'Calendário')));
+    const show = ui.view === 'cal' ? calView(p, all) : ui.view === 'list' ? listView(p, all) : boardView(p, all);
+    return [bar, noticeStrip(p), any && filters(p, every, all, filtering), !any && h('p.tip', null, 'Escreva a primeira tarefa e aperte Enter. Dá para escrever várias seguidas e abrir cada uma depois para pôr pessoa, prazo e itens de marcar.'), any && filtering && !all.length && h('p.tip', null, 'Nenhuma tarefa com esse filtro.'), show].flat();
+  }
+  // os filtros ficam à vista, com quantas tarefas abertas há em cada um: um clique liga, outro desliga
+  function filters(p, every, all, filtering) {
+    const on = every.filter((t) => t.status !== 'done'), late2 = on.filter((t) => t.due && daysTo(t.due) < 0).length, count = (f) => on.filter(f).length, none = on.some((t) => !S.areas.has(t.area_id));
+    const pill = (k, label, n, is, flip, more) => h('button.pill', { type: 'button', 'aria-pressed': String(is), 'data-k': 'f-' + k, onclick: () => { flip(); draw(true); }, ...more }, label, n !== null && h('span.pill__n', null, n));
+    const mineN = count((t) => t.assignee === me.user_id), who2 = people('').slice(1).map(([id]) => id).filter((id) => id !== me.user_id && on.some((t) => t.assignee === id));
+    return h('div.sift', null, h('div.pills', { role: 'group', 'aria-label': 'Filtrar', 'data-scroll': 'pills' }, pill('all', 'Todas', on.length, !filtering, () => { ui.who = ui.area = ui.q = ''; ui.late = false; }), pill('me', 'Minhas', mineN, ui.who === me.user_id, () => { ui.who = ui.who === me.user_id ? '' : me.user_id; }),
+      late2 > 0 && pill('late', 'Atrasadas', late2, ui.late, () => { ui.late = !ui.late; }, { class: 'pill--late' }),
+      rows('areas').filter((a) => ui.area === a.id || on.some((t) => t.area_id === a.id)).map((a) => pill(a.id, a.name, count((t) => t.area_id === a.id), ui.area === a.id, () => { ui.area = ui.area === a.id ? '' : a.id; }, { class: 'pill--hue', hue: a.color })), none && pill('-', 'Sem função', count((t) => !S.areas.has(t.area_id)), ui.area === '-', () => { ui.area = ui.area === '-' ? '' : '-'; }),
+      who2.map((id) => pill(id, [face(id, 'face--s'), who(id).split(' ')[0]], count((t) => t.assignee === id), ui.who === id, () => { ui.who = ui.who === id ? '' : id; }, { class: 'pill--who', title: 'Com ' + who(id) }))), ui.view === 'list' && h('label.join', null, h('span', null, 'Juntar por'), pick('Juntar por', ui.group, GROUPS, (v) => { ui.group = v; keep2('group', v); draw(true); }, 'input--slim')));
+  }
+  function boardView(p, all) {
+    queue = []; const cols = STATUS.map(([id, label]) => {
       let list = all.filter((t) => t.status === id); const total = list.length;
       if (id === 'done') { list.sort((a, b) => (a.done_at || '9') < (b.done_at || '9') ? 1 : -1); if (!ui.doneAll) list = list.slice(0, 15); }
-      const more = total > list.length && btn('Mostrar mais ' + (total - list.length), () => { ui.doneAll = true; draw(true); }, '.btn--text');
-      const addBox = id !== 'done' && quick('new-' + id, '+ Nova tarefa', (v) => newTask(p.id, v, id));
-      const head = h('h2.col__h', { hue: TONE[id], 'data-fl': 'h-' + id }, h('i.dot', { class: 'dot--' + id }), label, h('span.col__n', null, total));
-      if (ui.view === 'list') return (total > 0 || id === 'todo') && h('section.group', null, head, h('ul.tlist', null, list.map((t) => taskRow(t))), more, addBox && h('div', { 'data-fl': 'q-' + id }, addBox));
-      const ul = h('ul.col__l', { 'data-status': id, 'data-scroll': 'col-' + id }, list.map((t) => { const art = id !== 'done' && coverOf(t), ck = rows('checks', (c) => c.task_id === t.id), a = S.areas.get(t.area_id); return h('li.card', { class: t.status === 'done' ? 'is-done' : '', hue: a ? a.color : '#c6cee0', draggable: true, 'data-id': t.id, 'data-fl': 't-' + t.id, ondragstart: (e) => { dragging = t.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', t.title); setTimeout(() => e.target.classList.add('is-drag'), 0); }, ondragend: () => { dragging = jump = null; draw(true); } },
-        art && h('div.card__art', null, pic('cov' + t.id, art.thumb || art.path, '')), h('div.card__top', null, tick(t), h('a.card__t', { href: href(p.id, 'tarefas', t.id), draggable: false, 'data-k': 'open-' + t.id }, t.title)), h('div.card__foot', null, bits(t), t.assignee && face(t.assignee)), id !== 'done' && ck.length > 0 && h('i.card__line', { fill: Math.round(ck.filter((c) => c.done).length / ck.length * 100) + '%' })); }));
-      return h('section.col', { ondragover: (e) => over(e, ul), ondragleave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) mark(null); }, ondrop: (e) => drop(e, ul, id, p.id) }, head, ul, more, addBox);
+      queue.push(...list.map((t) => t.id));
+      const more = total > list.length && btn('Mostrar mais ' + (total - list.length), () => { ui.doneAll = true; draw(true); }, '.btn--text'), addBox = id !== 'done' && quick('new-' + id, '+ Nova tarefa', (v) => newTask(p.id, v, id));
+      const head = h('h2.col__h', { hue: TONE[id], 'data-fl': 'h-' + id }, h('i.dot', { class: 'dot--' + id }), label, h('span.col__n', null, total)), ul = h('ul.col__l', { 'data-status': id, 'data-scroll': 'col-' + id }, list.map((t) => taskCard(p, t)));
+      return h('section.col', { hue: TONE[id], ondragover: (e) => over(e, ul), ondragleave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) mark(null); }, ondrop: (e) => drop(e, ul, id, p.id) }, head, ul, more, addBox);
     });
-    return [bar, sieve, !any && h('p.tip', null, 'Escreva a primeira tarefa e aperte Enter. Dá para escrever várias seguidas e abrir cada uma depois para pôr pessoa, prazo e itens de marcar.'), any && filtering && !all.length && h('p.tip', null, 'Nenhuma tarefa com esse filtro.'), h('div', { class: ui.view === 'list' ? 'groups' : 'board', 'data-scroll': 'board' }, cols)];
+    return h('div.board', { 'data-scroll': 'board' }, cols);
   }
-  // as tarefas abertas de cada função e de cada pessoa: achar o que é de quem
-  function pile(key, head, list) {
-    const on = list.filter((t) => t.status !== 'done').sort((a, b) => (a.due || '9') < (b.due || '9') ? -1 : 1), done = list.length - on.length;
-    return h('section.group', { 'data-g': key, hue: (S.areas.get(key) || areasOf(S.members.get(key))[0] || { color: '#c6cee0' }).color }, h('div.pile', null, head, h('span.col__n', null, many(on.length, 'aberta', 'abertas') + (done ? ', ' + many(done, 'feita', 'feitas') : ''))), on.length ? h('ul.tlist', null, on.map((t) => taskRow(t))) : h('p.none', null, 'Nada aberto.'));
+  function taskCard(p, t) {
+    const done = t.status === 'done', art = !done && coverOf(t), ck = kidsOf('checks', 'task_id', t.id), a = S.areas.get(t.area_id);
+    return h('li.card', { class: done ? 'is-done' : '', hue: a ? a.color : '#c6cee0', draggable: true, 'data-id': t.id, 'data-fl': 't-' + t.id, ondragstart: (e) => { dragging = t.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', t.title); setTimeout(() => e.target.classList.add('is-drag'), 0); }, ondragend: () => { dragging = null; mark(null); if (jump) { jump[0].scrollTop = jump[1]; jump = null; } draw(true); } },
+      h('div.card__top', null, tick(t), h('a.card__t', { href: href(p.id, 'tarefas', t.id), draggable: false, 'data-k': 'open-' + t.id }, t.title), art && h('span.card__i', null, pic('cov' + t.id, art.thumb || art.path, ''))), h('div.card__foot', null, bits(t), t.assignee && face(t.assignee)), !done && ck.length > 0 && h('i.card__line', { fill: Math.round(ck.filter((c) => c.done).length / ck.length * 100) + '%' }));
   }
-  function byArea(all) {
-    const l = rows('areas').map((a) => { const m = rows('members', (x) => x.active && x.areas.includes(a.id)); return pile(a.id, [h('h2.pile__t', { hue: a.color }, a.name), h('span.pile__f', null, m.map((x) => face(x.user_id, 'face--s')))], all.filter((t) => t.area_id === a.id)); });
-    const rest = all.filter((t) => !S.areas.has(t.area_id)); return [l, rest.length > 0 && pile('-', h('h2.pile__t', null, 'Sem função'), rest)];
+  // A lista: uma linha por tarefa, com as mesmas colunas sempre, junta pela situação, função, pessoa ou prazo
+  const GROUPS = [['status', 'Situação'], ['area', 'Função'], ['who', 'Pessoa'], ['due', 'Prazo']];
+  function listView(p, all) {
+    const g = ui.group, on = all.filter((t) => t.status !== 'done').sort(byDue), done = all.filter((t) => t.status === 'done').sort((a, b) => (a.done_at || '9') < (b.done_at || '9') ? 1 : -1), l = [];
+    const put2 = (key, head, list, more) => l.push({ key, head, list, ...more }), name = (label, hue) => h('h2.col__h', { hue }, hue && h('i.dot.dot--done'), label);
+    if (g === 'status') STATUS.forEach(([id, label]) => { const x = id === 'done' ? done : on.filter((t) => t.status === id).sort(byPos); if (x.length || id === 'todo') put2(id, h('h2.col__h', { hue: TONE[id] }, h('i.dot', { class: 'dot--' + id }), label), x, { add: id !== 'done' && id }); });
+    else if (g === 'area') { rows('areas').forEach((a) => { const x = on.filter((t) => t.area_id === a.id); if (x.length) put2(a.id, [name(a.name, a.color), h('span.pile__f', null, rows('members', (m) => m.active && m.areas.includes(a.id)).map((m) => face(m.user_id, 'face--s')))], x); }); const x = on.filter((t) => !S.areas.has(t.area_id)); if (x.length) put2('-', name('Sem função'), x); }
+    else if (g === 'who') { rows('members', (m) => m.active).sort((a, b) => (b.user_id === me.user_id) - (a.user_id === me.user_id)).forEach((m) => put2(m.user_id, [face(m.user_id), h('h2.col__h', null, h('a.pile__t', { href: '#/time/' + m.user_id }, m.name)), h('span.bits', null, areasOf(m).map((a) => chip(a.id)))], on.filter((t) => t.assignee === m.user_id))); const x = on.filter((t) => !t.assignee || !(S.members.get(t.assignee) || {}).active); if (x.length) put2('-', name('Ninguém pegou ainda'), x); }
+    else [['late', 'Atrasadas', (n) => n < 0], ['now', 'Hoje e amanhã', (n) => n >= 0 && n < 2], ['week', 'Nos próximos 7 dias', (n) => n >= 2 && n <= 7], ['after', 'Depois', (n) => n > 7]].map(([k, label, test]) => [k, label, on.filter((t) => t.due && test(daysTo(t.due)))]).concat([['none', 'Sem prazo', on.filter((t) => !t.due)]]).forEach(([k, label, x]) => { if (x.length) put2(k, name(label), x); });
+    if (g !== 'status' && done.length) put2('done', h('h2.col__h', { hue: TONE.done }, h('i.dot.dot--done'), 'Feitas'), done);
+    queue = [];
+    return h('div.table', { class: 'by-' + g + (all.some(coverOf) ? ' has-art' : '') }, h('div.table__h', null, h('span', null, 'Tarefa'), h('span.c-area', null, 'Função'), h('span.c-who', null, 'Com quem'), h('span.c-status', null, 'Situação'), h('span.c-due', null, 'Prazo'), h('span.c-ck', null, 'Itens')),
+      l.map((x) => { const cap = x.key === 'done' && !ui.doneAll ? 15 : 1e9, list = x.list.slice(0, cap); queue.push(...list.map((t) => t.id)); return h('section.group', { 'data-g': x.key }, h('div.pile', null, x.head, h('span.col__n', null, x.list.length)), list.length ? h('ul.tlist', null, list.map((t) => taskLine(t))) : g === 'who' && h('p.none', null, 'Nada aberto.'), x.list.length > list.length && btn('Mostrar mais ' + (x.list.length - list.length), () => { ui.doneAll = true; draw(true); }, '.btn--text'), x.add && h('div', { 'data-fl': 'q-' + x.add }, quick('new-' + x.add, '+ Nova tarefa', (v) => newTask(p.id, v, x.add)))); }));
   }
-  function byPerson(all) {
-    const l = rows('members', (m) => m.active).map((m) => pile(m.user_id, [face(m.user_id), h('h2', null, h('a.pile__t', { href: '#/time/' + m.user_id }, m.name)), h('span.bits', null, areasOf(m).map((a) => chip(a.id)))], all.filter((t) => t.assignee === m.user_id)));
-    const rest = all.filter((t) => !t.assignee || !(S.members.get(t.assignee) || {}).active); return [l, rest.length > 0 && pile('-', h('h2.pile__t', null, 'Ninguém pegou ainda'), rest)];
+  function taskLine(t) {
+    const done = t.status === 'done', ck = kidsOf('checks', 'task_id', t.id), n = ck.filter((c) => c.done).length, cm = kidsOf('comments', 'task_id', t.id).filter((c) => !SYSTEM[c.kind]).length, art = coverOf(t), a = S.areas.get(t.area_id);
+    return h('li.trow.trow--line', { class: done ? 'is-done' : '', hue: a ? a.color : '#c6cee0', 'data-fl': 't-' + t.id }, tick(t), h('span.trow__i', null, art && pic('row0' + t.id, art.thumb || art.path, '')), h('div.trow__b', null, h('a.trow__t', { href: href(t.project_id, 'tarefas', t.id), 'data-k': 'open-' + t.id }, t.title),
+      h('span.bits', null, !done && (t.answer === 'wait' ? h('span.st', null, 'esperando aceite') : t.answer === 'change' ? h('span.st.is-ask', null, 'pediu alteração') : null), t.priority > 0 && !done && h('span.prio', { class: t.priority > 1 ? 'is-top' : '' }, icon('flag'), PRIO[t.priority]), extra(t) > 0 && h('span.ext', null, icon('clock'), '+ ' + many(extra(t), 'dia', 'dias')), cm > 0 && h('span.bit', null, icon('chat'), cm, h('span.sr', null, ' comentários')))),
+      h('span.c-area', null, chip(t.area_id)), h('span.c-who', null, t.assignee ? [face(t.assignee, 'face--s'), h('span', null, who(t.assignee).split(' ')[0])] : h('span.none', null, 'ninguém')), h('span.c-status', { hue: TONE[t.status] }, pick('Situação de ' + t.title, t.status, STATUS, (v) => { if (v === 'done') popped.add('tick-' + t.id); save('tasks', t.id, { status: v }); }, 'input--chip')), h('span.c-due', null, dueChip(t.due, done)), h('span.c-ck', null, ck.length > 0 && [h('i.bar', { fill: Math.round(n / ck.length * 100) + '%' }), n + '/' + ck.length]));
   }
+  // O calendário: quatro semanas a partir desta, com as tarefas no dia do prazo; o dia escolhido mostra a lista dele embaixo
+  function calView(p, all) {
+    const plus = (d, n) => { const x = toDate(d); x.setDate(x.getDate() + n); return iso(x); }, monday = plus(today(), -((new Date().getDay() + 6) % 7)), from = ui.cal || monday, cells = Array.from({ length: 28 }, (x, i) => plus(from, i)), to = cells[27], move = (n) => { ui.cal = plus(from, n); ui.day = ''; draw(true); };
+    const map = new Map(); all.forEach((t) => { if (t.due) { if (!map.has(t.due)) map.set(t.due, []); map.get(t.due).push(t); } }); map.forEach((l) => l.sort((a, b) => (a.status === 'done') - (b.status === 'done') || byDue(a, b)));
+    const busy = cells.filter((d) => map.has(d)), day = cells.includes(ui.day) ? ui.day : busy.find((d) => d >= today() && map.get(d).some((t) => t.status !== 'done')) || busy[busy.length - 1] || (cells.includes(today()) ? today() : from), short = (d) => toDate(d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }), long = (d) => toDate(d).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+    const list = map.get(day) || [], loose = all.filter((t) => !t.due && t.status !== 'done'), before = all.filter((t) => t.due && t.due < from && t.status !== 'done').length; queue = list.concat(loose).map((t) => t.id);
+    return [h('section.cal', { 'aria-label': 'Calendário' }, h('div.cal__h', null, h('h2', null, short(from) + ' a ' + short(to)), before > 0 && from === monday && btn(many(before, 'atrasada antes desta semana', 'atrasadas antes desta semana'), () => move(-28), '.btn--text.is-bad', null, { 'data-k': 'cal-late' }), from !== monday && btn('Esta semana', () => { ui.cal = ui.day = ''; draw(true); }, '.btn--text'), mini('Semanas anteriores', 'left', () => move(-28)), mini('Próximas semanas', 'right', () => move(28))),
+      h('div.cal__w', { 'aria-hidden': 'true' }, ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'].map((x) => h('span', null, x))),
+      h('div.cal__g', null, cells.map((d, i) => { const l = map.get(d) || [], left = l.filter((t) => t.status !== 'done').length, max = l.length > 4 ? 3 : 4; return h('button.day', { type: 'button', class: [d < today() && 'is-past', d === today() && 'is-today', left && d < today() && 'is-late'].filter(Boolean).join(' '), 'aria-pressed': String(d === day), 'aria-label': long(d) + (l.length ? ', ' + many(l.length, 'tarefa', 'tarefas') : ''), 'data-k': 'day-' + d, onclick: () => { ui.day = d; draw(true); } },
+        h('b', null, +d.slice(8), (!i || d.slice(8) === '01') && h('small', null, ' ' + toDate(d).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''))), l.slice(0, max).map((t) => h('span.day__t', { class: t.status === 'done' ? 'is-done' : '', hue: (S.areas.get(t.area_id) || { color: '#c6cee0' }).color }, t.title)), l.length > max && h('span.day__m', null, 'mais ' + (l.length - max)), l.length > 0 && h('span.day__n', null, l.length)); }))),
+      h('div.table.by-cal', { class: list.concat(loose).some(coverOf) ? 'has-art' : '' }, h('section.group', null, h('div.pile', null, h('h2.col__h', null, h('span.up', null, long(day))), h('span.col__n', null, list.length)), list.length ? h('ul.tlist', null, list.map((t) => taskLine(t))) : h('p.none', null, 'Nenhum prazo neste dia.')), loose.length > 0 && h('section.group', null, h('div.pile', null, h('h2.col__h', null, 'Sem prazo'), h('span.col__n', null, loose.length)), h('ul.tlist', null, loose.map((t) => taskLine(t)))))];
+  }
+
+  // ---------- Avisos ----------
+  // Um aviso não é tarefa: não tem prazo nem "feito", só precisa ser lido. É uma nota (refs) com a etiqueta NOTICE, para uma ou
+  // mais funções (TO + o id) ou para todos; as imagens são como as de uma sugestão, e quem leu deixa uma mensagem READ nele.
+  const noticesOf = (pid) => rows('refs', (r) => r.project_id === pid && isNotice(r)).reverse(), areasIn = (r) => r.tags.filter((x) => x.startsWith(TO)).map((x) => x.slice(TO.length)).filter((id) => S.areas.has(id));
+  const isFor = (r, m) => { const l = areasIn(r); return !l.length || l.some((id) => m.areas.includes(id)); }, readsOf = (r) => kidsOf('comments', 'ref_id', r.id).filter((c) => c.body === READ), hasRead = (r, id) => readsOf(r).some((c) => c.created_by === id);
+  const readersOf = (r) => rows('members', (m) => m.active && m.user_id !== r.created_by && isFor(r, m)), toRead = () => rows('refs', (r) => isNotice(r) && !parentGone(r) && r.created_by !== me.user_id && isFor(r, me) && !hasRead(r, me.user_id)).reverse();
+  const forWhom = (r) => { const l = areasIn(r).map((id) => S.areas.get(id).name); return l.length ? 'para ' + l.join(' e ') : 'para todos'; }, noticeHue = (r) => (S.areas.get(areasIn(r)[0]) || { color: '#f9c56b' }).color;
+  const readIt = (r, e) => { if (hasRead(r, me.user_id)) return; if (e) cheer(e.currentTarget); add('comments', { ref_id: r.id, kind: 'comment', body: READ, images: [] }); toast('Marcado como lido. Quem mandou já sabe.', 'Desfazer', () => readsOf(r).filter((c) => c.created_by === me.user_id).forEach((c) => erase('comments', c.id))); };
+  const readBtn = (r) => btn('Li e entendi', (e) => readIt(r, e), '.btn--solid', 'check', { 'data-k': 'rd-' + r.id });
+  const openText = new Set();
+  function noticeCard(r) {
+    const all = openText.has(r.id), long = r.body.length > 420 || r.body.split('\n').length > 7, p = S.projects.get(r.project_id);
+    return h('article.notice', { hue: noticeHue(r), 'data-fl': 'av-' + r.id }, h('span.notice__i', { 'aria-hidden': 'true' }, icon('mega')), h('div.notice__b', null, h('p.notice__k', null, 'Aviso ' + forWhom(r), h('span', null, gameIcon(p, 'gi--s'), p.name)), h('h3.notice__t', null, h('a', { href: refAt(r), 'data-k': 'av-' + r.id }, r.title || 'Aviso')),
+      r.body && h('div.notice__x', { class: long && !all ? 'is-cut' : '' }, WSDoc.view(r.body)), h('div.notice__a', null, readBtn(r), long && btn(all ? 'Mostrar menos' : 'Ler tudo', () => { if (all) openText.delete(r.id); else openText.add(r.id); draw(true); }, '.btn--text', null, { 'data-k': 'rt-' + r.id, 'aria-expanded': String(all) }), h('span.notice__s', null, who(r.created_by) + ', ' + ago(r.created_at)))));
+  }
+  // na aba Tarefas os avisos ficam numa fileira, à mão de quem está trabalhando
+  function noticeStrip(p) {
+    const l = noticesOf(p.id); if (!l.length) return null;
+    return h('nav.avisos', { 'aria-label': 'Avisos' }, h('span.avisos__k', null, icon('mega'), l.length === 1 ? 'Aviso' : 'Avisos'), h('ul', { 'data-scroll': 'avisos' }, l.map((r) => { const must = readersOf(r), n = must.filter((m) => hasRead(r, m.user_id)).length, mineU = r.created_by !== me.user_id && isFor(r, me) && !hasRead(r, me.user_id); return h('li', null, h('a.aviso', { class: mineU ? 'is-new' : '', href: refAt(r), hue: noticeHue(r), 'data-k': 'as-' + r.id }, h('strong', null, r.title || 'Aviso'), h('span', null, forWhom(r).replace('para ', '')), mineU ? h('b.new.new--t', null, 'Ler') : must.length > 0 && h('span.aviso__n', null, icon('check'), n + '/' + must.length, h('span.sr', null, ' leram')))); })));
+  }
+  function noticePanel(r) {
+    const gal = ideaShots(r), all = gal.flatMap((c) => c.images), mineR = r.created_by === me.user_id, must = readersOf(r), yes = must.filter((m) => hasRead(r, m.user_id)), no = must.filter((m) => !yes.includes(m)), need = !mineR && isFor(r, me) && !hasRead(r, me.user_id), to = areasIn(r);
+    const flip = (id) => { const l = r.tags.filter((x) => !x.startsWith(TO)), next = id ? to.includes(id) ? to.filter((x) => x !== id) : [...to, id] : []; if (next.length <= 6) save('refs', r.id, { tags: [...l, ...next.map((x) => TO + x)] }); };
+    return [h('div.pan__top', null, h('span.notice__i', { 'aria-hidden': 'true', hue: noticeHue(r) }, icon('mega')), field('ref-title-' + r.id, r.title, (v) => save('refs', r.id, { title: v }), { label: 'Título do aviso', cls: 'pan__t', need: true, area: true, rows: 1 })), h('p.idea__f', null, face(r.created_by, 'face--s'), h('span', null, who(r.created_by) + ' avisou ' + ago(r.created_at) + ', ' + forWhom(r))),
+      h('section.ans', { class: need ? 'is-mine' : yes.length && !no.length ? 'is-ok' : '' }, h('div.ans__t', null, need ? h('strong', null, 'Este aviso é para você.') : !must.length ? 'Ninguém do time tem esta função ainda.' : no.length ? [h('strong', null, yes.length + ' de ' + many(must.length, 'pessoa leu', 'pessoas leram') + '.'), ' Falta ' + no.map((m) => m.name).join(', ') + '.'] : h('strong', null, 'Todo mundo leu.')), need ? h('div.ans__a', null, readBtn(r)) : yes.length > 0 && h('span.slot__f', null, yes.map((m) => face(m.user_id, 'face--s')))),
+      prose('ref-body-' + r.id, r.body, (v) => save('refs', r.id, { body: v }), { label: 'Texto do aviso', ph: 'Escreva o aviso.', max: 4000, rows: 10 }), all.length > 0 && gallery(gal, all, mineR),
+      (mineR || owner()) && h('section', null, h('h3.lab', null, 'Para quem'), h('div.chips', null, h('button.fchip.fchip--all', { type: 'button', 'aria-pressed': String(!to.length), onclick: () => flip('') }, 'Todos'), rows('areas').map((a) => h('button.fchip', { type: 'button', hue: a.color, 'aria-pressed': String(to.includes(a.id)), 'data-k': 'to-' + a.id, onclick: () => flip(a.id) }, a.name)))), timeline(r, true, gal.concat(readsOf(r)))];
+  }
+  // o que os avisos dizem desta tarefa: a linha "- Nome da tarefa: ..." do texto, ou só o aviso, se ele é da função dela
+  function noticesIn(t) {
+    const name = plain(t.title);
+    return noticesOf(t.project_id).map((r) => { const line2 = r.body.split('\n').map((x) => /^\s*[-*]\s+(.+?):\s+(.+)$/.exec(x)).find((m) => m && plain(m[1].replace(/\*/g, '')) === name); return line2 || (t.area_id && areasIn(r).includes(t.area_id)) ? { r, text: line2 ? line2[2] : '' } : null; }).filter(Boolean);
+  }
+  function noticeBox(pid) {
+    const k = 'aviso-' + pid; if (sheets.has(k) && sheets.get(k).id) { sheets.delete(k); emptyTray(k); } if (!sheets.has(k)) sheets.set(k, { title: '', body: '', to: [], id: '' });
+    const v = sheets.get(k), hold = h('div'), chips = h('div.chips'), hint = h('p.none'), note = h('p.none', { role: 'status' }), name = () => v.title.replace(/\s+/g, ' ').trim(), paintPics = () => { const t = trayView(k, paintPics); hold.replaceChildren(...(t ? [t] : [])); }; let busy = false;
+    const paintTo = () => { const f = document.activeElement, was = chips.contains(f) ? f.textContent : '', one = (id, label, hue) => h('button.fchip', { type: 'button', class: id ? '' : 'fchip--all', hue, 'aria-pressed': String(id ? v.to.includes(id) : !v.to.length), onclick: () => { v.to = id ? v.to.includes(id) ? v.to.filter((x) => x !== id) : [...v.to, id].slice(0, 6) : []; paintTo(); } }, label); chips.replaceChildren(one('', 'Todos'), ...rows('areas').map((a) => one(a.id, a.name, a.color))); const e = was && [...chips.children].find((x) => x.textContent === was); if (e) e.focus(); const l = rows('members', (m) => m.active && m.user_id !== me.user_id && (!v.to.length || v.to.some((id) => m.areas.includes(id)))); hint.textContent = l.length ? 'Aparece no Início de ' + l.map((m) => m.name).join(', ') + ', até a pessoa marcar que leu.' : 'Ninguém do time tem esta função ainda. O aviso fica na aba Tarefas.'; };
+    const title = h('input.input', { type: 'text', maxlength: 200, placeholder: 'Tamanho dos robôs para o mapa', autocomplete: 'off', value: v.title, oninput: () => { v.title = title.value; go2.disabled = busy || !name(); } }), body = h('textarea.input', { rows: 8, maxlength: 4000, placeholder: '- Portão: 36 de altura ou mais\n- Degrau: até 12', value: v.body, oninput: () => { v.body = body.value; } });
+    const go2 = h('button.btn.btn--solid', { type: 'submit', disabled: !name() }, 'Avisar'), here = () => askBox.open && askIn.contains(go2), add2 = (f) => { if (f.length && !busy) { fill(k, f); paintPics(); } };
+    sheet('Dar um aviso', h('form.askf', { novalidate: true, onpaste: (e) => { const f = [...e.clipboardData.files]; if (f.length) { e.preventDefault(); add2(f); } }, ondragover: (e) => { if (hasFiles(e)) e.preventDefault(); }, ondrop: (e) => { if (hasFiles(e)) { e.preventDefault(); e.stopPropagation(); add2([...e.dataTransfer.files]); } }, onsubmit: async (e) => {
+      e.preventDefault(); if (busy || !name()) return; const rest = (text) => { busy = false; title.readOnly = body.readOnly = !!v.id; go2.disabled = !name(); note.textContent = text || ''; }; busy = go2.disabled = title.readOnly = body.readOnly = true; note.textContent = tray(k).length ? 'Enviando as imagens…' : '';
+      const images = await sendTray(k, pid); if (!images || !here()) { rest(); return; }
+      if (!v.id) { const r = add('refs', { project_id: pid, kind: 'note', title: name(), body: v.body.trim(), tags: [NOTICE, ...v.to.map((id) => TO + id)], position: nextPos(rows('refs')) }); if (!(await r.done)) { rest(); return; } v.id = r.id; }
+      if (!(await sendShots(v.id, k))) { rest('O aviso foi, mas falta imagem. Clique de novo para mandar o resto.'); paintPics(); return; }
+      sheets.delete(k); trays.delete(k); if (here()) askBox.close(); toast('Aviso dado.');
+    } }, h('h2.askf__t', null, 'Dar um aviso'), h('p.askf__b', null, 'Para o que não é tarefa: ninguém precisa aceitar nem entregar, só ler.'), h('label.fld', null, h('span', null, 'Título'), title), h('div.fld', null, h('span', null, 'Para quem'), chips, hint), h('label.fld', null, h('span', null, 'O aviso'), body), hold, h('div.askf__a', null, btn('Imagens', () => chooseFiles(true).then(add2), '', 'image'), h('span.grow'), btn('Cancelar', () => askBox.close(), '.btn--text'), go2), note), 'askb--big'); paintPics(); paintTo(); title.focus();
+  }
+
   // arrastar um cartão: a linha mostra onde ele vai cair
   let line = null, jump = null;      // jump: a coluna levada ao fim, e onde ela estava, para voltar se o cartão seguir para outra
   function mark(ul, before) { if (!line) line = h('li.drop', { 'aria-hidden': 'true' }); if (!ul) { line.remove(); return; } ul.insertBefore(line, before || null); }
@@ -587,7 +677,7 @@
   // ---------- As referências de uma tarefa ----------
   // cur() devolve os ids de agora, set grava os novos e redraw refaz o pedaço; o mesmo campo serve ao painel e ao Mandar tarefa
   const states = new Map(), st = (id) => { if (!states.has(id)) states.set(id, {}); return states.get(id); };
-  const refAt = (r) => href(r.project_id, isIdea(r) ? 'sugestoes' : 'refs', r.id);
+  const refAt = (r) => href(r.project_id, isIdea(r) ? 'sugestoes' : isNotice(r) ? 'avisos' : isDiary(r) ? 'novidades' : 'refs', r.id), refKind = (r) => isIdea(r) ? 'Sugestão' : isNotice(r) ? 'Aviso' : isDiary(r) ? 'Atualização' : 'Referência';
   function refsField(pid, cur, set, state, redraw, still) {
     const ids = cur(), list = ids.map((id) => get('refs', id)).filter(Boolean), n = uploads.filter((u) => u.pid === pid && u.to === 'mural').length;
     const plug = (id) => { if (id && !cur().includes(id)) { if (cur().length >= 20) toast('Uma tarefa leva até 20 referências.', null, null, true); else set([...cur(), id]); } redraw(); };
@@ -601,7 +691,7 @@
     };
     const go = () => { const p = state.adding = addLink(); p.then(() => { if (state.adding === p) state.adding = null; }); };
     const link = state.link && h('input.input', { type: 'text', placeholder: 'https://', 'aria-label': 'Link de referência', 'data-k': 'rl-' + pid, maxlength: 2000, value: state.url || '', oninput: () => { state.url = link.value; }, onkeydown: (e) => { if (e.key !== 'Enter') return; e.preventDefault(); go(); } });
-    const others = state.mural ? rows('refs', (r) => r.project_id === pid && !isIdea(r) && !ids.includes(r.id)).reverse() : [];
+    const others = state.mural ? rows('refs', (r) => r.project_id === pid && !special(r) && !ids.includes(r.id)).reverse() : [];
     return h('div.rf', { onpaste: (e) => { const f = [...e.clipboardData.files].filter((x) => /^image\//.test(x.type)); if (f.length && !e.target.closest('textarea')) { e.preventDefault(); send(f); } } },
       list.length > 0 && h('ul.rf__l', null, list.map((r) => h('li.rf__i', null, still ? small(r, 'rfs') : h('a', { href: refAt(r) }, small(r, 'rf')), mini('Tirar ' + refName(r) + ' da tarefa', 'x', () => { set(cur().filter((x) => x !== r.id)); redraw(); }, { 'data-k': 'rx-' + r.id })))),
       n > 0 && h('p.none', { role: 'status' }, 'Enviando ' + many(n, 'imagem', 'imagens') + '…'),
@@ -634,7 +724,8 @@
 
   // ---------- Importar: várias tarefas de um arquivo só ----------
   // O arquivo é um .json: { "tarefas": [{ "titulo", "descricao", "funcao", "prazo": "2026-12-26", "prioridade": 0 a 2, "itens": ["texto"],
-  // "links": ["https://…"], "imagens": [{ "nome", "dados": "data:image/webp;base64,…" }] }] }. Só o título é obrigatório. Tudo o que vem dele
+  // "links": ["https://…"], "imagens": [{ "nome", "dados": "data:image/webp;base64,…" }] }], "avisos": [{ "titulo", "descricao", "funcao",
+  // "imagens" }] }. Só o título é obrigatório; um aviso sem função é para todos. Tudo o que vem dele
   // é texto ou imagem, nada vira código, e quem cria as tarefas é a pessoa que importou, com as regras de sempre.
   const plain = (x) => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
   function readPack(text) {
@@ -648,11 +739,12 @@
     const link = (x) => { const u = str(x, 2000), w = u && web(/^[a-z][a-z\d+.-]*:/i.test(u) ? u : 'https://' + u); return w && host(w).includes('.') ? w : ''; }, day2 = (x) => typeof x === 'string' && /^20\d\d-\d\d-\d\d$/.test(x) && iso(toDate(x)) === x ? x : '';
     const l = all.slice(0, 500).map((t) => t && typeof t === 'object' && str(t.titulo, 200) ? { title: str(t.titulo, 200).replace(/\s+/g, ' '), body: str(t.descricao, 8000), area: str(t.funcao, 30), due: day2(t.prazo), priority: [1, 2].includes(t.prioridade) ? t.prioridade : 0,
       items: some(t.itens, 40, (x) => str(x, 300)), links: some(t.links, 10, link), images: some(t.imagens, 10, image) } : null).filter(Boolean);
-    l.more = all.length - l.length; l.out = out2; return l;
+    const tell2 = Array.isArray(d && d.avisos) ? d.avisos : [], notes = tell2.slice(0, 50).map((t) => t && typeof t === 'object' && str(t.titulo, 200) ? { notice: true, title: str(t.titulo, 200).replace(/\s+/g, ' '), body: str(t.descricao, 4000), area: str(t.funcao, 30), due: '', priority: 0, items: [], links: [], images: some(t.imagens, 8, image) } : null).filter(Boolean);
+    const both = notes.concat(l); both.more = all.length - l.length; both.lost = tell2.length - notes.length; both.out = out2; return both;
   }
   function openPack(pid) {
     const i = h('input', { type: 'file', accept: '.json,application/json' });
-    i.addEventListener('change', async () => { const f = i.files[0]; if (!f) return; let l = null; try { if (f.size < 1e8) l = readPack(await f.text()); } catch (e) {} if (l && l.length) packBox(pid, l); else toast('Este não é um arquivo de tarefas.', null, null, true); }); i.click();
+    i.addEventListener('change', async () => { const f = i.files[0]; if (!f) return; let l = null; try { if (f.size < 1e8) l = readPack(await f.text()); } catch (e) {} if (l && l.length) packBox(pid, l); else toast('Este não é um arquivo de tarefas ou avisos.', null, null, true); }); i.click();
   }
   // mostra a primeira das que acabaram de entrar, dentro da coluna ou da página
   function reveal(id) {
@@ -661,37 +753,44 @@
   }
   function packBox(pid, list) {
     const have = new Map(), twice = new Map(), urls = [], groups = [], words = (x) => plain(x).split(/[^a-z0-9]+/).filter(Boolean); let busy = false;
-    rows('tasks', (t) => t.project_id === pid).forEach((t) => { const k = plain(t.title); have.set(k, have.has(k) ? null : t); }); list.forEach((t) => { const k = plain(t.title); twice.set(k, twice.has(k)); });
+    const nameOf = (t) => (t.notice ? 'aviso|' : '') + plain(t.title);
+    rows('tasks', (t) => t.project_id === pid).forEach((t) => { const k = plain(t.title); have.set(k, have.has(k) ? null : t); }); noticesOf(pid).forEach((r) => have.set('aviso|' + plain(r.title), null)); list.forEach((t) => { const k = nameOf(t); twice.set(k, twice.has(k)); });
     list.forEach((t) => {
-      const k = plain(t.title), old = !twice.get(k) && have.get(k); t.dup = have.has(k); t.on = !t.dup; t.lack = 0;      // com dois nomes iguais, não dá para saber qual completar
+      const k = nameOf(t), old = !twice.get(k) && have.get(k); t.dup = have.has(k); t.on = !t.dup; t.lack = 0;      // com dois nomes iguais, não dá para saber qual completar
       // uma importação que caiu no meio pode ter deixado a tarefa sem todos os itens: dá para completar
       if (old) { const has = rows('checks', (c) => c.task_id === old.id).map((c) => plain(c.title)), lack = t.items.filter((x) => !has.includes(plain(x))); if (lack.length) { t.lack = lack.length; t.items = lack; t.id = old.id; } }
-      let g = groups.find((x) => x.name === t.area && x.first === t.due);
-      if (!g) { const n = plain(t.area), a = n && (rows('areas').find((x) => plain(x.name) === n) || rows('areas').find((x) => { const w = words(x.name), q = words(t.area); return q.length && w.length && (q.every((y) => w.includes(y)) || w.every((y) => q.includes(y))); })); g = { name: t.area, first: t.due, due: t.due, area_id: a ? a.id : t.area ? '+' : '', assignee: '', list: [] }; groups.push(g); }
+      let g = groups.find((x) => x.name === t.area && x.first === t.due && !!x.notice === !!t.notice);
+      if (!g) { const n = plain(t.area), a = n && (rows('areas').find((x) => plain(x.name) === n) || rows('areas').find((x) => { const w = words(x.name), q = words(t.area); return q.length && w.length && (q.every((y) => w.includes(y)) || w.every((y) => q.includes(y))); })); g = { notice: t.notice, name: t.area, first: t.due, due: t.due, area_id: a ? a.id : t.area ? '+' : '', assignee: '', list: [] }; groups.push(g); }
       g.list.push(t);
     });
     const left = () => list.filter((t) => t.on && !t.done), go2 = h('button.btn.btn--solid', { type: 'submit' }), bad = h('p.gate__bad', { role: 'alert' }), note = h('p.none', { role: 'status' }), quit = btn('Cancelar', () => askBox.close(), '.btn--text');
     const tell = (l, make2, fill2, one, more, w) => { const f = l.filter((t) => t.lack).length, n = l.length - f; return [(n || !f) && make2 + many(n, one[0], more[0]), f && (n ? fill2.toLowerCase() + f : fill2 + many(f, one[1], more[1])) + (n ? w[f === 1 ? 0 : 1] : '')].filter(Boolean).join(' e '); };
-    const count = () => { const l = left(); go2.disabled = busy || !l.length; go2.textContent = busy ? 'Criando…' : l.length ? tell(l, 'Criar ', 'Completar ', ['tarefa', 'tarefa'], ['tarefas', 'tarefas'], ['', '']) : 'Nenhuma escolhida'; };
+    const tellAll = (l, make2, fill2, one, more, w, two) => { const a = l.filter((t) => t.notice).length, b = l.filter((t) => !t.notice), x = b.length || !a ? tell(b, make2, fill2, one, more, w) : ''; return !a ? x : (x ? x + (b.some((t) => t.lack) ? ', mais ' : ' e ') : make2) + many(a, two[0], two[1]); };
+    const count = () => { const l = left(); go2.disabled = busy || !l.length; go2.textContent = busy ? 'Criando…' : l.length ? tellAll(l, 'Criar ', 'Completar ', ['tarefa', 'tarefa'], ['tarefas', 'tarefas'], ['', ''], ['aviso', 'avisos']) : 'Nenhuma escolhida'; };
     const lab = (t, e) => h('label.fld', null, h('span', null, t), e), locks = [];
     const group = (g) => {
       const whoBox = h('div'), hint = h('p.none'), sel = (label, k, opts, after) => { const e = h('select.input', { 'aria-label': label, value: g[k], onchange: () => { g[k] = e.value; after(); } }, opts.map((o) => h('option', { value: o[0] }, o[1]))); if (e.value !== g[k]) { g[k] = ''; e.value = ''; } locks.push(e); return e; };
-      const paintHint = () => { const a = S.areas.get(g.area_id); hint.textContent = g.assignee === me.user_id ? 'Já ficam aceitas por você.' : g.assignee ? who(g.assignee) + ' recebe e aceita, ou pede alteração.' : g.area_id === '+' || (a && !rows('members', (m) => inArea(m, a.id)).length) ? 'Ninguém do time tem esta função ainda. As tarefas ficam esperando até alguém escolher ' + (a ? a.name : g.name) + ' no perfil.' : a ? 'Quem é de ' + a.name + ' recebe, e o primeiro que aceitar cada uma fica com ela.' : 'Sem função nem pessoa, qualquer um pode pegar.'; };
+      const paintHint = () => { const a = S.areas.get(g.area_id); hint.textContent = g.notice ? !g.area_id ? 'Todo o time vê no Início e marca que leu.' : a && rows('members', (m) => inArea(m, a.id)).length ? 'Quem é de ' + a.name + ' vê no Início e marca que leu.' : 'Ninguém do time tem esta função ainda. O aviso fica na aba Tarefas, à espera.' : g.assignee === me.user_id ? 'Já ficam aceitas por você.' : g.assignee ? who(g.assignee) + ' recebe e aceita, ou pede alteração.' : g.area_id === '+' || (a && !rows('members', (m) => inArea(m, a.id)).length) ? 'Ninguém do time tem esta função ainda. As tarefas ficam esperando até alguém escolher ' + (a ? a.name : g.name) + ' no perfil.' : a ? 'Quem é de ' + a.name + ' recebe, e o primeiro que aceitar cada uma fica com ela.' : 'Sem função nem pessoa, qualquer um pode pegar.'; };
       const paintWho = () => { whoBox.replaceChildren(sel('Com quem', 'assignee', g.area_id === '+' ? [['', 'Qualquer um']] : peopleFor(g.area_id, g.area_id ? 'Qualquer um' : 'Ninguém ainda'), paintHint)); paintHint(); };
       const due = g.input = h('input.input', { type: 'date', min: '2020-01-01', max: '2099-12-31', value: g.due, onchange: () => { g.due = due.value; } }); locks.push(due);
-      const e = h('section.pack', null, h('h3.lab', null, g.name || 'Sem função', h('span.col__n', null, g.list.length)), h('div.props', null, lab('Função', sel('Função', 'area_id', areaOpts('Nenhuma').concat(g.area_id === '+' ? [['+', 'Criar ' + g.name]] : []), () => { g.assignee = ''; paintWho(); })), h('label.fld', null, h('span', null, 'Com quem'), whoBox), lab('Prazo', due)), hint,
+      const e = h('section.pack', null, h('h3.lab', null, g.notice ? 'Avisos para ' + (g.name || 'todos') : g.name || 'Sem função', h('span.col__n', null, g.list.length)), h('div.props', null, lab(g.notice ? 'Para quem' : 'Função', sel(g.notice ? 'Para quem' : 'Função', 'area_id', areaOpts(g.notice ? 'Todos' : 'Nenhuma').concat(g.area_id === '+' ? [['+', 'Criar ' + g.name]] : []), () => { g.assignee = ''; paintWho(); })), !g.notice && h('label.fld', null, h('span', null, 'Com quem'), whoBox), !g.notice && lab('Prazo', due)), hint,
         h('ul.pack__l', null, g.list.map((t) => { const c = h('input.ck__c', { type: 'checkbox', checked: t.on, onchange: () => { t.on = c.checked; count(); } }); locks.push(c); t.box = c; let img = null; if (t.images[0]) { urls.push(URL.createObjectURL(t.images[0].file)); img = h('img', { src: urls[urls.length - 1], alt: '' }); } t.row = h('li', null, h('label.pack__i', null, c, img, h('span', null, t.title, h('small', null, t.lack ? 'já existe, e ' + (t.lack === 1 ? 'falta 1 item' : 'faltam ' + t.lack + ' itens') + ': marque para completar' : t.dup ? 'já existe neste jogo' : [t.images.length && many(t.images.length, 'imagem', 'imagens'), t.items.length && many(t.items.length, 'item', 'itens')].filter(Boolean).join(', '))))); return t.row; }))); paintWho(); return e;
     };
     const here = () => askBox.open && askIn.contains(go2);
     async function make(t, g) {
       const refs = [], tag = g.name.replace(/^[#~]+/, '').slice(0, 24).toLowerCase(); t.sent = t.sent || {};
+      if (t.notice) {
+        for (const x of t.images) { if (!x.done) x.done = await store(x.file, pid, 'p-', 'aviso'); if (!x.done) return false; }
+        if (!t.id) { const r = add('refs', { project_id: pid, kind: 'note', title: t.title, body: t.body, tags: [NOTICE, ...(g.area_id ? [TO + g.area_id] : [])], position: nextPos(rows('refs')) }); if (!(await r.done)) return false; t.id = r.id; }
+        while (t.images.length) { if (!(await add('comments', { ref_id: t.id, kind: 'comment', body: '', images: [t.images[0].done] }).done)) return false; t.images.shift(); } return true;
+      }
       if (!t.id) for (const x of t.images) { if (!x.id) x.id = await upload(x.file, pid, { title: t.title, tags: tag ? [tag] : [] }); if (!x.id) return false; refs.push(x.id); }
       if (!t.id) for (const u of t.links) { if (!t.sent[u]) { const r = add('refs', { project_id: pid, kind: 'link', url: u, title: '', tags: [], position: nextPos(rows('refs')) }); if (!(await r.done)) return false; t.sent[u] = r.id; } refs.push(t.sent[u]); }
       const to = { area_id: g.area_id || null, assignee: g.assignee || null, due: g.due || null };
       // parou depois de criada, e a pessoa trocou a função, com quem ou o prazo antes de continuar: só o que mudou vai junto
       if (t.to) { const d = Object.fromEntries(Object.entries(to).filter(([k, v]) => v !== t.to[k])); if (Object.keys(d).length && !(await save('tasks', t.id, d))) return false; t.to = to; }
       if (!t.id) { const r = add('tasks', { project_id: pid, title: t.title, body: t.body, status: 'todo', ...to, priority: t.priority, goal_id: null, refs, position: nextPos(rows('tasks', (x) => x.project_id === pid && x.status === 'todo')) }); if (!(await r.done)) return false; t.id = r.id; t.to = to; }
-      while (t.items.length) { const title = t.items[0]; if (!(await add('checks', { task_id: t.id, title, position: nextPos(rows('checks', (c) => c.task_id === t.id)) }).done)) return false; t.items.shift(); }
+      while (t.items.length) { const title = t.items[0]; if (!(await add('checks', { task_id: t.id, title, position: nextPos(kidsOf('checks', 'task_id', t.id)) }).done)) return false; t.items.shift(); }
       return true;
     }
     async function send(e) {
@@ -702,13 +801,14 @@
         if (g.area_id === '+' && g.list.some((t) => t.on && !t.done && !t.id)) { const had = rows('areas').find((x) => plain(x.name) === plain(g.name)); if (had) g.area_id = had.id; else { const r = add('areas', { name: g.name, color: (SUGGEST.find((x) => plain(x[0]) === plain(g.name)) || [0, COLORS[rows('areas').length % COLORS.length]])[1] }); if (await r.done) g.area_id = r.id; else { fail = g.list.find((t) => t.on && !t.done); break; } } }
         for (const t of g.list) { if (!t.on || t.done) continue; if (!here()) break; note.textContent = 'Criando ' + (made + 1) + ' de ' + total + ': ' + t.title; if (await make(t, g)) { t.done = true; made++; t.row.classList.add('is-done'); } else { fail = t; break; } }
       }
-      busy = false; if (!here()) { if (made < total) toast(made + ' de ' + total + ' tarefas criadas. Para criar o resto, importe o arquivo de novo.'); return; }
-      if (!fail) { const t = list.find((x) => x.done); askBox.close(); toast(tell(list.filter((x) => x.done), '', '', ['tarefa criada', 'tarefa completada'], ['tarefas criadas', 'tarefas completadas'], [' completada', ' completadas']) + '.'); now(); if (t) reveal(t.id); return; }
+      busy = false; if (!here()) { if (made < total) toast(made + ' de ' + total + ' entraram. Para criar o resto, importe o arquivo de novo.'); return; }
+      if (!fail) { const t = list.find((x) => x.done && !x.notice); askBox.close(); toast(tellAll(list.filter((x) => x.done), '', '', ['tarefa criada', 'tarefa completada'], ['tarefas criadas', 'tarefas completadas'], [' completada', ' completadas'], ['aviso dado', 'avisos dados']) + '.'); now(); if (t) reveal(t.id); return; }
       // o que já foi fica travado; o resto destrava, para dar para pular uma que não entra de jeito nenhum
       locks.forEach((x) => { x.disabled = false; }); list.forEach((t) => { if (t.done) t.box.disabled = true; });
       note.textContent = ''; bad.textContent = 'Parou em “' + fail.title + '”. Se foi a internet, clique de novo: continua de onde parou. Se não, desmarque essa para criar as outras.'; count();
     }
-    sheet('Importar tarefas', h('form.askf', { novalidate: true, onsubmit: send }, h('h2.askf__t', null, 'Importar tarefas'), (list.more > 0 || list.out > 0) && h('p.none', null, [list.more > 0 && many(list.more, 'tarefa do arquivo ficou de fora', 'tarefas do arquivo ficaram de fora') + ' (sem título, ou depois da 500ª).', list.out > 0 && many(list.out, 'item, link ou imagem ficou de fora: não abre ou passa', 'itens, links ou imagens ficaram de fora: não abrem ou passam') + ' do limite.'].filter(Boolean).join(' ')), groups.map(group), h('div.askf__a', null, h('div.pack__s', null, note, bad), quit, go2)), 'askb--big'); count(); go2.focus({ preventScroll: true }); askBox.scrollTop = 0;
+    const what = list.every((t) => t.notice) ? 'Importar avisos' : list.some((t) => t.notice) ? 'Importar tarefas e avisos' : 'Importar tarefas';
+    sheet(what, h('form.askf', { novalidate: true, onsubmit: send }, h('h2.askf__t', null, what), (list.more > 0 || list.lost > 0 || list.out > 0) && h('p.none', null, [list.more > 0 && many(list.more, 'tarefa do arquivo ficou de fora', 'tarefas do arquivo ficaram de fora') + ' (sem título, ou depois da 500ª).', list.lost > 0 && many(list.lost, 'aviso do arquivo ficou de fora', 'avisos do arquivo ficaram de fora') + ' (sem título).', list.out > 0 && many(list.out, 'item, link ou imagem ficou de fora: não abre ou passa', 'itens, links ou imagens ficaram de fora: não abrem ou passam') + ' do limite.'].filter(Boolean).join(' ')), groups.map(group), h('div.askf__a', null, h('div.pack__s', null, note, bad), quit, go2)), 'askb--big'); count(); go2.focus({ preventScroll: true }); askBox.scrollTop = 0;
     askBox.addEventListener('close', () => urls.forEach((u) => URL.revokeObjectURL(u)), { once: true });
   }
 
@@ -738,7 +838,7 @@
   function eraseMsg(c) { const files = spare(shotFiles(c.images), new Set([c.id])); erase('comments', c.id); if (files.length) (chain.get('comments' + c.id) || Promise.resolve()).then(() => { if (!S.comments.has(c.id)) api.removeFiles(files).catch(() => {}); }); }
   // as mensagens de uma tarefa (task_id) ou de uma referência (ref_id)
   function talk(key, id, skip) {
-    const l = rows('comments', (c) => c[key] === id && !(skip && skip.includes(c)));
+    const l = kidsOf('comments', key, id).filter((c) => !(skip && skip.includes(c)));
     return h('ul', null, l.map((c) => {
       const t = c.body && h('p.cm__b'), sys = SYSTEM[c.kind], d = c.data; if (t) WSDoc.rich(t, c.body);
       const move = d.to ? (d.from ? ' de ' + dueText(d.from) : '') + ' para ' + dueText(d.to) : '';
@@ -781,9 +881,10 @@
   // ---------- Sugestões ----------
   // Uma sugestão é uma nota (refs) com a etiqueta IDEA, que não dá para escrever à mão (as etiquetas com ~ são da página). Cada
   // imagem dela é uma mensagem só com a imagem, de quem deu a sugestão. Virou tarefa: a tarefa que a tem nas referências.
-  const IDEA = '~sugestao', SOLVED = '~feita', isIdea = (r) => r.kind === 'note' && r.tags.includes(IDEA);
-  const ideaShots = (r) => rows('comments', (c) => c.ref_id === r.id && !c.body && c.created_by === r.created_by && c.images.length === 1), ideaPics = (r) => ideaShots(r).flatMap((c) => c.images);
-  const ideaTask = (r) => rows('tasks', (t) => t.refs.includes(r.id))[0] || null;
+  const IDEA = '~sugestao', SOLVED = '~feita', NOTICE = '~aviso', TO = '~para:', DIARY = '~diario', READ = '~li', noteOf = (r, t) => r.kind === 'note' && r.tags.includes(t);
+  const isIdea = (r) => noteOf(r, IDEA), isNotice = (r) => noteOf(r, NOTICE), isDiary = (r) => noteOf(r, DIARY), special = (r) => isIdea(r) || isNotice(r) || isDiary(r);      // special: não é do mural
+  const ideaShots = (r) => kidsOf('comments', 'ref_id', r.id).filter((c) => !c.body && c.created_by === r.created_by && c.images.length === 1), ideaPics = (r) => ideaShots(r).flatMap((c) => c.images);
+  const ideaTask = (r) => once('task-of', () => { const m = new Map(); rows('tasks').forEach((t) => t.refs.forEach((id) => { if (!m.has(id)) m.set(id, t); })); return m; }).get(r.id) || null;
   function solved(r) { const t = ideaTask(r); return r.tags.includes(SOLVED) || (!!t && t.status === 'done'); }
   function ideaTick(r, k) {
     const on = solved(r), t = ideaTask(r);
@@ -794,7 +895,7 @@
   }
   const ideaState = (r) => { const t = ideaTask(r); return t && h('span.chip', { hue: TONE[t.status] }, t.status === 'done' ? 'Tarefa feita' : 'Virou tarefa'); };
   function ideaCard(r) {
-    const l = ideaPics(r), gal = ideaShots(r), n = rows('comments', (c) => c.ref_id === r.id && !gal.includes(c)).length, a = areasOf(S.members.get(r.created_by))[0];
+    const l = ideaPics(r), gal = ideaShots(r), n = kidsOf('comments', 'ref_id', r.id).filter((c) => !gal.includes(c)).length, a = areasOf(S.members.get(r.created_by))[0];
     return h('li.idea', { class: solved(r) ? 'is-done' : '', hue: a ? a.color : '#c6cee0', 'data-fl': 'i-' + r.id }, l[0] && h('div.idea__art', null, pic('idea' + r.id, l[0].thumb || l[0].path, ''), l.length > 1 && h('span.idea__n', null, '+' + (l.length - 1))),
       h('div.idea__b', null, h('div.card__top', null, ideaTick(r, 'it-'), h('a.card__t', { href: refAt(r), 'data-k': 'idea-' + r.id }, r.title || 'Sugestão')), r.body && h('p.idea__x', null, r.body.slice(0, 300)),
         h('div.idea__f', null, face(r.created_by, 'face--s'), h('span', null, who(r.created_by) + ', ' + ago(r.created_at)), n > 0 && h('span.bit', null, icon('chat'), n), ideaState(r))));
@@ -814,26 +915,29 @@
       e.preventDefault(); if (busy || !name()) return; const rest = (text) => { busy = false; title.readOnly = body.readOnly = !!v.id; go2.disabled = !name(); note.textContent = text || ''; }; busy = go2.disabled = title.readOnly = body.readOnly = true; note.textContent = tray(k).length ? 'Enviando as imagens…' : '';
       const images = await sendTray(k, pid); if (!images || !here()) { rest(); return; }
       if (!v.id) { const r = add('refs', { project_id: pid, kind: 'note', title: name(), body: v.body.trim(), tags: [IDEA], position: nextPos(rows('refs')) }); if (!(await r.done)) { rest(); return; } v.id = r.id; }
-      const t = tray(k); while (t.length) { if (!(await add('comments', { ref_id: v.id, kind: 'comment', body: '', images: [t[0].done] }).done)) { rest('A sugestão foi, mas falta imagem. Clique de novo para mandar o resto.'); paintPics(); return; } const x = t.shift(); if (x.url) URL.revokeObjectURL(x.url); }
+      if (!(await sendShots(v.id, k))) { rest('A sugestão foi, mas falta imagem. Clique de novo para mandar o resto.'); paintPics(); return; }
       sheets.delete(k); trays.delete(k); if (here()) askBox.close(); toast('Sugestão enviada. O time já vê.');
     } }, h('h2.askf__t', null, 'Dar uma sugestão'), h('label.fld', null, h('span', null, 'A ideia'), title), h('label.fld', null, h('span', null, 'Explique (opcional)'), body), hold, h('div.askf__a', null, btn('Imagens', () => chooseFiles(true).then(add2), '', 'image'), h('span.grow'), btn('Cancelar', () => askBox.close(), '.btn--text'), go2), note), 'askb--big'); paintPics(); title.focus();
   }
+  // as imagens da bandeja k, já enviadas, vão uma por mensagem para a nota id; o que falhar continua na bandeja
+  async function sendShots(id, k) { const t = tray(k); while (t.length) { if (!(await add('comments', { ref_id: id, kind: 'comment', body: '', images: [t[0].done] }).done)) return false; const x = t.shift(); if (x.url) URL.revokeObjectURL(x.url); } return true; }
+  const gallery = (gal, all, mineR) => h('ul.gal', { class: all.length === 1 ? 'is-one' : '' }, gal.map((c) => c.images.map((x) => h('li', null, h('button.gal__b', { type: 'button', 'aria-label': 'Abrir a imagem ' + (all.indexOf(x) + 1), 'data-k': 'ga-' + c.id, onclick: () => look(all, all.indexOf(x)) }, pic('gal' + c.id, x.thumb || x.path, '')), (mineR || owner()) && mini('Tirar a imagem ' + (all.indexOf(x) + 1), 'x', () => eraseMsg(c), { 'data-k': 'gx-' + c.id })))));
   function ideaPanel(r) {
     const t = ideaTask(r), gal = ideaShots(r), all = gal.flatMap((c) => c.images), mineR = r.created_by === me.user_id, up = uploads.filter((u) => u.to === 'idea' + r.id).length;
     const more = (l) => l.forEach(async (f) => { const x = await store(f, r.project_id, 'p-', 'idea' + r.id); if (x) add('comments', { ref_id: r.id, kind: 'comment', body: '', images: [x] }); });
     return [h('div.pan__top', null, ideaTick(r, 'ip-'), field('ref-title-' + r.id, r.title, (v) => save('refs', r.id, { title: v }), { label: 'A ideia', cls: 'pan__t', need: true, area: true, rows: 1 })), h('p.idea__f', null, face(r.created_by, 'face--s'), h('span', null, who(r.created_by) + ' sugeriu ' + ago(r.created_at))),
       t ? h('section.ans.is-ok', null, h('div.ans__t', null, h('strong', null, t.status === 'done' ? 'Virou tarefa, e está feita.' : 'Virou tarefa.'), ' ', h('a.ans__l', { href: href(t.project_id, 'tarefas', t.id) }, t.title)), bits(t)) : !solved(r) && h('section.ans', null, h('div.ans__t', null, 'O time gostou? Mande para alguém fazer.'), h('div.ans__a', null, btn('Transformar em tarefa', () => taskBox(r.project_id, r), '.btn--solid', 'send'))),
       prose('ref-body-' + r.id, r.body, (v) => save('refs', r.id, { body: v }), { label: 'Explicação', ph: 'Explique a ideia.', max: 4000, rows: 4 }),
-      all.length > 0 && h('ul.gal', { class: all.length === 1 ? 'is-one' : '' }, gal.map((c) => c.images.map((x) => h('li', null, h('button.gal__b', { type: 'button', 'aria-label': 'Abrir a imagem ' + (all.indexOf(x) + 1), 'data-k': 'ga-' + c.id, onclick: () => look(all, all.indexOf(x)) }, pic('gal' + c.id, x.thumb || x.path, '')), (mineR || owner()) && mini('Tirar a imagem ' + (all.indexOf(x) + 1), 'x', () => eraseMsg(c), { 'data-k': 'gx-' + c.id }))))),
+      all.length > 0 && gallery(gal, all, mineR),
       up > 0 && h('p.none', { role: 'status' }, 'Enviando ' + many(up, 'imagem', 'imagens') + '…'), mineR && h('div.ans__a', null, btn('Pôr imagens', () => chooseFiles(true).then(more), '', 'image')), timeline(r, true, gal)];
   }
 
   // ---------- Referências ----------
   const YT = /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/;
-  const refName = (r) => r.title || (r.kind === 'link' ? host(r.url) : r.kind === 'note' ? 'Nota' : 'Imagem');
-  function refList(pid) { return rows('refs', (r) => r.project_id === pid && !isIdea(r) && (!ui.tag || r.tags.includes(ui.tag))).reverse(); }
+  const refName = (r) => r.title || (isDiary(r) ? r.body.slice(0, 80) || 'Atualização' : '') || (r.kind === 'link' ? host(r.url) : r.kind === 'note' ? 'Nota' : 'Imagem');
+  function refList(pid) { return rows('refs', (r) => r.project_id === pid && !special(r) && (!ui.tag || r.tags.includes(ui.tag))).reverse(); }
   function refCard(r) {
-    const cm = rows('comments', (c) => c.ref_id === r.id).length, yt = r.kind === 'link' && YT.exec(r.url || '');
+    const cm = kidsOf('comments', 'ref_id', r.id).length, yt = r.kind === 'link' && YT.exec(r.url || '');
     const art = r.kind === 'image' ? h('div.ref__art', null, pic('card' + r.id, r.thumb || r.path, r.title || 'Referência de ' + who(r.created_by))) : yt ? h('div.ref__art.ref__art--yt', null, h('img', { src: 'https://i.ytimg.com/vi/' + yt[1] + '/hqdefault.jpg', alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' })) : null;
     if (art && r.w && r.h && r.kind === 'image') art.style.setProperty('aspect-ratio', r.w + ' / ' + r.h);
     return h('li.ref', { class: 'ref--' + r.kind, 'data-fl': 'r-' + r.id }, art, h('div.ref__b', null, h('a.ref__t', { href: href(r.project_id, 'refs', r.id), 'data-k': 'ref-' + r.id, class: r.kind === 'image' && !r.title ? 'sr' : '' }, refName(r)), r.kind === 'link' && h('span.ref__h', null, icon('link'), host(r.url)), r.kind === 'note' && r.body && h('p.ref__n', null, r.body.slice(0, 400)),
@@ -846,7 +950,7 @@
     });
   }
   function refsView(p) {
-    const all = rows('refs', (r) => r.project_id === p.id && !isIdea(r)), tags = [...new Set(all.flatMap((r) => r.tags))].sort((a, b) => a.localeCompare(b)), list = refList(p.id), up = uploads.filter((u) => u.pid === p.id && u.to === 'mural');
+    const all = rows('refs', (r) => r.project_id === p.id && !special(r)), tags = [...new Set(all.flatMap((r) => r.tags))].sort((a, b) => a.localeCompare(b)), list = refList(p.id), up = uploads.filter((u) => u.pid === p.id && u.to === 'mural');
     if (ui.tag && !tags.includes(ui.tag)) { ui.tag = ''; return refsView(p); }
     const t = (v, label) => h('button.tag.tag--b', { type: 'button', 'aria-pressed': String(ui.tag === v), onclick: () => { ui.tag = ui.tag === v ? '' : v; draw(true); } }, label);
     return [h('div.tools', null, btn('Enviar imagens', () => chooseFiles(true).then((f) => uploadMany(f, p.id)), '.btn--solid', 'image'), btn('Guardar link', () => addLink(p.id), '', 'link'), btn('Escrever nota', () => { const r = add('refs', { project_id: p.id, kind: 'note', title: '', tags: ui.tag ? [ui.tag] : [], position: nextPos(rows('refs')) }); editing = 'ref-body-' + r.id; go(href(p.id, 'refs', r.id)); }, '', 'note')),
@@ -933,31 +1037,99 @@
     return v;
   }
 
-  // ---------- Atualizações: o que mudou no jogo (só o dono publica) ----------
-  const newsOf = (pid) => rows('news', (n) => n.project_id === pid).reverse();
-  // a bolinha vermelha: a atualização que a pessoa ainda não viu, até ela abrir a aba. Quem publicou não vê a própria, e quem
-  // entrou no time depois não vê as antigas. O que já foi visto fica guardado no navegador de cada um (não no banco); num
-  // navegador em que a pessoa nunca abriu a aba, só as dos últimos 7 dias contam como novas.
+  // ---------- Atualizações: o trabalho de cada dia ----------
+  // Cada pessoa conta o que fez, com imagens se quiser. Ligado a uma tarefa, é o progresso dela (comments); solto, é uma nota
+  // (refs) com a etiqueta DIARY, com as imagens como as de uma sugestão. As versões do jogo (news), que só o dono publica,
+  // entram no dia delas. O que a página já sabe (tarefa feita, tarefa aceita, sugestão nova) aparece sozinho no resumo do dia.
+  const newsOf = (pid) => rows('news', (n) => n.project_id === pid).reverse(), dayOf = (ts) => iso(new Date(ts));
+  const postsOf = (pid) => once('posts' + pid, () => {
+    const l = newsOf(pid).map((n) => ({ id: n.id, at: n.created_at, by: n.created_by, kind: 'news', n }));
+    rows('refs', (r) => r.project_id === pid && isDiary(r)).forEach((r) => l.push({ id: r.id, at: r.created_at, by: r.created_by, kind: 'post', body: r.body, images: ideaPics(r), r }));
+    rows('comments', (c) => (c.kind === 'progress' || c.kind === 'finish') && c.task_id).forEach((c) => { const t = get('tasks', c.task_id); if (t && t.project_id === pid) l.push({ id: c.id, at: c.created_at, by: c.created_by, kind: c.kind, body: c.body, images: c.images, t, c }); });
+    return l.sort((a, b) => a.at < b.at ? 1 : -1);
+  });
+  const factsOf = (pid) => once('facts' + pid, () => {
+    const l = []; rows('tasks', (t) => t.project_id === pid && t.done_at).forEach((t) => l.push({ at: t.done_at, by: t.done_by || t.assignee, kind: 'done', t }));
+    rows('comments', (c) => c.kind === 'accept' && c.task_id).forEach((c) => { const t = get('tasks', c.task_id); if (t && t.project_id === pid) l.push({ at: c.created_at, by: c.created_by, kind: 'took', t }); });
+    rows('refs', (r) => r.project_id === pid && isIdea(r)).forEach((r) => l.push({ at: r.created_at, by: r.created_by, kind: 'idea', r })); return l;
+  });
+  // a bolinha vermelha: o que os outros contaram e a pessoa ainda não viu, até ela abrir a aba. Quem contou não vê o próprio, e
+  // quem entrou no time depois não vê o que é antigo. O que já foi visto fica guardado no navegador de cada um (não no banco);
+  // num navegador em que a pessoa nunca abriu a aba, só o dos últimos 7 dias conta como novo.
   const SEEN = 'hr-workspace-news'; let seenNews = {}; const justSeen = new Set();
   const readSeen = () => { if (!api.demo) try { const v = JSON.parse(localStorage.getItem(SEEN)); if (v && typeof v === 'object') for (const k in v) if (typeof v[k] === 'string' && Date.parse(v[k]) > (Date.parse(seenNews[k]) || 0)) seenNews[k] = v[k]; } catch (e) {} return seenNews; };
   window.addEventListener('storage', (e) => { if (e.key === SEEN && ready) draw(); });      // vista em outra aba do navegador
-  const newNews = (pid) => { const l = newsOf(pid).filter((n) => n.created_by !== me.user_id); if (!l.length) return l; const at = Date.parse(readSeen()[me.user_id + pid]) || Math.max(Date.parse(me.created_at) || 0, Date.now() - 6048e5); return l.filter((n) => Date.parse(n.created_at) > at); };
+  const newNews = (pid) => { const l = postsOf(pid).filter((x) => x.by !== me.user_id); if (!l.length) return l; const at = Date.parse(readSeen()[me.user_id + pid]) || Math.max(Date.parse(me.created_at) || 0, Date.now() - 6048e5); return l.filter((x) => Date.parse(x.at) > at); };
   function sawNews(r) {
     if (r.tab !== 'novidades') { justSeen.clear(); return; } const l = document.hidden ? [] : newNews(r.pid); if (!l.length) return;
-    l.forEach((n) => justSeen.add(n.id)); seenNews[me.user_id + r.pid] = l[0].created_at; if (!api.demo) try { localStorage.setItem(SEEN, JSON.stringify(seenNews)); } catch (e) {}
+    l.forEach((x) => justSeen.add(x.id)); seenNews[me.user_id + r.pid] = l[0].at; if (!api.demo) try { localStorage.setItem(SEEN, JSON.stringify(seenNews)); } catch (e) {}
   }
-  const tagNew = (n) => (justSeen.has(n.id) || newNews(n.project_id).includes(n)) && h('b.new.new--t', null, h('span.sr', null, ', atualização '), 'Nova');
-  function newsCard(n) {
-    return h('article.news', null, h('div.news__h', null, h('div', null, h('h2.news__t', null, n.title, ' ', tagNew(n)), h('p.news__s', null, who(n.created_by) + ', ' + new Date(n.created_at).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }))), mini('Copiar para o Discord', 'note', () => copy('**' + n.title + '**\n' + n.body, 'Texto copiado. É só colar no Discord.'), { 'data-k': 'nc-' + n.id }),
-      owner() && mini('Editar a atualização', 'more', () => newsBox(n.project_id, n), { 'data-k': 'ne-' + n.id }), owner() && mini('Apagar a atualização', 'trash', () => bin('news', n.id), { 'data-k': 'nd-' + n.id })), n.body && WSDoc.view(n.body), shots(n.images, 'nw' + n.id));
+  const tagNew = (x, pid) => (justSeen.has(x.id) || newNews(pid).includes(x)) && h('b.new.new--t', null, h('span.sr', null, ', atualização '), 'Nova');
+  const dayName = (d) => { const n = daysTo(d), t = toDate(d).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }); return n === 0 ? 'Hoje' : n === -1 ? 'Ontem' : t; };
+  function newsCard(x) {
+    const n = x.n;
+    return h('article.news', { 'data-fl': 'n-' + n.id }, h('div.news__h', null, h('span.news__i', { 'aria-hidden': 'true' }, icon('play')), h('div', null, h('p.news__k', null, 'Versão do jogo', tagNew(x, n.project_id)), h('h3.news__t', null, n.title), h('p.news__s', null, who(n.created_by) + ' publicou às ' + clock(n.created_at))), mini('Copiar para o Discord', 'note', () => copy('**' + n.title + '**\n' + n.body, 'Texto copiado. É só colar no Discord.'), { 'data-k': 'nc-' + n.id }),
+      owner() && mini('Editar a versão', 'more', () => newsBox(n.project_id, n), { 'data-k': 'ne-' + n.id }), owner() && mini('Apagar a versão', 'trash', () => bin('news', n.id), { 'data-k': 'nd-' + n.id })), n.body && WSDoc.view(n.body), shots(n.images, 'nw' + n.id));
   }
-  function newsView(p) {
-    const l = newsOf(p.id);
-    return [owner() && h('div.tools', null, btn('Publicar atualização', () => newsBox(p.id), '.btn--solid', 'plus')), l.length ? h('div.newsl', null, l.map(newsCard)) : empty('Nenhuma atualização ainda.', owner() ? 'Conte para o time o que mudou no jogo. Dá para puxar a lista das tarefas que ficaram prontas e pôr imagens.' : 'Quando o dono publicar o que mudou no jogo, aparece aqui.')];
+  const clock = (ts) => new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  // o que uma pessoa fez num dia, num cartão só: o que ela contou e, embaixo, o que a página já sabe
+  function workCard(p, d, by, posts, facts) {
+    const a = areasOf(S.members.get(by))[0], of = (k) => facts.filter((f) => f.kind === k), line2 = (l, ic, cls, verb, more) => l.length > 0 && h('li', { class: cls }, icon(ic), h('p', null, verb + ' ', l.length > 4 && more ? h('strong', null, many(l.length, more[0], more[1])) : l.map((f, i) => [i > 0 && (i === l.length - 1 ? ' e ' : ', '), h('a', { href: f.t ? href(p.id, 'tarefas', f.t.id) : refAt(f.r) }, f.t ? f.t.title : refName(f.r))])));
+    return h('article.work', { hue: a ? a.color : '#c6cee0', 'data-fl': 'w-' + d + by }, h('div.work__h', null, face(by), h('h3', null, h('a', { href: '#/time/' + by }, who(by))), a && chip(a.id)),
+      posts.map((x) => { const t = x.body && h('div.post__b'), mineX = x.by === me.user_id, n = x.r ? kidsOf('comments', 'ref_id', x.r.id).length - ideaShots(x.r).length : 0; if (t) WSDoc.rich(t, x.body); return h('div.post', { 'data-fl': 'po-' + x.id }, h('p.post__h', null, x.t && h('span', null, x.kind === 'finish' ? 'Terminou ' : 'Avançou em ', h('a', { href: href(p.id, 'tarefas', x.t.id), 'data-k': 'pt-' + x.id }, x.t.title)), h('time', { datetime: x.at }, clock(x.at)), tagNew(x, p.id)),
+        t, shots(x.images, 'po' + x.id), h('div.post__a', null, h('a.post__c', { href: x.r ? refAt(x.r) : href(p.id, 'tarefas', x.t.id), 'data-k': 'pc-' + x.id }, icon('chat'), n > 0 ? many(n, 'comentário', 'comentários') : x.r ? 'Comentar' : 'Ver a tarefa'), (mineX || owner()) && mini('Apagar a atualização', 'trash', () => { if (x.r) bin('refs', x.r.id); else eraseMsg(x.c); }, { 'data-k': 'px-' + x.id }))); }),
+      facts.length > 0 && h('ul.did', null, line2(of('done'), 'check', 'did--ok', 'Concluiu', ['tarefa', 'tarefas']), line2(of('took'), 'tasks', '', 'Pegou', ['tarefa', 'tarefas']), line2(of('idea'), 'idea', '', 'Sugeriu', ['ideia', 'ideias'])));
   }
-  function lastNews(p) {
-    const n = newsOf(p.id)[0]; if (!n && !owner()) return null;
-    return h('section.block', null, h('div.block__h', null, h('h2', null, 'Última atualização'), n && h('a.more', { href: href(p.id, 'novidades') }, 'Ver todas')), n ? h('a.lastn', { href: href(p.id, 'novidades') }, h('strong', null, n.title), tagNew(n), h('span', null, ago(n.created_at))) : btn('Publicar a primeira', () => newsBox(p.id), '', 'plus'));
+  // para colar no Discord: o dia inteiro em texto
+  function dayText(p, d, people2) { return '**' + p.name + ': ' + dayName(d).toLowerCase() + (daysTo(d) > -2 ? ', ' + dueDay(d) : '') + '**\n' + people2.map(([by, w]) => '**' + who(by) + '**\n' + [...w.posts.map((x) => '- ' + (x.t ? x.t.title + (x.body ? ': ' : '') : '') + (x.body || (x.t ? '' : many(x.images.length, 'imagem', 'imagens'))).replace(/\n+/g, ' ')), ...w.facts.filter((f) => f.kind === 'done').map((f) => '- ✅ ' + f.t.title)].join('\n')).join('\n'); }
+  const dueDay = (d) => toDate(d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '');
+  function feedView(p) {
+    if (ui.feed && ui.feed !== 'news' && !(S.members.get(ui.feed) || {}).active) ui.feed = '';
+    const posts = postsOf(p.id), days = new Map(), at = (ts, by) => { const d = dayOf(ts); if (!days.has(d)) days.set(d, { news: [], who: new Map() }); const o = days.get(d); if (!by) return o; if (!o.who.has(by)) o.who.set(by, { posts: [], facts: [] }); return o.who.get(by); }, ok = (by) => !ui.feed || ui.feed === by;
+    posts.forEach((x) => { if (x.kind === 'news') { if (!ui.feed || ui.feed === 'news') at(x.at).news.push(x); } else if (ok(x.by)) at(x.at, x.by).posts.push(x); }); if (ui.feed !== 'news') factsOf(p.id).forEach((f) => { if (f.by && ok(f.by)) at(f.at, f.by).facts.push(f); });
+    const all = [...days.keys()].sort().reverse(), told = new Set(posts.filter((x) => x.kind !== 'news' && dayOf(x.at) === today()).map((x) => x.by)), nNews = posts.filter((x) => x.kind === 'news').length;
+    const pill = (k, label, more) => h('button.pill', { type: 'button', 'aria-pressed': String(ui.feed === k), 'data-k': 'fe-' + (k || 'all'), onclick: () => { ui.feed = ui.feed === k ? '' : k; draw(true); }, ...more }, label);
+    return [diaryBox(p), h('div.sift', null, h('div.pills', { role: 'group', 'aria-label': 'Filtrar', 'data-scroll': 'pills' }, pill('', 'Todo o time'), rows('members', (m) => m.active).map((m) => pill(m.user_id, [face(m.user_id, 'face--s'), m.name.split(' ')[0], told.has(m.user_id) && h('span.pill__ok', null, icon('check'), h('span.sr', null, ' já contou hoje'))], { class: 'pill--who', title: m.name + (told.has(m.user_id) ? ' já contou hoje' : ' ainda não contou hoje') })), nNews > 0 && pill('news', 'Versões do jogo')), owner() && btn('Publicar versão do jogo', () => newsBox(p.id), '', 'play')),
+      all.length ? h('div.feed', null, all.slice(0, ui.feedDays).map((d) => {
+        const o = days.get(d), l = [...o.who].map(([by, w]) => [by, { posts: w.posts, facts: w.facts.sort((a, b) => a.at < b.at ? 1 : -1) }]).sort((a, b) => (b[1].posts.length > 0) - (a[1].posts.length > 0) || (last2(a[1]) < last2(b[1]) ? 1 : -1)), done = l.reduce((n, x) => n + x[1].facts.filter((f) => f.kind === 'done').length, 0);
+        return h('section.feed__d', { 'aria-label': dayName(d) }, h('div.feed__h', null, h('h2', null, h('span.up', null, dayName(d))), h('p', null, [daysTo(d) > -2 && dueDay(d), done > 0 && many(done, 'tarefa concluída', 'tarefas concluídas')].filter(Boolean).join(', ')), l.length > 0 && mini('Copiar o dia para o Discord', 'note', () => copy(dayText(p, d, l), 'O dia foi copiado. É só colar no Discord.'), { 'data-k': 'dy-' + d })), h('div.feed__l', null, o.news.map(newsCard), l.map(([by, w]) => workCard(p, d, by, w.posts, w.facts))));
+      }), all.length > ui.feedDays && btn('Mostrar dias anteriores', () => { ui.feedDays += 10; draw(true); }, '.btn--text', 'down')) : ui.feed ? h('p.none', null, 'Nada por aqui ainda.') : empty('O dia a dia do time fica aqui.', 'Cada um escreve o que fez, com imagens se quiser. As tarefas que ficam prontas entram sozinhas.')];
+  }
+  const last2 = (w) => (w.posts[0] || w.facts[0] || { at: '' }).at;
+  // contar o que fez: a caixa fica sempre no alto da aba, e o que se escreveu não se perde se a pessoa sair dela
+  function diaryBox(p) {
+    const k = 'di-' + p.id, s0 = st(k), d = drafts.get(k), pics0 = tray(k), up = uploads.filter((u) => u.to === k).length, open2 = rows('tasks', (t) => t.project_id === p.id && open(t) && (t.assignee === me.user_id || t.id === s0.task)).sort(byDue), t = open2.find((x) => x.id === s0.task) || null, may = t && (!['wait', 'change'].includes(t.answer) || canAnswer(t) || owner()), end2 = !!(t && may && s0.end);
+    const box = h('textarea.input', { 'data-k': k, rows: 2, maxlength: 4000, placeholder: 'O que você fez hoje?', 'aria-label': 'O que você fez hoje?', value: d ? d.v : '', oninput: () => { if (box.value) drafts.set(k, { v: box.value, send() {} }); else drafts.delete(k); ready2(); }, onkeydown: (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) post(e); }, onpaste: (e) => { const f = [...e.clipboardData.files]; if (f.length) { e.preventDefault(); fill(k, f); draw(true); } } });
+    const can = () => !s0.busy && (box.value.trim() || tray(k).length || end2 || s0.id), ready2 = () => { send.disabled = !can(); };
+    async function post(ev) {
+      if (!can()) return; const v = box.value.trim(), from = ev && ev.currentTarget, big = end2, task = t; s0.busy = true; draw(true); const images = await sendTray(k, p.id), stop = () => { s0.busy = false; draw(true); };
+      if (!images) { stop(); return; }           // uma imagem não foi: tudo continua na caixa, e as que foram não vão de novo
+      const clear = () => { if ((drafts.get(k) || {}).v && drafts.get(k).v.trim() === v) drafts.delete(k); const e = byK(k); if (e && e.value.trim() === v) e.value = ''; };
+      if (task) { if (!(await add('comments', { task_id: task.id, kind: big ? 'finish' : 'progress', body: v, images }).done)) { stop(); return; } emptyTray(k); clear(); s0.task = s0.end = ''; if (big) { if (from && from.isConnected) cheer(from, true); if (['todo', 'doing'].includes((S.tasks.get(task.id) || {}).status)) save('tasks', task.id, { status: 'review' }); } }
+      else {
+        if (!s0.id) { const r = add('refs', { project_id: p.id, kind: 'note', title: '', body: v, tags: [DIARY], position: nextPos(rows('refs')) }); if (!(await r.done)) { stop(); return; } s0.id = r.id; clear(); }
+        if (!(await sendShots(s0.id, k))) { toast('A atualização foi, mas falta imagem. Clique de novo para mandar o resto.', null, null, true); stop(); return; } s0.id = ''; trays.delete(k);
+      }
+      stop(); toast('Contado. O time já vê.');
+    }
+    const send = btn(s0.id ? 'Mandar o resto' : 'Contar para o time', post, '.btn--solid', 'send', { disabled: !can(), 'data-k': 'post-' + k });
+    return h('section.tell', { 'aria-label': 'Contar o que você fez', ondrop: (e) => { if (hasFiles(e)) { e.preventDefault(); e.stopPropagation(); fill(k, [...e.dataTransfer.files]); draw(true); } }, ondragover: (e) => { if (hasFiles(e)) e.preventDefault(); } }, face(me.user_id), h('div.tell__b', null, box, trayView(k, () => draw(true)), up > 0 && h('p.none', { role: 'status' }, 'Enviando as imagens…'),
+      h('div.tell__a', null, btn('Imagens', () => chooseFiles(true).then((f) => { if (f.length) { fill(k, f); draw(true); } }), '', 'image'), open2.length > 0 && pick('De qual tarefa', s0.task || '', [['', 'Sem ligar a uma tarefa']].concat(open2.map((x) => [x.id, x.title])), (v) => { s0.task = v; if (!v) s0.end = ''; draw(true); }, 'input--slim'), t && may && h('button.pill', { type: 'button', 'aria-pressed': String(end2), 'data-k': 'end-' + k, onclick: () => { s0.end = s0.end ? '' : '1'; draw(true); } }, icon('check'), 'Terminei esta tarefa'), h('span.grow'), send)));
+  }
+  function diaryPanel(r) {
+    const gal = ideaShots(r), all = gal.flatMap((c) => c.images), mineR = r.created_by === me.user_id, up = uploads.filter((u) => u.to === 'idea' + r.id).length;
+    const more = (l) => l.forEach(async (f) => { const x = await store(f, r.project_id, 'p-', 'idea' + r.id); if (x) add('comments', { ref_id: r.id, kind: 'comment', body: '', images: [x] }); }), text = r.body && h('p.cm__b'); if (text) WSDoc.rich(text, r.body);
+    return [h('p.idea__f.idea__f--l', null, face(r.created_by), h('span', null, h('strong', null, who(r.created_by)), ' contou ' + ago(r.created_at))), mineR ? prose('ref-body-' + r.id, r.body, (v) => save('refs', r.id, { body: v }), { label: 'O que você fez', ph: 'O que você fez?', max: 4000, rows: 4 }) : text,
+      all.length > 0 && gallery(gal, all, mineR), up > 0 && h('p.none', { role: 'status' }, 'Enviando ' + many(up, 'imagem', 'imagens') + '…'), mineR && h('div.ans__a', null, btn('Pôr imagens', () => chooseFiles(true).then(more), '', 'image')), timeline(r, true, gal)];
+  }
+  // as últimas, em poucas linhas, para o Início e a Visão geral
+  function postLine(x, pid, name) {
+    const said = x.kind === 'news' ? 'publicou a versão ' + x.n.title : (x.t ? (x.kind === 'finish' ? 'terminou ' : 'avançou em ') + x.t.title + (x.body ? ': ' : '') : '') + (x.body ? x.body.replace(/[*_`#]/g, '').slice(0, 160) : x.t ? '' : 'mandou ' + many(x.images.length, 'imagem', 'imagens'));
+    return h('li', null, h('a.lastn', { href: x.r ? refAt(x.r) : href(pid, 'novidades'), 'data-k': 'hn-' + x.id }, face(x.by, 'face--s'), h('span.lastn__b', null, h('strong', null, who(x.by)), ' ' + said), tagNew(x, pid), h('time', { datetime: x.at }, (name ? name + ', ' : '') + ago(x.at))));
+  }
+  function lastPosts(p) {
+    const l = postsOf(p.id).slice(0, 4);
+    return h('section.block', null, h('div.block__h', null, h('h2', null, 'Atualizações'), h('a.more', { href: href(p.id, 'novidades') }, l.length ? 'Ver todas' : 'Contar o que fiz')), l.length ? h('ul.newsm', null, l.map((x) => postLine(x, p.id))) : h('p.none', null, 'Ninguém contou nada ainda.'));
   }
   function newsBox(pid, n) {
     const k = 'news-' + (n ? n.id : pid); if (n && sheets.has(k) && sheets.get(k).from !== n.updated_at) { sheets.delete(k); emptyTray(k); }      // alguém mudou desde o rascunho: vale o de agora
@@ -968,14 +1140,14 @@
     const pull = () => { if (busy) return; const add2 = ready.map((t) => '- ' + t.title).filter((x) => !v.body.split('\n').includes(x)); v.body = [v.body.trim(), ...add2].filter(Boolean).join('\n'); body.value = v.body; };
     const go2 = h('button.btn.btn--solid', { type: 'submit', disabled: !v.title.trim() }, n ? 'Salvar' : 'Publicar para o time'), note = h('p.none', { role: 'status' });
     const close = () => { if (n) { sheets.delete(k); emptyTray(k); } askBox.close(); }, quit = btn('Cancelar', close, '.btn--text'); let busy = false;
-    sheet('Atualização', h('form.askf', { novalidate: true, onpaste: (e) => { const f = [...e.clipboardData.files]; if (f.length) { e.preventDefault(); fill(k, f); paintPics(); } }, onsubmit: async (e) => {
+    sheet('Versão do jogo', h('form.askf', { novalidate: true, onpaste: (e) => { const f = [...e.clipboardData.files]; if (f.length) { e.preventDefault(); fill(k, f); paintPics(); } }, onsubmit: async (e) => {
       e.preventDefault(); const name = () => v.title.replace(/\s+/g, ' ').trim(), rest = () => { busy = quit.disabled = title.readOnly = body.readOnly = false; go2.disabled = !name(); note.textContent = ''; }; if (!name() || busy) return;
       const t = name(); busy = go2.disabled = title.readOnly = body.readOnly = true; note.textContent = (trays.get(k) || []).some((x) => !x.done) ? 'Enviando as imagens…' : ''; const images = await sendTray(k, pid);
       if (!images || !askBox.open || !askIn.contains(go2)) { rest(); return; }      // fechou a janela enquanto as imagens iam: não publica
       quit.disabled = true; const was = n ? n.images : [], row2 = { title: t, body: v.body.trim(), images }, ok = await (n ? save('news', n.id, row2) : add('news', { project_id: pid, ...row2 }).done);
       rest(); if (!ok) return; sheets.delete(k); emptyTray(k); if (askBox.open && askIn.contains(go2)) askBox.close(); toast(n ? 'Atualização salva.' : 'Publicado para o time.');
       const left = spare(shotFiles(was), new Set()); if (left.length) api.removeFiles(left).catch(() => {});
-    } }, h('h2.askf__t', null, n ? 'Editar a atualização' : 'Publicar atualização'), h('label.fld', null, h('span', null, 'Título'), title), h('label.fld', null, h('span', null, 'O que mudou'), body), ready.length > 0 && h('div', null, btn('Puxar ' + many(ready.length, 'tarefa feita', 'tarefas feitas') + (last ? ' desde a última' : ''), pull, '', 'list')),
+    } }, h('h2.askf__t', null, n ? 'Editar a versão' : 'Publicar versão do jogo'), h('label.fld', null, h('span', null, 'Título'), title), h('label.fld', null, h('span', null, 'O que mudou'), body), ready.length > 0 && h('div', null, btn('Puxar ' + many(ready.length, 'tarefa feita', 'tarefas feitas') + (last ? ' desde a última' : ''), pull, '', 'list')),
       hold, h('div.askf__a', null, btn('Imagens', () => chooseFiles(true).then((f) => { fill(k, f); paintPics(); }), '', 'image'), h('span.grow'), quit, go2), note), 'askb--big'); paintPics(); title.focus();
   }
 
@@ -1044,10 +1216,10 @@
     });
   }
   function projectView(r) {
-    const p = S.projects.get(r.pid), n = { tarefas: rows('tasks', (t) => t.project_id === p.id && t.status !== 'done').length, metas: rows('goals', (g) => g.project_id === p.id && !g.done).length, refs: rows('refs', (x) => x.project_id === p.id && !isIdea(x)).length, sugestoes: rows('refs', (x) => x.project_id === p.id && isIdea(x) && !solved(x)).length, docs: rows('docs', (x) => x.project_id === p.id).length };
-    const body = r.tab === 'tarefas' ? tasksView(p) : r.tab === 'metas' ? goalsView(p) : r.tab === 'refs' ? refsView(p) : r.tab === 'sugestoes' ? ideasView(p) : r.tab === 'docs' ? docsView(p, r) : r.tab === 'novidades' ? newsView(p) : overView(p);
+    const p = S.projects.get(r.pid), n = { tarefas: rows('tasks', (t) => t.project_id === p.id && t.status !== 'done').length, metas: rows('goals', (g) => g.project_id === p.id && !g.done).length, refs: rows('refs', (x) => x.project_id === p.id && !special(x)).length, sugestoes: rows('refs', (x) => x.project_id === p.id && isIdea(x) && !solved(x)).length, docs: rows('docs', (x) => x.project_id === p.id).length };
+    const at = r.tab === 'avisos' ? 'tarefas' : r.tab, body = at === 'tarefas' ? tasksView(p) : r.tab === 'metas' ? goalsView(p) : r.tab === 'refs' ? refsView(p) : r.tab === 'sugestoes' ? ideasView(p) : r.tab === 'docs' ? docsView(p, r) : r.tab === 'novidades' ? feedView(p) : overView(p);
     return [topBar([gameIcon(p, 'head__e'), p.name], web(p.game_url) ? h('a.btn.btn--go', { href: web(p.game_url), target: '_blank', rel: 'noopener noreferrer' }, icon('play'), h('span', null, 'Abrir o jogo')) : btn('Pôr o link do jogo', () => editProject(p), '.btn--text.btn--link', 'plus'), mini('Editar o projeto', 'more', () => editProject(p))),
-      h('nav.tabs', { 'aria-label': 'Partes do projeto', 'data-scroll': 'tabs' }, TABS.map(([id, label, ic]) => h('a.tab', { class: id === 'novidades' && r.tab !== id && newNews(p.id).length ? 'tab--new' : '', href: href(p.id, id), 'aria-current': r.tab === id ? 'page' : null }, icon(ic), label, n[id] ? h('span.tab__n', null, n[id]) : null, id === 'novidades' && newNews(p.id).length > 0 && dotNew(), r.tab === id && h('i.tab__on', { 'data-fl': '~tab' })))), ...[body].flat(9)];
+      h('nav.tabs', { 'aria-label': 'Partes do projeto', 'data-scroll': 'tabs' }, TABS.map(([id, label, ic]) => h('a.tab', { class: id === 'novidades' && ['refs', 'docs', 'metas'].includes(at) && newNews(p.id).length ? 'tab--new' : '', href: href(p.id, id), 'aria-current': at === id ? 'page' : null }, icon(ic), label, n[id] ? h('span.tab__n', null, n[id]) : null, id === 'novidades' && newNews(p.id).length > 0 && dotNew(), at === id && h('i.tab__on', { 'data-fl': '~tab' })))), ...[body].flat(9)];
   }
   // o jogo inteiro numa barra: quanto está feito, para revisar, sendo feito e por fazer
   function pulse(ts, pid) {
@@ -1062,20 +1234,20 @@
     return [prose('about-' + p.id, p.about, (v) => save('projects', p.id, { about: v }), { label: 'Sobre o jogo', ph: 'Escreva em poucas linhas o que é este jogo.', max: 4000 }),
       h('ul.links', null, p.links.map((l) => h('li.lk', null, out(l.url, icon('link'), l.name), mini('Tirar o link ' + l.name, 'x', () => save('projects', p.id, { links: p.links.filter((x) => x.id !== l.id) })))),
         h('li', null, btn('Link útil', () => ask({ title: 'Link útil do projeto', ok: 'Adicionar', fields: [{ k: 'name', label: 'Nome', ph: 'Jogo no Roblox, Discord, Drive…', need: true, max: 60 }, { k: 'url', label: 'Link', ph: 'https://', need: true, max: 2000 }] }).then((v) => { if (!v) return; const u = web(/^https?:\/\//i.test(v.url) ? v.url : 'https://' + v.url); if (!u) { toast('Esse link não parece certo.', null, null, true); return; } save('projects', p.id, { links: [...S.projects.get(p.id).links, { id: crypto.randomUUID(), name: v.name, url: u }] }); }), '.btn--text', 'plus'))),
-      pulse(mine('tasks'), p.id), h('div.over', null,
+      pulse(mine('tasks'), p.id), noticeStrip(p), h('div.over', null,
         h('div.over__c', null, block('Próximos prazos', see('tarefas', 'Todas as tarefas'), soon.length ? h('ul.tlist', null, soon.map((t) => taskRow(t))) : h('p.none', null, open.length ? 'Nenhuma tarefa aberta tem prazo.' : 'Nenhuma tarefa aberta.')), review.length > 0 && block('Esperando revisão', null, h('ul.tlist', null, review.map((t) => taskRow(t)))), block('Quem está fazendo o quê', h('a.more', { href: '#/time' }, 'Ver o time'), h('ul.team', null, rows('members', (m) => m.active).map((m) => personRow(m, p.id)))), block('O que aconteceu', null, activity(p.id))),
-        h('div.over__c', null, lastNews(p), block('Metas', see('metas', 'Todas as metas'), goals.length ? h('ul.goals', null, goals.slice(0, 4).map((g) => goalCard(g))) : h('p.none', null, 'Nenhuma meta aberta.')), block('Sugestões', see('sugestoes', ideas.length ? 'Ver todas' : 'Dar uma sugestão'), ideas.length ? h('ul.ideam', null, ideas.slice(0, 4).map((r) => h('li', null, face(r.created_by, 'face--s'), h('a', { href: refAt(r), 'data-k': 'io-' + r.id }, r.title || 'Sugestão'), h('time', { datetime: r.created_at }, ago(r.created_at))))) : h('p.none', null, 'Nenhuma sugestão aberta.')), block('Referências novas', see('refs', 'Ver o mural'), refs.length ? h('ul.strip', null, refs.map((r) => h('li', null, h('a', { href: href(p.id, 'refs', r.id), 'aria-label': refName(r) }, pic('strip' + r.id, r.thumb || r.path, ''))))) : h('p.none', null, 'Nenhuma imagem ainda.'))))];
+        h('div.over__c', null, lastPosts(p), block('Metas', see('metas', 'Todas as metas'), goals.length ? h('ul.goals', null, goals.slice(0, 4).map((g) => goalCard(g))) : h('p.none', null, 'Nenhuma meta aberta.')), block('Sugestões', see('sugestoes', ideas.length ? 'Ver todas' : 'Dar uma sugestão'), ideas.length ? h('ul.ideam', null, ideas.slice(0, 4).map((r) => h('li', null, face(r.created_by, 'face--s'), h('a', { href: refAt(r), 'data-k': 'io-' + r.id }, r.title || 'Sugestão'), h('time', { datetime: r.created_at }, ago(r.created_at))))) : h('p.none', null, 'Nenhuma sugestão aberta.')), block('Referências novas', see('refs', 'Ver o mural'), refs.length ? h('ul.strip', null, refs.map((r) => h('li', null, h('a', { href: href(p.id, 'refs', r.id), 'aria-label': refName(r) }, pic('strip' + r.id, r.thumb || r.path, ''))))) : h('p.none', null, 'Nenhuma imagem ainda.'))))];
   }
   function activity(pid) {
     const l = [], add2 = (at, by, what, title, to) => l.push({ at, by, what, title, to });
     rows('tasks', (t) => t.project_id === pid).forEach((t) => { if (t.done_at) add2(t.done_at, t.done_by, 'marcou como feita', t.title, href(pid, 'tarefas', t.id)); add2(t.created_at, t.created_by, 'criou a tarefa', t.title, href(pid, 'tarefas', t.id)); });
     rows('goals', (g) => g.project_id === pid).forEach((g) => add2(g.created_at, g.created_by, 'criou a meta', g.title, href(pid, 'metas', g.id)));
     // a imagem mandada junto com a tarefa não é outra notícia
-    const inTask = new Set(rows('tasks', (t) => t.project_id === pid).flatMap((t) => t.refs.filter((id) => { const r = get('refs', id); return r && !isIdea(r) && r.created_by === t.created_by && Math.abs(Date.parse(r.created_at) - Date.parse(t.created_at)) < 6e4; })));
-    rows('refs', (r) => r.project_id === pid && !inTask.has(r.id)).forEach((r) => add2(r.created_at, r.created_by, isIdea(r) ? 'sugeriu' : 'guardou', refName(r), refAt(r)));
+    const inTask = new Set(rows('tasks', (t) => t.project_id === pid).flatMap((t) => t.refs.filter((id) => { const r = get('refs', id); return r && !special(r) && r.created_by === t.created_by && Math.abs(Date.parse(r.created_at) - Date.parse(t.created_at)) < 6e4; })));
+    rows('refs', (r) => r.project_id === pid && !inTask.has(r.id)).forEach((r) => add2(r.created_at, r.created_by, isIdea(r) ? 'sugeriu' : isNotice(r) ? 'avisou:' : isDiary(r) ? 'contou:' : 'guardou', refName(r), refAt(r)));
     rows('docs', (d) => d.project_id === pid).forEach((d) => add2(d.updated_at, d.updated_by, 'escreveu em', d.title || 'Sem título', href(pid, 'docs', d.id)));
-    rows('news', (n) => n.project_id === pid).forEach((n) => add2(n.created_at, n.created_by, 'publicou a atualização', n.title, href(pid, 'novidades')));
-    rows('comments').forEach((c) => { const t = c.task_id && get('tasks', c.task_id), r = c.ref_id && get('refs', c.ref_id), x = t || r; if (x && x.project_id === pid && !(r && isIdea(r) && ideaShots(r).includes(c))) add2(c.created_at, c.created_by, DID[c.kind] || 'comentou em', t ? t.title : refName(r), t ? href(pid, 'tarefas', t.id) : refAt(r)); });
+    rows('news', (n) => n.project_id === pid).forEach((n) => add2(n.created_at, n.created_by, 'publicou a versão', n.title, href(pid, 'novidades')));
+    rows('comments').forEach((c) => { const t = c.task_id && get('tasks', c.task_id), r = c.ref_id && get('refs', c.ref_id), x = t || r; if (x && x.project_id === pid && !(r && special(r) && ideaShots(r).includes(c))) add2(c.created_at, c.created_by, r && c.body === READ ? 'leu o aviso' : DID[c.kind] || 'comentou em', t ? t.title : refName(r), t ? href(pid, 'tarefas', t.id) : refAt(r)); });
     l.sort((a, b) => a.at < b.at ? 1 : -1);
     // muitas tarefas criadas de uma vez são uma linha só
     const one = []; l.forEach((a) => { const z = one[one.length - 1]; if (z && a.what === 'criou a tarefa' && z.what === a.what && z.by === a.by && Date.parse(z.last) - Date.parse(a.at) < 6e5) { z.n++; z.last = a.at; } else one.push({ ...a, n: 1, last: a.at }); });
@@ -1086,40 +1258,40 @@
   // ---------- Início, time e lixeira ----------
   let early = null;      // muitas para aceitar: as urgentes vêm antes. Decidido ao entrar no início, e mantido: a lista não pula enquanto a pessoa aceita uma por uma
   function homeView() {
-    const ps = rows('projects'), byDue = (a, b) => (a.due || '9') < (b.due || '9') ? -1 : (a.due || '9') > (b.due || '9') ? 1 : b.priority - a.priority, mine = myTasks().sort(byDue), ans = toAnswer().sort(byDue), ask1 = asked().sort(byDue), stuck = (m) => { const w = myVote(m); return !!w && !w.note && !slotsNow(m).some((x) => w.yes.includes(x.id)); }, all = openMeets(), first = all.filter((m) => m.chosen || !answered(m) || kept.has(m.id)), show = new Set(first.concat(all.filter((m) => !first.includes(m) && stuck(m))).slice(0, 3)), meets = all.filter((m) => show.has(m)), hi = 'E aí, ' + me.name.split(' ')[0] + '!';
+    const ps = rows('projects'), mine = myTasks().sort(byDue), ans = toAnswer().sort(byDue), ask1 = asked().sort(byDue), stuck = (m) => { const w = myVote(m); return !!w && !w.note && !slotsNow(m).some((x) => w.yes.includes(x.id)); }, all = openMeets(), first = all.filter((m) => m.chosen || !answered(m) || kept.has(m.id)), show = new Set(first.concat(all.filter((m) => !first.includes(m) && stuck(m))).slice(0, 3)), meets = all.filter((m) => show.has(m)), hi = 'E aí, ' + me.name.split(' ')[0] + '!';
     if (!ps.length) return [topBar(hi), meets.length > 0 && h('div.meets', null, meets.map((m) => meetCard(m))), empty('Comece pelo jogo.', 'Cada projeto é um jogo, com as tarefas, as metas, as referências e os documentos dele.', btn('Criar o primeiro projeto', newProject, '.btn--solid', 'plus'))];
-    const group = (title, l, acts, more) => l.length > 0 && h('section.group', null, h('div.group__h', null, h('h2.col__h', null, title, h('span.col__n', null, l.length)), more), h('ul.tlist', null, l.map((t) => taskRow(t, true, acts && acts(t)))));
-    const due = (test) => mine.filter(test), news = rows('news', (n) => !parentGone(n)).reverse().slice(0, 3), late2 = due((t) => t.due && daysTo(t.due) < 0), vote2 = all.filter((m) => !answered(m)).length;
+    const group = (title, l, acts, more) => l.length > 0 && h('section.group', null, h('div.group__h', null, h('h2.col__h', null, title, h('span.col__n', null, l.length)), more), h('ul.tlist', null, (l.length > 7 && !ui.full.has(title) ? l.slice(0, 5) : l).map((t) => taskRow(t, true, acts && acts(t)))), l.length > 7 && !ui.full.has(title) && btn('Mostrar mais ' + (l.length - 5), () => { ui.full.add(title); draw(true); }, '.btn--text', 'down', { 'data-k': 'more-' + title }));
+    const due = (test) => mine.filter(test), warn = toRead(), news = ps.flatMap((p) => postsOf(p.id).slice(0, 5).map((x) => [x, p])).sort((a, b) => a[0].at < b[0].at ? 1 : -1).slice(0, 5), late2 = due((t) => t.due && daysTo(t.due) < 0), vote2 = all.filter((m) => !answered(m)).length;
     const takeAll = () => ask({ title: 'Aceitar as ' + ans.length + ' tarefas?', body: 'Todas ficam com você, cada uma com o prazo que já tem. Depois dá para pedir alteração em qualquer uma.', ok: 'Aceitar todas' }).then(async (y) => { if (!y) return; let n = 0; for (const t of ans) { const x = S.tasks.get(t.id); if (!x || x.answer !== 'wait' || !canAnswer(x)) continue; if (!(await answer(x, 'accept'))) break; n++; } if (n) toast(many(n, 'tarefa aceita', 'tarefas aceitas') + '.'); });
-    const sum = [ans.length && many(ans.length, 'tarefa esperando o seu aceite', 'tarefas esperando o seu aceite'), late2.length && many(late2.length, 'atrasada', 'atrasadas'), vote2 && many(vote2, 'reunião esperando a sua resposta', 'reuniões esperando a sua resposta')].filter(Boolean), day2 = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+    const sum = [warn.length && many(warn.length, 'aviso para ler', 'avisos para ler'), ans.length && many(ans.length, 'tarefa esperando o seu aceite', 'tarefas esperando o seu aceite'), late2.length && many(late2.length, 'atrasada', 'atrasadas'), vote2 && many(vote2, 'reunião esperando a sua resposta', 'reuniões esperando a sua resposta')].filter(Boolean), day2 = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
     if (early === null) early = ans.length > 3;
     const urgent = [group('Pediram alteração', ask1, (t) => [h('p.trow__q', null, h('strong', null, who(t.ask_by) + ': '), t.ask_note || 'outro prazo', t.ask_due && ' (prazo pedido: ' + dueText(t.ask_due) + ')'), t.ask_due && btn('Aceitar o prazo pedido', () => answer(t, 'agree'), '.btn--solid', 'check', { 'data-k': 'ag-' + t.id, disabled: replying.has(t.id) })]),
       group('Atrasadas', late2)];      // com muitas para aceitar, estas vêm antes
     return [topBar(hi), h('p.hello', null, h('span', null, day2), sum.length ? sum.length > 1 ? sum.slice(0, -1).join(', ') + ' e ' + sum[sum.length - 1] + '.' : sum[0] + '.' : mine.length ? many(mine.length, 'tarefa com você.', 'tarefas com você.') : 'Tudo em dia.'),
-      h('div.home', null, h('div.groups', null, early && urgent, group('Esperando você aceitar', ans, (t) => [btn('Aceitar', () => answer(t, 'accept'), '.btn--solid', 'check', { 'data-k': 'ac-' + t.id, disabled: replying.has(t.id) }), btn('Precisa de alteração', () => changeBox(t), '', null, { 'data-k': 'ch-' + t.id })], ans.length > 2 && btn('Aceitar todas', takeAll, '.btn--solid', 'check', { disabled: replying.size > 0 })),
+      warn.length > 0 && h('section.notices', { 'aria-label': 'Avisos para ler' }, warn.map(noticeCard)), h('div.home', null, h('div.groups', null, early && urgent, group('Esperando você aceitar', ans, (t) => [btn('Aceitar', () => answer(t, 'accept'), '.btn--solid', 'check', { 'data-k': 'ac-' + t.id, disabled: replying.has(t.id) }), btn('Precisa de alteração', () => changeBox(t), '', null, { 'data-k': 'ch-' + t.id })], ans.length > 2 && btn('Aceitar todas', takeAll, '.btn--solid', 'check', { disabled: replying.size > 0 })),
         !early && urgent, group('Hoje e amanhã', due((t) => t.due && daysTo(t.due) >= 0 && daysTo(t.due) < 2)), group('Nos próximos 7 dias', due((t) => t.due && daysTo(t.due) >= 2 && daysTo(t.due) <= 7)), group('Depois', due((t) => t.due && daysTo(t.due) > 7)), group('Sem prazo', due((t) => !t.due)), !mine.length && h('p.none', null, ans.length ? 'As que você aceitar aparecem aqui.' : 'Nenhuma tarefa está com você agora.')),
       h('div.home__b', null, meets.length > 0 && h('div.meets', null, meets.map((m) => meetCard(m))),
         h('section.home__p', null, h('h2.sub', null, 'Projetos'), h('ul.projs', null, ps.map((p) => { const t = rows('tasks', (x) => x.project_id === p.id), d = t.filter((x) => x.status === 'done').length, g = rows('goals', (x) => x.project_id === p.id && !x.done && x.due).sort((a, b) => a.due < b.due ? -1 : 1)[0], pct = t.length ? Math.round(d / t.length * 100) : 0; return h('li.proj', { hue: tint(p), 'data-fl': 'p-' + p.id }, gameIcon(p, 'proj__e'), h('div.proj__b', null, h('a.proj__t', { href: href(p.id, 'geral'), 'data-k': 'proj-' + p.id }, p.name), h('p.proj__s', null, t.length ? d + ' de ' + many(t.length, 'tarefa feita', 'tarefas feitas') : 'sem tarefas ainda'), g && h('p.proj__s', null, 'Próxima meta: ' + g.title + ' (' + dueText(g.due) + ')'), t.length > 0 && h('div.meter', { 'data-m': 'p' + p.id, 'aria-hidden': 'true', fill: pct + '%' })), web(p.game_url) && h('p.proj__g', null, out(p.game_url, icon('play'), 'Abrir o jogo'))); }))),
-        news.length > 0 && h('section.home__n', null, h('h2.sub', null, 'Atualizações'), h('div.newsm', null, news.map((n) => h('a.lastn', { href: href(n.project_id, 'novidades'), 'data-k': 'hn-' + n.id }, h('strong', null, n.title), tagNew(n), h('span', null, S.projects.get(n.project_id).name + ', ' + ago(n.created_at)))))))) ];
+        h('section.home__n', null, h('div.block__h', null, h('h2.sub', null, 'Atualizações'), h('a.more', { href: href((news[0] ? news[0][1] : ps[0]).id, 'novidades') }, 'Contar o que fiz')), news.length ? h('ul.newsm', null, news.map(([x, p]) => postLine(x, p.id, ps.length > 1 && p.name))) : h('p.none', null, 'Quando alguém contar o que fez, aparece aqui.'))))];
   }
   // ---------- As pessoas: funções, perfil e como cada uma está indo ----------
   function pace(m, pid) {
     const ts = rows('tasks', (t) => (t.assignee === m.user_id || (!t.assignee && t.status === 'done' && t.done_by === m.user_id)) && !parentGone(t) && (!pid || t.project_id === pid)), on = ts.filter((t) => t.status !== 'done'), week = new Date(Date.now() - 6048e5).toISOString();
-    const sent = rows('comments', (c) => c.created_by === m.user_id && (c.kind === 'progress' || c.kind === 'finish') && c.task_id && get('tasks', c.task_id) && !parentGone(get('tasks', c.task_id)) && (!pid || get('tasks', c.task_id).project_id === pid)).reverse();
+    const sent = (pid ? [S.projects.get(pid)] : rows('projects')).flatMap((p) => postsOf(p.id).filter((x) => x.by === m.user_id && x.kind !== 'news')).sort((a, b) => a.at < b.at ? 1 : -1);
     return { ts, on, wait: on.filter((t) => t.answer === 'wait'), ask: on.filter((t) => t.answer === 'change'), todo: on.filter((t) => t.answer === 'yes' && t.status === 'todo'), doing: on.filter((t) => t.answer === 'yes' && t.status === 'doing'), review: on.filter((t) => t.answer === 'yes' && t.status === 'review'), late: on.filter((t) => t.due && daysTo(t.due) < 0), ext: on.filter((t) => extra(t) > 0), week: ts.filter((t) => t.status === 'done' && t.done_at > week), sent };
   }
   function personRow(m, pid) {
     const s = pace(m, pid), n = (l, one, more, cls) => l.length > 0 && h('span', { class: cls }, many(l.length, one, more));
     return h('li.mem.per', { class: m.active ? '' : 'is-out' }, face(m.user_id, 'face--l'), h('div.mem__b', null, h('p.mem__n', null, h('a.per__a', { href: '#/time/' + m.user_id, 'data-k': 'per-' + m.user_id + (pid || '') }, m.name), m.user_id === me.user_id && ' (você)'), !pid && h('div.bits', null, areasOf(m).map((a) => chip(a.id)), m.role === 'owner' && h('span', null, 'Dono'), !m.active && h('span', null, 'Saiu do time')),
       m.active && h('p.per__s', null, s.on.length ? [n(s.doing, 'fazendo', 'fazendo'), n(s.review, 'para revisar', 'para revisar'), n(s.todo, 'a começar', 'a começar'), n(s.wait, 'esperando aceite', 'esperando aceite'), n(s.ask, 'com pedido de alteração', 'com pedido de alteração', 'is-near'), n(s.late, 'atrasada', 'atrasadas', 'is-late'), n(s.ext, 'com prazo estendido', 'com prazo estendido', 'is-near')] : h('span', null, 'sem tarefa agora'), n(s.week, 'feita em 7 dias', 'feitas em 7 dias', 'is-good')),
-      s.sent[0] && h('p.per__l', null, 'Último progresso ' + ago(s.sent[0].created_at) + ': ' + (s.sent[0].body.slice(0, 90) || many(s.sent[0].images.length, 'imagem', 'imagens')))));
+      s.sent[0] && h('p.per__l', null, 'Contou ' + ago(s.sent[0].at) + ': ' + (s.sent[0].body.slice(0, 90) || many(s.sent[0].images.length, 'imagem', 'imagens')))));
   }
   function personView(m) {
     const s = pace(m), mineP = m.user_id === me.user_id, change = (role, active) => api.setMember(m.user_id, role, active).then(() => { invites = null; put('members', { ...m, role, active }, true); }, (e) => { oops(e); draw(true); });
     const group = (title, l) => l.length > 0 && h('section.group', null, h('h2.col__h', null, title, h('span.col__n', null, l.length)), h('ul.tlist', null, l.sort((a, b) => (a.due || '9') < (b.due || '9') ? -1 : 1).map((t) => taskRow(t, true))));
     return [topBar(m.name, (mineP || owner()) && btn(mineP ? 'Mudar o meu perfil' : 'Mudar as funções', () => profileBox(m), '', 'more')), h('div.pers', null, face(m.user_id, 'face--l'), h('div', null, h('div.bits', null, areasOf(m).map((a) => chip(a.id)), h('span', null, !m.active ? 'Saiu do time' : m.role === 'owner' ? 'Dono' : 'Membro'), m.discord && m.discord !== m.name && h('span', null, 'no Discord: ' + m.discord)), h('p.per__s', null, h('span', null, many(s.on.length, 'aberta', 'abertas')), h('span', { class: s.late.length ? 'is-late' : '' }, many(s.late.length, 'atrasada', 'atrasadas')), h('span', null, s.ext.length + ' com prazo estendido'), h('span.is-good', null, many(s.week.length, 'feita', 'feitas') + ' em 7 dias')))),
       h('div.groups', null, group('Esperando aceite', s.wait), group('Pediu alteração', s.ask), group('Fazendo', s.doing), group('Para revisar', s.review), group('A começar', s.todo), group('Feitas', s.ts.filter((t) => t.status === 'done').sort((a, b) => a.done_at < b.done_at ? 1 : -1).slice(0, 10)), !s.ts.length && h('p.none', null, 'Nenhuma tarefa com esta pessoa ainda.')),
-      s.sent.length > 0 && h('section', null, h('h2.sub', null, 'O que mandou'), h('ul.sent', null, s.sent.slice(0, 12).map((c) => { const t = get('tasks', c.task_id), b = c.body && h('p.cm__b'); if (b) WSDoc.rich(b, c.body); return h('li', null, h('p.cm__h', null, h('a', { href: href(t.project_id, 'tarefas', t.id), 'data-k': 'st-' + c.id }, t.title), h('time', { datetime: c.created_at }, ago(c.created_at))), b, shots(c.images, 'pv' + c.id)); }))),
+      s.sent.length > 0 && h('section', null, h('h2.sub', null, 'O que contou'), h('ul.sent', null, s.sent.slice(0, 12).map((x) => { const b = x.body && h('p.cm__b'); if (b) WSDoc.rich(b, x.body); return h('li', null, h('p.cm__h', null, h('a', { href: x.t ? href(x.t.project_id, 'tarefas', x.t.id) : refAt(x.r), 'data-k': 'st-' + x.id }, x.t ? x.t.title : 'Atualização'), h('time', { datetime: x.at }, ago(x.at))), b, shots(x.images, 'pv' + x.id)); }))),
       owner() && !mineP && h('section', null, h('h2.sub', null, 'Acesso'), h('div.mem__a', null, m.active && pick('Papel de ' + m.name, m.role, [['member', 'Membro'], ['owner', 'Dono']], (v) => change(v, true), 'input--slim'), m.active ? btn('Tirar do time', () => ask({ title: 'Tirar ' + m.name + ' do time?', body: 'A pessoa perde o acesso na hora. O que ela fez continua aqui.', ok: 'Tirar do time', bad: true }).then((y) => { if (y) change('member', false); }), '.btn--text.is-bad') : btn('Pôr de volta', () => change('member', true)))) ];
   }
   function areaBox(a) {
@@ -1187,7 +1359,7 @@
     } catch (e) { toast('Não deu para fazer a cópia. Tente de novo.', null, null, true); }
   }
   function trashView() {
-    const KIND = { projects: 'Projeto', goals: 'Meta', tasks: 'Tarefa', refs: 'Referência', docs: 'Documento', news: 'Atualização', meetings: 'Reunião' }, l = [];
+    const KIND = { projects: 'Projeto', goals: 'Meta', tasks: 'Tarefa', refs: 'Referência', docs: 'Documento', news: 'Versão do jogo', meetings: 'Reunião' }, l = [];
     Object.keys(KIND).forEach((tb) => S[tb].forEach((r) => { if (r.deleted_at && !(tb !== 'projects' && parentGone(r))) l.push({ tb, r }); })); l.sort((a, b) => a.r.deleted_at < b.r.deleted_at ? 1 : -1);
     const forever = (x) => ask({ title: 'Apagar de vez?', body: '“' + (x.r.name || x.r.title || KIND[x.tb]) + '”' + (x.tb === 'projects' ? ' e tudo o que é dele' : '') + ' some para sempre. Isto não tem volta.' + (() => { const t = x.tb === 'refs' && ideaTask(x.r); return t ? ' A tarefa “' + t.title + '” usa isto e fica sem.' : ''; })(), ok: 'Apagar de vez', bad: true }).then((y) => {
       if (!y) return; const gone = new Set([x.r.id]), files = [];
@@ -1196,13 +1368,13 @@
       const drop = spare(files, gone);      // um arquivo que outra referência ou mensagem ainda usa fica
       return (async () => { for (let i = 0; i < drop.length; i += 100) await api.removeFiles(drop.slice(i, i + 100)); await api.remove(x.tb, x.r.id); if (x.tb === 'projects') ['goals', 'tasks', 'refs', 'docs', 'news'].forEach((t) => S[t].forEach((r, id) => { if (r.project_id === x.r.id) S[t].delete(id); })); S[x.tb].delete(x.r.id); draw(true); })().catch(oops);
     });
-    return [topBar('Lixeira'), l.length ? h('ul.team', null, l.map((x) => h('li.mem', null, h('div.mem__b', null, h('p.mem__n', null, x.tb === 'refs' ? refName(x.r) : x.r.name || x.r.title || 'Sem título'), h('p.mem__s', null, (x.tb === 'refs' && isIdea(x.r) ? 'Sugestão' : KIND[x.tb]) + (S.projects.has(x.r.project_id) ? ' de ' + S.projects.get(x.r.project_id).name : '') + ', apagado por ' + who(x.r.updated_by) + ' ' + ago(x.r.deleted_at))),
+    return [topBar('Lixeira'), l.length ? h('ul.team', null, l.map((x) => h('li.mem', null, h('div.mem__b', null, h('p.mem__n', null, x.tb === 'refs' ? refName(x.r) : x.r.name || x.r.title || 'Sem título'), h('p.mem__s', null, (x.tb === 'refs' ? refKind(x.r) : KIND[x.tb]) + (S.projects.has(x.r.project_id) ? ' de ' + S.projects.get(x.r.project_id).name : '') + ', apagado por ' + who(x.r.updated_by) + ' ' + ago(x.r.deleted_at))),
       h('div.mem__a', null, (x.tb !== 'projects' && x.tb !== 'news' && x.tb !== 'meetings' || owner() || x.r.created_by === me.user_id && x.tb === 'meetings') && btn('Recuperar', () => unbin(x.tb, x.r.id), '.btn--text', null, { 'data-k': 'r-' + x.r.id }), owner() && btn('Apagar de vez', () => forever(x), '.btn--text.is-bad', null, { 'data-k': 'f-' + x.r.id }))))) : h('p.none', null, 'Nada na Lixeira. O que o time apaga vem para cá e pode ser recuperado.')];
   }
 
   // ---------- O painel de um item (tarefa, meta ou referência) ----------
   function taskPanel(t) {
-    const ck = rows('checks', (c) => c.task_id === t.id), set = (f) => (v) => save('tasks', t.id, { [f]: v });
+    const ck = kidsOf('checks', 'task_id', t.id), set = (f) => (v) => save('tasks', t.id, { [f]: v });
     const goals = rows('goals', (g) => g.project_id === t.project_id && (!g.done || g.id === t.goal_id)), folk = peopleFor(t.area_id, t.area_id ? 'Qualquer um' : 'Ninguém ainda');
     if (t.assignee && !folk.some((x) => x[0] === t.assignee)) folk.push([t.assignee, who(t.assignee) + ((S.members.get(t.assignee) || {}).active ? ' (não é mais desta função)' : ' (saiu do time)')]);
     const myDue = isBoss(t) || t.answer === 'none';      // quem recebeu pede outro prazo ou estende, com o motivo no histórico
@@ -1210,6 +1382,7 @@
     return [arts[0] && h('button.pan__cov', { type: 'button', 'aria-label': 'Ver a imagem grande', 'data-k': 'cov-' + t.id, onclick: () => look(arts, 0) }, pic('pan' + t.id, arts[0].thumb || arts[0].path, ''), h('span', null, icon('image'), arts.length > 1 ? 'Ver as ' + arts.length + ' imagens' : 'Ver a imagem')), h('div.pan__top', null, tick(t), field('task-title-' + t.id, t.title, set('title'), { label: 'Nome da tarefa', cls: 'pan__t', need: true, area: true, rows: 1 })), answerBox(t),
       h('div.props', null, row('Situação', pick('Situação', t.status, STATUS, set('status'))), row('Função', pick('Função da tarefa', t.area_id, areaOpts('Nenhuma'), (v) => save('tasks', t.id, { area_id: v || null }))), row('Com quem', pick('Com quem', t.assignee, folk, (v) => save('tasks', t.id, { assignee: v || null }))), row('Prazo', datePick('Prazo', t.due, set('due'), !myDue)), row('Prioridade', pick('Prioridade', String(t.priority), PRIO.map((x, i) => [String(i), x]), (v) => save('tasks', t.id, { priority: +v }))), row('Meta', pick('Meta', t.goal_id, [['', 'Nenhuma']].concat(goals.map((g) => [g.id, g.title])), (v) => save('tasks', t.id, { goal_id: v || null })))),
       prose('task-body-' + t.id, t.body, set('body'), { label: 'Descrição', ph: 'O que precisa ser feito? Cole links aqui também.', max: 8000, rows: 5 }),
+      noticesIn(t).map(({ r, text }) => { const b = text && h('p'); if (b) WSDoc.rich(b, text); return h('aside.fromn', { hue: noticeHue(r) }, icon('mega'), h('div', null, h('p.fromn__k', null, 'Do aviso ', h('a', { href: refAt(r), 'data-k': 'fn-' + r.id }, r.title)), b)); }),
       h('section', null, h('h3.lab', null, 'Referências'), refsField(t.project_id, () => (S.tasks.get(t.id) || t).refs, (v) => save('tasks', t.id, { refs: v }), st(t.id), () => draw(true))),
       h('section', null, h('h3.lab', null, 'Itens para marcar', ck.length > 0 && h('span.col__n', null, ck.filter((c) => c.done).length + ' de ' + ck.length)),
         h('ul.cks', null, ck.map((c) => h('li.ck', { class: c.done ? 'is-done' : '' }, h('label.hit', null, h('input.ck__c', { type: 'checkbox', checked: c.done, 'aria-label': c.title, 'data-k': 'ck-' + c.id, onchange: () => save('checks', c.id, { done: !c.done }) })), field('ck-title-' + c.id, c.title, (v) => save('checks', c.id, { title: v }), { label: 'Item', cls: 'ck__t', need: true, max: 300, area: true, rows: 1 }), mini('Tirar o item ' + c.title, 'x', () => erase('checks', c.id))))), quick('new-ck-' + t.id, '+ Novo item', (v) => add('checks', { task_id: t.id, title: v, position: nextPos(ck) }))),
@@ -1231,22 +1404,23 @@
         h('div.tags', null, r.tags.map((t) => h('span.tag', null, t, h('button', { type: 'button', 'aria-label': 'Tirar a etiqueta ' + t, onclick: () => save('refs', r.id, { tags: r.tags.filter((x) => x !== t) }) }, icon('x')))), r.tags.length < 8 && quick('tag-' + r.id, '+ Etiqueta', addTag, 'input--tag')),
         timeline(r, true), h('p.by', null, 'Guardada por ' + who(r.created_by) + ' ' + ago(r.created_at) + '.')))];
   }
+  const step2 = (n) => { const r = route(), id = queue[queue.indexOf(r.item) + n]; if (id) go(href(r.pid, 'tarefas', id)); };      // a ordem é a da tela que está atrás do painel
   let shown = '';          // o item que o painel mostra: ao fechar, o foco volta para o cartão dele
-  const PANELS = { tarefas: ['tasks', taskPanel, 'Tarefa'], metas: ['goals', goalPanel, 'Meta'], refs: ['refs', refPanel, 'Referência'], sugestoes: ['refs', ideaPanel, 'Sugestão'] };
+  const PANELS = { tarefas: ['tasks', taskPanel, 'Tarefa'], metas: ['goals', goalPanel, 'Meta'], refs: ['refs', refPanel, 'Referência'], sugestoes: ['refs', ideaPanel, 'Sugestão'], avisos: ['refs', noticePanel, 'Aviso'], novidades: ['refs', diaryPanel, 'Atualização'] };
   function panelView(r) {
     const p = r.item && PANELS[r.tab], x = p && get(p[0], r.item);
-    if (!p) { if (panel.open) { panel.close(); const e = ['open-', 'gopen-', 'ref-', 'idea-'].map((k) => byK(k + shown)).find(Boolean); if (e) e.focus({ preventScroll: true }); } return; }
+    if (!p) { if (panel.open) { panel.close(); const e = ['open-', 'gopen-', 'ref-', 'idea-', 'as-', 'av-', 'pc-'].map((k) => byK(k + shown)).find(Boolean); if (e) e.focus({ preventScroll: true }); } return; }
     shown = r.item;
     panel.className = 'pan pan--' + r.tab; panel.setAttribute('aria-label', p[2]);
-    swap(panelIn, [h('div.pan__in', { 'data-scroll': 'pan' + r.item }, h('div.pan__bar', null, mini('Fechar', 'x', closePanel, { 'data-k': 'pan-x' }), h('span.pan__k', null, p[2]), x && mini('Copiar o link', 'link', () => copy(location.href, 'Link copiado. Só abre para quem é do time.')), x && mini('Apagar', 'trash', async () => { const t = p[0] === 'refs' && isIdea(x) && ideaPics(x).length > 0 && ideaTask(x); if (t && !(await ask({ title: 'Apagar esta sugestão?', body: 'A tarefa “' + t.title + '” usa as imagens dela e fica sem elas. Se a ideia já virou tarefa, basta marcar como resolvida.', ok: 'Apagar', bad: true }))) return; closePanel(); bin(p[0], x.id); })), x ? p[1](x) : h('p.none', null, 'Isto foi apagado. Dá para recuperar na Lixeira.'))]);
+    swap(panelIn, [h('div.pan__in', { 'data-scroll': 'pan' + r.item }, h('div.pan__bar', null, mini('Fechar', 'x', closePanel, { 'data-k': 'pan-x' }), h('span.pan__k', null, p[2]), r.tab === 'tarefas' && x && queue.length > 1 && queue.includes(x.id) && h('span.pan__n', null, mini('Tarefa anterior', 'left', () => step2(-1), { disabled: queue[0] === x.id, 'data-k': 'task-prev' }), h('span', null, (queue.indexOf(x.id) + 1) + ' de ' + queue.length), mini('Próxima tarefa', 'right', () => step2(1), { disabled: queue[queue.length - 1] === x.id, 'data-k': 'task-next' })), x && mini('Copiar o link', 'link', () => copy(location.href, 'Link copiado. Só abre para quem é do time.')), x && mini('Apagar', 'trash', async () => { const t = p[0] === 'refs' && isIdea(x) && ideaPics(x).length > 0 && ideaTask(x); if (t && !(await ask({ title: 'Apagar esta sugestão?', body: 'A tarefa “' + t.title + '” usa as imagens dela e fica sem elas. Se a ideia já virou tarefa, basta marcar como resolvida.', ok: 'Apagar', bad: true }))) return; closePanel(); bin(p[0], x.id); })), x ? p[1](x) : h('p.none', null, 'Isto foi apagado. Dá para recuperar na Lixeira.'))]);
     if (!panel.open) { panel.showModal(); seat(); const f = (editing && byK(editing)) || byK('pan-x'); if (f) f.focus(); }
   }
   function closePanel() { const r = route(); if (!r.item) return; [...drafts.values()].forEach((d) => d.send()); const b = backTo; backTo = null; const a = document.activeElement; if (a) a.blur(); editing = '';
     // no lugar do endereço do item, e não depois dele: o Voltar do navegador não reabre o que se acabou de fechar
-    history.replaceState(null, '', b && !/\/(tarefas|metas|refs|sugestoes)\/./.test(b) ? b : href(r.pid, r.tab)); draw(true); }
+    history.replaceState(null, '', b && !/\/(tarefas|metas|refs|sugestoes|avisos|novidades)\/./.test(b) ? b : href(r.pid, r.tab === 'avisos' ? 'tarefas' : r.tab)); draw(true); }
   panel.addEventListener('cancel', (e) => { e.preventDefault(); closePanel(); });
   panel.addEventListener('mousedown', (e) => { if (e.target === panel) closePanel(); });
-  panel.addEventListener('keydown', (e) => { if (!/^Arrow(Left|Right)$/.test(e.key) || e.target.closest('input, textarea, select') || route().tab !== 'refs') return; const b = panel.querySelector('[data-k="' + (e.key === 'ArrowLeft' ? 'ref-prev' : 'ref-next') + '"]'); if (b && !b.disabled) b.click(); });
+  panel.addEventListener('keydown', (e) => { if (!/^Arrow(Left|Right)$/.test(e.key) || e.target.closest('input, textarea, select') || !/^(refs|tarefas)$/.test(route().tab)) return; const b = panel.querySelector('[data-k$="' + (e.key === 'ArrowLeft' ? '-prev' : '-next') + '"]'); if (b && !b.disabled) b.click(); });
 
   // ---------- Janelinhas ----------
   // ask({ title, body, fields, icons, show, ok, bad, drop }): a promessa dos valores (ou null, se a pessoa desistiu)
@@ -1288,7 +1462,7 @@
     if (askBox.open) return; ui.side = false; draw(true); let list = [], on = 0;
     const norm = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), ul = h('ul.found', { id: 'found', role: 'listbox', 'aria-label': 'Resultados' });
     const all = []; rows('projects').forEach((p) => { all.push([p.name, 'Projeto', () => gameIcon(p, 'gi--s'), href(p.id, 'geral')]); });
-    [['tasks', 'Tarefa', 'tarefas'], ['goals', 'Meta', 'metas'], ['docs', 'Documento', 'docs'], ['refs', 'Referência', 'refs'], ['news', 'Atualização', 'novidades']].forEach(([tb, k, tab]) => rows(tb, (r) => !parentGone(r)).forEach((r) => { const p = S.projects.get(r.project_id); all.push([tb === 'refs' ? refName(r) : r.title || 'Sem título', (tb === 'refs' && isIdea(r) ? 'Sugestão' : k) + ' de ' + p.name, tb === 'docs' ? r.icon : () => gameIcon(p, 'gi--s'), tb === 'news' ? href(p.id, tab) : tb === 'refs' ? refAt(r) : href(p.id, tab, r.id), r.body || '', (r.tags || []).filter((x) => x[0] !== '~').join(' ')]); }));
+    [['tasks', 'Tarefa', 'tarefas'], ['goals', 'Meta', 'metas'], ['docs', 'Documento', 'docs'], ['refs', 'Referência', 'refs'], ['news', 'Versão do jogo', 'novidades']].forEach(([tb, k, tab]) => rows(tb, (r) => !parentGone(r)).forEach((r) => { const p = S.projects.get(r.project_id); all.push([tb === 'refs' ? refName(r) : r.title || 'Sem título', (tb === 'refs' ? refKind(r) : k) + ' de ' + p.name, tb === 'docs' ? r.icon : () => gameIcon(p, 'gi--s'), tb === 'news' ? href(p.id, tab) : tb === 'refs' ? refAt(r) : href(p.id, tab, r.id), r.body || '', (r.tags || []).filter((x) => x[0] !== '~').join(' ')]); }));
     const show = () => {
       const q = norm(input.value.trim()); list = (q ? all.filter((x) => norm(x[0] + ' ' + (x[4] || '') + ' ' + (x[5] || '')).includes(q)).sort((a, b) => norm(b[0]).startsWith(q) - norm(a[0]).startsWith(q)) : all.filter((x) => x[1] === 'Projeto')).slice(0, 12); on = 0;
       ul.replaceChildren(...list.map((x, i) => h('li', { role: 'option', id: 'f' + i, 'aria-selected': String(!i), onclick: () => open(i) }, h('span', { 'aria-hidden': 'true' }, typeof x[2] === 'function' ? x[2]() : x[2]), h('span.found__t', null, x[0]), h('span.found__k', null, x[1]))), ...(q && !list.length ? [h('li.none', null, 'Nada com esse nome.')] : [])); input.setAttribute('aria-activedescendant', list.length ? 'f0' : '');
@@ -1314,12 +1488,14 @@
   }
   function tryCode(c) { return api.useInvite(c).then((ok) => { mem.set(CODE, ''); return ok ? begin() : gateCode('Esse código não vale: pode já ter sido usado, ter vencido (7 dias) ou estar incompleto. Peça outro ao dono.'); }).catch(trouble); }
   async function begin() {
+    // as listas vão junto com a pergunta de quem é: para quem não é do time, o banco responde vazio, e nada delas é usado
+    const early = TABLES.map((t) => api.list(t)); early.forEach((x) => x.catch(() => {}));
     const m = await api.enter(); if (!m) { const c = mem.get(CODE); return c ? tryCode(c) : gateCode(); }
     me = m; mem.set(CODE, ''); const to = mem.get(GO); mem.set(GO, ''); if (to && /^#\/[\w/-]*$/.test(to) && location.hash.length < 3) history.replaceState(null, '', to);
     // a cada vez que as mudanças ao vivo começam a chegar (ao abrir e depois de uma queda), confere tudo de novo: o que mudou
     // no intervalo não chega sozinho
     api.live((tb, ev, r) => { if (ev === 'del') del(tb, keyOf(tb, r)); else put(tb, r); }, (up) => { online = up; draw(); if (up && !api.demo) { [...drafts.values()].forEach((d) => d.send()); loadAll().catch(() => {}); } });
-    await loadAll(); if (!me.profile) await new Promise((ok) => screen(owner() ? 'Bem-vindo' : 'Bem-vindo ao time', 'Monte o seu perfil: é por ele que as tarefas chegam até você.', profileForm(me, ok, 'Entrar'))); ready = true; window.scrollTo(0, 0); if (api.demo) document.body.classList.add('is-demo'); draw(true);
+    await loadAll(early); if (!me.profile) await new Promise((ok) => screen(owner() ? 'Bem-vindo' : 'Bem-vindo ao time', 'Monte o seu perfil: é por ele que as tarefas chegam até você.', profileForm(me, ok, 'Entrar'))); ready = true; window.scrollTo(0, 0); if (api.demo) document.body.classList.add('is-demo'); draw(true);
   }
   // Quem foi tirado do time perde o acesso no banco na hora; a página percebe quando a pessoa volta para a aba. E o que mudou
   // enquanto o computador dormia chega de novo.
@@ -1338,6 +1514,7 @@
     if (q.has('demo')) { demo(); return; }
     if (!cfg.url || !cfg.key) { screen('Área de trabalho', 'O lugar do time para organizar os jogos: tarefas, metas, referências e documentos. Ainda não está ligada; por enquanto, dá para mexer numa demonstração, em que nada fica salvo.', btn('Abrir a demonstração', demo, '.btn--solid')); return; }
     const refused = q.get('error_description') || q.get('error');
+    try { if (localStorage.getItem('hr-workspace')) app.replaceChildren(h('div.shell.is-wait', { role: 'status', 'aria-label': 'Abrindo' }, h('aside.side', null, h('a.brand', null, logo(), 'Área de trabalho'), h('i'), h('i'), h('i')), h('main.main', null, h('i'), h('i'), h('i'), h('i')))); } catch (e) {}      // quem já entrou vê a página se montando, e não uma tela vazia
     api = window.WSApi(cfg); api.onSignOut(() => { if (me) location.reload(); });
     api.session().then((u) => { if (refused) history.replaceState(null, '', location.pathname); if (u) return begin(); if (/^#\/./.test(location.hash)) mem.set(GO, location.hash); gateLogin(refused && (/access_denied/.test(q.get('error')) ? 'Você cancelou a entrada no Discord.' : 'O Discord não deixou entrar. Tente de novo; o seu Discord precisa ter um e-mail confirmado.')); }).catch(trouble);
   }

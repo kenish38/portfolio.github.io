@@ -156,27 +156,30 @@
   };
   // apagar manda para a Lixeira, com um Desfazer na hora; itens de marcar e comentários somem de vez
   const NAMES = { projects: 'Projeto apagado', goals: 'Meta apagada', tasks: 'Tarefa apagada', refs: 'Referência apagada', docs: 'Documento apagado', news: 'Versão apagada', meetings: 'Reunião cancelada' };
+  // a sugestão de uma tarefa feita continua resolvida depois que a tarefa sai do quadro, e deixa de estar quando a tarefa volta
+  const solve = (t, on) => { if (t.status === 'done') t.refs.forEach((x) => { const i = get('refs', x); if (i && isIdea(i) && i.tags.includes(SOLVED) !== on) save('refs', i.id, { tags: on ? [...i.tags, SOLVED] : i.tags.filter((g) => g !== SOLVED) }); }); };
   function bin(tb, id) {
     const r = S[tb].get(id), name = tb === 'refs' && r && special(r) ? refKind(r) + (isNotice(r) ? ' apagado' : ' apagada') : NAMES[tb];
-    // a sugestão de uma tarefa feita continua resolvida depois que a tarefa sai do quadro
-    if (tb === 'tasks' && r && r.status === 'done') r.refs.forEach((x) => { const i = get('refs', x); if (i && isIdea(i) && !i.tags.includes(SOLVED)) save('refs', i.id, { tags: [...i.tags, SOLVED] }); });
+    if (tb === 'tasks' && r) solve(r, true);
     return save(tb, id, { deleted_at: new Date().toISOString() }).then((ok) => { if (ok) toast(name + '.', 'Desfazer', () => unbin(tb, id)); return ok; });
   }
   function unbin(tb, id) {
     const r = S[tb].get(id), old = tb === 'tasks' && r && sameTask(r.project_id, r.title); if (old) { toast(repeated(old), 'Abrir a que existe', () => { location.hash = href(old.project_id, 'tarefas', old.id); }, true); return Promise.resolve(false); }      // já entrou outra com o mesmo nome
-    if (tb === 'tasks' && r && r.status === 'done') r.refs.forEach((x) => { const i = get('refs', x); if (i && isIdea(i) && i.tags.includes(SOLVED)) save('refs', i.id, { tags: i.tags.filter((g) => g !== SOLVED) }); });
+    if (tb === 'tasks' && r) { solve(r, false); r.refs.forEach((x) => { const i = S.refs.get(x); if (i && i.deleted_at && ownPic(i, r) && Math.abs(Date.parse(i.deleted_at) - Date.parse(r.deleted_at)) < 6e5) save('refs', x, { deleted_at: null }); }); }      // a imagem que saiu com ela (ver clearTasks) volta com ela
     return save(tb, id, { deleted_at: null });
   }
   // Limpar as tarefas (só o dono): todas as do jogo vão juntas para a Lixeira, com as imagens que entraram com elas pelo Importar
   // (o mesmo nome da tarefa, sem comentário e sem outra tarefa que use). Avisos, sugestões, metas e o diário ficam.
+  const ownPic = (r, t) => r.kind === 'image' && !special(r) && same(r.title) === same(t.title);
   function clearTasks(pid) {
     flushAll(); const ts = rows('tasks', (t) => t.project_id === pid), ids = new Set(ts.map((t) => t.id)), used = new Set(rows('tasks', (t) => !ids.has(t.id)).flatMap((t) => t.refs)); if (!ts.length) return;
-    const pics2 = [...new Set(ts.flatMap((t) => t.refs.map((x) => get('refs', x)).filter((r) => r && r.kind === 'image' && !special(r) && same(r.title) === same(t.title) && !used.has(r.id) && !kidsOf('comments', 'ref_id', r.id).length)))];
+    const pics2 = [...new Set(ts.flatMap((t) => t.refs.map((x) => get('refs', x)).filter((r) => r && ownPic(r, t) && !used.has(r.id) && !kidsOf('comments', 'ref_id', r.id).length)))];
     const moved = ts.filter((t) => t.status !== 'todo' || t.answer === 'yes' || kidsOf('comments', 'task_id', t.id).length || kidsOf('checks', 'task_id', t.id).some((c) => c.done)).length, one2 = ts.length === 1;
-    const move = async (list, imgs, at) => { (await api.updateAll('tasks', list.map((t) => t.id), { deleted_at: at })).forEach((r) => put('tasks', r, true)); if (imgs.length) (await api.updateAll('refs', imgs.map((r) => r.id), { deleted_at: at })).forEach((r) => put('refs', r, true)); draw(true); };
+    // as imagens primeiro: se a internet cair no meio, as tarefas ainda estão aqui, e é só clicar de novo
+    const move = async (list, imgs, at) => { if (imgs.length) (await api.updateAll('refs', imgs.map((r) => r.id), { deleted_at: at })).forEach((r) => put('refs', r, true)); (await api.updateAll('tasks', list.map((t) => t.id), { deleted_at: at })).forEach((r) => put('tasks', r, true)); list.forEach((t) => solve(t, !!at)); draw(true); };
     ask({ title: one2 ? 'Limpar a tarefa deste jogo?' : 'Limpar as ' + ts.length + ' tarefas deste jogo?', ok: 'Limpar tudo', bad: true,
       body: (one2 ? 'Ela sai' : 'Todas saem') + ' do site para o time inteiro' + (pics2.length === 1 ? ', com a imagem que veio junto' : pics2.length ? ', com as ' + pics2.length + ' imagens que vieram junto' : '') + '.' + (moved ? ' ' + (moved === ts.length ? one2 ? 'Ela já foi aceita ou tem' : 'Todas já foram aceitas ou têm' : moved === 1 ? '1 já foi aceita ou tem' : moved + ' já foram aceitas ou têm') + ' andamento, e isso vai junto.' : '') + ' Fica tudo na Lixeira, e dá para recuperar. Os avisos, as sugestões e as metas continuam.' })
-      .then((y) => { if (!y) return; const list = ts.filter((t) => get('tasks', t.id)), imgs = pics2.filter((r) => get('refs', r.id));
+      .then((y) => { if (!y) return; ui.q = ui.who = ui.area = ''; ui.late = false; const list = ts.filter((t) => get('tasks', t.id)), imgs = pics2.filter((r) => get('refs', r.id));
         return move(list, imgs, new Date().toISOString()).then(() => toast(many(list.length, 'tarefa foi', 'tarefas foram') + ' para a Lixeira.', 'Desfazer', () => { const back2 = list.filter((t) => !sameTask(pid, t.title)); move(back2, imgs, null).catch(oops); })); }).catch(oops);
   }
   function erase(tb, id) { const r = S[tb].get(id); if (!r) return; S[tb].delete(id); touch(tb, id); draw(true); run(tb + id, () => api.remove(tb, id)).catch((err) => { S[tb].set(id, r); draw(true); oops(err); }); }

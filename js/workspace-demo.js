@@ -88,7 +88,7 @@ window.WSDemo = function () {
   return {
     demo: true,
     session: () => later({ id: ME }), onSignOut() {}, signIn: () => later(), signOut: () => later(),
-    enter: () => later(copy(db.members[0])), useInvite: () => later(true),
+    enter: () => later(copy(db.members[0])), useInvite: () => later(true), gameIcon: () => later(''),
     createInvite() { invites.push({ id: id(), role: 'member', created_at: ago(0), expires_at: new Date(Date.now() + 7 * 864e5).toISOString(), used_by: null, used_at: null }); return later('DEMO-DEMO-DEMO-DEMO'); },
     setMember(user, role, active) { const m = db.members.find((x) => x.user_id === user); Object.assign(m, { role, active }); push('members', 'put', copy(m)); return later(); },
     saveProfile(name, areas, user) { const m = db.members.find((x) => x.user_id === (user || ME)); Object.assign(m, { name, areas, profile: true }); return later(copy(m)); },

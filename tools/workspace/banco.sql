@@ -541,6 +541,22 @@ end $$;
 -- o sinal de vida que a conferência diária do site manda (tools/workspace/acordar.js): sem uso, o plano grátis pausa o projeto
 create or replace function public.ping() returns integer language sql stable security definer set search_path = '' as $$ select count(*)::integer * 0 + 1 from public.members $$;
 
+-- O ícone de um jogo do Roblox, pelo número que está no link dele. O navegador não consegue perguntar (o Roblox só responde às
+-- páginas dele), então o banco pergunta. Só quem é do time chama, só com um número, e só sai um endereço de imagem do Roblox.
+create extension if not exists http with schema extensions;
+create or replace function public.game_icon(p_place bigint) returns text language plpgsql volatile security definer set search_path = '' as $$
+declare u text;
+begin
+  if not ws.is_member() or p_place is null or p_place <= 0 then return null; end if;
+  begin
+    select r.content::jsonb -> 'data' -> 0 ->> 'imageUrl' into u from extensions.http_get('https://thumbnails.roblox.com/v1/places/gameicons?placeIds=' || p_place || '&size=256x256&format=Webp&isCircular=false') r where r.status = 200;
+  exception when others then return null;      -- o Roblox fora do ar não pode atrapalhar a página
+  end;
+  return case when u ~ '^https://[a-z0-9-]+\.rbxcdn\.com/[A-Za-z0-9/_.-]+$' then u end;
+end $$;
+revoke all on function public.game_icon(bigint) from public, anon, authenticated;
+grant execute on function public.game_icon(bigint) to authenticated;
+
 revoke all on function public.save_profile(text, uuid[], uuid), public.answer_task(uuid, text, text, date), public.create_invite(), public.use_invite(text), public.enter(), public.set_member(uuid, text, boolean), public.save_doc(uuid, integer, jsonb), public.ping() from public, anon, authenticated;
 grant execute on function public.save_profile(text, uuid[], uuid), public.answer_task(uuid, text, text, date), public.create_invite(), public.use_invite(text), public.enter(), public.set_member(uuid, text, boolean), public.save_doc(uuid, integer, jsonb) to authenticated;
 grant execute on function public.ping() to anon, authenticated;

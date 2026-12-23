@@ -46,4 +46,5 @@ Não convide ninguém para dentro do Supabase: lá, até o papel mais baixo do p
 - **Limites do plano grátis:** 500 MB de dados, 1 GB de imagens e 5 GB de tráfego por mês. Passou, o Supabase avisa e limita; não cobra.
 - **Pausa:** um projeto quase sem uso por uma semana é pausado. Os dados ficam, e você religa no painel do Supabase. O site manda um sinal de vida todo dia para evitar isso, mas o Supabase não garante.
 - **Cópia de segurança:** o plano grátis não faz. Em **Time**, **Baixar a cópia** guarda tudo num arquivo (menos as imagens). O que alguém apaga vai para a **Lixeira**, e só o dono apaga de vez.
+- **O ícone do jogo não aparece** (só a letra do nome): o link do projeto precisa ter o número (`roblox.com/games/123456/…`, e não o de compartilhar), e o banco precisa da função `game_icon` (rode o `banco.sql` de novo).
 - **Quando `banco.sql` mudar:** rode de novo no SQL Editor. Nada do que o time escreveu é apagado.

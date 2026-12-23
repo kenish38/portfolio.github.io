@@ -14,3 +14,7 @@ bodoni-moda-italic-latin.woff2: a fonte Bodoni Moda Italic (variável nos eixos 
 Font License 1.1), parte latina. É o arquivo files/bodoni-moda-latin-opsz-italic.woff2 do pacote npm
 @fontsource-variable/bodoni-moda 5.3.0 (53 756 bytes), sem alteração. O eixo de tamanho óptico deixa o contraste mais
 forte nos tamanhos grandes (o título) e os traços finos mais firmes nos médios (ver --serif-text em css/site.css).
+
+onest-latin.woff2: a fonte Onest (variável no peso; licença SIL Open Font License 1.1), parte latina, só da área de
+trabalho (workspace/). É o arquivo files/onest-latin-wght-normal.woff2 do pacote npm @fontsource-variable/onest
+(33 760 bytes), sem alteração. O portfólio não a carrega, e a área de trabalho não carrega as fontes dele.

@@ -11,8 +11,8 @@ import hashlib, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGES = ['index.html', 'admin/index.html', 'termos/index.html', 'workspace/index.html']
 ASSET = re.compile(r'((?:href|src)=")((?:\.\./)?(?:css/|js/)?[\w./-]+\.(?:css|js))(?:\?v=[0-9a-f]+)?(")')
-# o ícone do site (a aba do navegador): o painel troca os três arquivos e carimba os endereços do mesmo jeito (admin.js)
-ICON = re.compile(r'(href=")((?:\.\.)?/img/(?:favicon\.svg|favicon-32\.png|apple-touch-icon\.png))(?:\?v=[0-9a-f]+)?(")')
+# o ícone do site (a aba do navegador): o painel troca os três arquivos e carimba os endereços do mesmo jeito (admin.js); e o da área de trabalho
+ICON = re.compile(r'(href=")((?:\.\.)?/img/(?:favicon\.svg|favicon-32\.png|apple-touch-icon\.png|workspace/icone(?:-32|-180)?\.(?:svg|png)))(?:\?v=[0-9a-f]+)?(")')
 
 
 def stamp(page):

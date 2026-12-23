@@ -172,6 +172,11 @@ const PNG = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAA
     for (const [f, b] of [['create_invite', {}], ['set_member', { p_user: stranger.id, p_role: 'owner', p_active: true }], ['save_doc', { p_doc: doc.id, p_base: 1, p_blocks: [] }], ['save_profile', { p_name: 'x', p_areas: [] }], ['answer_task', { p_task: task.id, p_answer: 'accept' }]]) ok(denied(await rpc(t, f, b)), who + ': não chama ' + f);
   }
   ok(denied(await rpc(null, 'enter')) && denied(await rpc(null, 'use_invite', { p_code: 'x' })), 'sem entrar: nem enter, nem use_invite');
+  // o ícone do jogo: só o time pergunta, só com um número, e só sai um endereço de imagem do Roblox (ou nada, sem internet)
+  ok(denied(await rpc(null, 'game_icon', { p_place: 1818 })), 'sem entrar, ninguém usa o banco para perguntar ao Roblox');
+  ok((await rpc(stranger.t, 'game_icon', { p_place: 1818 })).d === null, 'quem não é do time não recebe ícone nenhum');
+  ok((await rpc(ana.t, 'game_icon', { p_place: '1818&x=http://outro.lugar' })).s === 400, 'só um número passa: não dá para apontar o banco para outro endereço');
+  const ic = await rpc(ana.t, 'game_icon', { p_place: '1818' }); ok(ic.s === 200 && (ic.d === null || /^https:\/\/[a-z0-9-]+\.rbxcdn\.com\//.test(ic.d)), 'o ícone é um endereço de imagem do Roblox', ic); if (!ic.d) console.log('aviso  sem internet no banco: o ícone não foi conferido');
   ok((await rpc(null, 'ping')).d === 1, 'o sinal de vida responde sem entrar, e só diz 1');
   for (const f of ['new_code', 'first_code', 'is_member', 'discord_name', 'has_area', 'good_images']) ok((await rpc(owner.t, f)).s === 404, 'a função interna ' + f + ' não aparece na API');
 

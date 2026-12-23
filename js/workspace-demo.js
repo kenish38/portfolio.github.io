@@ -38,7 +38,7 @@ window.WSDemo = function () {
   t(ME, 30, { title: 'Barra de fome e sede', area_id: UI, status: 'review', assignee: LEO, answer: 'yes', due: day(1) });
   t(ME, 200, { title: 'Definir o ciclo do jogo', status: 'done', assignee: ME, answer: 'yes', goal_id: g1.id, done_by: ME, done_at: ago(220) });
   t(ANA, 190, { title: 'Blockout da ilha inteira', area_id: BUILD, status: 'done', assignee: ANA, answer: 'yes', goal_id: g1.id, done_by: ANA, done_at: ago(30) });
-  db.tasks.push(row(ME, 20, { project_id: p2.id, ...TASK, title: 'Escolher a pista da primeira corrida', assignee: ME, answer: 'yes', due: day(5) }));
+  t(ME, 20, { project_id: p2.id, title: 'Escolher a pista da primeira corrida', assignee: ME, answer: 'yes', due: day(5) });
   ['Terreno da areia e da água', 'Pedras grandes', 'Coqueiros com três tamanhos', 'Barco quebrado', 'Conferir o desempenho no celular'].forEach((x, i) => db.checks.push(row(ANA, 80 - i, { task_id: beach.id, title: x, done: i < 2 })));
   const r1 = row(ANA, 45, { project_id: p.id, kind: 'image', title: 'Luz do fim da tarde', body: 'Quero esse tom na praia.', url: null, path: '/tools/360/exemplo-print-frente.jpg', thumb: '/tools/360/exemplo-print-frente.jpg', w: 1280, h: 720, tags: ['luz', 'praia'] });
   db.refs = [r1,
@@ -73,6 +73,7 @@ window.WSDemo = function () {
       if (r.assignee && !has(r.assignee, r.area_id)) no('Essa pessoa não é dessa função.');
       if (!old || !r.assignee || r.assignee !== old.assignee) { r.answer = !r.assignee && !r.area_id ? 'none' : r.assignee === ME ? 'yes' : 'wait'; Object.assign(r, { ask_by: null, ask_note: '', ask_due: null, due_base: r.answer === 'yes' ? r.due : null, accepted_by: r.answer === 'yes' ? ME : null }); if (r.answer === 'wait' && r.status !== 'done') r.status = 'todo'; return; }
     }
+    if (r.due !== old.due && (r.answer === 'none' || r.answer === 'wait' || (r.answer === 'change' && !r.accepted_by))) r.due_base = null;
     if (r.due !== old.due && r.due && r.answer === 'yes') { if (!r.due_base) r.due_base = r.due; else if (r.due > r.due_base && r.due > (old.due || r.due_base)) log(r.id, 'extend', '', { from: old.due || r.due_base, to: r.due }); }
     if (r.status !== old.status && r.status !== 'todo') {
       if ((r.answer === 'wait' || (r.answer === 'change' && !r.accepted_by)) && (r.assignee === ME || (!r.assignee && has(ME, r.area_id)))) { Object.assign(r, CLEAR, { assignee: ME, answer: 'yes', accepted_by: ME, due_base: r.due_base || r.due }); log(r.id, 'accept'); }
@@ -101,7 +102,7 @@ window.WSDemo = function () {
     async update(tb, i, patch) {
       const r = find(tb, i), old = copy(r); if (tb === 'areas' && patch.name) sameArea(patch.name, i); Object.assign(r, copy(patch), { updated_by: ME, updated_at: ago(0) }); if (tb === 'tasks') guard(r, old);
       if (tb === 'tasks' && patch.status) { r.done_at = r.status === 'done' ? ago(0) : null; r.done_by = r.status === 'done' ? ME : null; }
-      if (tb === 'meetings' && patch.slots && r.slots.some((x) => !old.slots.some((k) => k.id === x.id))) db.votes.forEach((v) => { if (v.meeting_id === i && v.note) { v.note = ''; v.updated_at = ago(0); push('votes', 'put', copy(v)); } });
+      if (tb === 'meetings' && patch.slots && !r.chosen && r.slots.some((x) => !old.slots.some((k) => k.id === x.id))) db.votes.forEach((v) => { if (v.meeting_id === i && v.note) { v.note = ''; v.updated_at = ago(0); push('votes', 'put', copy(v)); } });
       return later(copy(r));
     },
     remove(tb, i) {

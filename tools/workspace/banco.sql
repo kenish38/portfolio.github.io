@@ -114,6 +114,7 @@ create table if not exists public.tasks (
   accepted_by uuid, accepted_at timestamptz,
   ask_by     uuid, ask_note text not null default '' check (char_length(ask_note) <= 2000), ask_due date,
   due_base   date,
+  base_by    uuid,                                 -- quem combinou esse prazo (vazio: é o prazo que foi mandado)
   refs       uuid[] not null default '{}' check (cardinality(refs) <= 20),       -- as referências (refs.id) que vão com ela
   position   double precision not null default 0 check (position > -1e15 and position < 1e15),
   done_by    uuid, done_at timestamptz,
@@ -255,16 +256,20 @@ end $$;
 --   só dá para dar a uma pessoa que é daquela função;
 --   começar a fazer é aceitar; quem não pode aceitar não começa (o dono pode mudar a situação de qualquer uma);
 --   o prazo de uma tarefa dada a alguém é de quem criou a tarefa e do dono; quem a recebeu pede outro (change) ou, depois de
---   aceitar, estende;
---   due_base é o prazo combinado: o de quando a tarefa foi aceita. Um prazo depois dele aparece como estendido.
+--   aceitar, estende (extend);
+--   due_base é o prazo combinado: o de quando a tarefa foi aceita, por quem a aceitou (base_by). Um prazo depois dele aparece
+--   como estendido. Largar a tarefa e pegar de novo não o apaga; outra pessoa que a aceite combina o prazo de agora.
+create or replace function ws.agreed(p_base date, p_by uuid, p_user uuid, p_due date) returns date language sql immutable set search_path = '' as $$
+  select case when p_base is not null and (p_by is null or p_by = p_user) then p_base else p_due end
+$$;
 create or replace function ws.guard_task() returns trigger language plpgsql security definer set search_path = '' as $$
 declare me uuid := auth.uid(); boss boolean;
 begin
   if current_setting('ws.answering', true) = '1' then return new; end if;
   boss := me is null or ws.is_owner() or tg_op = 'INSERT' or old.created_by is not distinct from me;
-  if tg_op = 'UPDATE' and new.due is distinct from old.due and not boss then
-    if old.answer in ('wait', 'change') then raise exception 'Para mudar o prazo desta tarefa, use Precisa de alteração.' using errcode = 'P0001'; end if;
-    if old.answer = 'yes' and old.assignee is distinct from me then raise exception 'Só quem está com a tarefa, quem a criou ou o dono muda o prazo dela.' using errcode = 'P0001'; end if;
+  if tg_op = 'UPDATE' and new.due is distinct from old.due and not boss and old.answer <> 'none' then
+    raise exception '%', case when old.answer = 'yes' and old.assignee = me then 'Para mudar o prazo desta tarefa, use Estender o prazo ou Precisa de alteração.' when old.answer = 'yes' then 'Só quem está com a tarefa, quem a criou ou o dono muda o prazo dela.'
+      else 'Para mudar o prazo desta tarefa, use Precisa de alteração.' end using errcode = 'P0001';
   end if;
   if tg_op = 'INSERT' or new.assignee is distinct from old.assignee or new.area_id is distinct from old.area_id then
     if tg_op = 'UPDATE' and new.assignee is not distinct from old.assignee and not ws.has_area(new.assignee, new.area_id) then new.assignee := null; end if;
@@ -273,23 +278,27 @@ begin
       new.answer := case when new.assignee is null and new.area_id is null then 'none' when new.assignee = me then 'yes' else 'wait' end;
       new.accepted_by := case when new.answer = 'yes' then me end; new.accepted_at := case when new.answer = 'yes' then now() end;
       new.ask_by := null; new.ask_note := ''; new.ask_due := null;
-      -- o combinado só recomeça quando quem muda é quem manda na tarefa: largar e pegar de novo não apaga a marca
-      new.due_base := case when boss then null else old.due_base end;
-      if new.answer = 'yes' then new.due_base := coalesce(new.due_base, new.due); end if;
+      if boss then new.due_base := null; new.base_by := null;
+      elsif old.answer <> 'none' then new.due_base := least(old.due_base, old.due); end if;
+      if new.answer = 'yes' then new.due_base := ws.agreed(new.due_base, new.base_by, me, new.due); new.base_by := me; end if;
       if new.answer = 'wait' and new.status in ('doing', 'review') then new.status := 'todo'; end if;
       return new;
     end if;
   end if;
-  if new.due is distinct from old.due and new.due is not null and new.answer = 'yes' then
-    if new.due_base is null then new.due_base := new.due;      -- aceita sem prazo: o primeiro que puserem é o combinado
-    elsif new.due > new.due_base and new.due > coalesce(old.due, new.due_base) then
-      insert into public.comments (task_id, kind, data) values (new.id, 'extend', jsonb_build_object('from', coalesce(old.due, new.due_base), 'to', new.due));
+  if new.due is distinct from old.due and boss then
+    if new.answer in ('none', 'wait') or (new.answer = 'change' and new.accepted_by is null) then new.due_base := null; new.base_by := null;      -- o próximo aceite é deste prazo
+    elsif new.answer = 'yes' and new.due is not null then
+      if new.due_base is null then new.due_base := new.due; new.base_by := new.assignee;      -- aceita sem prazo: o primeiro que puserem é o combinado
+      elsif new.due > new.due_base and new.due > coalesce(old.due, new.due_base) then
+        insert into public.comments (task_id, kind, data) values (new.id, 'extend', jsonb_build_object('from', coalesce(old.due, new.due_base), 'to', new.due));
+      end if;
     end if;
   end if;
   if me is not null and new.status is distinct from old.status and new.status <> 'todo' then
     if new.answer = 'wait' or (new.answer = 'change' and new.accepted_by is null) then
       if new.assignee = me or (new.assignee is null and ws.has_area(me, new.area_id)) then
-        new.assignee := me; new.answer := 'yes'; new.accepted_by := me; new.accepted_at := now(); new.ask_by := null; new.ask_note := ''; new.ask_due := null; new.due_base := coalesce(new.due_base, new.due);
+        new.assignee := me; new.answer := 'yes'; new.accepted_by := me; new.accepted_at := now(); new.ask_by := null; new.ask_note := ''; new.ask_due := null;
+        new.due_base := ws.agreed(new.due_base, new.base_by, me, new.due); new.base_by := me;
         insert into public.comments (task_id, kind) values (new.id, 'accept');
       elsif not ws.is_owner() then raise exception 'Esta tarefa ainda não foi aceita por quem vai fazer.' using errcode = 'P0001'; end if;
     elsif new.answer = 'change' and new.status = 'done' then      -- um pedido feito depois do aceite continua de pé enquanto se trabalha, até a tarefa ficar pronta
@@ -303,10 +312,10 @@ create trigger guard_task before insert or update on public.tasks for each row e
 -- uma função apagada sai do perfil de quem a tinha
 create or replace function ws.drop_area() returns trigger language plpgsql security definer set search_path = '' as $$
 begin update public.members set areas = array_remove(areas, old.id) where old.id = any (areas); return old; end $$;
--- horários novos numa reunião atendem os pedidos para remarcar que havia (e quem não puder nos novos pede de novo)
+-- horários novos numa reunião em aberto atendem os pedidos para remarcar que havia (e quem não puder nos novos pede de novo)
 create or replace function ws.new_slots() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  if exists (select 1 from jsonb_array_elements(new.slots) n where not exists (select 1 from jsonb_array_elements(old.slots) o where o ->> 'id' = n ->> 'id')) then
+  if new.chosen is null and exists (select 1 from jsonb_array_elements(new.slots) n where not exists (select 1 from jsonb_array_elements(old.slots) o where o ->> 'id' = n ->> 'id')) then
     update public.votes set note = '' where meeting_id = new.id and note <> '';
   end if;
   return new;
@@ -470,14 +479,15 @@ begin
   if p_answer in ('agree', 'again') and boss is not true then raise exception 'Só quem criou a tarefa, ou o dono, resolve o pedido.' using errcode = 'P0001'; end if;
   if p_answer = 'accept' then
     if t.answer = 'yes' then return to_jsonb(t); end if;
-    t.assignee := me; t.answer := 'yes'; t.accepted_by := me; t.accepted_at := now(); t.ask_by := null; t.ask_note := ''; t.ask_due := null; t.due_base := coalesce(t.due_base, t.due);
+    t.assignee := me; t.answer := 'yes'; t.accepted_by := me; t.accepted_at := now(); t.ask_by := null; t.ask_note := ''; t.ask_due := null; t.due_base := ws.agreed(t.due_base, t.base_by, me, t.due); t.base_by := me;
   elsif p_answer = 'change' then
     if note = '' and p_due is null then raise exception 'Escreva o que precisa mudar, ou sugira um prazo.' using errcode = 'P0001'; end if;
     t.answer := 'change'; t.ask_by := me; t.ask_note := left(note, 2000); t.ask_due := p_due; d := jsonb_strip_nulls(jsonb_build_object('from', t.due, 'to', p_due));
   elsif p_answer = 'agree' then
     if t.answer <> 'change' or t.ask_due is null then raise exception 'Não há prazo pedido nesta tarefa.' using errcode = 'P0001'; end if;
     if not ws.has_area(t.ask_by, null) then raise exception 'Quem pediu não está mais no time.' using errcode = 'P0001'; end if;
-    d := jsonb_strip_nulls(jsonb_build_object('from', t.due, 'to', t.ask_due)); t.due := t.ask_due; t.due_base := coalesce(t.due_base, t.due);      -- o combinado: este, se ainda não tinha sido aceita
+    d := jsonb_strip_nulls(jsonb_build_object('from', t.due, 'to', t.ask_due)); t.due := t.ask_due;
+    if t.accepted_by is null and t.base_by is distinct from t.ask_by then t.due_base := null; end if; t.due_base := coalesce(t.due_base, t.due); t.base_by := t.ask_by;      -- ainda não aceita: o combinado é este
     t.assignee := t.ask_by; t.answer := 'yes'; t.accepted_by := t.ask_by; t.accepted_at := now(); t.ask_by := null; t.ask_note := ''; t.ask_due := null;
   elsif p_answer = 'again' then
     if t.answer <> 'change' then return to_jsonb(t); end if;
@@ -485,10 +495,10 @@ begin
   elsif p_answer = 'extend' then
     if t.answer <> 'yes' or (t.assignee is distinct from me and boss is not true) then raise exception 'Só quem aceitou a tarefa aumenta o prazo dela.' using errcode = 'P0001'; end if;
     if p_due is null or p_due <= t.due then raise exception 'O prazo novo precisa ser depois do atual.' using errcode = 'P0001'; end if;
-    d := jsonb_strip_nulls(jsonb_build_object('from', t.due, 'to', p_due)); t.due_base := coalesce(least(t.due_base, t.due), p_due); t.due := p_due;
+    d := jsonb_strip_nulls(jsonb_build_object('from', t.due, 'to', p_due)); t.due_base := coalesce(least(t.due_base, t.due), p_due); t.base_by := coalesce(t.base_by, t.assignee); t.due := p_due;
   else raise exception 'Resposta desconhecida.' using errcode = '22023'; end if;
   perform set_config('ws.answering', '1', true);
-  update public.tasks set assignee = t.assignee, answer = t.answer, accepted_by = t.accepted_by, accepted_at = t.accepted_at, ask_by = t.ask_by, ask_note = t.ask_note, ask_due = t.ask_due, due = t.due, due_base = t.due_base
+  update public.tasks set assignee = t.assignee, answer = t.answer, accepted_by = t.accepted_by, accepted_at = t.accepted_at, ask_by = t.ask_by, ask_note = t.ask_note, ask_due = t.ask_due, due = t.due, due_base = t.due_base, base_by = t.base_by
     where id = p_task returning * into t;
   perform set_config('ws.answering', '', true);
   insert into public.comments (task_id, kind, body, data) values (p_task, p_answer, left(note, 4000), d);

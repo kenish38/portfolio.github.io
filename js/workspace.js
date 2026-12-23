@@ -155,7 +155,11 @@
     const r = S[tb].get(id), name = tb === 'refs' && r && isIdea(r) ? 'Sugestão apagada' : NAMES[tb];
     // a sugestão de uma tarefa feita continua resolvida depois que a tarefa sai do quadro
     if (tb === 'tasks' && r && r.status === 'done') r.refs.forEach((x) => { const i = get('refs', x); if (i && isIdea(i) && !i.tags.includes(SOLVED)) save('refs', i.id, { tags: [...i.tags, SOLVED] }); });
-    return save(tb, id, { deleted_at: new Date().toISOString() }).then((ok) => { if (ok) toast(name + '.', 'Desfazer', () => save(tb, id, { deleted_at: null })); return ok; });
+    return save(tb, id, { deleted_at: new Date().toISOString() }).then((ok) => { if (ok) toast(name + '.', 'Desfazer', () => unbin(tb, id)); return ok; });
+  }
+  function unbin(tb, id) {
+    const r = S[tb].get(id); if (tb === 'tasks' && r && r.status === 'done') r.refs.forEach((x) => { const i = get('refs', x); if (i && isIdea(i) && i.tags.includes(SOLVED)) save('refs', i.id, { tags: i.tags.filter((g) => g !== SOLVED) }); });
+    return save(tb, id, { deleted_at: null });
   }
   function erase(tb, id) { const r = S[tb].get(id); if (!r) return; S[tb].delete(id); touch(tb, id); draw(true); run(tb + id, () => api.remove(tb, id)).catch((err) => { S[tb].set(id, r); draw(true); oops(err); }); }
 
@@ -335,14 +339,14 @@
   // o que está no meio de um movimento quando a tela é refeita (o banco respondeu, alguém mudou algo) continua no elemento novo
   function flying() {
     const m = new Map(); if (!moves() || !document.getAnimations) return m;
-    document.getAnimations().forEach((a) => { const f = a.effect, e = f && f.target; if (!e || !e.dataset || a.animationName || a.transitionProperty || a.playState === 'finished') return; const k = f.pseudoElement ? e.dataset.m && 'm|' + e.dataset.m : e.dataset.fl, frames = f.getKeyframes(); if (k && (f.pseudoElement || frames.some((x) => 'opacity' in x))) m.set(k, { frames, how: { ...f.getTiming(), pseudoElement: f.pseudoElement || null }, at: a.currentTime }); });
+    document.getAnimations().forEach((a) => { const f = a.effect, e = f && f.target; if (!e || !e.dataset || a.animationName || a.transitionProperty || a.playState === 'finished') return; const k = f.pseudoElement ? e.dataset.m && 'm|' + e.dataset.m : e.dataset.fl, frames = f.getKeyframes(); if (k && (f.pseudoElement || frames.some((x) => 'opacity' in x))) m.set(k, { frames, how: { ...f.getTiming(), pseudoElement: f.pseudoElement || null }, at: a.currentTime, from: a.startTime }); });
     return m;
   }
-  const resume = (e, x) => { try { e.animate(x.frames, x.how).currentTime = x.at; } catch (err) {} };
+  const resume = (e, x) => { try { const n = e.animate(x.frames, x.how); if (x.from === null) n.currentTime = x.at; else n.startTime = x.from; } catch (err) {} };      // a mesma hora de início: muitas mudanças seguidas não atrasam o fim
   function settle(was, to, live) {
     const first = to !== place, fresh = !place || place.split('|')[0] !== to.split('|')[0]; place = to; const skip = fell, own = wrote || fell; fell = wrote = '';
     // a tarefa que a própria pessoa acabou de escrever ou soltar fica à vista na coluna dela; as dos outros não mexem na rolagem
-    if (own && !first) { const e = app.querySelector('.col__l > [data-fl="t-' + own + '"]'); if (e) e.scrollIntoView({ block: 'nearest' }); }
+    if (own && !first) { const e = app.querySelector('.col__l > [data-fl="t-' + own + '"]'); if (e) e.scrollIntoView({ block: 'nearest' }); const q = document.activeElement; if (q && q.matches('.input--quick')) q.scrollIntoView({ block: 'nearest' }); }
     const meters = [...document.querySelectorAll('.meter[data-m]')].map((e) => { const k = e.dataset.m, f = e.style.getPropertyValue('--fill'), old = first && shell.main.contains(e) ? '0%' : fills.get(k); fills.set(k, f); return [e, old, f]; });
     if (!moves()) { popped.clear(); return; }
     meters.forEach(([e, old, f]) => { const x = !first && live.get('m|' + e.dataset.m); if (x && old === f) resume(e, x); else if (old && old !== f) e.animate({ width: [old, f] }, { duration: 700, easing: EASE, pseudoElement: '::before' }); });
@@ -394,6 +398,7 @@
   document.addEventListener('scroll', (e) => { if (lane(e) && performance.now() - hand < 2500) { gliding = true; rest(); } }, true);
   ['wheel', 'touchstart', 'touchmove'].forEach((ev) => document.addEventListener(ev, (e) => { if (lane(e)) { hand = performance.now(); finger = ev !== 'wheel'; } }, { capture: true, passive: true }));
   ['touchend', 'touchcancel'].forEach((ev) => document.addEventListener(ev, () => { finger = false; if (gliding) rest(); }, { capture: true, passive: true }));
+  document.addEventListener('click', () => { finger = gliding = false; }, true);      // um toque não é rolagem, e a resposta é na hora
   const free = () => { if (pressing) setTimeout(() => { pressing = false; if (late) draw(true); }, 0); };
   ['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, free, true)); window.addEventListener('blur', free);
   document.addEventListener('compositionstart', () => { composing = true; }); document.addEventListener('compositionend', () => { composing = false; if (late) draw(true); });
@@ -416,7 +421,7 @@
   document.addEventListener('input', (e) => { if (e.target.matches('textarea')) grow(e.target); });
   const wide = matchMedia('(min-width: 861px)'); wide.addEventListener('change', () => { if (ui.side) { ui.side = false; draw(true); } });      // na tela larga o menu está sempre aberto (css/workspace.css)
   function paint() {
-    queued = 0; if (pressing || dragging || gliding) { late = true; return; } const r = route(); if (wide.matches) ui.side = false;
+    queued = 0; if (pressing || dragging || gliding) { late = true; return; } const r = route(); if (r.at !== 'home' && !r.item) early = null; if (wide.matches) ui.side = false;
     if (!shell) { shell = { side: h('aside.side', { id: 'side', 'aria-label': 'Projetos' }), main: h('main.main', { id: 'main', tabindex: -1 }) }; app.replaceChildren(h('div.shell', null, h('button.veil', { type: 'button', 'aria-label': 'Fechar o menu', tabindex: -1, onclick: () => menu(false) }), shell.side, shell.main)); shell.side.addEventListener('click', (e) => { if (ui.side && e.target.closest('a')) { ui.side = false; draw(true); } }); }
     app.firstChild.classList.toggle('is-side', ui.side); shell.main.inert = ui.side; const oldBar = shell.main.querySelector('.tabs'), oldX = oldBar ? oldBar.scrollLeft : 0, was = spots(), live = flying(); nth.clear();
     if (docView && !(r.tab === 'docs' && r.item === docView.id)) docView.leave();
@@ -500,7 +505,7 @@
       const addBox = id !== 'done' && quick('new-' + id, '+ Nova tarefa', (v) => newTask(p.id, v, id));
       const head = h('h2.col__h', { hue: TONE[id], 'data-fl': 'h-' + id }, h('i.dot', { class: 'dot--' + id }), label, h('span.col__n', null, total));
       if (ui.view === 'list') return (total > 0 || id === 'todo') && h('section.group', null, head, h('ul.tlist', null, list.map((t) => taskRow(t))), more, addBox && h('div', { 'data-fl': 'q-' + id }, addBox));
-      const ul = h('ul.col__l', { 'data-status': id, 'data-scroll': 'col-' + id }, list.map((t) => { const art = id !== 'done' && coverOf(t), ck = rows('checks', (c) => c.task_id === t.id), a = S.areas.get(t.area_id); return h('li.card', { class: t.status === 'done' ? 'is-done' : '', hue: a ? a.color : '#acaba7', draggable: true, 'data-id': t.id, 'data-fl': 't-' + t.id, ondragstart: (e) => { dragging = t.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', t.title); setTimeout(() => e.target.classList.add('is-drag'), 0); }, ondragend: () => { dragging = null; draw(true); } },
+      const ul = h('ul.col__l', { 'data-status': id, 'data-scroll': 'col-' + id }, list.map((t) => { const art = id !== 'done' && coverOf(t), ck = rows('checks', (c) => c.task_id === t.id), a = S.areas.get(t.area_id); return h('li.card', { class: t.status === 'done' ? 'is-done' : '', hue: a ? a.color : '#acaba7', draggable: true, 'data-id': t.id, 'data-fl': 't-' + t.id, ondragstart: (e) => { dragging = t.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', t.title); setTimeout(() => e.target.classList.add('is-drag'), 0); }, ondragend: () => { dragging = jump = null; draw(true); } },
         art && h('div.card__art', null, pic('cov' + t.id, art.thumb || art.path, '')), h('div.card__top', null, tick(t), h('a.card__t', { href: href(p.id, 'tarefas', t.id), draggable: false, 'data-k': 'open-' + t.id }, t.title)), h('div.card__foot', null, bits(t), t.assignee && face(t.assignee)), id !== 'done' && ck.length > 0 && h('i.card__line', { fill: Math.round(ck.filter((c) => c.done).length / ck.length * 100) + '%' })); }));
       return h('section.col', { ondragover: (e) => over(e, ul), ondragleave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) mark(null); }, ondrop: (e) => drop(e, ul, id, p.id) }, head, ul, more, addBox);
     });
@@ -520,9 +525,9 @@
     const rest = all.filter((t) => !t.assignee || !(S.members.get(t.assignee) || {}).active); return [l, rest.length > 0 && pile('-', h('h2.pile__t', null, 'Ninguém pegou ainda'), rest)];
   }
   // arrastar um cartão: a linha mostra onde ele vai cair
-  let line = null;
+  let line = null, jump = null;      // jump: a coluna levada ao fim, e onde ela estava, para voltar se o cartão seguir para outra
   function mark(ul, before) { if (!line) line = h('li.drop', { 'aria-hidden': 'true' }); if (!ul) { line.remove(); return; } ul.insertBefore(line, before || null); }
-  function over(e, ul) { if (!dragging) return; e.preventDefault(); const cards = [...ul.querySelectorAll('.card:not(.is-drag)')], next = e.clientY < ul.getBoundingClientRect().bottom && cards.find((c) => { const b = c.getBoundingClientRect(); return e.clientY < b.top + b.height / 2; }); mark(ul, next); if (!next) ul.scrollTop = ul.scrollHeight; }
+  function over(e, ul) { if (!dragging) return; e.preventDefault(); if (jump && jump[0] !== ul) { jump[0].scrollTop = jump[1]; jump = null; } const cards = [...ul.querySelectorAll('.card:not(.is-drag)')], next = e.clientY < ul.getBoundingClientRect().bottom && cards.find((c) => { const b = c.getBoundingClientRect(); return e.clientY < b.top + b.height / 2; }); mark(ul, next); if (!next) { if (!jump) jump = [ul, ul.scrollTop]; ul.scrollTop = ul.scrollHeight; } }
   function drop(e, ul, status, pid) {
     if (!dragging) return; e.preventDefault(); const id = dragging, near = (el, dir) => { while (el && (!el.dataset.id || el.dataset.id === id)) el = el[dir]; return el ? S.tasks.get(el.dataset.id) : null; };
     const a = line && line.parentNode === ul ? near(line.previousElementSibling, 'previousElementSibling') : null, b = line && line.parentNode === ul ? near(line.nextElementSibling, 'nextElementSibling') : null; mark(null); dragging = null;
@@ -582,6 +587,7 @@
   // Mandar uma tarefa com tudo de uma vez: ela só aparece para o time quando fica pronta. O rascunho fica se a janela fechar.
   const sheets = new Map();
   function taskBox(pid, from) {
+    if (from) { flushAll(); from = get('refs', from.id) || from; }      // o que se acabou de escrever na sugestão vai junto
     const key = from ? 'de-' + from.id : pid; if (!sheets.has(key)) sheets.set(key, { title: from ? from.title : '', body: from ? from.body : '', area_id: S.areas.has(ui.area) ? ui.area : '', assignee: '', due: '', priority: '0', goal_id: '', refs: from ? [from.id] : [], was: from });
     if (from) { const o = sheets.get(key); ['title', 'body'].forEach((f) => { if (o[f] === o.was[f]) o[f] = from[f]; }); o.was = from; if (!o.refs.includes(from.id)) o.refs = [from.id, ...o.refs]; }      // a sugestão mudou desde o rascunho: vale o texto novo, menos no que a pessoa já escreveu aqui
     const v = sheets.get(key), state = v.state = v.state || {}, hold = h('div'), whoBox = h('div'), hint = h('p.none'), bad = h('p.gate__bad', { role: 'alert' }); let busy = false;
@@ -630,9 +636,10 @@
     if (c && c.scrollHeight > c.clientHeight + 4) c.scrollTop += e.getBoundingClientRect().top - c.getBoundingClientRect().top - 3; else if (e) e.scrollIntoView({ block: 'nearest' });
   }
   function packBox(pid, list) {
-    const have = new Map(rows('tasks', (t) => t.project_id === pid).map((t) => [plain(t.title), t])), urls = [], groups = [], words = (x) => plain(x).split(/[^a-z0-9]+/).filter(Boolean); let busy = false;
+    const have = new Map(), twice = new Map(), urls = [], groups = [], words = (x) => plain(x).split(/[^a-z0-9]+/).filter(Boolean); let busy = false;
+    rows('tasks', (t) => t.project_id === pid).forEach((t) => { const k = plain(t.title); have.set(k, have.has(k) ? null : t); }); list.forEach((t) => { const k = plain(t.title); twice.set(k, twice.has(k)); });
     list.forEach((t) => {
-      const old = have.get(plain(t.title)); t.dup = !!old; t.on = !old; t.lack = 0;
+      const k = plain(t.title), old = !twice.get(k) && have.get(k); t.dup = have.has(k); t.on = !t.dup; t.lack = 0;      // com dois nomes iguais, não dá para saber qual completar
       // uma importação que caiu no meio pode ter deixado a tarefa sem todos os itens: dá para completar
       if (old) { const has = rows('checks', (c) => c.task_id === old.id).map((c) => plain(c.title)), lack = t.items.filter((x) => !has.includes(plain(x))); if (lack.length) { t.lack = lack.length; t.items = lack; t.id = old.id; } }
       let g = groups.find((x) => x.name === t.area && x.first === t.due);
@@ -640,7 +647,8 @@
       g.list.push(t);
     });
     const left = () => list.filter((t) => t.on && !t.done), go2 = h('button.btn.btn--solid', { type: 'submit' }), bad = h('p.gate__bad', { role: 'alert' }), note = h('p.none', { role: 'status' }), quit = btn('Cancelar', () => askBox.close(), '.btn--text');
-    const count = () => { const n = left().length; go2.disabled = busy || !n; go2.textContent = busy ? 'Criando…' : n ? 'Criar ' + many(n, 'tarefa', 'tarefas') : 'Nenhuma escolhida'; };
+    const tell = (l, make2, fill2, one, more, w) => { const f = l.filter((t) => t.lack).length, n = l.length - f; return [(n || !f) && make2 + many(n, one[0], more[0]), f && (n ? fill2.toLowerCase() + f : fill2 + many(f, one[1], more[1])) + (n ? w[f === 1 ? 0 : 1] : '')].filter(Boolean).join(' e '); };
+    const count = () => { const l = left(); go2.disabled = busy || !l.length; go2.textContent = busy ? 'Criando…' : l.length ? tell(l, 'Criar ', 'Completar ', ['tarefa', 'tarefa'], ['tarefas', 'tarefas'], ['', '']) : 'Nenhuma escolhida'; };
     const lab = (t, e) => h('label.fld', null, h('span', null, t), e), locks = [];
     const group = (g) => {
       const whoBox = h('div'), hint = h('p.none'), sel = (label, k, opts, after) => { const e = h('select.input', { 'aria-label': label, value: g[k], onchange: () => { g[k] = e.value; after(); } }, opts.map((o) => h('option', { value: o[0] }, o[1]))); if (e.value !== g[k]) { g[k] = ''; e.value = ''; } locks.push(e); return e; };
@@ -655,7 +663,10 @@
       const refs = [], tag = g.name.replace(/^[#~]+/, '').slice(0, 24).toLowerCase(); t.sent = t.sent || {};
       if (!t.id) for (const x of t.images) { if (!x.id) x.id = await upload(x.file, pid, { title: t.title, tags: tag ? [tag] : [] }); if (!x.id) return false; refs.push(x.id); }
       if (!t.id) for (const u of t.links) { if (!t.sent[u]) { const r = add('refs', { project_id: pid, kind: 'link', url: u, title: '', tags: [], position: nextPos(rows('refs')) }); if (!(await r.done)) return false; t.sent[u] = r.id; } refs.push(t.sent[u]); }
-      if (!t.id) { const r = add('tasks', { project_id: pid, title: t.title, body: t.body, status: 'todo', area_id: g.area_id || null, assignee: g.assignee || null, due: g.due || null, priority: t.priority, goal_id: null, refs, position: nextPos(rows('tasks', (x) => x.project_id === pid && x.status === 'todo')) }); if (!(await r.done)) return false; t.id = r.id; }
+      const to = { area_id: g.area_id || null, assignee: g.assignee || null, due: g.due || null };
+      // parou depois de criada, e a pessoa trocou a função, com quem ou o prazo antes de continuar: só o que mudou vai junto
+      if (t.to) { const d = Object.fromEntries(Object.entries(to).filter(([k, v]) => v !== t.to[k])); if (Object.keys(d).length && !(await save('tasks', t.id, d))) return false; t.to = to; }
+      if (!t.id) { const r = add('tasks', { project_id: pid, title: t.title, body: t.body, status: 'todo', ...to, priority: t.priority, goal_id: null, refs, position: nextPos(rows('tasks', (x) => x.project_id === pid && x.status === 'todo')) }); if (!(await r.done)) return false; t.id = r.id; t.to = to; }
       while (t.items.length) { const title = t.items[0]; if (!(await add('checks', { task_id: t.id, title, position: nextPos(rows('checks', (c) => c.task_id === t.id)) }).done)) return false; t.items.shift(); }
       return true;
     }
@@ -664,11 +675,11 @@
       busy = true; locks.forEach((x) => { x.disabled = true; }); count(); const total = left().length; let made = 0, fail = null;
       for (const g of groups) {
         if (fail || !here()) break; if (!g.list.some((t) => t.on && !t.done)) continue;
-        if (g.area_id === '+') { const had = rows('areas').find((x) => plain(x.name) === plain(g.name)); if (had) g.area_id = had.id; else { const r = add('areas', { name: g.name, color: (SUGGEST.find((x) => plain(x[0]) === plain(g.name)) || [0, COLORS[rows('areas').length % COLORS.length]])[1] }); if (await r.done) g.area_id = r.id; else { fail = g.list.find((t) => t.on && !t.done); break; } } }
+        if (g.area_id === '+' && g.list.some((t) => t.on && !t.done && !t.id)) { const had = rows('areas').find((x) => plain(x.name) === plain(g.name)); if (had) g.area_id = had.id; else { const r = add('areas', { name: g.name, color: (SUGGEST.find((x) => plain(x[0]) === plain(g.name)) || [0, COLORS[rows('areas').length % COLORS.length]])[1] }); if (await r.done) g.area_id = r.id; else { fail = g.list.find((t) => t.on && !t.done); break; } } }
         for (const t of g.list) { if (!t.on || t.done) continue; if (!here()) break; note.textContent = 'Criando ' + (made + 1) + ' de ' + total + ': ' + t.title; if (await make(t, g)) { t.done = true; made++; t.row.classList.add('is-done'); } else { fail = t; break; } }
       }
       busy = false; if (!here()) { if (made < total) toast(made + ' de ' + total + ' tarefas criadas. Para criar o resto, importe o arquivo de novo.'); return; }
-      if (!fail) { const t = list.find((x) => x.done); askBox.close(); toast(many(made, 'tarefa criada', 'tarefas criadas') + '.'); now(); if (t) reveal(t.id); return; }
+      if (!fail) { const t = list.find((x) => x.done); askBox.close(); toast(tell(list.filter((x) => x.done), '', '', ['tarefa criada', 'tarefa completada'], ['tarefas criadas', 'tarefas completadas'], [' completada', ' completadas']) + '.'); now(); if (t) reveal(t.id); return; }
       // o que já foi fica travado; o resto destrava, para dar para pular uma que não entra de jeito nenhum
       locks.forEach((x) => { x.disabled = false; }); list.forEach((t) => { if (t.done) t.box.disabled = true; });
       note.textContent = ''; bad.textContent = 'Parou em “' + fail.title + '”. Se foi a internet, clique de novo: continua de onde parou. Se não, desmarque essa para criar as outras.'; count();
@@ -1036,6 +1047,7 @@
   }
 
   // ---------- Início, time e lixeira ----------
+  let early = null;      // muitas para aceitar: as urgentes vêm antes. Decidido ao entrar no início, e mantido: a lista não pula enquanto a pessoa aceita uma por uma
   function homeView() {
     const ps = rows('projects'), byDue = (a, b) => (a.due || '9') < (b.due || '9') ? -1 : (a.due || '9') > (b.due || '9') ? 1 : b.priority - a.priority, mine = myTasks().sort(byDue), ans = toAnswer().sort(byDue), ask1 = asked().sort(byDue), stuck = (m) => { const w = myVote(m); return !!w && !w.note && !slotsNow(m).some((x) => w.yes.includes(x.id)); }, all = openMeets(), first = all.filter((m) => m.chosen || !answered(m) || kept.has(m.id)), show = new Set(first.concat(all.filter((m) => !first.includes(m) && stuck(m))).slice(0, 3)), meets = all.filter((m) => show.has(m)), hi = 'Oi, ' + me.name.split(' ')[0];
     if (!ps.length) return [topBar(hi), meets.length > 0 && h('div.meets', null, meets.map((m) => meetCard(m))), empty('Comece pelo jogo.', 'Cada projeto é um jogo, com as tarefas, as metas, as referências e os documentos dele.', btn('Criar o primeiro projeto', newProject, '.btn--solid', 'plus'))];
@@ -1043,11 +1055,12 @@
     const due = (test) => mine.filter(test), news = rows('news', (n) => !parentGone(n)).reverse().slice(0, 3), late2 = due((t) => t.due && daysTo(t.due) < 0), vote2 = all.filter((m) => !answered(m)).length;
     const takeAll = () => ask({ title: 'Aceitar as ' + ans.length + ' tarefas?', body: 'Todas ficam com você, cada uma com o prazo que já tem. Depois dá para pedir alteração em qualquer uma.', ok: 'Aceitar todas' }).then(async (y) => { if (!y) return; let n = 0; for (const t of ans) { const x = S.tasks.get(t.id); if (!x || x.answer !== 'wait' || !canAnswer(x)) continue; if (!(await answer(x, 'accept'))) break; n++; } if (n) toast(many(n, 'tarefa aceita', 'tarefas aceitas') + '.'); });
     const sum = [ans.length && many(ans.length, 'tarefa esperando o seu aceite', 'tarefas esperando o seu aceite'), late2.length && many(late2.length, 'atrasada', 'atrasadas'), vote2 && many(vote2, 'reunião esperando a sua resposta', 'reuniões esperando a sua resposta')].filter(Boolean), day2 = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+    if (early === null) early = ans.length > 3;
     const urgent = [group('Pediram alteração', ask1, (t) => [h('p.trow__q', null, h('strong', null, who(t.ask_by) + ': '), t.ask_note || 'outro prazo', t.ask_due && ' (prazo pedido: ' + dueText(t.ask_due) + ')'), t.ask_due && btn('Aceitar o prazo pedido', () => answer(t, 'agree'), '.btn--solid', 'check', { 'data-k': 'ag-' + t.id, disabled: replying.has(t.id) })]),
       group('Atrasadas', late2)];      // com muitas para aceitar, estas vêm antes
     return [topBar(hi), h('p.hello', null, h('span', null, day2), sum.length ? sum.length > 1 ? sum.slice(0, -1).join(', ') + ' e ' + sum[sum.length - 1] + '.' : sum[0] + '.' : mine.length ? many(mine.length, 'tarefa com você.', 'tarefas com você.') : 'Tudo em dia.'),
-      h('div.home', null, h('div.groups', null, ans.length > 3 && urgent, group('Esperando você aceitar', ans, (t) => [btn('Aceitar', () => answer(t, 'accept'), '.btn--solid', 'check', { 'data-k': 'ac-' + t.id, disabled: replying.has(t.id) }), btn('Precisa de alteração', () => changeBox(t), '', null, { 'data-k': 'ch-' + t.id })], ans.length > 2 && btn('Aceitar todas', takeAll, '.btn--solid', 'check', { disabled: replying.size > 0 })),
-        ans.length <= 3 && urgent, group('Hoje e amanhã', due((t) => t.due && daysTo(t.due) >= 0 && daysTo(t.due) < 2)), group('Nos próximos 7 dias', due((t) => t.due && daysTo(t.due) >= 2 && daysTo(t.due) <= 7)), group('Depois', due((t) => t.due && daysTo(t.due) > 7)), group('Sem prazo', due((t) => !t.due)), !mine.length && h('p.none', null, ans.length ? 'As que você aceitar aparecem aqui.' : 'Nenhuma tarefa está com você agora.')),
+      h('div.home', null, h('div.groups', null, early && urgent, group('Esperando você aceitar', ans, (t) => [btn('Aceitar', () => answer(t, 'accept'), '.btn--solid', 'check', { 'data-k': 'ac-' + t.id, disabled: replying.has(t.id) }), btn('Precisa de alteração', () => changeBox(t), '', null, { 'data-k': 'ch-' + t.id })], ans.length > 2 && btn('Aceitar todas', takeAll, '.btn--solid', 'check', { disabled: replying.size > 0 })),
+        !early && urgent, group('Hoje e amanhã', due((t) => t.due && daysTo(t.due) >= 0 && daysTo(t.due) < 2)), group('Nos próximos 7 dias', due((t) => t.due && daysTo(t.due) >= 2 && daysTo(t.due) <= 7)), group('Depois', due((t) => t.due && daysTo(t.due) > 7)), group('Sem prazo', due((t) => !t.due)), !mine.length && h('p.none', null, ans.length ? 'As que você aceitar aparecem aqui.' : 'Nenhuma tarefa está com você agora.')),
       h('div.home__b', null, meets.length > 0 && h('div.meets', null, meets.map((m) => meetCard(m))),
         h('section.home__p', null, h('h2.sub', null, 'Projetos'), h('ul.projs', null, ps.map((p) => { const t = rows('tasks', (x) => x.project_id === p.id), d = t.filter((x) => x.status === 'done').length, g = rows('goals', (x) => x.project_id === p.id && !x.done && x.due).sort((a, b) => a.due < b.due ? -1 : 1)[0], pct = t.length ? Math.round(d / t.length * 100) : 0; return h('li.proj', { hue: tint(p), 'data-fl': 'p-' + p.id }, h('span.proj__e', { 'aria-hidden': 'true' }, p.icon), h('div.proj__b', null, h('a.proj__t', { href: href(p.id, 'geral'), 'data-k': 'proj-' + p.id }, p.name), h('p.proj__s', null, t.length ? d + ' de ' + many(t.length, 'tarefa feita', 'tarefas feitas') : 'sem tarefas ainda'), g && h('p.proj__s', null, 'Próxima meta: ' + g.title + ' (' + dueText(g.due) + ')'), t.length > 0 && h('div.meter', { 'data-m': 'p' + p.id, 'aria-hidden': 'true', fill: pct + '%' })), web(p.game_url) && h('p.proj__g', null, out(p.game_url, icon('play'), 'Abrir o jogo'))); }))),
         news.length > 0 && h('section.home__n', null, h('h2.sub', null, 'Atualizações'), h('div.newsm', null, news.map((n) => h('a.lastn', { href: href(n.project_id, 'novidades'), 'data-k': 'hn-' + n.id }, h('strong', null, n.title), h('span', null, S.projects.get(n.project_id).name + ', ' + ago(n.created_at)))))))) ];
@@ -1147,7 +1160,7 @@
       return (async () => { for (let i = 0; i < drop.length; i += 100) await api.removeFiles(drop.slice(i, i + 100)); await api.remove(x.tb, x.r.id); if (x.tb === 'projects') ['goals', 'tasks', 'refs', 'docs', 'news'].forEach((t) => S[t].forEach((r, id) => { if (r.project_id === x.r.id) S[t].delete(id); })); S[x.tb].delete(x.r.id); draw(true); })().catch(oops);
     });
     return [topBar('Lixeira'), l.length ? h('ul.team', null, l.map((x) => h('li.mem', null, h('div.mem__b', null, h('p.mem__n', null, x.tb === 'refs' ? refName(x.r) : x.r.name || x.r.title || 'Sem título'), h('p.mem__s', null, (x.tb === 'refs' && isIdea(x.r) ? 'Sugestão' : KIND[x.tb]) + (S.projects.has(x.r.project_id) ? ' de ' + S.projects.get(x.r.project_id).name : '') + ', apagado por ' + who(x.r.updated_by) + ' ' + ago(x.r.deleted_at))),
-      h('div.mem__a', null, (x.tb !== 'projects' && x.tb !== 'news' && x.tb !== 'meetings' || owner() || x.r.created_by === me.user_id && x.tb === 'meetings') && btn('Recuperar', () => save(x.tb, x.r.id, { deleted_at: null }), '.btn--text', null, { 'data-k': 'r-' + x.r.id }), owner() && btn('Apagar de vez', () => forever(x), '.btn--text.is-bad', null, { 'data-k': 'f-' + x.r.id }))))) : h('p.none', null, 'Nada na Lixeira. O que o time apaga vem para cá e pode ser recuperado.')];
+      h('div.mem__a', null, (x.tb !== 'projects' && x.tb !== 'news' && x.tb !== 'meetings' || owner() || x.r.created_by === me.user_id && x.tb === 'meetings') && btn('Recuperar', () => unbin(x.tb, x.r.id), '.btn--text', null, { 'data-k': 'r-' + x.r.id }), owner() && btn('Apagar de vez', () => forever(x), '.btn--text.is-bad', null, { 'data-k': 'f-' + x.r.id }))))) : h('p.none', null, 'Nada na Lixeira. O que o time apaga vem para cá e pode ser recuperado.')];
   }
 
   // ---------- O painel de um item (tarefa, meta ou referência) ----------

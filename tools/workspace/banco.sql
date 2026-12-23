@@ -120,6 +120,7 @@ create table if not exists public.tasks (
   done_by    uuid, done_at timestamptz,
   created_by uuid, created_at timestamptz not null default now(), updated_by uuid, updated_at timestamptz not null default now(), deleted_at timestamptz
 );
+alter table public.tasks add column if not exists base_by uuid;      -- para um banco feito antes desta coluna
 -- os itens de marcar dentro de uma tarefa: uma linha por item, para duas pessoas marcarem ao mesmo tempo sem uma apagar a outra
 create table if not exists public.checks (
   id         uuid primary key default gen_random_uuid(),
@@ -271,6 +272,8 @@ begin
     raise exception '%', case when old.answer = 'yes' and old.assignee = me then 'Para mudar o prazo desta tarefa, use Estender o prazo ou Precisa de alteração.' when old.answer = 'yes' then 'Só quem está com a tarefa, quem a criou ou o dono muda o prazo dela.'
       else 'Para mudar o prazo desta tarefa, use Precisa de alteração.' end using errcode = 'P0001';
   end if;
+  -- uma tarefa sem ninguém pode ter a data trocada por qualquer um: para quem a pegar, vale o combinado de antes
+  if tg_op = 'UPDATE' and new.due is distinct from old.due and not boss then new.base_by := null; end if;
   if tg_op = 'INSERT' or new.assignee is distinct from old.assignee or new.area_id is distinct from old.area_id then
     if tg_op = 'UPDATE' and new.assignee is not distinct from old.assignee and not ws.has_area(new.assignee, new.area_id) then new.assignee := null; end if;
     if new.assignee is not null and not ws.has_area(new.assignee, new.area_id) then raise exception 'Essa pessoa não é dessa função.' using errcode = 'P0001'; end if;

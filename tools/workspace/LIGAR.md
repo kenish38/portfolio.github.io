@@ -33,9 +33,9 @@ Mande as duas para o Claude, que põe em `js/workspace-config.js` e publica. (À
 
 ## 4. Entrar e chamar o time
 
-1. Abra `henriquerocha.dev.br/workspace/`, entre com o Discord e cole o seu código de dono.
-2. Em **Time**, **Convidar alguém**: sai um link que vale para uma pessoa só, por 7 dias. Mande no Discord. A pessoa abre, entra com o Discord dela e já está dentro.
-3. Para tirar alguém: **Time**, **Tirar do time**. O acesso acaba na hora.
+1. Abra `henriquerocha.dev.br/workspace/`, entre com o Discord e cole o seu código de dono. Depois monte o seu perfil (para o dono, a função é opcional).
+2. Em **Time**, **Convidar alguém**: sai um link que vale para uma pessoa só, por 7 dias. Mande no Discord. A pessoa abre, entra com o Discord dela e monta o perfil: nome, função e a cor da função. É pela função que as tarefas chegam até ela.
+3. Para tirar alguém: **Time**, abra a pessoa, **Tirar do time**. O acesso acaba na hora.
 
 Não convide ninguém para dentro do Supabase: lá, até o papel mais baixo do plano grátis enxerga a chave secreta. O time só precisa da página.
 

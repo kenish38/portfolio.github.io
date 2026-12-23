@@ -27,7 +27,7 @@ window.WSDemo = function () {
   const g2 = row(ME, 400, { project_id: p.id, title: '100 jogadores ao mesmo tempo no lançamento', body: '', due: day(45), done: false });
   db.goals = [g1, g2];
   const TASK = { goal_id: null, title: '', body: '', status: 'todo', area_id: null, priority: 0, assignee: null, due: null, done_by: null, done_at: null, answer: 'none', accepted_by: null, accepted_at: null, ask_by: null, ask_note: '', ask_due: null, due_base: null, refs: [] };
-  const t = (by, h, o) => { const r = row(by, h, { project_id: p.id, ...TASK, ...o }); db.tasks.push(r); return r; };
+  const t = (by, h, o) => { const r = row(by, h, { project_id: p.id, ...TASK, ...o }); if (r.answer === 'yes') { r.accepted_by = r.assignee; r.due_base = r.due_base || r.due; } db.tasks.push(r); return r; };
   const beach = t(ME, 90, { title: 'Praia inicial: pedras, coqueiros e o barco quebrado', area_id: BUILD, status: 'doing', assignee: ANA, answer: 'yes', due: day(2), due_base: day(0), goal_id: g1.id, body: 'O jogador acorda aqui. O barco tem que ser a primeira coisa que ele vê.' });
   t(ME, 88, { title: 'Sistema de inventário com 12 espaços', area_id: SCRIPT, status: 'doing', assignee: LEO, answer: 'yes', due: day(0), priority: 1, goal_id: g1.id });
   t(LEO, 70, { title: 'Escolher a ordem das três relíquias', status: 'todo', assignee: ME, answer: 'wait', due: day(1), priority: 1, goal_id: g1.id, body: 'Preciso disso para programar as portas dos templos.' });
@@ -66,15 +66,20 @@ window.WSDemo = function () {
   // as regras de uma tarefa, em resumo (as de verdade: guard_task e answer_task, em tools/workspace/banco.sql)
   const no = (m) => { const e = new Error(m); e.code = 'P0001'; throw e; }, has = (u, a) => { const m = db.members.find((x) => x.user_id === u); return !!m && m.active && (!a || m.areas.includes(a)); };
   const log = (task, kind, body, data) => { const c = row(ME, 0, { ...BLANK.comments, task_id: task, kind, body: body || '', data: data || {} }); db.comments.push(c); push('comments', 'put', copy(c)); };
+  const CLEAR = { ask_by: null, ask_note: '', ask_due: null };
   function guard(r, old) {
     if (!old || r.assignee !== old.assignee || r.area_id !== old.area_id) {
       if (old && r.assignee === old.assignee && !has(r.assignee, r.area_id)) r.assignee = null;
       if (r.assignee && !has(r.assignee, r.area_id)) no('Essa pessoa não é dessa função.');
-      if (!old || !r.assignee || r.assignee !== old.assignee) { r.answer = !r.assignee && !r.area_id ? 'none' : r.assignee === ME ? 'yes' : 'wait'; Object.assign(r, { ask_by: null, ask_note: '', ask_due: null, due_base: null }); if (r.answer === 'wait' && r.status !== 'done') r.status = 'todo'; return; }
+      if (!old || !r.assignee || r.assignee !== old.assignee) { r.answer = !r.assignee && !r.area_id ? 'none' : r.assignee === ME ? 'yes' : 'wait'; Object.assign(r, { ask_by: null, ask_note: '', ask_due: null, due_base: r.answer === 'yes' ? r.due : null, accepted_by: r.answer === 'yes' ? ME : null }); if (r.answer === 'wait' && r.status !== 'done') r.status = 'todo'; return; }
     }
-    if (r.due !== old.due) { if (r.answer === 'yes' && old.due && r.due > old.due) { r.due_base = old.due_base || old.due; log(r.id, 'extend', '', { from: old.due, to: r.due }); } if (!r.due || r.due <= r.due_base) r.due_base = null; }
-    if (r.status !== old.status && r.status !== 'todo' && (r.answer === 'wait' || r.answer === 'change') && (r.assignee === ME || (!r.assignee && has(ME, r.area_id)))) { Object.assign(r, { assignee: ME, answer: 'yes', ask_by: null, ask_note: '', ask_due: null }); log(r.id, 'accept'); }
+    if (r.due !== old.due && r.due && r.answer === 'yes') { if (!r.due_base) r.due_base = r.due; else if (r.due > r.due_base && r.due > (old.due || r.due_base)) log(r.id, 'extend', '', { from: old.due || r.due_base, to: r.due }); }
+    if (r.status !== old.status && r.status !== 'todo') {
+      if ((r.answer === 'wait' || (r.answer === 'change' && !r.accepted_by)) && (r.assignee === ME || (!r.assignee && has(ME, r.area_id)))) { Object.assign(r, CLEAR, { assignee: ME, answer: 'yes', accepted_by: ME, due_base: r.due_base || r.due }); log(r.id, 'accept'); }
+      else if (r.answer === 'change' && r.accepted_by && r.status === 'done') Object.assign(r, CLEAR, { answer: 'yes' });
+    }
   }
+  const sameArea = (name, i) => { if (db.areas.some((a) => a.id !== i && a.name.toLowerCase() === name.toLowerCase())) { const e = new Error('areas_name'); e.code = '23505'; throw e; } };
   const later = (v) => new Promise((r) => setTimeout(() => r(v), 60));
   return {
     demo: true,
@@ -86,19 +91,22 @@ window.WSDemo = function () {
     async answer(i, what, note, due) {
       const t2 = find('tasks', i), from = t2.due, mine = t2.assignee === ME || (!t2.assignee && has(ME, t2.area_id));
       if ((what === 'accept' || what === 'change') && !mine) no('Só quem recebeu a tarefa, ou é da função dela, pode responder.');
-      if (what === 'accept') Object.assign(t2, { assignee: ME, answer: 'yes', ask_by: null, ask_note: '', ask_due: null }); else if (what === 'change') Object.assign(t2, { answer: 'change', ask_by: ME, ask_note: note, ask_due: due });
-      else if (what === 'agree') Object.assign(t2, { due: t2.ask_due, due_base: null, assignee: t2.ask_by, answer: 'yes', ask_by: null, ask_note: '', ask_due: null }); else if (what === 'again') Object.assign(t2, { answer: 'wait', ask_by: null, ask_note: '', ask_due: null });
-      else if (what === 'extend') Object.assign(t2, { due_base: t2.due_base || t2.due, due });
+      if (what === 'accept') Object.assign(t2, CLEAR, { assignee: ME, answer: 'yes', accepted_by: ME, due_base: t2.due_base || t2.due }); else if (what === 'change') Object.assign(t2, { answer: 'change', ask_by: ME, ask_note: note, ask_due: due });
+      else if (what === 'agree') Object.assign(t2, { due: t2.ask_due, due_base: t2.due_base || t2.ask_due, assignee: t2.ask_by, accepted_by: t2.ask_by, answer: 'yes' }, CLEAR); else if (what === 'again') Object.assign(t2, CLEAR, { answer: 'wait', accepted_by: null });
+      else if (what === 'extend') Object.assign(t2, { due_base: !t2.due ? t2.due_base || due : t2.due_base && t2.due_base < t2.due ? t2.due_base : t2.due, due });
       const to = what === 'change' ? due : t2.due !== from ? t2.due : null; t2.updated_at = ago(0); log(i, what, note, to ? { ...(from ? { from } : {}), to } : {}); return later(copy(t2));
     },
     list: (tb) => later(copy(db[tb])), invites: () => later(copy(invites)),
-    async insert(tb, r) { const n = row(ME, 0, { ...copy(BLANK[tb]), ...copy(r) }); if (r.position !== undefined) n.position = r.position; if (tb === 'tasks') guard(n, null); db[tb].push(n); return later(copy(n)); },
+    async insert(tb, r) { if (tb === 'areas') sameArea(r.name); const n = row(ME, 0, { ...copy(BLANK[tb]), ...copy(r) }); if (r.position !== undefined) n.position = r.position; if (tb === 'tasks') guard(n, null); db[tb].push(n); return later(copy(n)); },
     async update(tb, i, patch) {
-      const r = find(tb, i), old = copy(r); Object.assign(r, copy(patch), { updated_by: ME, updated_at: ago(0) }); if (tb === 'tasks') guard(r, old);
+      const r = find(tb, i), old = copy(r); if (tb === 'areas' && patch.name) sameArea(patch.name, i); Object.assign(r, copy(patch), { updated_by: ME, updated_at: ago(0) }); if (tb === 'tasks') guard(r, old);
       if (tb === 'tasks' && patch.status) { r.done_at = r.status === 'done' ? ago(0) : null; r.done_by = r.status === 'done' ? ME : null; }
+      if (tb === 'meetings' && patch.slots && r.slots.some((x) => !old.slots.some((k) => k.id === x.id))) db.votes.forEach((v) => { if (v.meeting_id === i && v.note) { v.note = ''; v.updated_at = ago(0); push('votes', 'put', copy(v)); } });
       return later(copy(r));
     },
-    remove(tb, i) { if (tb === 'invites') invites = invites.filter((x) => x.id !== i); else db[tb] = db[tb].filter((x) => x.id !== i); return later(); },
+    remove(tb, i) {
+      if (tb === 'areas') { db.members.forEach((m) => { m.areas = m.areas.filter((x) => x !== i); }); db.tasks.forEach((r) => { if (r.area_id === i) { const old = copy(r); r.area_id = null; guard(r, old); } }); }
+      if (tb === 'invites') invites = invites.filter((x) => x.id !== i); else db[tb] = db[tb].filter((x) => x.id !== i); return later(); },
     docLoad: (i) => later(copy(bodies[i] || { version: 0, blocks: [] })),
     docSave(i, base, blocks) { bodies[i] = { version: base + 1, blocks: copy(blocks) }; const d = find('docs', i); d.version = base + 1; d.updated_at = ago(0); return later({ ok: true, version: base + 1 }); },
     upload(path, blob) { files[path] = URL.createObjectURL(blob); return later(); }, removeFiles: () => later(),

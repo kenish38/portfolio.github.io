@@ -65,6 +65,8 @@ window.WSApi = function (cfg) {
     async invites() { return done(await sb.from('invites').select('id, role, created_at, expires_at, used_by, used_at').is('used_at', null).gt('expires_at', new Date().toISOString()).order('created_at')); },
     async insert(table, row) { return done(await sb.from(table).insert(row).select().single()); },
     async update(table, id, patch) { return done(await sb.from(table).update(patch).eq('id', id).select().single()); },
+    // a mesma mudança em muitas linhas, num pedido só para cada 100
+    async updateAll(table, ids, patch) { const out = []; for (let i = 0; i < ids.length; i += 100) out.push(...done(await sb.from(table).update(patch).in('id', ids.slice(i, i + 100)).select())); return out; },
     async remove(table, id) { if (!done(await sb.from(table).delete().eq('id', id).select('id')).length) throw new Error('nada apagado'); },
     async docLoad(id) { return whole(done(await sb.from('doc_bodies').select('version, blocks').eq('doc_id', id).maybeSingle()) || { version: 0, blocks: [] }); },
     async docSave(id, base, blocks) { return whole(done(await sb.rpc('save_doc', { p_doc: id, p_base: base, p_blocks: blocks }))); },

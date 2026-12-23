@@ -120,6 +120,7 @@ window.WSDemo = function () {
       if (tb === 'meetings' && patch.slots && !r.chosen && r.slots.some((x) => !old.slots.some((k) => k.id === x.id))) db.votes.forEach((v) => { if (v.meeting_id === i && v.note) { v.note = ''; v.updated_at = ago(0); push('votes', 'put', copy(v)); } });
       return later(copy(r));
     },
+    updateAll(tb, ids, patch) { return Promise.all(ids.map((i) => this.update(tb, i, patch))); },
     remove(tb, i) {
       if (tb === 'areas') { db.members.forEach((m) => { m.areas = m.areas.filter((x) => x !== i); }); db.tasks.forEach((r) => { if (r.area_id === i) { const old = copy(r); r.area_id = null; guard(r, old); } }); }
       if (tb === 'invites') invites = invites.filter((x) => x.id !== i); else db[tb] = db[tb].filter((x) => x.id !== i); return later(); },

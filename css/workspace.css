@@ -514,6 +514,8 @@ button.fchip:hover { background: var(--btn-2); color: var(--ink); }
 /* com a janela de importar aberta, os avisos vão para o alto: embaixo cobririam os botões */
 #ask:has(.pack) #toasts { inset: calc(20px + env(safe-area-inset-top, 0px)) auto auto 50%; }
 @media (min-width: 561px) { .pack .props { grid-template-columns: 1fr 1.25fr 1fr; } }
+.rep { display: flex; gap: 10px; padding: 12px 14px; border-radius: var(--r2); background: color-mix(in oklab, var(--bad) 5%, var(--pan)); box-shadow: inset 0 0 0 1.5px var(--bad); color: var(--ink); } .rep .i { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--bad); } .rep strong { display: block; color: var(--bad); } .gate__bad a { color: inherit; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+.pack .is-rep .pack__i { cursor: default; } .pack .is-rep img { opacity: 0.55; } .pack .is-rep span { color: var(--soft); } .pack .is-rep small { color: var(--bad); }
 .pack__l { display: grid; } .pack__i { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 6px 0; border-bottom: 1px solid var(--line); cursor: pointer; } .pack__i img { flex: none; width: 64px; height: 42px; border-radius: var(--r1); object-fit: cover; object-position: 50% 26%; background: var(--well); } .pack__i span { min-width: 0; overflow-wrap: anywhere; font-weight: 550; color: var(--ink); } .pack__i small { display: block; font-size: var(--t2); font-weight: 400; color: var(--muted); } .pack .is-done img { opacity: 0.55; } .pack .is-done span { color: var(--muted); text-decoration: line-through; }
 
 /* ---------- Referências de uma tarefa, imagens e andamento ---------- */
@@ -605,7 +607,9 @@ button.fchip:hover { background: var(--btn-2); color: var(--ink); }
 /* no computador cada coluna rola por dentro: os títulos e os outros cartões continuam à vista */
 @media (min-width: 861px) and (min-height: 600px) { .board { align-items: stretch; } .col { display: flex; flex-direction: column; max-height: max(430px, calc(100dvh - var(--top) - 214px)); } .col__l { flex: 0 1 auto; min-height: 8px; margin: 0 -8px; padding: 2px 8px 4px; overflow-y: auto; overscroll-behavior: auto; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; } .col > :not(.col__l) { flex: none; } }
 /* sem espaço para os quatro nomes, só o modo escolhido mostra o dele */
-@media (max-width: 1080px) { .seg--view .seg__b { padding: 0 13px; } .seg--view .seg__b[aria-pressed="false"] span { display: none; } }
+@media (min-width: 561px) and (max-width: 1400px) { .btn--clear { width: 38px; padding: 0; } .btn--clear span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+#toasts:has(.is-top) { inset: calc(14px + env(safe-area-inset-top, 0px)) auto auto 50%; }
+@media (max-width: 1240px) { .seg--view .seg__b { padding: 0 13px; } .seg--view .seg__b[aria-pressed="false"] span { display: none; } }
 
 /* as abas cabem inteiras num notebook; onde não cabem, somem aos poucos na borda em vez de parecer cortadas */
 @media (min-width: 861px) and (max-width: 1199px) { .tabs { gap: 0; margin-left: -9px; } .tab { padding: 0 9px; gap: 6px; } .tab .i { display: none; } .tab__on { inset-inline: 9px; } }
@@ -705,7 +709,7 @@ select.input--chip { width: auto; max-width: 100%; min-height: 26px; padding: 0 
 @media (max-width: 860px) { .cal__h { flex-wrap: wrap; } .cal__h h2 { flex: 1 1 100%; } .cal__h .btn { margin-right: auto; white-space: normal; text-align: left; } .cal__h h2 + .mini { margin-left: auto; } .pan .pan__top:has(.notice__i) + .idea__f { margin-left: 4px; } }
 @media (max-width: 560px) { .newsm .lastn { flex-wrap: wrap; gap: 4px 10px; } .newsm .lastn__b { flex: 1 1 calc(100% - 40px); } .newsm .lastn > :nth-child(3) { margin-left: 32px; } .found__t { white-space: normal; } .found__k { max-width: 30%; } }
 @media (hover: none) { .post__a .mini { opacity: 1; } .pill { min-height: 36px; } .aviso { min-height: 38px; } }
-@media (max-width: 560px) { .tools { gap: 8px 6px; } .tools > :is(.btn--warn, .btn--import) { width: 38px; padding: 0; } .tools > :is(.btn--warn, .btn--import) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .seg--view { margin-left: auto; } .seg--view .seg__b { padding: 0 9px; } .seg--view .seg__b span { display: none; } }
+@media (max-width: 560px) { .tools { gap: 8px 6px; } .tools:has(.btn--clear) .input--find { flex: 1 1 200px; } .tools:has(.btn--clear) .seg--view { order: 10; } .tools > :is(.btn--warn, .btn--import, .btn--clear) { width: 38px; padding: 0; } .tools > :is(.btn--warn, .btn--import, .btn--clear) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .seg--view { margin-left: auto; } .seg--view .seg__b { padding: 0 9px; } .seg--view .seg__b span { display: none; } }
 .lastn .face { color: var(--ft); font-size: 10.5px; } .lastn .face span { font-size: inherit; color: inherit; } .nav[aria-current] .nav__n { color: var(--ink); }
 .prose--rd { white-space: normal; } :is(.prose--rd, .notice__x) .rd > * + * { margin-top: 6px; } :is(.prose--rd, .notice__x) .rd > :is(h3) { margin-top: 14px; font-weight: 650; color: var(--ink); } :is(.prose--rd, .notice__x) .rd > h3:first-child { margin-top: 0; } :is(.prose--rd, .notice__x) .rd > :is(ul, ol) { display: grid; gap: 4px; }
 .fchip--all[aria-pressed="true"] { background: color-mix(in oklab, var(--accent-t) 8%, var(--bgs)); box-shadow: inset 0 0 0 1.5px var(--accent-t); } .pan .idea__f--l { margin: 2px 0 12px; font-size: var(--t3); }
@@ -713,3 +717,4 @@ select.input--chip { width: auto; max-width: 100%; min-height: 26px; padding: 0 
 @media (min-width: 1001px) and (max-width: 1060px) { .table:is(.by-due, .by-cal) { --cols: minmax(0, 1fr) 100px 124px 96px !important; } :is(.by-due, .by-cal) .c-area { display: none !important; } }
 @media (max-width: 560px) { .feed__h { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; } .feed__h p { grid-row: 2; } }
 @media (max-width: 385px) { .tools { column-gap: 4px; } .seg--view .seg__b { padding: 0 6px; } }
+@media (min-width: 561px) and (max-width: 1240px) { .tools .input--find { flex: 1 1 104px; max-width: 210px; } }

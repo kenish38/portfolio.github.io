@@ -1,5 +1,7 @@
 # Ligar a área de trabalho
 
+**Ligada em 23/12/2026.** Os passos 1 a 3 já foram feitos; o guia fica para refazer num projeto novo. Para o dia a dia, valem o passo 4 e o "Bom saber".
+
 A página já está pronta em `henriquerocha.dev.br/workspace/`, mas precisa de um lugar privado para guardar os dados do time. O site é público e não tem servidor, então quem guarda é o **Supabase** (um banco de dados na internet, com plano grátis e sem cartão). É uma vez só, uns 15 minutos.
 
 No fim, você manda para o Claude **duas coisas** que podem ficar à vista: o endereço do projeto e a chave **publishable**. Nunca mande nem cole em lugar nenhum a chave **secret** (`sb_secret_...`), a senha do banco nem o **Client Secret** do Discord.

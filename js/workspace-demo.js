@@ -52,6 +52,9 @@ window.WSDemo = function () {
   say(ANA, 80, beach, 'accept', ''); say(ANA, 26, beach, 'extend', 'As pedras deram mais trabalho do que parecia.', { data: { from: day(0), to: day(2) } }); say(ANA, 10, beach, 'progress', 'Terreno pronto, falta o barco.', { images: [pic] });
   say(LEO, 7, beach, 'comment', 'Deixei o barco na pasta de modelos.'); say(LEO, 5, start, 'change', start.ask_note, { data: { from: day(3), to: day(5) } });
   beach.refs = [r1.id];
+  const idea = (by, h, title, body, tags) => { const r = row(by, h, { project_id: p.id, kind: 'note', title, body, url: null, path: null, thumb: null, w: null, h: null, tags: ['~sugestao', ...(tags || [])] }); db.refs.push(r); return r; };
+  idea(ANA, 60, 'Pegadas na areia que somem com a onda', 'Só perto da água, para não pesar no celular.', ['~feita']); const i1 = idea(LEO, 22, 'Eclipse uma vez por partida', 'Fica tudo escuro por um minuto, e as relíquias brilham de longe. Quem estiver longe do templo tem que correr.'), i2 = idea(ANA, 6, 'Mirante no topo do templo', 'Dá para ver a ilha inteira e escolher o caminho.');
+  db.comments.push(row(ANA, 6, { task_id: null, ref_id: i2.id, kind: 'comment', body: '', images: [pic], data: {} }), row(ME, 20, { task_id: null, ref_id: i1.id, kind: 'comment', body: 'Gostei. O som podia mudar junto.', images: [], data: {} }));
   db.news = [row(ME, 170, { project_id: p.id, title: 'Versão 0.1: dá para andar pela ilha', body: '- Ciclo do jogo definido\n- Ilha inteira em blocos, para testar o tamanho', images: [] })];
   const meet = row(ANA, 12, { project_id: p.id, title: 'Reunião da semana', body: 'Fechar o que entra na versão alfa.', slots: [{ id: 'a', at: at(2, 19) }, { id: 'b', at: at(3, 20) }, { id: 'c', at: at(4, 15) }], chosen: null });
   db.meetings = [meet]; db.votes = [row(ANA, 12, { meeting_id: meet.id, yes: ['a', 'b', 'c'], nope: [], note: '' }), row(LEO, 9, { meeting_id: meet.id, yes: ['b'], nope: ['a'], note: '' })];

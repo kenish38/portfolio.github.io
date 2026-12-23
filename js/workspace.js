@@ -165,12 +165,12 @@
   }
   function unbin(tb, id) {
     const r = S[tb].get(id), old = tb === 'tasks' && r && sameTask(r.project_id, r.title); if (old) { toast(repeated(old), 'Abrir a que existe', () => { location.hash = href(old.project_id, 'tarefas', old.id); }, true); return Promise.resolve(false); }      // já entrou outra com o mesmo nome
-    if (tb === 'tasks' && r) { solve(r, false); r.refs.forEach((x) => { const i = S.refs.get(x); if (i && i.deleted_at && ownPic(i, r) && Math.abs(Date.parse(i.deleted_at) - Date.parse(r.deleted_at)) < 6e5) save('refs', x, { deleted_at: null }); }); }      // a imagem que saiu com ela (ver clearTasks) volta com ela
+    if (tb === 'tasks' && r) { solve(r, false); r.refs.forEach((x) => { const i = S.refs.get(x); if (i && leftWith(i, r)) save('refs', x, { deleted_at: null }); }); }      // a imagem que saiu com ela (ver clearTasks) volta com ela
     return save(tb, id, { deleted_at: null });
   }
   // Limpar as tarefas (só o dono): todas as do jogo vão juntas para a Lixeira, com as imagens que entraram com elas pelo Importar
   // (o mesmo nome da tarefa, sem comentário e sem outra tarefa que use). Avisos, sugestões, metas e o diário ficam.
-  const ownPic = (r, t) => r.kind === 'image' && !special(r) && same(r.title) === same(t.title);
+  const ownPic = (r, t) => r.kind === 'image' && !special(r) && same(r.title) === same(t.title), leftWith = (r, t) => !!r.deleted_at && !!t.deleted_at && ownPic(r, t) && Math.abs(Date.parse(r.deleted_at) - Date.parse(t.deleted_at)) < 6e5;
   function clearTasks(pid) {
     flushAll(); const ts = rows('tasks', (t) => t.project_id === pid), ids = new Set(ts.map((t) => t.id)), used = new Set(rows('tasks', (t) => !ids.has(t.id)).flatMap((t) => t.refs)); if (!ts.length) return;
     const pics2 = [...new Set(ts.flatMap((t) => t.refs.map((x) => get('refs', x)).filter((r) => r && ownPic(r, t) && !used.has(r.id) && !kidsOf('comments', 'ref_id', r.id).length)))];
@@ -553,7 +553,7 @@
   function tasksView(p) {
     const every = rows('tasks', (t) => t.project_id === p.id), all = filtered(p.id), any = every.length > 0, filtering = !!(ui.who || ui.area || ui.q || ui.late);
     const view = (id, ic, label) => h('button.seg__b', { type: 'button', 'aria-pressed': String(ui.view === id), 'aria-label': label, title: label, 'data-k': 'view-' + id, onclick: () => { ui.view = id; keep2('view', id); draw(true); } }, ui.view === id && h('i.seg__on', { 'data-fl': '~seg' }), icon(ic), h('span', null, label));
-    const search = h('input.input.input--find', { type: 'search', placeholder: 'Procurar tarefa', 'aria-label': 'Procurar tarefa', 'data-k': 'tq', value: ui.q, oninput: () => { ui.q = search.value; draw(true); } });
+    const search = h('input.input.input--find', { type: 'search', placeholder: 'Procurar', 'aria-label': 'Procurar tarefa', 'data-k': 'tq', value: ui.q, oninput: () => { ui.q = search.value; draw(true); } });
     const bar = h('div.tools', null, btn('Mandar tarefa', () => taskBox(p.id), '.btn--solid', 'send'), btn('Dar um aviso', () => noticeBox(p.id), '.btn--warn', 'mega', { title: 'Dar um aviso' }), btn('Importar', () => openPack(p.id), '.btn--text.btn--import', 'down', { title: 'Criar tarefas ou avisos de um arquivo' }), owner() && any && btn('Limpar', () => clearTasks(p.id), '.btn--text.btn--clear', 'trash', { title: 'Limpar todas as tarefas deste jogo (só você vê este botão)' }), h('span.grow'), any && search,
       h('div.seg.seg--view', { role: 'group', 'aria-label': 'Como mostrar' }, view('board', 'board', 'Quadro'), view('list', 'list', 'Lista'), view('cal', 'cal', 'Calendário')));
     const show = ui.view === 'cal' ? calView(p, all) : ui.view === 'list' ? listView(p, all) : boardView(p, all);
@@ -1406,7 +1406,8 @@
   }
   function trashView() {
     const KIND = { projects: 'Projeto', goals: 'Meta', tasks: 'Tarefa', refs: 'Referência', docs: 'Documento', news: 'Versão do jogo', meetings: 'Reunião' }, l = [];
-    Object.keys(KIND).forEach((tb) => S[tb].forEach((r) => { if (r.deleted_at && !(tb !== 'projects' && parentGone(r))) l.push({ tb, r }); })); l.sort((a, b) => a.r.deleted_at < b.r.deleted_at ? 1 : -1);
+    const pics2 = new Set(); S.tasks.forEach((t) => { if (t.deleted_at) t.refs.forEach((x) => { const i = S.refs.get(x); if (i && leftWith(i, t)) pics2.add(x); }); });      // a imagem que saiu com a tarefa volta com ela: não ocupa outra linha
+    Object.keys(KIND).forEach((tb) => S[tb].forEach((r) => { if (r.deleted_at && !(tb !== 'projects' && parentGone(r)) && !(tb === 'refs' && pics2.has(r.id))) l.push({ tb, r }); })); l.sort((a, b) => a.r.deleted_at < b.r.deleted_at ? 1 : -1);
     const forever = (x) => ask({ title: 'Apagar de vez?', body: '“' + (x.r.name || x.r.title || KIND[x.tb]) + '”' + (x.tb === 'projects' ? ' e tudo o que é dele' : '') + ' some para sempre. Isto não tem volta.' + (() => { const t = x.tb === 'refs' && ideaTask(x.r); return t ? ' A tarefa “' + t.title + '” usa isto e fica sem.' : ''; })(), ok: 'Apagar de vez', bad: true }).then((y) => {
       if (!y) return; const gone = new Set([x.r.id]), files = [];
       if (x.tb === 'projects') ['tasks', 'refs', 'news'].forEach((tb) => S[tb].forEach((r, id) => { if (r.project_id === x.r.id) gone.add(id); }));

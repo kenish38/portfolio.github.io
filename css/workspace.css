@@ -717,4 +717,4 @@ select.input--chip { width: auto; max-width: 100%; min-height: 26px; padding: 0 
 @media (min-width: 1001px) and (max-width: 1060px) { .table:is(.by-due, .by-cal) { --cols: minmax(0, 1fr) 100px 124px 96px !important; } :is(.by-due, .by-cal) .c-area { display: none !important; } }
 @media (max-width: 560px) { .feed__h { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; } .feed__h p { grid-row: 2; } }
 @media (max-width: 385px) { .tools { column-gap: 4px; } .seg--view .seg__b { padding: 0 6px; } }
-@media (min-width: 561px) and (max-width: 1240px) { .tools .input--find { flex: 1 1 104px; max-width: 210px; } }
+@media (min-width: 561px) and (max-width: 1240px) { .tools .input--find { flex: 1 1 104px; max-width: 210px; margin-left: auto; } .tools:has(.input--find) .grow { display: none; } }

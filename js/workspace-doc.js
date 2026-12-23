@@ -97,11 +97,11 @@
 
   // um texto com marcas simples (títulos, listas), só para ler
   function view(s) {
-    const box = document.createElement('div'); box.className = 'rd'; let list = null;
+    const box = document.createElement('div'), nums = String(s).split('\n').filter((l) => l.trim()).map((l) => +(/^\s*(\d+)[.)]\s/.exec(l) || [])[1] || 1); box.className = 'rd'; let list = null;      // nums: o número que a pessoa escreveu
     parse(s).forEach((b, i, all) => {
       const kind = b.t === 'ol' ? 'ol' : LIST[b.t] ? 'ul' : '', head = b.t === 'p' && /:$/.test(b.x) && b.x.length < 90 && all[i + 1] && LIST[all[i + 1].t];      // "Tamanho de cada um:" antes de uma lista é o título dela
-      if (kind) { if (!list || list.localName !== kind) { list = document.createElement(kind); box.appendChild(list); } } else list = null;
-      const e = document.createElement(b.t === 'hr' ? 'hr' : kind ? 'li' : head || /^h/.test(b.t) ? 'h3' : b.t === 'quote' ? 'blockquote' : 'p'); if (b.t !== 'hr') rich(e, b.x); (list || box).appendChild(e);
+      if (kind) { if (!list || list.localName !== kind) { list = document.createElement(kind); if (kind === 'ol') list.start = nums[i]; box.appendChild(list); } } else list = null;
+      const e = document.createElement(b.t === 'hr' ? 'hr' : kind ? 'li' : head || /^h/.test(b.t) ? 'h3' : b.t === 'quote' ? 'blockquote' : 'p'); if (b.t !== 'hr') rich(e, b.x); if (b.d) e.prepend('✓ '); (list || box).appendChild(e);
     });
     return box;
   }

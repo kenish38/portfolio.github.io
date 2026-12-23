@@ -478,7 +478,6 @@ begin
     if t.answer <> 'change' or t.ask_due is null then raise exception 'Não há prazo pedido nesta tarefa.' using errcode = 'P0001'; end if;
     if not ws.has_area(t.ask_by, null) then raise exception 'Quem pediu não está mais no time.' using errcode = 'P0001'; end if;
     d := jsonb_strip_nulls(jsonb_build_object('from', t.due, 'to', t.ask_due)); t.due := t.ask_due; t.due_base := coalesce(t.due_base, t.due);      -- o combinado: este, se ainda não tinha sido aceita
-   
     t.assignee := t.ask_by; t.answer := 'yes'; t.accepted_by := t.ask_by; t.accepted_at := now(); t.ask_by := null; t.ask_note := ''; t.ask_due := null;
   elsif p_answer = 'again' then
     if t.answer <> 'change' then return to_jsonb(t); end if;

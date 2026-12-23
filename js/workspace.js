@@ -204,7 +204,7 @@
 
   // ---------- Campos ----------
   // Um texto que se grava sozinho: um pouco depois de parar de digitar e ao sair do campo.
-  const drafts = new Map(), turn = new Map();       // turn: a vez de cada gravação de um campo; só a última que falhar devolve o texto
+  const drafts = new Map(), parked = new Map(), turn = new Map();       // turn: a vez de cada gravação de um campo; só a última que falhar devolve o texto
   function field(k, value, commit, o) {
     const d = drafts.get(k);
     const e = h(o.area ? 'textarea' : 'input', { class: o.cls, 'data-k': k, maxlength: o.max || 200, placeholder: o.ph, 'aria-label': o.label, value: d ? d.v : value || '', rows: o.area ? o.rows || 3 : null, type: o.area ? null : 'text', autocomplete: 'off' });
@@ -430,7 +430,12 @@
     if (!shell) { shell = { side: h('aside.side', { id: 'side', 'aria-label': 'Projetos' }), main: h('main.main', { id: 'main', tabindex: -1 }) }; app.replaceChildren(h('div.shell', null, h('button.veil', { type: 'button', 'aria-label': 'Fechar o menu', tabindex: -1, onclick: () => menu(false) }), shell.side, shell.main)); shell.side.addEventListener('click', (e) => { if (ui.side && e.target.closest('a')) { ui.side = false; draw(true); } }); }
     app.firstChild.classList.toggle('is-side', ui.side); shell.main.inert = ui.side; const oldBar = shell.main.querySelector('.tabs'), oldX = oldBar ? oldBar.scrollLeft : 0, was = spots(), live = flying(); nth.clear();
     if (docView && !(r.tab === 'docs' && r.item === docView.id)) docView.leave();
-    if (r.pid && r.pid !== ui.pid) { if (ui.pid) { ui.who = ui.area = ui.q = ui.feed = ui.day = ui.cal = ''; ui.late = false; } ui.pid = r.pid; }      // os filtros são de um projeto só
+    if (r.tab !== 'tarefas') autoDay = [];
+    // os filtros são de um projeto só, e o que se começou a escrever nos campos de criar também: volta quando a pessoa volta
+    if (r.pid && r.pid !== ui.pid) {
+      if (ui.pid) { ui.who = ui.area = ui.q = ui.feed = ui.day = ui.cal = ''; ui.late = false; ['new-todo', 'new-doing', 'new-review', 'new-goal'].forEach((k) => { const d = drafts.get(k), b = parked.get(r.pid + k); if (d) { parked.set(ui.pid + k, d); drafts.delete(k); } if (b) { drafts.set(k, b); parked.delete(r.pid + k); } }); }
+      ui.pid = r.pid;
+    }
     sawNews(r); const side = sideView(r).filter(Boolean), had = [...shell.side.children]; if (had.length !== side.length || side.some((e, i) => !e.isEqualNode(had[i]))) swap(shell.side, side);      // igual ao que já está: fica o que está
     const v = r.at === 'p' ? projectView(r) : r.at === 'time' ? (S.members.has(r.who) ? personView(S.members.get(r.who)) : teamView()) : r.at === 'reunioes' ? meetView() : r.at === 'lixeira' ? trashView() : r.at === 'gone' ? [topBar('Não achei'), empty('Este projeto não existe mais.', 'Ele pode ter sido apagado. Veja na Lixeira.', h('a.btn', { href: '#/lixeira' }, 'Abrir a Lixeira'))] : homeView();
     if (docView) docView.mount(shell.main, v); else swap(shell.main, v);
@@ -520,7 +525,7 @@
     const m = add('tasks', { project_id: pid, title, status, position: nextPos(rows('tasks', (t) => t.project_id === pid && t.status === status)), ...f, ...more }); wrote = m.id; return m;
   }
   // queue: as tarefas na ordem em que a tela as mostra, para o painel passar de uma para a outra
-  let queue = [], held = [], autoDay = '';      // held: a mesma ordem, guardada enquanto o painel está aberto (marcar como feita muda a tarefa de lugar na tela)
+  let queue = [], held = [], autoDay = [];      // held: a mesma ordem, guardada enquanto o painel está aberto (marcar como feita muda a tarefa de lugar na tela)
   const keep2 = (k, v) => { try { localStorage.setItem('hr-workspace-' + k, v); } catch (e) {} };
   const byDue = (a, b) => (a.due || '9') < (b.due || '9') ? -1 : (a.due || '9') > (b.due || '9') ? 1 : b.priority - a.priority || byPos(a, b);
   function tasksView(p) {
@@ -570,20 +575,20 @@
     if (g !== 'status' && done.length) put2('done', h('h2.col__h', { hue: TONE.done }, h('i.dot.dot--done'), 'Feitas'), done);
     queue = [];
     return h('div.table', { class: 'by-' + g + (all.some(coverOf) ? ' has-art' : '') }, h('div.table__h', null, h('span', null, 'Tarefa'), h('span.c-area', null, 'Função'), h('span.c-who', null, 'Com quem'), h('span.c-status', null, 'Situação'), h('span.c-due', null, 'Prazo'), h('span.c-ck', null, 'Itens')),
-      l.map((x) => { const cap = x.key === 'done' && !ui.doneAll ? 15 : 1e9, list = x.list.slice(0, cap); queue.push(...list.map((t) => t.id)); return h('section.group', { 'data-g': x.key }, h('div.pile', null, x.head, h('span.col__n', null, x.list.length)), list.length ? h('ul.tlist', null, list.map((t) => taskLine(t))) : g === 'who' && h('p.none', null, 'Nada aberto.'), x.list.length > list.length && btn('Mostrar mais ' + (x.list.length - list.length), () => { ui.doneAll = true; draw(true); }, '.btn--text'), x.add && h('div', { 'data-fl': 'q-' + x.add }, quick('new-' + x.add, '+ Nova tarefa', (v) => newTask(p.id, v, x.add)))); }));
+      l.map((x) => { const cap = x.key === 'done' && !ui.doneAll ? 15 : 1e9, list = x.list.slice(0, cap); queue.push(...list.map((t) => t.id)); return h('section.group', { 'data-g': x.key }, h('div.pile', null, x.head, h('span.col__n', null, x.list.length)), list.length ? h('ul.tlist', null, list.map((t) => taskLine(t, x.key === 'done' && g))) : g === 'who' && h('p.none', null, 'Nada aberto.'), x.list.length > list.length && btn('Mostrar mais ' + (x.list.length - list.length), () => { ui.doneAll = true; draw(true); }, '.btn--text'), x.add && h('div', { 'data-fl': 'q-' + x.add }, quick('new-' + x.add, '+ Nova tarefa', (v) => newTask(p.id, v, x.add)))); }));
   }
-  function taskLine(t) {
+  function taskLine(t, own) {      // own: em Feitas, quem fez ou a função, quando a coluna deles não está na tela
     const done = t.status === 'done', ck = kidsOf('checks', 'task_id', t.id), n = ck.filter((c) => c.done).length, cm = kidsOf('comments', 'task_id', t.id).filter((c) => !SYSTEM[c.kind]).length, art = coverOf(t), a = S.areas.get(t.area_id);
     return h('li.trow.trow--line', { class: done ? 'is-done' : '', hue: a ? a.color : '#c6cee0', 'data-fl': 't-' + t.id }, tick(t), h('span.trow__i', null, art && pic('row0' + t.id, art.thumb || art.path, '')), h('div.trow__b', null, h('a.trow__t', { href: href(t.project_id, 'tarefas', t.id), 'data-k': 'open-' + t.id }, t.title),
-      h('span.bits', null, !done && (t.answer === 'wait' ? h('span.st', null, 'esperando aceite') : t.answer === 'change' ? h('span.st.is-ask', null, 'pediu alteração') : null), t.priority > 0 && !done && h('span.prio', { class: t.priority > 1 ? 'is-top' : '' }, icon('flag'), PRIO[t.priority]), extra(t) > 0 && h('span.ext', null, icon('clock'), '+ ' + many(extra(t), 'dia', 'dias')), cm > 0 && h('span.bit', null, icon('chat'), cm, h('span.sr', null, ' comentários')))),
+      h('span.bits', null, !done && (t.answer === 'wait' ? h('span.st', null, 'esperando aceite') : t.answer === 'change' ? h('span.st.is-ask', null, 'pediu alteração') : null), t.priority > 0 && !done && h('span.prio', { class: t.priority > 1 ? 'is-top' : '' }, icon('flag'), PRIO[t.priority]), extra(t) > 0 && h('span.ext', null, icon('clock'), '+ ' + many(extra(t), 'dia', 'dias')), cm > 0 && h('span.bit', null, icon('chat'), cm, h('span.sr', null, ' comentários')), own === 'who' && t.assignee && h('span.bit', null, face(t.assignee, 'face--s'), who(t.assignee).split(' ')[0]), own === 'area' && chip(t.area_id))),
       h('span.c-area', null, chip(t.area_id)), h('span.c-who', null, t.assignee ? [face(t.assignee, 'face--s'), h('span', null, who(t.assignee).split(' ')[0])] : h('span.none', null, 'ninguém')), h('span.c-status', { hue: TONE[t.status] }, pick('Situação de ' + t.title, t.status, STATUS, (v) => { if (v === 'done') popped.add('tick-' + t.id); save('tasks', t.id, { status: v }); }, 'input--chip')), h('span.c-due', null, dueChip(t.due, done)), h('span.c-ck', null, ck.length > 0 && [h('i.bar', { fill: Math.round(n / ck.length * 100) + '%' }), n + '/' + ck.length]));
   }
   // O calendário: quatro semanas a partir desta, com as tarefas no dia do prazo; o dia escolhido mostra a lista dele embaixo
   function calView(p, all) {
     const plus = (d, n) => { const x = toDate(d); x.setDate(x.getDate() + n); return iso(x); }, monday = plus(today(), -((new Date().getDay() + 6) % 7)), from = ui.cal || monday, cells = Array.from({ length: 28 }, (x, i) => plus(from, i)), to = cells[27], move = (n) => { ui.cal = plus(from, n); ui.day = ''; draw(true); };
     const map = new Map(); all.forEach((t) => { if (t.due) { if (!map.has(t.due)) map.set(t.due, []); map.get(t.due).push(t); } }); map.forEach((l) => l.sort((a, b) => (a.status === 'done') - (b.status === 'done') || byDue(a, b)));
-    const busy = cells.filter((d) => map.has(d)), day = cells.includes(ui.day) ? ui.day : cells.includes(autoDay) && map.has(autoDay) ? autoDay : busy.find((d) => d >= today() && map.get(d).some((t) => t.status !== 'done')) || busy[busy.length - 1] || (cells.includes(today()) ? today() : from), short = (d) => toDate(d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }), long = (d) => toDate(d).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-    const list = map.get(day) || [], loose = all.filter((t) => !t.due && t.status !== 'done'), before = all.filter((t) => t.due && t.due < from && t.status !== 'done').length; queue = list.concat(loose).map((t) => t.id); autoDay = day;
+    const busy = cells.filter((d) => map.has(d)), day = cells.includes(ui.day) ? ui.day : autoDay[1] === today() && cells.includes(autoDay[0]) && map.has(autoDay[0]) ? autoDay[0] : busy.find((d) => d >= today() && map.get(d).some((t) => t.status !== 'done')) || busy[busy.length - 1] || (cells.includes(today()) ? today() : from), short = (d) => toDate(d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }), long = (d) => toDate(d).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+    const list = map.get(day) || [], loose = all.filter((t) => !t.due && t.status !== 'done'), before = all.filter((t) => t.due && t.due < from && t.status !== 'done').length; queue = list.concat(loose).map((t) => t.id); autoDay = [day, today()];
     return [h('section.cal', { 'aria-label': 'Calendário' }, h('div.cal__h', null, h('h2', null, short(from) + ' a ' + short(to)), before > 0 && from === monday && btn(many(before, 'atrasada antes desta semana', 'atrasadas antes desta semana'), () => move(-28), '.btn--text.is-bad', null, { 'data-k': 'cal-late' }), from !== monday && btn('Esta semana', () => { ui.cal = ui.day = ''; draw(true); }, '.btn--text'), mini('Semanas anteriores', 'left', () => move(-28)), mini('Próximas semanas', 'right', () => move(28))),
       h('div.cal__w', { 'aria-hidden': 'true' }, ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'].map((x) => h('span', null, x))),
       h('div.cal__g', null, cells.map((d, i) => { const l = map.get(d) || [], left = l.filter((t) => t.status !== 'done').length, max = l.length > 4 ? 3 : 4; return h('button.day', { type: 'button', class: [d < today() && 'is-past', d === today() && 'is-today', left && d < today() && 'is-late'].filter(Boolean).join(' '), 'aria-pressed': String(d === day), 'aria-label': long(d) + (l.length ? ', ' + many(l.length, 'tarefa', 'tarefas') : ''), 'data-k': 'day-' + d, onclick: () => { ui.day = d; draw(true); } },
@@ -1401,7 +1406,7 @@
     const n = goalNums(g), set = (f) => (v) => save('goals', g.id, { [f]: v });
     return [h('div.pan__top', null, h('button.tick', { type: 'button', role: 'checkbox', 'aria-checked': String(g.done), 'aria-label': 'Meta alcançada', 'data-k': 'gp-' + g.id, onclick: (e) => { if (!g.done) cheer(e.currentTarget, true); save('goals', g.id, { done: !g.done }); } }, icon('check')), field('goal-title-' + g.id, g.title, set('title'), { label: 'Nome da meta', cls: 'pan__t', need: true, area: true, rows: 1 })),
       meter(g), h('div.props', null, row('Até quando', datePick('Até quando', g.due, set('due')))), prose('goal-body-' + g.id, g.body, set('body'), { label: 'Descrição', ph: 'Como a gente sabe que chegou lá?', max: 8000 }),
-      h('section', null, h('h3.lab', null, 'Tarefas desta meta', n.ts.length > 0 && h('span.col__n', null, n.d + ' de ' + n.ts.length)), h('ul.tlist', null, n.ts.map((t) => taskRow(t))), quick('new-gt-' + g.id, '+ Nova tarefa para esta meta', (v) => newTask(g.project_id, v, 'todo', { goal_id: g.id })))];
+      h('section', null, h('h3.lab', null, 'Tarefas desta meta', n.ts.length > 0 && h('span.col__n', null, n.d + ' de ' + n.ts.length)), h('ul.tlist', null, n.ts.map((t) => taskRow(t))), quick('new-gt-' + g.id, '+ Nova tarefa para esta meta', (v) => newTask(g.project_id, v, 'todo', { goal_id: g.id, assignee: null, area_id: null })))];
   }
   function refPanel(r) {
     const set = (f) => (v) => save('refs', r.id, { [f]: v }), l = refList(r.project_id), i = l.findIndex((x) => x.id === r.id), step = (n) => l[i + n] && go(href(r.project_id, 'refs', l[i + n].id)), yt = r.kind === 'link' && YT.exec(r.url || '');
@@ -1417,7 +1422,7 @@
   let shown = '';          // o item que o painel mostra: ao fechar, o foco volta para o cartão dele
   const PANELS = { tarefas: ['tasks', taskPanel, 'Tarefa'], metas: ['goals', goalPanel, 'Meta'], refs: ['refs', refPanel, 'Referência'], sugestoes: ['refs', ideaPanel, 'Sugestão'], avisos: ['refs', noticePanel, 'Aviso'], novidades: ['refs', diaryPanel, 'Atualização'] };
   function panelView(r) {
-    const p = r.item && PANELS[r.tab], x = p && get(p[0], r.item);
+    const p = r.item && PANELS[r.tab], x = p && get(p[0], r.item); if (!r.item || r.tab !== 'tarefas') held = [];
     if (!p) { if (panel.open) { panel.close(); const e = ['open-', 'gopen-', 'ref-', 'idea-', 'as-', 'av-', 'pc-'].map((k) => byK(k + shown)).find(Boolean); if (e) e.focus({ preventScroll: true }); } return; }
     if (r.tab === 'tarefas') held = panel.open && held.includes(r.item) ? held.filter((id) => get('tasks', id)) : queue.slice();
     shown = r.item;

@@ -1,6 +1,6 @@
 {
   "_leia": "Os grupos do Roblox da faixa 'Grupos em que já trabalhei' (index.html, #groups) e do llms.txt. Tudo se atualiza sozinho todo dia (python3 tools/atualizar-grupos.py, pelo GitHub Actions): os membros, o selo de verificado e as fotos saem do Roblox; as visitas e os jogadores ao mesmo tempo (jogando) saem da 'fonte' de cada grupo: 'jogos-do-grupo' (a soma dos jogos públicos do grupo no Roblox) ou o endereço do site do estúdio (a DT Studios: a mesma soma que o site dela mostra). Sem 'fonte', valem os números escritos aqui. 'site': o cartão leva a ele, e não ao grupo no Roblox, e mostra só o primeiro grupo de 'grupos' (o principal; os membros continuam sendo os de todos os 'ids'). 'logo': a foto do cartão sai do site do estúdio (o arquivo de 'assets' que começa por 'arquivo'), e não do grupo no Roblox. 'jogos': quantos jogos entraram na conta da última vez. Ver o README, 'Grupos do Roblox'.",
-  "atualizado": "2026-12-25",
+  "atualizado": "2026-12-26",
   "nota": {
     "en": "Only studios I worked with over a period are listed, not quick commissions. UGC groups are left out.",
     "pt": "Só entram estúdios em que trabalhei por um período, não comissões rápidas. Grupos de UGC ficaram de fora.",
@@ -49,9 +49,9 @@
       },
       "de": "2026-12",
       "ate": null,
-      "membros": 5144005,
-      "visitas": 1608354759,
-      "jogando": 1840,
+      "membros": 5143957,
+      "visitas": 1608516199,
+      "jogando": 2009,
       "verificado": true,
       "llms": "[Shadowrise Devs](https://www.roblox.com/share/g/1002185259), a verified group (the team behind Sailor Piece): over {membros} members, {visitas} visits and {jogando} players at once across its games. Henrique is a 3D modeler and environment artist on Sailor Piece (since December 2026).",
       "jogos": 1
@@ -71,9 +71,9 @@
       },
       "de": "2026-12",
       "ate": null,
-      "membros": 4148965,
-      "visitas": 463623668,
-      "jogando": 458,
+      "membros": 4148943,
+      "visitas": 463657092,
+      "jogando": 392,
       "verificado": true,
       "llms": "[Thinking Project](https://www.roblox.com/share/g/1235888), a verified group (the team behind Noob Army Tycoon and SCP Tycoon): over {membros} members, {visitas} visits and {jogando} players at once across its games. Henrique is a 3D modeler on Noob Army Tycoon (since December 2026).",
       "jogos": 2
@@ -103,9 +103,9 @@
       },
       "de": "2026-09",
       "ate": "2026-11",
-      "membros": 2200398,
-      "visitas": 636522264,
-      "jogando": 12113,
+      "membros": 2200806,
+      "visitas": 638407646,
+      "jogando": 12004,
       "verificado": false,
       "llms": "[DragonT Studios](https://dtstudios.dev/), whose main Roblox group is DragonT Productions: over {membros} members across its two Roblox groups, {visitas} visits and {jogando} players at once across its games (the studio's own numbers). Henrique led the 3D modeling of the studio's games (September to November 2026).",
       "jogos": 71
@@ -115,7 +115,7 @@
     "77747658251236": {
       "universo": 9186719164,
       "nome": "Sailor Piece",
-      "nomeRoblox": "[NOW! ] Sailor Piece",
+      "nomeRoblox": "[CHRISTMAS EVENT 🎄] Sailor Piece",
       "lugarRaiz": 77747658251236,
       "criador": {
         "nome": "Shadowrise Devs",
@@ -123,13 +123,13 @@
         "id": 1002185259,
         "verificado": true
       },
-      "visitas": 1608354786,
-      "favoritos": 847571,
-      "jogando": 1840,
+      "visitas": 1608516216,
+      "favoritos": 847588,
+      "jogando": 2009,
       "picoVisto": 2761,
       "capa": "img/grupo-jogo-77747658251236.webp",
       "capaUrl": "https://tr.rbxcdn.com/180DAY-844f83cec3a99263da36a74584e67800/768/432/Image/Png/noFilter",
-      "atualizado": "2026-12-25",
+      "atualizado": "2026-12-26",
       "estudio": "Shadowrise Devs"
     },
     "6610021055": {
@@ -143,13 +143,13 @@
         "id": 1235888,
         "verificado": true
       },
-      "visitas": 417125134,
-      "favoritos": 1309784,
-      "jogando": 455,
+      "visitas": 417157564,
+      "favoritos": 1309983,
+      "jogando": 394,
       "picoVisto": 534,
       "capa": "img/grupo-jogo-6610021055.webp",
       "capaUrl": "https://tr.rbxcdn.com/180DAY-698d624e5cfebf29631f7b1a3a882978/768/432/Image/Png/noFilter",
-      "atualizado": "2026-12-25",
+      "atualizado": "2026-12-26",
       "estudio": "Thinking Project"
     },
     "139186643787547": {
@@ -163,13 +163,13 @@
         "id": 34952375,
         "verificado": false
       },
-      "visitas": 7297639,
-      "favoritos": 48757,
-      "jogando": 2,
+      "visitas": 7298165,
+      "favoritos": 48749,
+      "jogando": 3,
       "picoVisto": 11,
       "capa": "img/grupo-jogo-139186643787547.webp",
       "capaUrl": "https://tr.rbxcdn.com/180DAY-80a39306ada72cfd71b4f69616edd1a1/768/432/Image/Png/noFilter",
-      "atualizado": "2026-12-25",
+      "atualizado": "2026-12-26",
       "estudio": "DragonT Studios"
     },
     "75561686090072": {
@@ -183,13 +183,13 @@
         "id": 34928110,
         "verificado": false
       },
-      "visitas": 13988261,
-      "favoritos": 23777,
-      "jogando": 9,
+      "visitas": 13991975,
+      "favoritos": 23785,
+      "jogando": 12,
       "picoVisto": 29,
       "capa": "img/grupo-jogo-75561686090072.webp",
       "capaUrl": "https://tr.rbxcdn.com/180DAY-6f1f4dba4541b460d202af4daaa9f8c6/768/432/Image/Png/noFilter",
-      "atualizado": "2026-12-25",
+      "atualizado": "2026-12-26",
       "estudio": "DragonT Studios"
     },
     "78933302895115": {
@@ -203,13 +203,13 @@
         "id": 279611000,
         "verificado": false
       },
-      "visitas": 26238017,
-      "favoritos": 69808,
-      "jogando": 263,
+      "visitas": 26330284,
+      "favoritos": 69981,
+      "jogando": 330,
       "picoVisto": 856,
       "capa": "img/grupo-jogo-78933302895115.webp",
       "capaUrl": "https://tr.rbxcdn.com/180DAY-aba528b1dde2bd5bc2e08a79f4aee351/768/432/Image/Png/noFilter",
-      "atualizado": "2026-12-25",
+      "atualizado": "2026-12-26",
       "estudio": "DragonT Studios"
     },
     "131683977882464": {
@@ -223,13 +223,13 @@
         "id": 194804267,
         "verificado": false
       },
-      "visitas": 10357977,
-      "favoritos": 61070,
-      "jogando": 7,
+      "visitas": 10361787,
+      "favoritos": 61050,
+      "jogando": 8,
       "picoVisto": 16,
       "capa": "img/grupo-jogo-131683977882464.webp",
       "capaUrl": "https://tr.rbxcdn.com/180DAY-7a6a20d8e86f2a8e6465d11d6d7e9221/768/432/Image/Png/noFilter",
-      "atualizado": "2026-12-25",
+      "atualizado": "2026-12-26",
       "estudio": "DragonT Studios"
     },
     "74781744378322": {
@@ -243,19 +243,19 @@
         "id": 383537994,
         "verificado": false
       },
-      "visitas": 2257474,
-      "favoritos": 5186,
-      "jogando": 2,
+      "visitas": 2259181,
+      "favoritos": 5190,
+      "jogando": 7,
       "picoVisto": 16,
       "capa": "img/grupo-jogo-74781744378322.webp",
       "capaUrl": "https://tr.rbxcdn.com/180DAY-0defd8df7e05a08a4149ea72539cb454/768/432/Image/Png/noFilter",
-      "atualizado": "2026-12-25",
+      "atualizado": "2026-12-26",
       "estudio": "DragonT Studios"
     },
     "78842730158876": {
       "universo": 10767717500,
       "nome": "Collect Cat Cards!",
-      "nomeRoblox": "[🧺 NEW!] Collect Cat Cards!",
+      "nomeRoblox": "[🎄 NEW!] Collect Cat Cards!",
       "lugarRaiz": 78842730158876,
       "criador": {
         "nome": "cat card collector (CCC)",
@@ -263,13 +263,13 @@
         "id": 180763525,
         "verificado": false
       },
-      "visitas": 4688035,
+      "visitas": 4704692,
       "favoritos": 0,
-      "jogando": 198,
+      "jogando": 217,
       "picoVisto": 347,
       "capa": "img/grupo-jogo-78842730158876.webp",
       "capaUrl": "https://tr.rbxcdn.com/180DAY-b449c91ee14387c2648b1bcf93b8e9ce/768/432/Image/Png/noFilter",
-      "atualizado": "2026-12-25",
+      "atualizado": "2026-12-26",
       "estudio": "DragonT Studios"
     }
   }

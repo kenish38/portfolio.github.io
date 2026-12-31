@@ -1,4 +1,4 @@
-// ===== Pixels de verdade para os desenhos em <canvas> (o estúdio 3D e o mapa da Workstation X) =====
+// ===== Pixels de verdade para os desenhos em <canvas> (o estúdio) =====
 // Um canvas tem dois tamanhos: o da página (em pontos do CSS) e o do desenho (em pixels). Para sair nítido, o desenho precisa
 // de um pixel para cada pixel da tela. O jeito padrão de medir isso é o ResizeObserver com 'device-pixel-content-box': ele diz
 // quantos pixels da tela o canvas ocupa e avisa quando isso muda, também no Ctrl+zoom. O aviso comum (o tamanho em pontos)

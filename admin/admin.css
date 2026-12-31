@@ -102,6 +102,8 @@ input::placeholder, textarea::placeholder { color: #5f5e5a; }
 .tube { margin-top: 18px; }
 .tube > label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; }
 .tube__row { display: flex; gap: 10px; }
+/* a parte dos trabalhos avulsos, guardada (ver a classe no-works em admin/index.html) */
+.no-works :is(.drop, .pano-auto, .msg--files, .tube, .kinds, .checker, .list, .none) { display: none !important; }
 
 /* ---------- Lista: um cartão por trabalho ---------- */
 /* ---------- Categorias ---------- */
@@ -123,7 +125,7 @@ input::placeholder, textarea::placeholder { color: #5f5e5a; }
 .kind__del:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--bad) !important; color: var(--bad); }
 .kinds__add { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 14px; padding: 14px 18px 0; border-top: 1px solid var(--line); }
 .msg--kinds { padding: 0 18px 12px; }
-/* ---------- Jogos em que contribuí (admin.js: "Os jogos") ---------- */
+/* ---------- Os jogos (admin.js: "Os jogos") ---------- */
 .games { margin-top: 26px; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
 .games > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 18px; cursor: pointer; list-style: none; font-weight: 600; }
 .games > summary::-webkit-details-marker { display: none; }
@@ -143,7 +145,8 @@ input::placeholder, textarea::placeholder { color: #5f5e5a; }
 .gm__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; margin-top: 10px; }
 .gm__grid label { display: flex; flex-direction: column; justify-content: space-between; font-size: 13px; font-weight: 600; }   /* as caixas alinhadas embaixo, mesmo com rótulos de tamanhos diferentes */
 .gm__grid label span { display: contents; font-weight: 400; color: var(--muted); }
-.gm__grid input { margin-top: 5px; font-weight: 400; }
+.gm__grid input, .gm__grid textarea { margin-top: 5px; font-weight: 400; }
+.gm__about { grid-column: 1 / -1; }
 .gm__tools { display: flex; gap: 6px; }
 .gm__tools button { min-width: 42px; min-height: 42px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line-strong); font-weight: 600; transition: box-shadow .2s, color .2s; }
 .gm__tools button:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--ink); }

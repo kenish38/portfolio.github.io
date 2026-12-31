@@ -23,7 +23,7 @@
 //   --tone-*          o tom de cada seção (a passagem de um para o outro fica em volta da borda entre elas);
 //   --glow-1, 2, 3    as luzes: a forma (a de um radial-gradient), a cor e a força no centro, separadas por "/";
 //   --shade           a sombra macia de um quadro, nos números de uma box-shadow: para baixo, desfoque, expansão e força.
-// As luzes das seções vão no fundo delas; as da janela da abertura e do quadro da Workstation X, dentro deles.
+// As luzes das seções vão no fundo delas; as da janela da abertura, dentro dela.
 // A conta roda em Workers (este mesmo arquivo), fora da página. O estúdio 3D (js/studio.js) pede o céu dele aqui também
 // (HRBackdrop.sky).
 (function () {
@@ -438,9 +438,9 @@
   }
 
   // ----- o fundo das seções -----
-  var SECTIONS = ['top', 'work', 'skills', 'wsx', 'about', 'store', 'contact'];   // na ordem da página (id = o nome do tom)
-  var SHADED = '.studio, .wsx__board, .about__photo';
-  var INSIDE = ['.window', '.wsx__board'];                         // quadros com as luzes pintadas dentro deles
+  var SECTIONS = ['top', 'games', 'groups', 'skills', 'about', 'store', 'contact'];   // na ordem da página (id = o nome do tom)
+  var SHADED = '.studio, .about__photo';
+  var INSIDE = ['.window'];                                       // quadros com as luzes pintadas dentro deles
   var TILE = 64;                          // a largura da tira dos tons, em pixels: uma volta da máscara (repetida na largura)
   var MAXROWS = 4096;                     // a tira da página vai em pedaços (imagem alta demais a placa de vídeo encolhe)
   var stops = [], bar = document.querySelector('.bar'), themeMeta = document.querySelector('meta[name="theme-color"]'), themeNow = '', barNow = '';
@@ -626,7 +626,7 @@
     var bt = target('body', body);
     if (!bt.sig) planBody(k, H, -0.5);
     else bodyTimer = setTimeout(function () { try { planBody(k, H, 0.5); } catch (err) { if (window.console) console.warn('backdrop.js', err); } }, 250);
-    // dentro dos quadros (a janela da abertura e o quadro da Workstation X); --glow-top: as luzes começam abaixo dessa altura
+    // dentro dos quadros (a janela da abertura); --glow-top: as luzes começam abaixo dessa altura
     INSIDE.forEach(function (sel) {
       var el = document.querySelector(sel);
       if (!el) return;

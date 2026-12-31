@@ -15,6 +15,9 @@
 #     tools/grupos.json, com o maior número de jogadores ao mesmo tempo que ele já viu ("picoVisto": se um dia passar do pico
 #     histórico que o dono informou no painel, vale ele); o site (js/games.js)
 #     monta os cartões com os dois arquivos. Também refaz o trecho dos jogos no modelo do llms.txt (// jogos: começo e fim).
+#   - busca a loja de UGC dele ("lojas", no grupos.json: a Raven Cat): os membros, quantas peças estão à venda, o ícone e as
+#     10 últimas peças postadas no catálogo, com a foto (img/grupo-loja-*.webp), e refaz o painel dela no index.html (entre <!-- lojas: começo --> e
+#     <!-- lojas: fim -->). Se essa busca falhar, fica o de antes e o resto segue;
 #     (Os jogos moram no grupos.json e as capas em img/grupo-*: é o que a atualização diária já envia, sem mudar a automação.)
 # Roda sozinho todo dia pelo GitHub Actions (.github/workflows/atualizar-grupos.yml), que publica o resultado no main.
 # Uso, da pasta do repositório:
@@ -457,27 +460,120 @@ def buscar_jogos(d):
 
 
 def llms_jogos(d):            # o trecho dos jogos no modelo do llms.txt (admin/share.js, entre // jogos: começo e // jogos: fim)
-    st, itens = d.get('jogos') or {}, []
+    st, feitos, contribuidos = d.get('jogos') or {}, [], []
     # na ordem do site: quem tem mais gente jogando primeiro (o dono pediu)
     for j in sorted(lista_jogos(), key=lambda j: -int((st.get(str(j['lugar'])) or {}).get('jogando') or 0)):
         s = st.get(str(j['lugar'])) or {}
-        if not s.get('visitas') or not s.get('nome'):
+        cargo = j.get('cargo') if j.get('cargo') in ('completo', 'dono') else 'contribuidor'      # o selo do cartão
+        if not s.get('nome') or not (s.get('visitas') or cargo != 'contribuidor'):
             continue
         nome = (j.get('nome') or '').strip() or s['nome']
         # o pico histórico: o que o dono informou no painel (o Roblox não diz o pico de um jogo); se a atualização já viu mais
         # jogadores ao mesmo tempo, vale o dela. Sem o do dono, a frase fica sem o pico (o que a atualização viu não é o histórico)
         dono = int(j.get('pico') or 0)
-        pico = ' and an all-time peak of %s players at once' % '{:,}'.format(max(dono, int(s.get('picoVisto') or 0))) if dono else ''
-        cargo = 'owner' if j.get('cargo') == 'dono' else 'contributor'      # o selo do cartão: contribuidor ou dono
-        partes = [longo(s['visitas']) + ' visits'] + (['%s favorites' % longo(s['favoritos'])] if s.get('favoritos') else []) + ([pico[5:]] if pico else [])
-        t = '- [%s](https://www.roblox.com/games/%d), by %s: %s.' % (
-            nome, s.get('lugarRaiz') or j['lugar'], (s.get('criador') or {}).get('nome') or 'Roblox', ', '.join(partes[:-1]) + ' and ' + partes[-1] if len(partes) > 1 else partes[0])
-        t += ' Henrique is %s.' % ('the owner' if cargo == 'owner' else 'a contributor')
-        itens.append('    ' + js(t) + ',')
+        partes = ([longo(s['visitas']) + ' visits'] if s.get('visitas') else []) + (['%s favorites' % longo(s['favoritos'])] if s.get('favoritos') else [])
+        if dono:
+            partes.append('an all-time peak of %s players at once' % '{:,}'.format(max(dono, int(s.get('picoVisto') or 0))))
+        t = '- [%s](https://www.roblox.com/games/%d), by %s' % (nome, s.get('lugarRaiz') or j['lugar'], (s.get('criador') or {}).get('nome') or 'Roblox')
+        if partes:
+            t += ': ' + (', '.join(partes[:-1]) + ' and ' + partes[-1] if len(partes) > 1 else partes[0])
+        t += '. Henrique ' + {'completo': 'built the whole game.', 'dono': 'is the owner.', 'contribuidor': 'is a contributor.'}[cargo]
+        sobre = ' '.join(str(j.get('sobre') or '').split())
+        if sobre and cargo != 'contribuidor':
+            t += ' ' + sobre
+        (contribuidos if cargo == 'contribuidor' else feitos).append('    ' + js(t) + ',')
     linhas = ["    // jogos: começo (feito por tools/atualizar-grupos.py, a partir de tools/jogos.json e de tools/grupos.json: não mude à mão)"]
-    if itens:
-        linhas += ["    '## Roblox games he has contributed to',", "    '',"] + itens + ["    '',"]
+    for titulo, itens in (('## Roblox games he built', feitos), ('## Roblox games he has contributed to', contribuidos)):
+        if itens:
+            linhas += ["    '%s'," % titulo, "    '',"] + itens + ["    '',"]
     linhas.append('    // jogos: fim')
+    return '\n'.join(linhas) + '\n'
+
+
+# ---------- a loja de UGC (a Raven Cat) ----------
+def desenho(url, lado):          # baixa e reduz uma imagem do Roblox
+    from PIL import Image
+    im = Image.open(io.BytesIO(baixar(url)))
+    im.load()
+    im = im.convert('RGBA').resize((lado, lado), Image.LANCZOS)
+    im.paste((0, 0, 0, 0), mask=im.getchannel('A').point(lambda v: 0 if v else 255))      # o transparente sem cor escondida
+    return im.convert('RGB') if im.getchannel('A').getextrema()[0] == 255 else im
+
+
+def gravar(im, alvo):            # em WebP sem perda, só se mudou
+    from PIL import Image
+    alvo = os.path.join(ROOT, alvo)
+    if os.path.exists(alvo):
+        velha = Image.open(alvo)
+        if velha.size == im.size and velha.convert('RGBA').tobytes() == im.convert('RGBA').tobytes():
+            return
+    im.save(alvo, 'WEBP', lossless=True, quality=100, method=6)
+
+
+NOVOS = 10                       # quantas peças o site mostra: as últimas postadas no catálogo (o dono pediu)
+
+
+def buscar_loja(l):
+    gid = l['id']
+    membros = int(json_de('https://groups.roblox.com/v1/groups/%d' % gid)['memberCount'])
+    pecas, cursor = {}, ''
+    for _ in range(40):            # as peças à venda, de 30 em 30
+        r = json_de('https://catalog.roblox.com/v1/search/items/details?Category=1&CreatorTargetId=%d&CreatorType=2&Limit=30&SortType=3%s' % (gid, '&Cursor=' + cursor if cursor else ''))
+        for x in r['data']:
+            pecas[(x.get('itemType') or 'Asset', int(x['id']))] = x       # uma peça (Asset) ou um pacote (Bundle): os números podem repetir entre os dois
+        cursor = r.get('nextPageCursor') or ''
+        if not cursor:
+            break
+        time.sleep(1)
+    # número estranho (o Roblox às vezes responde pela metade): fica o de antes
+    if membros < (l.get('membros') or 0) * 0.8 or len(pecas) < max(1, (l.get('pecas') or 0) * 0.5):
+        raise ValueError('números estranhos: %d membros e %d peças' % (membros, len(pecas)))
+    # as últimas postadas, pela data em que cada uma entrou no catálogo (com folga, para o caso de uma foto não estar pronta)
+    novas = sorted(pecas.values(), key=lambda x: (x.get('itemCreatedUtc') or '', int(x['id'])), reverse=True)[:NOVOS + 10]
+    fotos = {}
+    for tipo, pedido in (('Asset', 'assets?assetIds='), ('Bundle', 'bundles/thumbnails?bundleIds=')):
+        ids = ','.join(str(x['id']) for x in novas if (x.get('itemType') or 'Asset') == tipo)
+        if ids:
+            for x in json_de('https://thumbnails.roblox.com/v1/%s%s&size=420x420&format=Png' % (pedido, ids))['data']:
+                if x.get('state') == 'Completed' and x.get('imageUrl'):
+                    fotos[(tipo, int(x['targetId']))] = x['imageUrl']
+    chave = lambda x: (x.get('itemType') or 'Asset', int(x['id']))
+    novas = [x for x in novas if chave(x) in fotos][:NOVOS]
+    if not novas:
+        raise ValueError('nenhuma foto das peças')
+    icone = json_de('https://thumbnails.roblox.com/v1/groups/icons?groupIds=%d&size=420x420&format=Png&isCircular=false' % gid)['data'][0]['imageUrl']
+    # baixa tudo antes de gravar: se uma falhar, nenhuma foto fica com o nome de outra peça
+    prontas = [(l['foto'], desenho(icone, 256))] + [('img/grupo-loja-%d.webp' % (i + 1), desenho(fotos[chave(x)], 320)) for i, x in enumerate(novas)]
+    for alvo, im in prontas:
+        gravar(im, alvo)
+    # as fotos têm nome de lugar na fila (1 a 10), e não o número da peça: assim nenhum arquivo velho sobra no site
+    l['novas'] = [{'id': int(x['id']), 'link': 'https://www.roblox.com/%s/%d' % ('bundles' if chave(x)[0] == 'Bundle' else 'catalog', x['id']), 'nome': nome_limpo(x.get('name')), 'postada': (x.get('itemCreatedUtc') or '')[:10], 'foto': 'img/grupo-loja-%d.webp' % (i + 1)} for i, x in enumerate(novas)]
+    l['membros'], l['pecas'] = membros, len(pecas)
+    print('%s: %d membros e %d peças à venda; a mais nova: %s (%s)' % (l['nome'], membros, len(pecas), l['novas'][0]['nome'], l['novas'][0]['postada']))
+
+
+def lojas_html(d):
+    linhas = ['      <!-- lojas: começo (feito por tools/atualizar-grupos.py, a partir de "lojas", em tools/grupos.json: não mude à mão) -->']
+    for l in d.get('lojas') or []:
+        url = 'https://www.roblox.com/communities/%d' % l['id']
+        linhas += [
+            '      <div class="ugc">',
+            '        <div class="ugc__info">',
+            '          <img class="ugc__icon" src="/%s" alt="" width="256" height="256" loading="lazy" decoding="async">' % e(l['foto']),
+            '          <div class="ugc__brand">',
+            '            <h2 class="ugc__name">%s</h2>' % e(l['nome']),
+            '            <p class="ugc__nums"><span><b>%s</b> members</span> <span><b>%s</b> items</span></p>' % ('{:,}'.format(l['membros']), '{:,}'.format(l['pecas'])),
+            '          </div>',
+            '          <p class="store__text">%s</p>' % e(l['texto']),
+            '          <a class="btn btn--line ugc__go" href="%s" target="_blank" rel="noopener" aria-label="See the %s store on Roblox (opens in a new tab)">See the store</a>' % (url, e(l['nome'])),
+            '        </div>',
+            '        <h3 class="ugc__latest">Latest items</h3>',
+            '        <ul class="ugc__items">',
+        ]
+        for v in l.get('novas') or []:      # o ?v= com o número da peça: a foto de cada lugar muda quando entra uma peça nova
+            linhas.append('          <li><a class="ugc__item" href="%s" target="_blank" rel="noopener"><img src="/%s?v=%d" alt="" width="320" height="320" loading="lazy" decoding="async"><span>%s</span></a></li>' % (e(v['link']), e(v['foto']), v['id'], e(v['nome'])))
+        linhas += ['        </ul>', '      </div>']
+    linhas.append('      <!-- lojas: fim -->')
     return '\n'.join(linhas) + '\n'
 
 
@@ -540,6 +636,11 @@ def main():
                         g['visitas'], g['jogando'], g['jogos'] = v, j, n
                 print('%s: foto %s' % (g['nome'], 'nova' if foto(g) else 'igual'))
             buscar_jogos(d)
+            for l in d.get('lojas') or []:      # a loja não segura o resto: se falhar, fica com os números de antes
+                try:
+                    buscar_loja(l)
+                except (subprocess.CalledProcessError, RuntimeError, ValueError, KeyError, TypeError, IndexError, OSError) as err:
+                    print('Aviso: a loja %s ficou com os números de antes (%s).' % (l['nome'], err))
         except (subprocess.CalledProcessError, RuntimeError, ValueError, KeyError, TypeError) as err:
             motivo = 'não consegui baixar %s' % err.cmd[-1] if isinstance(err, subprocess.CalledProcessError) else err
             sys.exit('Nada mudou (%s). O site continua com os números e a data da última vez.' % motivo)
@@ -554,7 +655,8 @@ def main():
     # o site é só em inglês (desde 13/12/2026, a pedido do dono): o bloco sai sem o português (data-pt) que o resto do
     # script ainda monta
     bloco = re.sub(r' data-pt(?:-[a-z-]+)?="[^"]*"', '', html_bloco(d, lead_en, lead_pt))
-    open(p, 'w', encoding='utf-8').write(trocar(t, '<!-- grupos: começo', '<!-- grupos: fim -->', bloco, 'index.html'))
+    t = trocar(t, '<!-- grupos: começo', '<!-- grupos: fim -->', bloco, 'index.html')
+    open(p, 'w', encoding='utf-8').write(trocar(t, '<!-- lojas: começo', '<!-- lojas: fim -->', lojas_html(d), 'index.html'))
     p = os.path.join(ROOT, 'admin', 'share.js')
     t = open(p, encoding='utf-8').read()
     t = trocar(t, '// grupos: começo', '// grupos: fim', llms_bloco(d, m_en, v_en), 'admin/share.js')

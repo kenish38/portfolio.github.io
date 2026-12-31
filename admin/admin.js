@@ -115,6 +115,7 @@
 
   function $(sel, el) { return (el || document).querySelector(sel); }
   var loginEl = $('#login'), panelEl = $('#panel'), barEl = $('.bar'), outBtn = $('.top__out'), waitEl = $('.wait'), howEl = $('.how');
+  var WORKS = !panelEl.classList.contains('no-works');      // a parte dos trabalhos avulsos está guardada? (ver admin/index.html)
   var form = $('.login__form'), tokenIn = $('#token'), loginMsg = $('.login__form .msg');
   var panoIn = $('#pano-auto');
   function panoOn() { return !panoIn || panoIn.checked; }
@@ -737,7 +738,7 @@
   filesIn.addEventListener('change', function () { addFiles(filesIn.files); });
   // Colar uma imagem (Ctrl+V) em qualquer lugar do painel cria um trabalho novo com ela
   document.addEventListener('paste', function (e) {
-    if (panelEl.hidden) return;
+    if (panelEl.hidden || !WORKS) return;
     var t = e.target, cd = e.clipboardData;
     // colando num campo de texto algo que também tem texto (o Word e o Excel mandam o texto junto com uma imagem dele): vale o texto
     if (t && t.closest && t.closest('textarea, input[type="text"]') && cd && [].indexOf.call(cd.types || [], 'text/plain') >= 0) return;
@@ -1617,9 +1618,10 @@
   });
 
   // ---------- Os jogos ----------
-  // A seção "Jogos em que contribuí" do site (js/games.js): um cartão por jogo. Daqui vem a lista, tools/jogos.json: o link
-  // de cada jogo (o número dele no Roblox, "lugar"), o selo do cartão ("cargo": contribuidor ou dono), um nome opcional (sem ele,
-  // vale o do Roblox, sem as etiquetas e os emojis) e o pico histórico de jogadores ao mesmo tempo, quando ele souber (o
+  // A primeira seção do site (js/games.js): um cartão por jogo. Daqui vem a lista, tools/jogos.json: o link de cada jogo (o
+  // número dele no Roblox, "lugar"), o selo do cartão ("cargo": completo, o projeto que ele fez inteiro, ou dono, que vão no
+  // destaque; ou contribuidor), um nome opcional (sem ele, vale o do Roblox, sem as etiquetas e os emojis), uma frase sobre o
+  // projeto ("sobre", só nos do destaque) e o pico histórico de jogadores ao mesmo tempo, quando ele souber (o
   // Roblox não informa o pico de um jogo; sem ele, o cartão fica sem esse quadrinho). Os números (visitas, favoritos, jogando,
   // a capa) a atualização diária busca no Roblox (tools/atualizar-grupos.py) e guarda em "jogos", no tools/grupos.json: o
   // painel só lê, para mostrar. O Roblox não deixa o navegador ler os números dele, então um jogo novo aparece no site quando a
@@ -1630,9 +1632,10 @@
   // do dia 1º, o jogo que não foi conferido no mês aparece marcado, com os links dos sites de estatística (RoMonitor,
   // Rolimons, a página do jogo e o Creator Hub), e um aviso no alto do painel leva até eles. Escrever o pico novo, ou clicar
   // em "Continua igual", marca o jogo como conferido hoje; vai para o site no Publicar.
-  var GAMES = 'tools/jogos.json', MAX_GAMES = 24, MAX_GNAME = 60, MAX_PEAK = 1e9;
-  var CARGOS = [['contribuidor', 'Contribuidor'], ['dono', 'Dono']];   // o selo do cartão (no site, em inglês: Contributor e Owner)
-  var GAMES_NOTE = "Os jogos da seção 'Jogos em que contribuí' do site (index.html, #games; os cartões são montados por js/games.js). Quem grava é o painel (admin/, 'Jogos em que contribuí'). Cada jogo: 'lugar' (o número do link do jogo no Roblox: roblox.com/games/<lugar>/...), 'cargo' ('contribuidor' ou 'dono': o selo no cartão), 'nome' (opcional: o nome no site; sem ele, vale o do Roblox sem as etiquetas e os emojis) e 'pico' (opcional: o pico histórico, o maior número de jogadores ao mesmo tempo que o jogo já teve, quando ele souber; o Roblox não informa, e sem ele o cartão fica sem o pico; se a atualização diária um dia vir mais gente que isso, vale o dela) e 'conferido' (o dia em que ele conferiu o pico pela última vez: todo dia 1º, o painel pede para conferir de novo). No site, os jogos vão na ordem de quem tem mais gente jogando. Os números saem do Roblox todo dia (tools/atualizar-grupos.py) e ficam em 'jogos', no tools/grupos.json. Ver o README, 'Jogos em que contribuí'.";
+  var GAMES = 'tools/jogos.json', MAX_GAMES = 24, MAX_GNAME = 60, MAX_ABOUT = 240, MAX_PEAK = 1e9;
+  var CARGOS = [['completo', 'Projeto inteiro'], ['dono', 'Dono'], ['contribuidor', 'Contribuidor']];   // o selo do cartão (no site, em inglês: Full project, Owner e Contributor)
+  function cargoOf(v) { return v === 'dono' || v === 'completo' ? v : 'contribuidor'; }
+  var GAMES_NOTE = "Os jogos da seção de jogos do site (index.html, #games; os cartões são montados por js/games.js). Quem grava é o painel (admin/, 'Jogos'). Cada jogo: 'lugar' (o número do link do jogo no Roblox: roblox.com/games/<lugar>/...), 'cargo' (o selo no cartão: 'completo', um projeto que ele fez inteiro, ou 'dono', um jogo dele, vão no destaque, em cima; 'contribuidor' vai na lista de baixo), 'nome' (opcional: o nome no site; sem ele, vale o do Roblox sem as etiquetas e os emojis), 'sobre' (opcional, em inglês, só para os do destaque: o que é o projeto e o que ele fez) e 'pico' (opcional: o pico histórico, o maior número de jogadores ao mesmo tempo que o jogo já teve, quando ele souber; o Roblox não informa, e sem ele o cartão fica sem o pico; se a atualização diária um dia vir mais gente que isso, vale o dela) e 'conferido' (o dia em que ele conferiu o pico pela última vez: todo dia 1º, o painel pede para conferir de novo). No site, os jogos vão na ordem de quem tem mais gente jogando. Os números saem do Roblox todo dia (tools/atualizar-grupos.py) e ficam em 'jogos', no tools/grupos.json. Ver o README, 'Os jogos'.";
   var games = [], gamesNote = GAMES_NOTE, remoteGames = '', gameStats = {}, gamesBefore = [];
   var gamesEl = $('.games'), gamesList = $('.games__list'), gamesSum = $('.games__sum'), gamesForm = $('.games__add'), gamesLink = $('.games__link'), gamesCargo = $('.games__cargo'), gamesMsg = $('.msg--games');
   var gamesDue = $('.games__due'), dueTop = $('.due-top'), dueTopText = $('.due-top__text'), dueTopGo = $('.due-top__go');
@@ -1645,8 +1648,9 @@
       var lugar = parseInt(g && g.lugar, 10);
       if (!(lugar > 0) || seen[lugar] || out.length >= MAX_GAMES) return;
       seen[lugar] = 1;
-      var o = { lugar: lugar, cargo: g.cargo === 'dono' ? 'dono' : 'contribuidor' }, nome = text(g.nome, MAX_GNAME), pico = parseInt(g.pico, 10);
+      var o = { lugar: lugar, cargo: cargoOf(g.cargo) }, nome = text(g.nome, MAX_GNAME), sobre = text(g.sobre, MAX_ABOUT), pico = parseInt(g.pico, 10);
       if (nome) o.nome = nome;
+      if (sobre) o.sobre = sobre;
       if (pico > 0) o.pico = Math.min(pico, MAX_PEAK);
       if (/^\d{4}-\d{2}-\d{2}$/.test(g.conferido || '')) o.conferido = g.conferido;
       out.push(o);
@@ -1713,8 +1717,8 @@
       }
       var cl = gel('label', null, 'Selo no cartão '), cs = gel('select', 'gm__cargo');      // contribuidor ou dono
       CARGOS.forEach(function (c) { var o = gel('option', null, c[1]); o.value = c[0]; cs.appendChild(o); });
-      cs.value = g.cargo === 'dono' ? 'dono' : 'contribuidor';
-      cs.addEventListener('change', function () { g.cargo = cs.value; gamesChanged(); });
+      cs.value = cargoOf(g.cargo);
+      cs.addEventListener('change', function () { g.cargo = cs.value; gamesChanged(); drawGames({ i: i, sel: '.gm__cargo' }); });      // redesenha: a frase sobre o projeto só existe no destaque
       cl.appendChild(cs); grid.appendChild(cl);
       field('Nome no site', 'gm__nm', g.nome, MAX_GNAME, s && s.nome || '', '(opcional)', function (v) { g.nome = v; nm.textContent = gameName(g); gamesSum.textContent = gamesLine(); });
       field('Pico histórico de jogadores', 'gm__pk', g.pico ? String(g.pico) : '', 11, 'Ex.: 38700', '(opcional)', function (v) {
@@ -1723,6 +1727,13 @@
         li.classList.remove('is-due'); when.textContent = 'Pico conferido em ' + gday(g.conferido) + '.';   // sem redesenhar: o cursor fica no campo)
         if (ok && ok.parentNode) ok.parentNode.removeChild(ok);
       }, true);
+      if (cargoOf(g.cargo) !== 'contribuidor') {      // a frase do cartão grande
+        var al = gel('label', 'gm__about', 'Sobre o projeto '), ab = gel('textarea', 'gm__sb');
+        al.appendChild(gel('span', null, '(opcional, em inglês: o que é o jogo e o que você fez)'));
+        ab.rows = 2; ab.maxLength = MAX_ABOUT; ab.value = g.sobre || ''; ab.placeholder = 'Ex.: A co-op tycoon I built from zero: systems, UI, map and VFX.';
+        ab.addEventListener('input', function () { g.sobre = ab.value; gamesChanged(); });
+        al.appendChild(ab); grid.appendChild(al);
+      }
       // os sites onde ver o pico e, no mês em que ainda não foi conferido, o "Continua igual"
       var chk = gel('div', 'gm__check'), lk = gel('p', 'gm__links', 'Ver o pico: ');
       [['RoMonitor', 'https://romonitorstats.com/experience/' + g.lugar + '/'], ['Rolimons', 'https://www.rolimons.com/game/' + g.lugar], ['Roblox', 'https://www.roblox.com/games/' + g.lugar]]
@@ -1794,8 +1805,8 @@
     }
     if (games.some(function (g) { return g.lugar === lugar; })) { gamesMsg.textContent = 'Esse jogo já está na lista.'; return; }
     if (games.length >= MAX_GAMES) { gamesMsg.textContent = 'O limite é de ' + MAX_GAMES + ' jogos. Tire um para pôr outro.'; return; }
-    games.push({ lugar: lugar, cargo: gamesCargo.value === 'dono' ? 'dono' : 'contribuidor' });
-    gamesLink.value = ''; gamesCargo.value = 'contribuidor';
+    games.push({ lugar: lugar, cargo: cargoOf(gamesCargo.value) });
+    gamesLink.value = ''; gamesCargo.value = 'completo';
     gamesMsg.className = 'msg msg--games is-ok';
     gamesMsg.textContent = gameStats[lugar] && gameStats[lugar].visitas > 0 ? 'Jogo adicionado. Clique em Publicar para ele ir ao site.' : 'Jogo adicionado. Clique em Publicar: os números dele vêm do Roblox na atualização seguinte (na hora, se a chave tiver a permissão Actions).';
     note = null; drawGames(); refresh(); gamesLink.focus();
@@ -1970,7 +1981,7 @@
     if (pending) { stateEl.className = 'bar__state'; stateEl.textContent = 'Preparando os arquivos... O Publicar fica liberado quando terminar.'; return; }
     if (note) { stateEl.className = 'bar__state ' + note.kind; stateEl.textContent = note.text; return; }
     stateEl.className = 'bar__state';
-    stateEl.textContent = changed ? 'Ainda não publicado: ' + summary() + '.' : (items.length ? 'Tudo publicado.' : 'Portfólio vazio.');
+    stateEl.textContent = changed ? 'Ainda não publicado: ' + summary() + '.' : (items.length || !WORKS ? 'Tudo publicado.' : 'Portfólio vazio.');
   }
   function progress(text, part) { stateEl.className = 'bar__state'; stateEl.textContent = text; meterEl.hidden = false; meterFill.style.width = Math.round(part * 100) + '%'; }
 

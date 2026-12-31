@@ -49,9 +49,9 @@
       },
       "de": "2026-12",
       "ate": null,
-      "membros": 5143224,
-      "visitas": 1609123311,
-      "jogando": 1491,
+      "membros": 5143203,
+      "visitas": 1609130783,
+      "jogando": 1548,
       "verificado": true,
       "llms": "[Shadowrise Devs](https://www.roblox.com/share/g/1002185259), a verified group (the team behind Sailor Piece): over {membros} members, {visitas} visits and {jogando} players at once across its games. Henrique is a 3D modeler and environment artist on Sailor Piece (since December 2026).",
       "jogos": 1
@@ -72,8 +72,8 @@
       "de": "2026-12",
       "ate": null,
       "membros": 4148749,
-      "visitas": 463826029,
-      "jogando": 413,
+      "visitas": 463828029,
+      "jogando": 423,
       "verificado": true,
       "llms": "[Thinking Project](https://www.roblox.com/share/g/1235888), a verified group (the team behind Noob Army Tycoon and SCP Tycoon): over {membros} members, {visitas} visits and {jogando} players at once across its games. Henrique is a 3D modeler on Noob Army Tycoon (since December 2026).",
       "jogos": 2
@@ -103,12 +103,95 @@
       },
       "de": "2026-09",
       "ate": "2026-11",
-      "membros": 2203233,
-      "visitas": 647547148,
-      "jogando": 11235,
+      "membros": 2203266,
+      "visitas": 647636469,
+      "jogando": 11299,
       "verificado": false,
       "llms": "[DragonT Studios](https://dtstudios.dev/), whose main Roblox group is DragonT Productions: over {membros} members across its two Roblox groups, {visitas} visits and {jogando} players at once across its games (the studio's own numbers). Henrique led the 3D modeling of the studio's games (September to November 2026).",
       "jogos": 72
+    }
+  ],
+  "lojas": [
+    {
+      "_leia": "A loja de UGC que ele cofundou (o segundo painel de #store, no index.html). A atualização diária busca tudo: os membros, quantas peças estão à venda, o ícone e as 10 últimas peças postadas no catálogo ('novas', da mais nova para a mais antiga). 'texto': o do site, em inglês.",
+      "nome": "Raven Cat",
+      "id": 34189462,
+      "foto": "img/grupo-loja-raven-cat.webp",
+      "texto": "Raven Cat is the Roblox UGC store I co-founded: hair, wings, valkyries, glasses and horns for emo, goth and Y2K avatars.",
+      "membros": 2868,
+      "pecas": 97,
+      "novas": [
+        {
+          "id": 131318026229577,
+          "link": "https://www.roblox.com/catalog/131318026229577",
+          "nome": "Black and Pink Hair",
+          "postada": "2026-12-31",
+          "foto": "img/grupo-loja-1.webp"
+        },
+        {
+          "id": 123606811074322,
+          "link": "https://www.roblox.com/catalog/123606811074322",
+          "nome": "White Cat Hair",
+          "postada": "2026-12-31",
+          "foto": "img/grupo-loja-2.webp"
+        },
+        {
+          "id": 128894695270256,
+          "link": "https://www.roblox.com/catalog/128894695270256",
+          "nome": "Blonde Cat Hair",
+          "postada": "2026-12-31",
+          "foto": "img/grupo-loja-3.webp"
+        },
+        {
+          "id": 100687150363704,
+          "link": "https://www.roblox.com/catalog/100687150363704",
+          "nome": "Black Cat Hair",
+          "postada": "2026-12-31",
+          "foto": "img/grupo-loja-4.webp"
+        },
+        {
+          "id": 97391123320042,
+          "link": "https://www.roblox.com/catalog/97391123320042",
+          "nome": "White Messy Bun",
+          "postada": "2026-12-31",
+          "foto": "img/grupo-loja-5.webp"
+        },
+        {
+          "id": 125497659725732,
+          "link": "https://www.roblox.com/catalog/125497659725732",
+          "nome": "Blonde Messy Bun",
+          "postada": "2026-12-31",
+          "foto": "img/grupo-loja-6.webp"
+        },
+        {
+          "id": 84822327713785,
+          "link": "https://www.roblox.com/catalog/84822327713785",
+          "nome": "Black Messy Bun",
+          "postada": "2026-12-31",
+          "foto": "img/grupo-loja-7.webp"
+        },
+        {
+          "id": 89700650540745,
+          "link": "https://www.roblox.com/catalog/89700650540745",
+          "nome": "White Braided Hair",
+          "postada": "2026-12-31",
+          "foto": "img/grupo-loja-8.webp"
+        },
+        {
+          "id": 137952559815302,
+          "link": "https://www.roblox.com/catalog/137952559815302",
+          "nome": "Blonde Braided Hair",
+          "postada": "2026-12-31",
+          "foto": "img/grupo-loja-9.webp"
+        },
+        {
+          "id": 119936635936929,
+          "link": "https://www.roblox.com/catalog/119936635936929",
+          "nome": "Black Braided Hair",
+          "postada": "2026-12-31",
+          "foto": "img/grupo-loja-10.webp"
+        }
+      ]
     }
   ],
   "jogos": {
@@ -123,9 +206,9 @@
         "id": 1002185259,
         "verificado": true
       },
-      "visitas": 1609123311,
-      "favoritos": 847475,
-      "jogando": 1491,
+      "visitas": 1609130783,
+      "favoritos": 847470,
+      "jogando": 1548,
       "picoVisto": 2761,
       "capa": "img/grupo-jogo-77747658251236.webp",
       "capaUrl": "https://tr.rbxcdn.com/180DAY-844f83cec3a99263da36a74584e67800/768/432/Image/Png/noFilter",
@@ -143,134 +226,14 @@
         "id": 1235888,
         "verificado": true
       },
-      "visitas": 417319750,
-      "favoritos": 1311033,
-      "jogando": 404,
+      "visitas": 417321685,
+      "favoritos": 1311045,
+      "jogando": 398,
       "picoVisto": 534,
       "capa": "img/grupo-jogo-6610021055.webp",
       "capaUrl": "https://tr.rbxcdn.com/180DAY-698d624e5cfebf29631f7b1a3a882978/768/432/Image/Png/noFilter",
       "atualizado": "2026-12-31",
       "estudio": "Thinking Project"
-    },
-    "139186643787547": {
-      "universo": 10666108087,
-      "nome": "Dropshipping Tycoon",
-      "nomeRoblox": "Dropshipping Tycoon",
-      "lugarRaiz": 139186643787547,
-      "criador": {
-        "nome": "DragonT Gaming",
-        "tipo": "Group",
-        "id": 34952375,
-        "verificado": false
-      },
-      "visitas": 7301288,
-      "favoritos": 48674,
-      "jogando": 7,
-      "picoVisto": 11,
-      "capa": "img/grupo-jogo-139186643787547.webp",
-      "capaUrl": "https://tr.rbxcdn.com/180DAY-80a39306ada72cfd71b4f69616edd1a1/768/432/Image/Png/noFilter",
-      "atualizado": "2026-12-31",
-      "estudio": "DragonT Studios"
-    },
-    "75561686090072": {
-      "universo": 10559253584,
-      "nome": "Hospital Keyboard Escape",
-      "nomeRoblox": "[💊] Hospital Keyboard Escape (NEW)",
-      "lugarRaiz": 75561686090072,
-      "criador": {
-        "nome": "DragonT Productions",
-        "tipo": "Group",
-        "id": 34928110,
-        "verificado": false
-      },
-      "visitas": 14012027,
-      "favoritos": 23809,
-      "jogando": 17,
-      "picoVisto": 29,
-      "capa": "img/grupo-jogo-75561686090072.webp",
-      "capaUrl": "https://tr.rbxcdn.com/180DAY-6f1f4dba4541b460d202af4daaa9f8c6/768/432/Image/Png/noFilter",
-      "atualizado": "2026-12-31",
-      "estudio": "DragonT Studios"
-    },
-    "78933302895115": {
-      "universo": 10757498504,
-      "nome": "Steal An Anime Egg",
-      "nomeRoblox": "Steal An Anime Egg",
-      "lugarRaiz": 78933302895115,
-      "criador": {
-        "nome": "Steal An",
-        "tipo": "Group",
-        "id": 279611000,
-        "verificado": false
-      },
-      "visitas": 26737655,
-      "favoritos": 70707,
-      "jogando": 324,
-      "picoVisto": 856,
-      "capa": "img/grupo-jogo-78933302895115.webp",
-      "capaUrl": "https://tr.rbxcdn.com/180DAY-aba528b1dde2bd5bc2e08a79f4aee351/768/432/Image/Png/noFilter",
-      "atualizado": "2026-12-31",
-      "estudio": "DragonT Studios"
-    },
-    "131683977882464": {
-      "universo": 10764613327,
-      "nome": "GUESS THE SONG!",
-      "nomeRoblox": "🎧 GUESS THE SONG!",
-      "lugarRaiz": 131683977882464,
-      "criador": {
-        "nome": "First Note",
-        "tipo": "Group",
-        "id": 194804267,
-        "verificado": false
-      },
-      "visitas": 10383900,
-      "favoritos": 60929,
-      "jogando": 3,
-      "picoVisto": 16,
-      "capa": "img/grupo-jogo-131683977882464.webp",
-      "capaUrl": "https://tr.rbxcdn.com/180DAY-7a6a20d8e86f2a8e6465d11d6d7e9221/768/432/Image/Png/noFilter",
-      "atualizado": "2026-12-31",
-      "estudio": "DragonT Studios"
-    },
-    "74781744378322": {
-      "universo": 10767841885,
-      "nome": "Steal Eggs on a Dino!",
-      "nomeRoblox": "🦖 Steal Eggs on a Dino!",
-      "lugarRaiz": 74781744378322,
-      "criador": {
-        "nome": "Neon Legion08",
-        "tipo": "Group",
-        "id": 383537994,
-        "verificado": false
-      },
-      "visitas": 2266037,
-      "favoritos": 5200,
-      "jogando": 6,
-      "picoVisto": 16,
-      "capa": "img/grupo-jogo-74781744378322.webp",
-      "capaUrl": "https://tr.rbxcdn.com/180DAY-0defd8df7e05a08a4149ea72539cb454/768/432/Image/Png/noFilter",
-      "atualizado": "2026-12-31",
-      "estudio": "DragonT Studios"
-    },
-    "78842730158876": {
-      "universo": 10767717500,
-      "nome": "Collect Cat Cards!",
-      "nomeRoblox": "[🎄 NEW!] Collect Cat Cards!",
-      "lugarRaiz": 78842730158876,
-      "criador": {
-        "nome": "cat card collector (CCC)",
-        "tipo": "Group",
-        "id": 180763525,
-        "verificado": false
-      },
-      "visitas": 4774373,
-      "favoritos": 0,
-      "jogando": 160,
-      "picoVisto": 347,
-      "capa": "img/grupo-jogo-78842730158876.webp",
-      "capaUrl": "https://tr.rbxcdn.com/180DAY-b449c91ee14387c2648b1bcf93b8e9ce/768/432/Image/Png/noFilter",
-      "atualizado": "2026-12-31",
-      "estudio": "DragonT Studios"
     }
   }
 }

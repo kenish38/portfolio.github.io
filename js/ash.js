@@ -233,7 +233,7 @@
   // de onde o pó pode sair: os pedaços da tela que têm algo desenhado (texto, botões, imagens, a janela)
   function spots() {
     var out = [];
-    document.querySelectorAll('main h1, main h2, main h3, main p, main .btn, main img, main .media > li, main .empty__slots span, .window__bar, .contact h2, .contact p, .contact .btn, .mail, .foot').forEach(function (n) {
+    document.querySelectorAll('main h1, main h2, main h3, main p, main .btn, main img, .window__bar, .contact h2, .contact p, .contact .btn, .mail, .foot').forEach(function (n) {
       var r = n.getBoundingClientRect();
       if (r.width > 0 && r.bottom > 0 && r.top < H && r.right > 0 && r.left < W) out.push(r);
     });

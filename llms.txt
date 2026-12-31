@@ -1,16 +1,16 @@
 # Henrique Rocha
 
-> Henrique Rocha (full name Henrique Rocha dos Santos, known as kenish38 on Roblox) is a full-stack Roblox developer and AI engineer from Minas Gerais, Brazil. He builds Roblox games end to end (maps, 3D models, lighting, VFX, Luau systems and interfaces). He co-founded Notorious Workshop, a Roblox asset store, and takes commissions on Discord.
+> Henrique Rocha (full name Henrique Rocha dos Santos, known as kenish38 on Roblox) is a full-stack Roblox developer from Minas Gerais, Brazil. He builds complete Roblox games, start to finish (Luau systems, interfaces, maps, 3D models, lighting and VFX). He co-founded Notorious Workshop, a Roblox asset store, and Raven Cat, a Roblox UGC store, and takes projects and commissions on Discord.
 
-Em português: Henrique Rocha (nome completo Henrique Rocha dos Santos, conhecido como kenish38 no Roblox) é desenvolvedor Roblox full-stack e engenheiro de IA, de Minas Gerais. Faz jogos no Roblox de ponta a ponta (mapas, modelos 3D, iluminação, VFX, sistemas em Luau e interfaces). É cofundador da Notorious Workshop, uma loja de assets para Roblox, e aceita encomendas pelo Discord.
+Em português: Henrique Rocha (nome completo Henrique Rocha dos Santos, conhecido como kenish38 no Roblox) é desenvolvedor Roblox full-stack, de Minas Gerais. Faz jogos inteiros no Roblox, do começo ao fim (sistemas em Luau, interfaces, mapas, modelos 3D, iluminação e VFX). É cofundador da Notorious Workshop, uma loja de assets para Roblox, e da Raven Cat, uma loja de UGC, e aceita projetos e encomendas pelo Discord.
 
 ## Links
 
-- [Portfolio](https://henriquerocha.dev.br/): work, services, Workstation X and contact, in English
+- [Portfolio](https://henriquerocha.dev.br/): games, services, stores and contact, in English
 - [Roblox profile](https://www.roblox.com/users/3749374809/profile): kenish38
 - [Discord](https://discord.com/users/992401997309415424): commissions and questions (the main way to reach him)
 - [X](https://x.com/kenish38): @kenish38
-- [Terms of service](https://henriquerocha.dev.br/termos/): how he works on commissions and projects (including the use of AI in production), pricing, payments, revisions, delivery and rights, in English and Portuguese
+- [Terms of service](https://henriquerocha.dev.br/termos/): how he works on commissions and projects, pricing, payments, revisions, delivery and rights, in English and Portuguese
 
 ## What he does
 
@@ -20,15 +20,15 @@ Everything a Roblox game needs except sound, from the first block on the basepla
 - VFX & Lighting: light, atmosphere and effects that give every scene its mood and weight.
 - Systems: Luau scripting built to grow (weapons, combat, progression, economy and saved data), in organized code that holds up update after update.
 - UI/UX: HUDs, menus and shops that read at a glance on phone and desktop.
-- AI Engineering: systems architecture and his own AI tools, trained on his quality bar, such as Workstation X.
+- Systems architecture: his specialty, designing the complex systems that hold a whole game together.
 
 ## Roblox groups he has worked with
 
 His main studio is Kireon Studios, where he is the lead manager (since August 2025). He has also worked with these groups, together over 11 million members and over 2 billion visits (numbers updated December 31, 2026):
 
-- [Shadowrise Devs](https://www.roblox.com/share/g/1002185259), a verified group (the team behind Sailor Piece): over 5.1 million members, 1.6 billion visits and 1,400+ players at once across its games. Henrique is a 3D modeler and environment artist on Sailor Piece (since December 2026).
+- [Shadowrise Devs](https://www.roblox.com/share/g/1002185259), a verified group (the team behind Sailor Piece): over 5.1 million members, 1.6 billion visits and 1,500+ players at once across its games. Henrique is a 3D modeler and environment artist on Sailor Piece (since December 2026).
 - [Thinking Project](https://www.roblox.com/share/g/1235888), a verified group (the team behind Noob Army Tycoon and SCP Tycoon): over 4.1 million members, 463.8 million visits and 400+ players at once across its games. Henrique is a 3D modeler on Noob Army Tycoon (since December 2026).
-- [DragonT Studios](https://dtstudios.dev/), whose main Roblox group is DragonT Productions: over 2.2 million members across its two Roblox groups, 647.5 million visits and 11,200+ players at once across its games (the studio's own numbers). Henrique led the 3D modeling of the studio's games (September to November 2026).
+- [DragonT Studios](https://dtstudios.dev/), whose main Roblox group is DragonT Productions: over 2.2 million members across its two Roblox groups, 647.6 million visits and 11,200+ players at once across its games (the studio's own numbers). Henrique led the 3D modeling of the studio's games (September to November 2026).
 
 He has also done quick commissions for other games, which combined have over 11 billion visits, 10 million members and 100,000 players at once.
 
@@ -36,27 +36,17 @@ Only studios he worked with over a period are listed, not quick commissions; UGC
 
 ## Roblox games he has contributed to
 
-- [Sailor Piece](https://www.roblox.com/games/77747658251236), by Shadowrise Devs: 1.6 billion visits, 847,475 favorites and an all-time peak of 745,570 players at once. Henrique is a contributor.
+- [Sailor Piece](https://www.roblox.com/games/77747658251236), by Shadowrise Devs: 1.6 billion visits, 847,470 favorites and an all-time peak of 745,570 players at once. Henrique is a contributor.
 - [Noob Army Tycoon](https://www.roblox.com/games/6610021055), by Thinking Project: 417.3 million visits, 1.3 million favorites and an all-time peak of 64,160 players at once. Henrique is a contributor.
-- [Steal An Anime Egg](https://www.roblox.com/games/78933302895115), by Steal An: 26.7 million visits, 70,707 favorites and an all-time peak of 14,660 players at once. Henrique is a contributor.
-- [Collect Cat Cards!](https://www.roblox.com/games/78842730158876), by cat card collector (CCC): 4.7 million visits and an all-time peak of 7,490 players at once. Henrique is a contributor.
-- [Hospital Keyboard Escape](https://www.roblox.com/games/75561686090072), by DragonT Productions: 14 million visits, 23,809 favorites and an all-time peak of 6,670 players at once. Henrique is a contributor.
-- [Dropshipping Tycoon](https://www.roblox.com/games/139186643787547), by DragonT Gaming: 7.3 million visits, 48,674 favorites and an all-time peak of 11,780 players at once. Henrique is a contributor.
-- [Steal Eggs on a Dino!](https://www.roblox.com/games/74781744378322), by Neon Legion08: 2.2 million visits, 5,200 favorites and an all-time peak of 2,980 players at once. Henrique is a contributor.
-- [GUESS THE SONG!](https://www.roblox.com/games/131683977882464), by First Note: 10.3 million visits, 60,929 favorites and an all-time peak of 10,090 players at once. Henrique is a contributor.
-
-## Workstation X
-
-His own engineering, designed and built from scratch: a 3D studio of AI agents that works inside professional software, judges its own work and learns from his scores. It makes maps, 3D models, materials and effects for Roblox and delivers real work files (meshes, materials and scenes) that can be edited in Blender, Substance 3D Painter, Substance 3D Designer, Photoshop and Roblox Studio, which it reaches through MCP. A single orchestrator coordinates every session, so there are never two in charge; a jury of 10 specialized AI jurors (including a blind one, a skeptic and an advocate) reviews every delivery before Henrique sees it; independent reviewers check every important decision; and a memory of over a thousand lessons keeps what he approved and criticized, so the same critique never has to be made twice. 48 of the system's rules came from his own words, and it has 22 specialties of its own. It works for hours and hands off between sessions without losing the thread: 80 orchestrator sessions so far, and in the 3 audited handoffs, zero divergences across 1,319 checked items. Nothing is deleted, saved or published without him. Henrique directs every piece: the direction, the scores and the approval of every delivery are always his.
 
 ## Notorious Workshop
 
 A Roblox asset store that Henrique co-founded and owns with one partner, BouladoS (portfolio: https://boulados.com.br): ready-made packs and custom creations, sold directly through the store's Discord server.
 
+## Raven Cat
+
+A [Roblox UGC store](https://www.roblox.com/communities/34189462) that Henrique co-founded: hair, wings, valkyries, glasses and horns for emo, goth and Y2K avatars.
+
 ## Software
 
 Roblox Studio, Blender, ZBrush, Substance 3D Painter, Substance 3D Designer, Substance 3D Sampler, Photoshop, Illustrator, After Effects, Marmoset Toolbag and RizomUV.
-
-## Work
-
-Work samples are being added to the portfolio. Ask for examples on Discord.

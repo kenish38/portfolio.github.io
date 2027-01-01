@@ -1,6 +1,6 @@
 {
   "_leia": "Os grupos do Roblox da faixa 'Grupos em que já trabalhei' (index.html, #groups) e do llms.txt. Tudo se atualiza sozinho todo dia (python3 tools/atualizar-grupos.py, pelo GitHub Actions): os membros, o selo de verificado e as fotos saem do Roblox; as visitas e os jogadores ao mesmo tempo (jogando) saem da 'fonte' de cada grupo: 'jogos-do-grupo' (a soma dos jogos públicos do grupo no Roblox) ou o endereço do site do estúdio (a DT Studios: a mesma soma que o site dela mostra). Sem 'fonte', valem os números escritos aqui. 'site': o cartão leva a ele, e não ao grupo no Roblox, e mostra só o primeiro grupo de 'grupos' (o principal; os membros continuam sendo os de todos os 'ids'). 'logo': a foto do cartão sai do site do estúdio (o arquivo de 'assets' que começa por 'arquivo'), e não do grupo no Roblox. 'jogos': quantos jogos entraram na conta da última vez. Ver o README, 'Grupos do Roblox'.",
-  "atualizado": "2026-12-31",
+  "atualizado": "2027-01-01",
   "nota": {
     "en": "Only studios I worked with over a period are listed, not quick commissions. UGC groups are left out.",
     "pt": "Só entram estúdios em que trabalhei por um período, não comissões rápidas. Grupos de UGC ficaram de fora.",
@@ -49,9 +49,9 @@
       },
       "de": "2026-12",
       "ate": null,
-      "membros": 5143203,
-      "visitas": 1609130783,
-      "jogando": 1548,
+      "membros": 5143116,
+      "visitas": 1609238808,
+      "jogando": 1967,
       "verificado": true,
       "llms": "[Shadowrise Devs](https://www.roblox.com/share/g/1002185259), a verified group (the team behind Sailor Piece): over {membros} members, {visitas} visits and {jogando} players at once across its games. Henrique is a 3D modeler and environment artist on Sailor Piece (since December 2026).",
       "jogos": 1
@@ -71,9 +71,9 @@
       },
       "de": "2026-12",
       "ate": null,
-      "membros": 4148749,
-      "visitas": 463828029,
-      "jogando": 423,
+      "membros": 4148702,
+      "visitas": 463859429,
+      "jogando": 438,
       "verificado": true,
       "llms": "[Thinking Project](https://www.roblox.com/share/g/1235888), a verified group (the team behind Noob Army Tycoon and SCP Tycoon): over {membros} members, {visitas} visits and {jogando} players at once across its games. Henrique is a 3D modeler on Noob Army Tycoon (since December 2026).",
       "jogos": 2
@@ -103,9 +103,9 @@
       },
       "de": "2026-09",
       "ate": "2026-11",
-      "membros": 2203266,
-      "visitas": 647636469,
-      "jogando": 11299,
+      "membros": 2203648,
+      "visitas": 648986739,
+      "jogando": 9650,
       "verificado": false,
       "llms": "[DragonT Studios](https://dtstudios.dev/), whose main Roblox group is DragonT Productions: over {membros} members across its two Roblox groups, {visitas} visits and {jogando} players at once across its games (the studio's own numbers). Henrique led the 3D modeling of the studio's games (September to November 2026).",
       "jogos": 72
@@ -198,7 +198,7 @@
     "77747658251236": {
       "universo": 9186719164,
       "nome": "Sailor Piece",
-      "nomeRoblox": "[CHRISTMAS EVENT 🎄] Sailor Piece",
+      "nomeRoblox": "[NEW YEARS X ANNIVERSARY 🎇] Sailor Piece",
       "lugarRaiz": 77747658251236,
       "criador": {
         "nome": "Shadowrise Devs",
@@ -206,19 +206,19 @@
         "id": 1002185259,
         "verificado": true
       },
-      "visitas": 1609130783,
-      "favoritos": 847470,
-      "jogando": 1548,
+      "visitas": 1609238808,
+      "favoritos": 847486,
+      "jogando": 1967,
       "picoVisto": 2761,
       "capa": "img/grupo-jogo-77747658251236.webp",
       "capaUrl": "https://tr.rbxcdn.com/180DAY-844f83cec3a99263da36a74584e67800/768/432/Image/Png/noFilter",
-      "atualizado": "2026-12-31",
+      "atualizado": "2027-01-01",
       "estudio": "Shadowrise Devs"
     },
     "6610021055": {
       "universo": 2492481398,
       "nome": "Noob Army Tycoon",
-      "nomeRoblox": "[x2💵]❄️Noob Army Tycoon ⚔️",
+      "nomeRoblox": "❄️Noob Army Tycoon ⚔️",
       "lugarRaiz": 6610021055,
       "criador": {
         "nome": "Thinking Project",
@@ -226,13 +226,13 @@
         "id": 1235888,
         "verificado": true
       },
-      "visitas": 417321685,
-      "favoritos": 1311045,
-      "jogando": 398,
+      "visitas": 417351837,
+      "favoritos": 1311226,
+      "jogando": 432,
       "picoVisto": 534,
       "capa": "img/grupo-jogo-6610021055.webp",
       "capaUrl": "https://tr.rbxcdn.com/180DAY-698d624e5cfebf29631f7b1a3a882978/768/432/Image/Png/noFilter",
-      "atualizado": "2026-12-31",
+      "atualizado": "2027-01-01",
       "estudio": "Thinking Project"
     }
   }

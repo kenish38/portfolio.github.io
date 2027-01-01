@@ -184,11 +184,11 @@
     // grupos: começo (feito por tools/atualizar-grupos.py, a partir de tools/grupos.json: não mude à mão)
     '## Roblox groups he has worked with',
     '',
-    'His main studio is Kireon Studios, where he is the lead manager (since August 2025). He has also worked with these groups, together over 11 million members and over 2 billion visits (numbers updated December 31, 2026):',
+    'His main studio is Kireon Studios, where he is the lead manager (since August 2025). He has also worked with these groups, together over 11 million members and over 2 billion visits (numbers updated January 1, 2027):',
     '',
-    '- [Shadowrise Devs](https://www.roblox.com/share/g/1002185259), a verified group (the team behind Sailor Piece): over 5.1 million members, 1.6 billion visits and 1,500+ players at once across its games. Henrique is a 3D modeler and environment artist on Sailor Piece (since December 2026).',
+    '- [Shadowrise Devs](https://www.roblox.com/share/g/1002185259), a verified group (the team behind Sailor Piece): over 5.1 million members, 1.6 billion visits and 1,900+ players at once across its games. Henrique is a 3D modeler and environment artist on Sailor Piece (since December 2026).',
     '- [Thinking Project](https://www.roblox.com/share/g/1235888), a verified group (the team behind Noob Army Tycoon and SCP Tycoon): over 4.1 million members, 463.8 million visits and 400+ players at once across its games. Henrique is a 3D modeler on Noob Army Tycoon (since December 2026).',
-    '- [DragonT Studios](https://dtstudios.dev/), whose main Roblox group is DragonT Productions: over 2.2 million members across its two Roblox groups, 647.6 million visits and 11,200+ players at once across its games (the studio\'s own numbers). Henrique led the 3D modeling of the studio\'s games (September to November 2026).',
+    '- [DragonT Studios](https://dtstudios.dev/), whose main Roblox group is DragonT Productions: over 2.2 million members across its two Roblox groups, 648.9 million visits and 9,600+ players at once across its games (the studio\'s own numbers). Henrique led the 3D modeling of the studio\'s games (September to November 2026).',
     '',
     'He has also done quick commissions for other games, which combined have over 11 billion visits, 10 million members and 100,000 players at once.',
     '',
@@ -198,7 +198,7 @@
     // jogos: começo (feito por tools/atualizar-grupos.py, a partir de tools/jogos.json e de tools/grupos.json: não mude à mão)
     '## Roblox games he has contributed to',
     '',
-    '- [Sailor Piece](https://www.roblox.com/games/77747658251236), by Shadowrise Devs: 1.6 billion visits, 847,470 favorites and an all-time peak of 745,570 players at once. Henrique is a contributor.',
+    '- [Sailor Piece](https://www.roblox.com/games/77747658251236), by Shadowrise Devs: 1.6 billion visits, 847,486 favorites and an all-time peak of 745,570 players at once. Henrique is a contributor.',
     '- [Noob Army Tycoon](https://www.roblox.com/games/6610021055), by Thinking Project: 417.3 million visits, 1.3 million favorites and an all-time peak of 64,160 players at once. Henrique is a contributor.',
     '',
     // jogos: fim

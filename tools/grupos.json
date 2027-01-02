@@ -1,6 +1,6 @@
 {
   "_leia": "Os grupos do Roblox da faixa 'Grupos em que já trabalhei' (index.html, #groups) e do llms.txt. Tudo se atualiza sozinho todo dia (python3 tools/atualizar-grupos.py, pelo GitHub Actions): os membros, o selo de verificado e as fotos saem do Roblox; as visitas e os jogadores ao mesmo tempo (jogando) saem da 'fonte' de cada grupo: 'jogos-do-grupo' (a soma dos jogos públicos do grupo no Roblox) ou o endereço do site do estúdio (a DT Studios: a mesma soma que o site dela mostra). Sem 'fonte', valem os números escritos aqui. 'site': o cartão leva a ele, e não ao grupo no Roblox, e mostra só o primeiro grupo de 'grupos' (o principal; os membros continuam sendo os de todos os 'ids'). 'logo': a foto do cartão sai do site do estúdio (o arquivo de 'assets' que começa por 'arquivo'), e não do grupo no Roblox. 'jogos': quantos jogos entraram na conta da última vez. Ver o README, 'Grupos do Roblox'.",
-  "atualizado": "2027-01-01",
+  "atualizado": "2027-01-02",
   "nota": {
     "en": "Only studios I worked with over a period are listed, not quick commissions. UGC groups are left out.",
     "pt": "Só entram estúdios em que trabalhei por um período, não comissões rápidas. Grupos de UGC ficaram de fora.",
@@ -49,9 +49,9 @@
       },
       "de": "2026-12",
       "ate": null,
-      "membros": 5143116,
-      "visitas": 1609238808,
-      "jogando": 1967,
+      "membros": 5143072,
+      "visitas": 1609380284,
+      "jogando": 1934,
       "verificado": true,
       "llms": "[Shadowrise Devs](https://www.roblox.com/share/g/1002185259), a verified group (the team behind Sailor Piece): over {membros} members, {visitas} visits and {jogando} players at once across its games. Henrique is a 3D modeler and environment artist on Sailor Piece (since December 2026).",
       "jogos": 1
@@ -71,9 +71,9 @@
       },
       "de": "2026-12",
       "ate": null,
-      "membros": 4148702,
-      "visitas": 463859429,
-      "jogando": 438,
+      "membros": 4148329,
+      "visitas": 463909436,
+      "jogando": 760,
       "verificado": true,
       "llms": "[Thinking Project](https://www.roblox.com/share/g/1235888), a verified group (the team behind Noob Army Tycoon and SCP Tycoon): over {membros} members, {visitas} visits and {jogando} players at once across its games. Henrique is a 3D modeler on Noob Army Tycoon (since December 2026).",
       "jogos": 2
@@ -103,9 +103,9 @@
       },
       "de": "2026-09",
       "ate": "2026-11",
-      "membros": 2203648,
-      "visitas": 648986739,
-      "jogando": 9650,
+      "membros": 2204009,
+      "visitas": 650417160,
+      "jogando": 9773,
       "verificado": false,
       "llms": "[DragonT Studios](https://dtstudios.dev/), whose main Roblox group is DragonT Productions: over {membros} members across its two Roblox groups, {visitas} visits and {jogando} players at once across its games (the studio's own numbers). Henrique led the 3D modeling of the studio's games (September to November 2026).",
       "jogos": 72
@@ -118,76 +118,76 @@
       "id": 34189462,
       "foto": "img/grupo-loja-raven-cat.webp",
       "texto": "Raven Cat is the Roblox UGC store I co-founded: hair, wings, valkyries, glasses and horns for emo, goth and Y2K avatars.",
-      "membros": 2868,
-      "pecas": 97,
+      "membros": 2895,
+      "pecas": 99,
       "novas": [
+        {
+          "id": 404182564106778,
+          "link": "https://www.roblox.com/bundles/404182564106778",
+          "nome": "Cute Anime Face - Green Flower",
+          "postada": "2026-12-31",
+          "foto": "img/grupo-loja-1.webp"
+        },
+        {
+          "id": 371301503969437,
+          "link": "https://www.roblox.com/bundles/371301503969437",
+          "nome": "Cute Anime Face - Purple Moon",
+          "postada": "2026-12-31",
+          "foto": "img/grupo-loja-2.webp"
+        },
         {
           "id": 131318026229577,
           "link": "https://www.roblox.com/catalog/131318026229577",
           "nome": "Black and Pink Hair",
           "postada": "2026-12-31",
-          "foto": "img/grupo-loja-1.webp"
+          "foto": "img/grupo-loja-3.webp"
         },
         {
           "id": 123606811074322,
           "link": "https://www.roblox.com/catalog/123606811074322",
           "nome": "White Cat Hair",
           "postada": "2026-12-31",
-          "foto": "img/grupo-loja-2.webp"
+          "foto": "img/grupo-loja-4.webp"
         },
         {
           "id": 128894695270256,
           "link": "https://www.roblox.com/catalog/128894695270256",
           "nome": "Blonde Cat Hair",
           "postada": "2026-12-31",
-          "foto": "img/grupo-loja-3.webp"
+          "foto": "img/grupo-loja-5.webp"
         },
         {
           "id": 100687150363704,
           "link": "https://www.roblox.com/catalog/100687150363704",
           "nome": "Black Cat Hair",
           "postada": "2026-12-31",
-          "foto": "img/grupo-loja-4.webp"
+          "foto": "img/grupo-loja-6.webp"
         },
         {
           "id": 97391123320042,
           "link": "https://www.roblox.com/catalog/97391123320042",
           "nome": "White Messy Bun",
           "postada": "2026-12-31",
-          "foto": "img/grupo-loja-5.webp"
+          "foto": "img/grupo-loja-7.webp"
         },
         {
           "id": 125497659725732,
           "link": "https://www.roblox.com/catalog/125497659725732",
           "nome": "Blonde Messy Bun",
           "postada": "2026-12-31",
-          "foto": "img/grupo-loja-6.webp"
+          "foto": "img/grupo-loja-8.webp"
         },
         {
           "id": 84822327713785,
           "link": "https://www.roblox.com/catalog/84822327713785",
           "nome": "Black Messy Bun",
           "postada": "2026-12-31",
-          "foto": "img/grupo-loja-7.webp"
+          "foto": "img/grupo-loja-9.webp"
         },
         {
           "id": 89700650540745,
           "link": "https://www.roblox.com/catalog/89700650540745",
           "nome": "White Braided Hair",
-          "postada": "2026-12-31",
-          "foto": "img/grupo-loja-8.webp"
-        },
-        {
-          "id": 137952559815302,
-          "link": "https://www.roblox.com/catalog/137952559815302",
-          "nome": "Blonde Braided Hair",
-          "postada": "2026-12-31",
-          "foto": "img/grupo-loja-9.webp"
-        },
-        {
-          "id": 119936635936929,
-          "link": "https://www.roblox.com/catalog/119936635936929",
-          "nome": "Black Braided Hair",
           "postada": "2026-12-31",
           "foto": "img/grupo-loja-10.webp"
         }
@@ -206,19 +206,19 @@
         "id": 1002185259,
         "verificado": true
       },
-      "visitas": 1609238808,
-      "favoritos": 847486,
-      "jogando": 1967,
+      "visitas": 1609380284,
+      "favoritos": 847514,
+      "jogando": 1934,
       "picoVisto": 2761,
       "capa": "img/grupo-jogo-77747658251236.webp",
       "capaUrl": "https://tr.rbxcdn.com/180DAY-844f83cec3a99263da36a74584e67800/768/432/Image/Png/noFilter",
-      "atualizado": "2027-01-01",
+      "atualizado": "2027-01-02",
       "estudio": "Shadowrise Devs"
     },
     "6610021055": {
       "universo": 2492481398,
       "nome": "Noob Army Tycoon",
-      "nomeRoblox": "❄️Noob Army Tycoon ⚔️",
+      "nomeRoblox": "[🎆NEW YEAR] Noob Army Tycoon ⚔️",
       "lugarRaiz": 6610021055,
       "criador": {
         "nome": "Thinking Project",
@@ -226,13 +226,13 @@
         "id": 1235888,
         "verificado": true
       },
-      "visitas": 417351837,
-      "favoritos": 1311226,
-      "jogando": 432,
-      "picoVisto": 534,
+      "visitas": 417400283,
+      "favoritos": 1311506,
+      "jogando": 752,
+      "picoVisto": 752,
       "capa": "img/grupo-jogo-6610021055.webp",
       "capaUrl": "https://tr.rbxcdn.com/180DAY-698d624e5cfebf29631f7b1a3a882978/768/432/Image/Png/noFilter",
-      "atualizado": "2027-01-01",
+      "atualizado": "2027-01-02",
       "estudio": "Thinking Project"
     }
   }
